@@ -20,9 +20,8 @@ def output_arguments(description):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    args.output = args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=False)
-    return args.output
+    return args.output.resolve()
 
 
 def task_data(task):
@@ -150,9 +149,9 @@ def save_patient_roc(result, data, path, model="LR"):
     truth = data[["patient_id", "target"]].drop_duplicates("patient_id")
     held = held.merge(truth, on="patient_id", validate="one_to_one")
     positive = result.classes[1]
-    rad.plot_roc((held.target == positive).astype(int), held.probability)
-    plt.savefig(path, dpi=140, bbox_inches="tight")
-    plt.close("all")
+    ax = rad.plot_roc((held.target == positive).astype(int), held.probability)
+    ax.figure.savefig(path, dpi=180, bbox_inches="tight", facecolor="white")
+    plt.close(ax.figure)
 
 
 def write_rgb_png(path, array):
@@ -201,6 +200,9 @@ def plot_small_overlay(directory, path, *, value_label):
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.ticker import MaxNLocator
+
+    from ov_radiomics.plot_style import SEQUENTIAL, style_axes
 
     directory = Path(directory)
     manifest = json.loads((directory / "manifest.json").read_text())
@@ -222,7 +224,7 @@ def plot_small_overlay(directory, path, *, value_label):
     x0, y0 = canvas["origin0"]
     dx, dy = canvas["pixel_size0"]
     extent = (x0, x0 + width * dx, y0 + height * dy, y0)
-    cmap = plt.get_cmap("viridis").copy()
+    cmap = SEQUENTIAL.copy()
     cmap.set_bad((0, 0, 0, 0))
     fig, axes = plt.subplots(1, 2, figsize=(9, 4), constrained_layout=True)
     kwargs = dict(vmin=0.0, vmax=1.0) if "probability" in value_label else {}
@@ -235,21 +237,23 @@ def plot_small_overlay(directory, path, *, value_label):
         **kwargs,
     )
     fig.colorbar(image, ax=axes[0], label=value_label)
-    axes[0].set_title("Actual tile values; overlap mean")
+    axes[0].set_title("Tile value · overlap mean")
     count = axes[1].imshow(
         np.ma.masked_where(coverage == 0, coverage),
         origin="upper",
         extent=extent,
         interpolation="nearest",
         cmap=cmap,
+        vmin=0,
+        vmax=max(1, int(coverage.max())),
     )
     colorbar = fig.colorbar(count, ax=axes[1], label="Coverage count")
-    from matplotlib.ticker import MaxNLocator
-
     colorbar.locator = MaxNLocator(integer=True)
     colorbar.update_ticks()
-    axes[1].set_title("Coverage of valid unpadded pixels")
+    axes[1].set_title("Coverage of valid tile pixels")
     for axis in axes:
         axis.set(xlabel="Level-0 x (pixels)", ylabel="Level-0 y (pixels)")
-    fig.savefig(path, dpi=140, transparent=True)
+        style_axes(axis)
+        axis.grid(False)
+    fig.savefig(path, dpi=180, transparent=True)
     plt.close(fig)

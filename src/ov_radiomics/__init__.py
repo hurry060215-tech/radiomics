@@ -57,12 +57,21 @@ _EXPORTS = {
     ),
 }
 _LOOKUP = {name: module for module, names in _EXPORTS.items() for name in names}
-__all__ = ["backend_info", "SplitPlan", *_LOOKUP]
+__all__ = ["backend_info", "SplitPlan", "plot_style", *_LOOKUP]
 
 
 def __getattr__(name: str) -> Any:
     module: Any
-    if name in {"image", "mask", "interop", "pathology", "research", "habitat", "table"}:
+    if name in {
+        "image",
+        "mask",
+        "interop",
+        "pathology",
+        "research",
+        "habitat",
+        "table",
+        "plot_style",
+    }:
         module = import_module("." + name, __name__)
         globals()[name] = module
         return module

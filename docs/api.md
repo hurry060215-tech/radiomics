@@ -8,6 +8,11 @@ invokes a reference estimator or silently changes an unsupported algorithm.
 
 ## Current native interfaces
 
+For a custom Matplotlib figure, import `ov_radiomics.plot_style`. Its `style_axes(ax)`
+styles a single supplied axis. Use `CATEGORICAL` for groups, `SEQUENTIAL` for magnitudes,
+and `DIVERGING` with a neutral midpoint for signed measurements. The `COLORS` dictionary
+includes `positive`, `negative`, `neutral`, and `ink` for explicit role mappings.
+
 - [Image preparation and geometry](image-native.md), [feature subset and profiles](features-native.md),
   [cohort extraction](native-extraction.md), [CSV/Parquet roles and joins](table-io-native.md).
 - [Grouped three-task learning and portable .rad files](learning-native.md),

@@ -403,16 +403,14 @@ pub(super) fn prediction_table(
     Ok(table)
 }
 
-/// Equal sample weighting within each patient; labels must agree, never majority-voted.
-pub(super) fn score_input(
+/// Use the reporting hierarchy for patient scoring; all outcomes within a patient must agree.
+fn score_input(
     data: &StudyData,
     prediction: &ModelPrediction,
-    task: Task,
-    classes: &[String],
-    unit: ScoreUnit,
+    config: &TrainingConfig,
 ) -> RadResult<(ModelTarget, ModelPrediction)> {
-    let target = data.target(task, classes)?;
-    if unit == ScoreUnit::Sample {
+    let target = data.target(config.task, &config.classes)?;
+    if config.scoring_unit == ScoreUnit::Sample {
         return Ok((target, prediction.clone()));
     }
     let mut groups: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
@@ -444,13 +442,13 @@ pub(super) fn score_input(
                     return Err(invalid("Patient-level scoring requires consistent outcomes within each patient; select sample scoring explicitly for lesion-level targets."));
                 }
                 y.push(label);
+                let subsets = super::patient_prediction_subsets(rows, config.fit_unit, |i| {
+                    data.samples[i].slide_id.as_deref()
+                })?;
                 for j in 0..classes.len() {
-                    values.push(
-                        rows.iter()
-                            .map(|&i| probabilities.values[i * classes.len() + j])
-                            .sum::<f64>()
-                            / rows.len() as f64,
-                    );
+                    values.push(super::patient_prediction_mean(&subsets, |i| {
+                        probabilities.values[i * classes.len() + j]
+                    }));
                 }
             }
             Ok((
@@ -481,7 +479,10 @@ pub(super) fn score_input(
                     return Err(invalid("Patient-level scoring requires consistent regression outcomes within each patient."));
                 }
                 y.push(value);
-                p.push(rows.iter().map(|&i| values[i]).sum::<f64>() / rows.len() as f64);
+                let subsets = super::patient_prediction_subsets(rows, config.fit_unit, |i| {
+                    data.samples[i].slide_id.as_deref()
+                })?;
+                p.push(super::patient_prediction_mean(&subsets, |i| values[i]));
             }
             Ok((
                 ModelTarget::Regression { values: y },
@@ -496,13 +497,7 @@ fn score(
     prediction: &ModelPrediction,
     config: &TrainingConfig,
 ) -> RadResult<f64> {
-    let (target, prediction) = score_input(
-        data,
-        prediction,
-        config.task,
-        &config.classes,
-        config.scoring_unit,
-    )?;
+    let (target, prediction) = score_input(data, prediction, config)?;
     crate::evaluation::model_score(config.task, &target, &prediction)
 }
 fn better(task: Task, new: f64, old: f64, tolerance: f64) -> bool {

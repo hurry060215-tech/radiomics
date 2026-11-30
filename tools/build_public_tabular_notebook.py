@@ -166,8 +166,8 @@ held = rad.PredictionTable(run['predictions']).aggregate_patients().dataframe
 held = held.loc[held.group == 'test'].merge(
     data[['patient_id', 'diagnosis']], on='patient_id', validate='one_to_one')
 ax = rad.plot_roc((held.diagnosis == 'M').astype(int), {'Fixed holdout': held.probability},
-                  backend='rust', title='WDBC fixed record-group holdout; not clinical validation')
-ax.figure.savefig(output / 'holdout-roc.png', dpi=150, bbox_inches='tight')
+                  backend='rust', title='WDBC · fixed record-group holdout')
+ax.figure.savefig(output / 'holdout-roc.png', dpi=180, bbox_inches='tight', facecolor='white')
 plt.show()
 """,
     ),

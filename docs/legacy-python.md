@@ -4,6 +4,11 @@ Historical independent-row binary examples requiring explicit optional Python de
 
 ## Four-step tutorials
 
+The Python `split_data` and `train_models` entries use one row per independent patient. Both
+recognize a `patient_id` column automatically. Pass `patient_id="your_column"` for another
+patient column name. Repeated patients require the grouped native workflow. With only sample IDs,
+the caller must establish that each row represents a different patient.
+
 1. [Images, extraction and radiomics modeling](../examples/01_radiomics.ipynb)
 2. [Clinical baseline and logistic statistics](../examples/02_clinical_statistics.ipynb)
 3. [Clinical model training](../examples/03_clinical_model.ipynb)

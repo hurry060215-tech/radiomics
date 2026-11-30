@@ -132,10 +132,13 @@ impl Geometry {
     pub fn require_orthogonal(&self) -> RadResult<()> {
         self.validate()?;
         let s = self.spacing_native();
+        // Rounding each of two orthogonal sform columns to NIfTI-1 float32
+        // can perturb their normalized dot product by about one f32 epsilon.
+        let cosine_tolerance = 2.0 * f64::from(f32::EPSILON);
         for i in 0..3 {
             for j in i + 1..3 {
                 let dot: f64 = (0..3).map(|k| self.affine[k][i] * self.affine[k][j]).sum();
-                if dot.abs() > 1e-10 * s[i] * s[j] {
+                if dot.abs() > cosine_tolerance * s[i] * s[j] {
                     return Err(RadiomicsError::new(ErrorCode::Geometry, "Sheared affine: explicitly resample to an orthogonal grid before distance operations."));
                 }
             }

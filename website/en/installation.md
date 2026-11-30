@@ -24,7 +24,8 @@ python -c "import ov_radiomics as r; print(r.__version__); print(r.backend_info(
 ```
 
 Check that `metrics_backend` reports `rust`. Compiled wheels do not require a
-Rust toolchain. Base Python dependencies are NumPy, pandas and matplotlib.
+Rust toolchain. Run the [six-voxel array example](quickstart.md) from any directory
+and check that its mean is 2.0. Base Python dependencies are NumPy, pandas and matplotlib.
 The native NIfTI, feature, modeling and ordinary pathology workflows do not
 require the optional reference or image backends.
 

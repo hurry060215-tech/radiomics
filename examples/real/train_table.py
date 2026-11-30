@@ -56,15 +56,23 @@ def new_output(path):
     return path
 
 
-def prediction_exports(bundle, loaded, output, stem="predictions"):
-    prediction = bundle.predict_study(loaded.to_dict()["data"])
+def predict_external(bundle, loaded):
+    study = loaded.to_dict()["data"]
+    if any(cohort in ("train", "test") for cohort in study["cohorts"]):
+        raise ValueError(
+            "External prediction requires an external cohort, separate from train and test."
+        )
+    # Native validation also rejects known training or holdout patients relabeled as external.
+    return bundle.predict_study(study)
+
+
+def prediction_exports(prediction, output, stem="predictions"):
     prediction.dataframe.to_csv(output / (stem + ".csv"), index=False)
     patient = (
         prediction if prediction.prediction_unit == "patient" else prediction.aggregate_patients()
     )
     patient.dataframe.to_csv(output / (stem + "-patients.csv"), index=False)
     write_json(output / (stem + ".json"), prediction.to_dict())
-    return prediction
 
 
 def holdout_plots(table, data, target, task, classes, output, threshold):
@@ -73,6 +81,8 @@ def holdout_plots(table, data, target, task, classes, output, threshold):
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+
+    from ov_radiomics.plot_style import COLORS, style_axes
 
     patient = table if table.prediction_unit == "patient" else table.aggregate_patients()
     frame = patient.dataframe
@@ -90,13 +100,29 @@ def holdout_plots(table, data, target, task, classes, output, threshold):
             raise ValueError("Partly labeled plot cohorts must be resolved explicitly.")
         prefix = "holdout-%03d" % number  # cohort names never become path fragments
         if task == "regression":
-            fig, ax = plt.subplots(figsize=(5, 5))
-            ax.scatter(rows[target].astype(float), rows["prediction"], alpha=0.7)
+            fig, ax = plt.subplots(figsize=(5.2, 5.2), constrained_layout=True)
+            ax.scatter(
+                rows[target].astype(float),
+                rows["prediction"],
+                s=34,
+                alpha=0.82,
+                color=COLORS["primary"],
+                edgecolor="white",
+                linewidth=0.50,
+                zorder=3,
+            )
             lower = min(rows[target].astype(float).min(), rows["prediction"].min())
             upper = max(rows[target].astype(float).max(), rows["prediction"].max())
-            ax.plot([lower, upper], [lower, upper], "--", color="gray")
-            ax.set(xlabel="Observed outcome", ylabel="Predicted outcome", title=str(cohort))
-            fig.savefig(output / (prefix + "-observed-predicted.png"), dpi=150, bbox_inches="tight")
+            ax.plot([lower, upper], [lower, upper], "--", color=COLORS["neutral"], label="Identity")
+            ax.set(
+                xlabel="Observed outcome",
+                ylabel="Predicted outcome",
+                title=str(cohort),
+                aspect="equal",
+            )
+            style_axes(ax)
+            ax.legend(frameon=False)
+            fig.savefig(output / (prefix + "-observed-predicted.png"), dpi=180, facecolor="white")
             plt.close(fig)
         else:
             labels = [classes[1]] if task == "binary" else classes
@@ -202,20 +228,23 @@ def train(args):
         )
         report_oof["model"] = run["name"]
         oof_reports.append(report_oof)
+    bundle = result.models[result.best_model]
+    external = None
+    if args.predict_study:
+        external = load_study(args.predict_study, args.task, labeled=False)
+        original = predict_external(bundle, external)
     output = new_output(args.output)
     result.save(output / "training")
     write_json(output / "input-report.json", loaded.report)
     report.to_csv(output / "cohort-metrics.csv", index=False)
     pd.concat(oof_reports, ignore_index=True).to_csv(output / "oof-metrics.csv", index=False)
-    bundle = result.models[result.best_model]
     bundle.save(output / "best-model.rad")
     restored = rad.load_model(output / "best-model.rad")
-    if args.predict_study:
-        external = load_study(args.predict_study, args.task, labeled=False)
-        predicted = prediction_exports(restored, external, output, "external-predictions")
-        original = bundle.predict_study(external.to_dict()["data"])
+    if external is not None:
+        predicted = predict_external(restored, external)
         if predicted.to_dict() != original.to_dict():
             raise RuntimeError("Reloaded model predictions differ from the fitted model.")
+        prediction_exports(predicted, output, "external-predictions")
         write_json(output / "external-input-report.json", external.report)
     if args.plots:
         best = next(run for run in result.to_dict()["models"] if run["name"] == result.best_model)
@@ -252,15 +281,10 @@ def train(args):
 def predict(args):
     bundle = rad.load_model(args.model)
     loaded = load_study(args.study, bundle.manifest["task"], labeled=False)
-    # Run before publishing an output directory: missing features, overlapping
-    # training patients and wrong types must remain visible native errors.
+    # Generic replay preserves each known patient's saved cohort and prediction_type.
     prediction = bundle.predict_study(loaded.to_dict()["data"])
     output = new_output(args.output)
-    prediction.dataframe.to_csv(output / "predictions.csv", index=False)
-    prediction.aggregate_patients().dataframe.to_csv(
-        output / "predictions-patients.csv", index=False
-    )
-    write_json(output / "predictions.json", prediction.to_dict())
+    prediction_exports(prediction, output)
     write_json(output / "input-report.json", loaded.report)
     write_json(
         output / "run.json",
@@ -314,7 +338,7 @@ def main():
     fit.add_argument(
         "--predict-study",
         type=Path,
-        help="Separate outcome_column=null study; fitted training patients cannot overlap",
+        help="Unlabeled external study, with patients separate from the training and test cohorts",
     )
     fit.add_argument(
         "--plots",
@@ -322,7 +346,7 @@ def main():
         help="Patient-level held-out ROC/calibration/confusion or regression scatter",
     )
     prediction = commands.add_parser(
-        "predict", help="Load .rad and predict an unlabeled user study without refitting"
+        "predict", help="Predict without refitting; known patients retain their original cohort"
     )
     prediction.add_argument("--model", type=Path, required=True)
     prediction.add_argument("--study", type=Path, required=True)

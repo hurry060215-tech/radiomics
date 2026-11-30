@@ -25,9 +25,10 @@ when external outcomes are absent or use labels unknown to the training model.
 Evaluation must separately reject unknown observed classes.
 
 Default comparison conventions are binary ROC AUC, multiclass macro OvR ROC AUC,
-and regression RMSE. `scoring_unit=patient` averages sample probabilities/values
-within patients before computing each fold's metric; outcomes within a patient
-must agree. `sample` scoring is explicit for sample-level outcomes. Fold metrics
+and regression RMSE. With `scoring_unit=patient`, sample predictions are averaged within each
+patient. With `fit_unit=tile`, tile predictions are averaged within each slide and slide means
+are averaged within each patient. Inner tuning, outer folds and patient reports share this rule.
+Outcomes within each patient must agree. `sample` scoring is explicit for sample-level outcomes. Fold metrics
 have equal weight. `selection_tie_atol` is an explicit saved field (the frozen
 workflow uses 1e-12); ties retain candidate order. A single fixed candidate does
 not invent inner CV scores or perform needless selection. Candidate failures,

@@ -10,6 +10,13 @@ requesting a private contact without exploit details or data. No response-time
 guarantee or formal security certification is claimed.
 
 Native `.rad` files contain typed numerical state and a versioned manifest.
+A trained pipeline bundle stores sample-to-patient links in
+`manifest.training_configuration.split_plan.sample_patients` and
+`fitted.training_samples`. Classification split plans also contain
+`patient_classes`. These fields support identity and overlap checks. Review
+identifiers and class assignments before sharing a model under a study's data
+agreement. Use synthetic identifiers and data to train a model for a public example.
+
 Unknown schemas/features/types are rejected. Legacy optional Python workflows
 use pickle/joblib-style persistence: load only trusted files. Typed formats do
 not remove the need to validate file sizes, provenance and OS permissions.

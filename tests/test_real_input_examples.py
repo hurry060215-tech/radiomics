@@ -1,9 +1,11 @@
 """Real-file tutorial contracts; public licensed voxel data stay outside test assets."""
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 DIRECTORY = Path(__file__).resolve().parents[1] / "examples/real"
@@ -17,6 +19,90 @@ def load(name):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def test_external_study_excludes_training_and_holdout_before_writing(
+    tmp_path, monkeypatch, native_backend
+):
+    example = load("train_table")
+    rows = pd.DataFrame(
+        [
+            dict(
+                ID=f"S{p}-{j}",
+                patient_id=f"P{p}",
+                group="train" if p < 24 else "test",
+                target="positive" if p % 2 else "negative",
+                x=p / 100 + j / 50 + (p % 2) / 10,
+            )
+            for p in range(30)
+            for j in (0, 1)
+        ]
+    )
+    rows.to_csv(tmp_path / "train.csv", index=False)
+    for name, target in [("train", "target"), ("external", None)]:
+        spec = dict(
+            schema_version=1,
+            table=name + ".csv",
+            id_column="ID",
+            patient_column="patient_id",
+            cohort_column="group",
+            outcome_column=target,
+            numeric_features=["x"],
+            categorical_features=[],
+        )
+        (tmp_path / (name + ".json")).write_text(json.dumps(spec), encoding="utf-8")
+    output = tmp_path / "out"
+    external_path = tmp_path / "external.csv"
+    train_args = [
+        "train_table.py",
+        "train",
+        "--study",
+        str(tmp_path / "train.json"),
+        "--predict-study",
+        str(tmp_path / "external.json"),
+        "--task",
+        "binary",
+        "--classes",
+        "negative",
+        "positive",
+        "--output",
+        str(output),
+    ]
+    monkeypatch.setattr(sys, "argv", train_args)
+    for index, cohort in [(0, "train"), (0, "external_B"), (48, "test"), (48, "external_B")]:
+        external = rows.iloc[[index]].drop(columns="target").copy()
+        if cohort == "external_B":
+            external["ID"] = "new-lesion"
+        external["group"] = cohort
+        external.to_csv(external_path, index=False)
+        with pytest.raises(ValueError, match="cohort"):
+            example.main()
+        assert not output.exists()
+
+    external = external.assign(ID="new-S", patient_id="new-P", group="external_B")
+    external.to_csv(external_path, index=False)
+    example.main()
+    prediction = pd.read_csv(output / "external-predictions.csv").iloc[0]
+    assert (prediction.patient_id, prediction.prediction_type) == ("new-P", "external")
+
+    rows.iloc[[0]].drop(columns="target").to_csv(external_path, index=False)
+    replay = tmp_path / "replay"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "train_table.py",
+            "predict",
+            "--model",
+            str(output / "best-model.rad"),
+            "--study",
+            str(tmp_path / "external.json"),
+            "--output",
+            str(replay),
+        ],
+    )
+    example.main()
+    assert pd.read_csv(replay / "predictions.csv").iloc[0].prediction_type == "apparent"
 
 
 def test_patch_entry_never_guesses_ids_layout_or_physical_scale(tmp_path):
@@ -76,3 +162,40 @@ def test_license_ack_precedes_directory_creation_network_and_fixed_size_and_sha_
         example.verify_source_file(path, dict(bytes=4, sha256=digest))
     with pytest.raises(ValueError, match="SHA256"):
         example.verify_source_file(path, dict(bytes=3, sha256="0" * 64))
+
+
+def test_level0_sampling_preserves_rgb_and_coordinates(tmp_path):
+    import numpy as np
+    from PIL import Image, TiffImagePlugin
+
+    example = load("svs_patch_manifest")
+    pixels = np.arange(16 * 12 * 3, dtype=np.uint8).reshape((12, 16, 3))
+    info = TiffImagePlugin.ImageFileDirectory_v2()
+    info[270] = "Aperio synthetic test fixture"
+    slide = tmp_path / "input.svs"
+    Image.fromarray(pixels).save(slide, format="TIFF", tiffinfo=info)
+    out = tmp_path / "patches"
+    example.sample_slide(slide, "test-slide", out, tile_size=4, grid=2)
+    records = pd.read_csv(out / "patches.csv")
+    assert list(zip(records.x0, records.y0)) == [(2, 1), (10, 1), (2, 7), (10, 7)]
+    for row in records.itertuples():
+        with Image.open(out / row.path) as patch:
+            assert np.array_equal(
+                np.asarray(patch), pixels[row.y0 : row.y0 + 4, row.x0 : row.x0 + 4]
+            )
+    canvas = json.loads((out / "canvas.json").read_text())["test-slide"]
+    assert canvas == dict(width=16, height=12, origin0=[0, 0], pixel_size0=[1, 1])
+    with pytest.raises(ValueError, match="does not fit"):
+        example.sample_slide(slide, "test-slide", tmp_path / "invalid", 10, 2)
+
+
+def test_holdout_plot_requires_identical_record_sets(tmp_path):
+    example = load("plot_local_validation")
+    labels = tmp_path / "labels.csv"
+    labels.write_text("ID,label,group\na,0,val\nb,1,val\nc,1,train\n")
+    scores = tmp_path / "predictions.csv"
+    scores.write_text("ID,view,probability,group\nb,image,0.9,val\na,image,0.2,val\n")
+    assert example.load_predictions(scores, labels).label.tolist() == [1, 0]
+    scores.write_text("ID,view,probability,group\nb,image,0.9,val\nc,image,0.2,val\n")
+    with pytest.raises(ValueError, match="identities differ"):
+        example.load_predictions(scores, labels)

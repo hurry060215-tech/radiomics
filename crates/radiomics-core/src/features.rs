@@ -152,6 +152,9 @@ impl<'a> From<&'a ImageVolume> for ImageView<'a> {
 }
 
 fn validate_pair(image: ImageView<'_>, mask: &MaskVolume, roi_label: u32) -> RadResult<()> {
+    if roi_label == 0 {
+        return Err(invalid("Choose a nonzero ROI label; 0 is background."));
+    }
     image.geometry.validate()?;
     if image.values.len() != image.geometry.voxel_count()? {
         return Err(invalid("Image buffer length differs from geometry."));

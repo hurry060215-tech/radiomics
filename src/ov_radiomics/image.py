@@ -20,17 +20,25 @@ def _sitk():
         raise ImportError("Install ov-radiomics[image] to read medical images.") from exc
 
 
-def _sample_roi_label(row, default):
-    value = row.get("roi_label")
-    if value is None or pd.isna(value):
-        return default
+def _parse_roi_label(value):
+    if value is None:
+        return None
+    if isinstance(value, (bool, np.bool_)):
+        raise ValueError("roi_label must be a positive integer.")
     try:
         parsed = int(value)
     except (TypeError, ValueError, OverflowError) as exc:
         raise ValueError("roi_label must be an integer.") from exc
     if isinstance(value, (float, np.floating)) and value != parsed:
         raise ValueError("roi_label must be an integer, without truncation.")
+    if not 1 <= parsed <= np.iinfo(np.uint32).max:
+        raise ValueError("roi_label must be a positive uint32 label; 0 is background.")
     return parsed
+
+
+def _sample_roi_label(row, default):
+    value = row.get("roi_label")
+    return default if value is None or pd.isna(value) else _parse_roi_label(value)
 
 
 def match_images(root, image_dir="images", mask_dir="masks"):
@@ -62,6 +70,7 @@ def match_images(root, image_dir="images", mask_dir="masks"):
 def check_images(samples, roi_label=1, geometry_tolerance=1e-6):
     """Read each pair and report geometry mismatch and absent ROI without modifying files."""
     unique_ids(samples)
+    roi_label = _parse_roi_label(roi_label)
     sitk = _sitk()
     rows = []
     for row in samples.to_dict("records"):
@@ -142,7 +151,7 @@ class ExtractionResult:
 def extract(
     samples,
     params=None,
-    roi_label=1,
+    roi_label=None,
     correct_mask=False,
     n_jobs=1,
     on_error="raise",
@@ -153,8 +162,11 @@ def extract(
     cache=None,
     threads=1,
 ):
-    """Extract ROI features. params is a PyRadiomics YAML path or parameter dictionary.
+    """Extract ROI features with a native JSON config or PyRadiomics parameters.
 
+    Native extraction uses the configured labels, or label 1 without a config.
+    An explicit roi_label must agree with the config. A row's roi_label overrides
+    the global selection. Legacy Python extraction defaults to label 1.
     Explicit correct_mask overrides the backend setting. No implicit disk cache.
     on_error='record' keeps failed IDs in diagnostics and features (NaN values).
     Native threads controls a local per-sample feature pool. When threads > 1,
@@ -177,6 +189,7 @@ def extract(
         )
     if backend != "python":
         raise ValueError("backend must be python, rust, or auto.")
+    roi_label = 1 if roi_label is None else _parse_roi_label(roi_label)
     if threads != 1:
         raise ValueError('threads is a native option; use backend="rust".')
     if profile is not None or bin_width is not None or bin_count is not None or cache is not None:
@@ -307,6 +320,7 @@ def _extract_native(
             "Native extraction requires explicit image/mask alignment; resample the mask"
             " explicitly."
         )
+    roi_label = _parse_roi_label(roi_label)
     if isinstance(params, (str, Path)):
         config = json.loads(Path(params).read_text(encoding="utf-8"))
     elif params is None:
@@ -327,7 +341,7 @@ def _extract_native(
                 gldm_alpha=0,
                 voxel_array_shift=0.0,
             ),
-            labels=[roi_label],
+            labels=[1 if roi_label is None else roi_label],
             preparation=[],
         )
     else:
@@ -343,6 +357,8 @@ def _extract_native(
         )
     if profile is not None and config["extraction"].get("profile") != profile:
         raise ValueError("profile conflicts with the supplied native configuration.")
+    if roi_label is not None and config.get("labels") != [roi_label]:
+        raise ValueError("roi_label conflicts with labels in the supplied native configuration.")
     rows = []
     for row in samples.to_dict("records"):
 

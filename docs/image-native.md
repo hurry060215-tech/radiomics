@@ -25,8 +25,11 @@ and CLI entry points is tracked separately by their integration tests.
   fallback affine.
 - Sheared affines can be read and resampled onto an explicitly supplied reference
   grid. Millimeter margins, spacing-grid construction, and Euclidean distance
-  operations require orthogonal axes. They report an error requiring explicit
-  resampling instead of approximating the shear as axis spacings.
+  operations require orthogonal axes. A normalized axis dot product of at most
+  twice float32 machine epsilon (about `2.38e-7` in absolute value) accommodates
+  rounding of oblique rotations in NIfTI-1 sform rows. In 3D this bounds the
+  relative distance error from treating these axes as orthogonal below `2.4e-7`.
+  Larger deviations require explicit resampling. The original affine is retained.
 - `read_mask` requires scaled values to be nonnegative integers representable as
   `u32`. Fractional, nonfinite, or out-of-range labels are errors.
 - `read_raster` accepts PNG/JPEG decoded as RGB8 and single-page TIFF Gray8,

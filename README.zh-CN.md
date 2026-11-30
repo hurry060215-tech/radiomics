@@ -7,14 +7,14 @@
 
 | 从哪里开始 | 入口 |
 |---|---|
-| 安装、平台要求和预编译产物 | [安装指南](website/installation.md) |
-| 无数据先跑通 | [快速开始](website/quickstart.md) |
-| 逐单元学习，查看实际输出和图 | [八篇Notebook](website/tutorials/index.md) |
-| 想看真实公开影像 | [IBSI PAT1 CT/ROI](website/tutorials/07_public_ct.ipynb) |
-| 真实公开表格的建模演示 | [UCI WDBC的569条记录](website/tutorials/08_public_tabular.ipynb) |
-| 使用自己的NIfTI、ROI、临床表 | [文件驱动研究流程](docs/user-guide/file-workflows.md) |
-| 使用patch、mask、embedding | [轻量病理教程](docs/user-guide/pathology.md) |
-| 想核对方法与性能 | [技术报告](docs/technical-report.md)、[支持矩阵](docs/support-matrix.md) |
+| 安装、平台要求和预编译产物 | [安装指南](https://hurry060215-tech.github.io/radiomics/latest/installation.html) |
+| 无数据先跑通 | [快速开始](https://hurry060215-tech.github.io/radiomics/latest/quickstart.html) |
+| 逐单元学习或换用自己的数据 | [10 篇 Notebook：8 篇附执行输出，2 篇自备数据](https://hurry060215-tech.github.io/radiomics/latest/tutorials/index.html) |
+| 想看真实公开影像 | [IBSI PAT1 CT/ROI](https://hurry060215-tech.github.io/radiomics/latest/tutorials/07_public_ct.html) |
+| 真实公开表格的建模演示 | [UCI WDBC的569条记录](https://hurry060215-tech.github.io/radiomics/latest/tutorials/08_public_tabular.html) |
+| 使用自己的NIfTI、ROI、临床表 | [文件驱动研究流程](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/file-workflows.html) |
+| 使用patch、mask、embedding | [轻量病理教程](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/pathology.html) |
+| 想核对方法与性能 | [技术报告](https://hurry060215-tech.github.io/radiomics/latest/reference/technical-report.html)、[支持矩阵](https://hurry060215-tech.github.io/radiomics/latest/reference/support-matrix.html) |
 
 ```bash
 git clone https://github.com/hurry060215-tech/radiomics.git

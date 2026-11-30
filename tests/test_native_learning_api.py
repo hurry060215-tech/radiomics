@@ -151,6 +151,52 @@ def test_patient_plan_fusion_leakage_and_test_perturbation():
     pd.testing.assert_frame_equal(first.oof_predictions, another.oof_predictions)
 
 
+@pytest.mark.parametrize("task", ["regression", "binary"])
+def test_tile_cv_scores_match_patient_report_with_unequal_slide_sizes(task):
+    classes = ["negative", "positive"] if task == "binary" else []
+    records = []
+    for patient in range(30):
+        y = patient % 2 if task == "binary" else patient - 10
+        for slide, count, offset in [("A", 4, 0), ("B", 1, 4 * (patient % 5 - 2))]:
+            for tile in range(count):
+                records.append(
+                    dict(
+                        ID=f"P{patient}-{slide}-T{tile}",
+                        patient_id=f"P{patient}",
+                        slide_id=f"P{patient}-{slide}",
+                        group="train",
+                        outcome=classes[y] if classes else y,
+                        x=y + offset,
+                    )
+                )
+    data = pd.DataFrame(records)
+    trained = rad.train_models(
+        data,
+        "outcome",
+        ["x"],
+        backend="rust",
+        task=task,
+        classes=classes,
+        cv=3,
+        inner_cv=2,
+        fit_unit="tile",
+        scoring_unit="patient",
+    )
+    run = trained.to_dict()["models"][0]
+    for fold in run["outer_folds"]:
+        table = dict(run["oof"], rows=[r for r in run["oof"]["rows"] if r["fold"] == fold["fold"]])
+        report = rad.evaluate(
+            rad.PredictionTable(table),
+            data=data,
+            target="outcome",
+            prediction_unit="patient",
+            ci_method=None,
+            threshold=run["model"]["manifest"]["threshold"],
+        )
+        metric = "auc" if classes else "rmse"
+        assert fold["score"] == pytest.approx(report.iloc[0][metric], abs=1e-12)
+
+
 def test_native_fusion_nomogram_matches_actual_predictions_after_reload(tmp_path):
     import matplotlib.pyplot as plt
 

@@ -16,6 +16,10 @@ Optional fields are `slide_id,lesion_id,modality,region,timepoint,center,organ_m
 An optional integer `roi_label` selects one ROI per row and overrides the global
 label selection; effective labels are recorded per sample and included in cache
 identity. Missing row labels use the explicit extraction configuration.
+In Python, omitting both a complete config and `roi_label` selects label 1.
+When `params` supplies a complete config, an explicitly supplied `roi_label=N`
+must agree with `labels=[N]`. For a union of labels, use the config alone.
+Label 0 denotes background in both file and prepared-array extraction.
 Metadata stays outside numerical features. Bad images/ROIs remain failure records.
 
 ```sh

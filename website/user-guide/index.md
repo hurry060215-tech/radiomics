@@ -14,6 +14,8 @@
 :maxdepth: 1
 :caption: 按操作顺序阅读
 
+影像与临床研究流程 <../reference/user-guide/imaging-workflows>
+研究图的配色与导出 <../reference/user-guide/visual-style>
 输入契约与身份 <../reference/user-guide/input-contracts>
 影像与临床文件工作流 <../reference/user-guide/file-workflows>
 三任务训练与外部预测 <../reference/user-guide/training>

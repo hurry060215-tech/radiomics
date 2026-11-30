@@ -200,3 +200,21 @@ def test_flat_compatibility_copies_active_latest_files_without_restoring_old_roo
         }
     assert not (output / "retired.html").exists()
     assert not (output / "_sources/retired.md.txt").exists()
+
+
+def test_next_version_keeps_both_release_links(repository, tmp_path):
+    root, commit, _ = repository
+    commit("first release")
+    git(root, "tag", "v0.1.0")
+    first = tmp_path / "first"
+    snapshots.build(root, output=first, published_ref="gh-pages")
+    publish(root, first, tmp_path / "published")
+    commit("next release")
+    git(root, "tag", "v0.1.1")
+    second = tmp_path / "second"
+    snapshots.build(root, output=second, event_ref="refs/tags/v0.1.1", published_ref="gh-pages")
+    index = (second / "index.html").read_text()
+    for tag in ("v0.1.0", "v0.1.1"):
+        assert f'href="{tag}/"' in index
+    assert (second / "v0.1.0/index.html").read_bytes() == (first / "v0.1.0/index.html").read_bytes()
+    assert (second / "v0.1.1/index.html").read_text() == "next release"

@@ -215,6 +215,8 @@ def build(
     output = Path(output).resolve()
     if output.exists():
         raise FileExistsError("Choose a fresh documentation publication output directory.")
+    if event_ref.startswith("refs/tags/"):
+        release_tag = event_ref.removeprefix("refs/tags/")
     if not VERSION_DIRECTORY.fullmatch(release_tag):
         raise ValueError("Release snapshots require an explicit version tag.")
     output.mkdir(parents=True)
@@ -257,16 +259,18 @@ def build(
         json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
     )
     (output / ".nojekyll").write_text("", encoding="utf-8")
-    release_link = (
-        '<li><a href="' + html.escape(release_tag) + '/">' + html.escape(release_tag) + "</a></li>"
-        if release_output.exists()
-        else "<li>" + html.escape(release_tag) + ": " + status + "</li>"
+    release_link = "".join(
+        f'<li><a href="{html.escape(tag)}/">{html.escape(tag)}</a></li>'
+        for tag in sorted(releases, reverse=True)
+        if VERSION_DIRECTORY.fullmatch(tag) and (output / tag).is_dir()
     )
+    if not release_output.exists():
+        release_link += "<li>" + html.escape(release_tag) + ": " + status + "</li>"
     source_note = (
         "<p>Building the frozen v0.1.0 Git source needs a packaging-asset "
         'preparation step. See the <a href="latest/en/installation.html'
         '#frozen-source-tag-builds">current installation notes</a>.</p>'
-        if release_tag == "v0.1.0" and release_output.exists()
+        if (output / "v0.1.0").is_dir()
         else ""
     )
     index = (

@@ -28,7 +28,7 @@ macOS, ARM and Python versions beyond the tested matrix are not release claims.
 2. Dispatch the workflow on `main` with the exact version and `artifacts` first.
    Review the commit SHA, acceptance checks, wheel installation matrix and sdist
    installation results. Source changes still require normal PR review.
-3. After explicit approval, dispatch to `testpypi`. In a new environment, install
+3. After explicit approval, dispatch to `testpypi` on the same main revision, passing the successful artifacts run ID as `candidate_run`. The upload verifies the stored hashes of both tested wheels and the sdist tested by the acceptance workflow. In a new environment, install
    base dependencies from PyPI and the candidate from TestPyPI only:
 
    ```bash
@@ -37,7 +37,7 @@ macOS, ARM and Python versions beyond the tested matrix are not release claims.
    python -c "import ov_radiomics as r; print(r.__version__, r.backend_info())"
    ```
 
-4. Review that real TestPyPI installation before approving a `pypi` dispatch.
+4. Review that real TestPyPI installation before approving a `pypi` dispatch with that same candidate run ID and revision.
    A successful artifact build is not a TestPyPI or PyPI publication. Registry
    versions cannot be overwritten; decide a new version explicitly if needed.
 5. Verify `python -m pip index versions ov-radiomics` and installation in a new

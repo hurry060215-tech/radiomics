@@ -1,9 +1,14 @@
 """Matplotlib/seaborn plots; no file writes or model refits while plotting."""
 
+from collections.abc import Mapping
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.colors import BoundaryNorm, ListedColormap
+from matplotlib.lines import Line2D
 
+from ._style import CATEGORICAL, COLORS, DIVERGING, SEQUENTIAL, style_axes
 from ._validation import probabilities
 
 
@@ -19,9 +24,10 @@ def logit(value):
 def _axis(ax=None, figsize=(6, 4), title=None):
     if ax is None:
         _, ax = plt.subplots(figsize=figsize)
+        ax.set_prop_cycle(color=CATEGORICAL)
     if title:
         ax.set_title(title)
-    return ax
+    return style_axes(ax)
 
 
 def _scores(scores):
@@ -30,6 +36,7 @@ def _scores(scores):
 
 def plot_roc(y_true, scores, ax=None, figsize=(6, 5), title="ROC", palette=None, backend="auto"):
     ax = _axis(ax, figsize, title)
+    previous = sum(" (AUC=" in line.get_label() for line in ax.lines)
     for i, (name, score) in enumerate(_scores(scores).items()):
         y, p = probabilities(y_true, score)
         from ._backend import resolve_backend
@@ -44,15 +51,15 @@ def plot_roc(y_true, scores, ax=None, figsize=(6, 5), title="ROC", palette=None,
             curve = request("roc_curve", y=y.tolist(), scores=p.tolist())
             fpr, tpr = curve["false_positive_rate"], curve["true_positive_rate"]
             area = request("binary_metrics", y=y.tolist(), scores=p.tolist(), threshold=0.5)["auc"]
-        ax.plot(
-            fpr,
-            tpr,
-            label=f"{name} (AUC={area:.3f})",
-            color=None if palette is None else palette[i],
-        )
-    ax.plot([0, 1], [0, 1], "--", color="gray")
+        if palette is None:
+            color = CATEGORICAL[(previous + i) % len(CATEGORICAL)]
+        else:
+            color = palette[name] if isinstance(palette, Mapping) else palette[i]
+        ax.plot(fpr, tpr, label=f"{name} (AUC={area:.3f})", color=color, linewidth=2)
+    if not any(line.get_label() == "_roc_chance" for line in ax.lines):
+        ax.plot([0, 1], [0, 1], "--", color=COLORS["neutral"], linewidth=1, label="_roc_chance")
     ax.set(xlabel="False positive rate", ylabel="True positive rate", xlim=(0, 1), ylim=(0, 1.02))
-    ax.legend()
+    ax.legend(frameon=False)
     return ax
 
 
@@ -67,7 +74,7 @@ def plot_calibration(
     backend="auto",
 ):
     ax = _axis(ax, figsize, title)
-    for name, score in _scores(scores).items():
+    for i, (name, score) in enumerate(_scores(scores).items()):
         y, p = probabilities(y_true, score)
         from ._backend import resolve_backend
         from ._native_common import request
@@ -85,23 +92,29 @@ def plot_calibration(
                 strategy=strategy,
             )
             observed, predicted = curve["fraction_positive"], curve["mean_predicted"]
-        ax.plot(predicted, observed, "o-", label=name)
-    ax.plot([0, 1], [0, 1], "--", color="gray")
+        ax.plot(predicted, observed, "o-", label=name, color=CATEGORICAL[i % len(CATEGORICAL)])
+    ax.plot([0, 1], [0, 1], "--", color=COLORS["neutral"], linewidth=1)
     ax.set(
         xlabel="Mean predicted probability", ylabel="Observed proportion", xlim=(0, 1), ylim=(0, 1)
     )
-    ax.legend()
+    ax.legend(frameon=False)
     return ax
 
 
 def plot_dca(curve, ax=None, figsize=(6, 5), title="Decision curve", ylim=None):
     ax = _axis(ax, figsize, title)
+    i = 0
     for name, group in curve.groupby("model", sort=False):
-        ax.plot(group.threshold, group.net_benefit, label=name)
+        if name in ("Treat all", "Treat none"):
+            color, line = COLORS["neutral"], "--" if name == "Treat all" else ":"
+        else:
+            color, line = CATEGORICAL[i % len(CATEGORICAL)], "-"
+            i += 1
+        ax.plot(group.threshold, group.net_benefit, label=name, color=color, linestyle=line)
     ax.set(xlabel="Threshold probability", ylabel="Net benefit")
     if ylim is not None:
         ax.set_ylim(ylim)
-    ax.legend()
+    ax.legend(frameon=False)
     return ax
 
 
@@ -114,7 +127,7 @@ def plot_confusion_matrix(
     ax=None,
     figsize=(5, 4),
     title="Confusion matrix",
-    cmap="Blues",
+    cmap=SEQUENTIAL,
     backend="auto",
 ):
     y, p = probabilities(y_true, y_score)
@@ -139,12 +152,20 @@ def plot_confusion_matrix(
             where=matrix.sum(axis=1, keepdims=True) != 0,
         )
     ax = _axis(ax, figsize, title)
+    ax.grid(False)
     image = ax.imshow(matrix, cmap=cmap, aspect="auto")
     ax.figure.colorbar(image, ax=ax)
     for i in range(2):
         for j in range(2):
+            rgb = image.to_rgba(matrix[i, j])[:3]
+            text_color = "white" if np.dot(rgb, [0.299, 0.587, 0.114]) < 0.54 else COLORS["ink"]
             ax.text(
-                j, i, format(matrix[i, j], ".2f" if normalize else "d"), ha="center", va="center"
+                j,
+                i,
+                format(matrix[i, j], ".2f" if normalize else "d"),
+                ha="center",
+                va="center",
+                color=text_color,
             )
     ax.set_xticks([0, 1])
     ax.set_xticklabels(class_names)
@@ -162,10 +183,15 @@ def plot_prediction_scores(
     ax = _axis(ax, figsize, title)
     for cls in (0, 1):
         where = np.flatnonzero(y[order] == cls)
-        ax.bar(where, p[order][where], label=f"Class {cls}")
-    ax.axhline(threshold, linestyle="--", color="gray")
+        ax.bar(
+            where,
+            p[order][where],
+            label=f"Class {cls}",
+            color=COLORS["positive" if cls else "negative"],
+        )
+    ax.axhline(threshold, linestyle="--", color=COLORS["neutral"], linewidth=1)
     ax.set(xlabel="Samples sorted by probability", ylabel="Positive probability")
-    ax.legend()
+    ax.legend(frameon=False)
     return ax
 
 
@@ -174,7 +200,7 @@ def plot_correlation(
     cluster=False,
     ax=None,
     figsize=(8, 6),
-    cmap="vlag",
+    cmap=DIVERGING,
     annot=False,
     title="Feature correlation",
 ):
@@ -184,9 +210,11 @@ def plot_correlation(
         if ax is not None:
             raise ValueError("Clustered heatmaps own their figure; do not supply ax.")
         grid = sns.clustermap(correlation, cmap=cmap, vmin=-1, vmax=1, figsize=figsize, annot=annot)
-        grid.fig.suptitle(title)
+        style_axes(grid.ax_heatmap).grid(False)
+        grid.fig.suptitle(title, color=COLORS["ink"], fontweight="semibold")
         return grid
     ax = _axis(ax, figsize, title)
+    ax.grid(False)
     sns.heatmap(correlation, vmin=-1, vmax=1, cmap=cmap, annot=annot, ax=ax)
     return ax
 
@@ -196,8 +224,9 @@ def plot_lasso_path(selector, ax=None, figsize=(7, 5), title="LASSO coefficient 
         raise ValueError("Selector has no fitted LASSO path.")
     ax = _axis(ax, figsize, title)
     path = selector.lasso_path_
-    ax.semilogx(path["alphas"], path["coefficients"].T)
-    ax.axvline(selector.lasso_model_.alpha, color="gray", linestyle="--")
+    for i, coefficients in enumerate(np.atleast_2d(path["coefficients"])):
+        ax.semilogx(path["alphas"], coefficients, color=CATEGORICAL[i % len(CATEGORICAL)])
+    ax.axvline(selector.lasso_model_.alpha, color=COLORS["neutral"], linestyle="--")
     ax.set(xlabel="Alpha", ylabel="Coefficient")
     return ax
 
@@ -207,7 +236,14 @@ def plot_lasso_cv(selector, ax=None, figsize=(7, 5), title="LASSO CV error"):
     if table.empty:
         raise ValueError('Fit selector with alpha="cv" first.')
     ax = _axis(ax, figsize, title)
-    ax.errorbar(table.alpha, table.mean_mse, yerr=table.std_mse, fmt="o-")
+    ax.errorbar(
+        table.alpha,
+        table.mean_mse,
+        yerr=table.std_mse,
+        fmt="o-",
+        color=COLORS["primary"],
+        capsize=3,
+    )
     ax.set(xscale="log", xlabel="Alpha", ylabel="MSE (mean +/- fold SD)")
     return ax
 
@@ -215,7 +251,11 @@ def plot_lasso_cv(selector, ax=None, figsize=(7, 5), title="LASSO CV error"):
 def plot_feature_weights(weights, ax=None, figsize=(7, 5), title="Feature weights"):
     weights = pd.Series(weights).sort_values()
     ax = _axis(ax, figsize, title)
-    ax.barh(weights.index.astype(str), weights.values)
+    if (weights < 0).any():
+        colors = [COLORS["negative"] if w < 0 else COLORS["positive"] for w in weights]
+    else:
+        colors = COLORS["primary"]
+    ax.barh(weights.index.astype(str), weights.values, color=colors)
     ax.set_xlabel("Weight / importance")
     return ax
 
@@ -258,10 +298,22 @@ def plot_cv_results(results, ax=None, figsize=(8, 5), title=None, metric=None):
     groups = [values[(frame["model"] == name).to_numpy()] for name in names]
     ax = _axis(ax, figsize, title or "Cross-validation " + label)
     positions = np.arange(len(names))
-    ax.boxplot(groups, positions=positions, widths=0.55)
+    boxes = ax.boxplot(
+        groups,
+        positions=positions,
+        widths=0.55,
+        patch_artist=True,
+        boxprops={"edgecolor": COLORS["neutral"]},
+        medianprops={"color": COLORS["ink"]},
+        whiskerprops={"color": COLORS["neutral"]},
+        capprops={"color": COLORS["neutral"]},
+    )
     for position, group in zip(positions, groups):
+        color = CATEGORICAL[position % len(CATEGORICAL)]
+        boxes["boxes"][position].set_facecolor(color)
+        boxes["boxes"][position].set_alpha(0.32)
         offset = np.linspace(-0.08, 0.08, len(group)) if len(group) > 1 else np.zeros(1)
-        ax.scatter(position + offset, group, color="black", s=18, zorder=3)
+        ax.scatter(position + offset, group, color=color, s=18, zorder=3)
     ax.set_xticks(positions, labels=[str(name) for name in names])
     ax.set(xlabel="Model", ylabel=label)
     if metric in ("auc", "macro_ovr_auc"):
@@ -276,7 +328,17 @@ def plot_metrics(metrics, metric="auc", kind="bar", ax=None, figsize=(8, 5), tit
     if kind not in ("bar", "line"):
         raise ValueError("kind must be bar or line.")
     function = sns.barplot if kind == "bar" else sns.lineplot
-    function(data=metrics, x="model", y=metric, hue="group" if "group" in metrics else None, ax=ax)
+    if "group" in metrics:
+        group = pd.Series(metrics["group"])
+        groups = (
+            group.cat.categories
+            if isinstance(group.dtype, pd.CategoricalDtype)
+            else pd.unique(group.dropna())
+        )
+        palette = {name: CATEGORICAL[i % len(CATEGORICAL)] for i, name in enumerate(groups)}
+        function(data=metrics, x="model", y=metric, hue="group", palette=palette, ax=ax)
+    else:
+        function(data=metrics, x="model", y=metric, color=COLORS["primary"], ax=ax)
     return ax
 
 
@@ -293,9 +355,10 @@ def plot_feature_summary(
     ).value_counts()
     ax = _axis(ax, figsize, title)
     if kind == "pie":
-        ax.pie(counts, labels=counts.index, autopct="%.1f%%")
+        ax.grid(False)
+        ax.pie(counts, labels=counts.index, autopct="%.1f%%", colors=CATEGORICAL)
     elif kind == "bar":
-        ax.bar(counts.index, counts.values)
+        ax.bar(counts.index, counts.values, color=CATEGORICAL)
         ax.set_ylabel("Feature count")
     else:
         raise ValueError("kind must be bar or pie.")
@@ -310,8 +373,8 @@ def plot_feature_pvalues(table, ax=None, figsize=(9, 5), title="Univariate featu
         lambda name: name.split("_")[-2] if len(name.split("_")) >= 3 else "other"
     )
     ax = _axis(ax, figsize, title)
-    sns.violinplot(data=frame, x="family", y="p_value", cut=0, ax=ax)
-    sns.stripplot(data=frame, x="family", y="p_value", color="black", ax=ax)
+    sns.violinplot(data=frame, x="family", y="p_value", cut=0, color=COLORS["primary"], ax=ax)
+    sns.stripplot(data=frame, x="family", y="p_value", color=COLORS["ink"], ax=ax)
     return ax
 
 
@@ -338,13 +401,26 @@ def plot_embedding(X, y=None, method="pca", random_state=0, ax=None, figsize=(6,
         estimator.set_params(random_state=random_state)
     coordinates = estimator.fit_transform(X)
     ax = _axis(ax, figsize, method.upper() + " (exploratory)")
-    colors = None if y is None else pd.factorize(y)[0]
-    ax.scatter(
-        coordinates[:, 0],
-        coordinates[:, 1],
-        c=colors,
-        cmap="coolwarm" if colors is not None else None,
-    )
+    if y is None:
+        ax.scatter(coordinates[:, 0], coordinates[:, 1], color=COLORS["primary"])
+    else:
+        codes, levels = pd.factorize(y, sort=True)
+        if len(codes) != len(coordinates):
+            raise ValueError("Embedding labels must match the number of samples.")
+        group_colors = [CATEGORICAL[i % len(CATEGORICAL)] for i in range(len(levels))]
+        cmap = ListedColormap([COLORS["neutral"], *group_colors])
+        norm = BoundaryNorm(np.arange(-1.5, len(levels) + 0.5), cmap.N)
+        ax.scatter(coordinates[:, 0], coordinates[:, 1], c=codes, cmap=cmap, norm=norm)
+        legend = list(zip(levels, group_colors))
+        if (codes == -1).any():
+            legend.append(("Missing", COLORS["neutral"]))
+        ax.legend(
+            handles=[
+                Line2D([], [], marker="o", linestyle="none", color=color, label=str(label))
+                for label, color in legend
+            ],
+            frameon=False,
+        )
     ax.set(xlabel="Component 1", ylabel="Component 2")
     return ax
 
@@ -375,10 +451,15 @@ def plot_learning_curve(
         random_state=random_state,
     )
     ax = _axis(ax, figsize, "Learning curve")
-    for name, values in [("Train", train), ("Validation", valid)]:
-        ax.errorbar(sizes, values.mean(axis=1), yerr=values.std(axis=1), label=name)
+    for name, values, color in [
+        ("Train", train, COLORS["primary"]),
+        ("Validation", valid, COLORS["secondary"]),
+    ]:
+        ax.errorbar(
+            sizes, values.mean(axis=1), yerr=values.std(axis=1), label=name, color=color, capsize=3
+        )
     ax.set(xlabel="Training samples", ylabel=scoring)
-    ax.legend()
+    ax.legend(frameon=False)
     return ax
 
 
@@ -435,25 +516,26 @@ def plot_nomogram(fusion, risk_ticks=None, figsize=(10, 6), dpi=100):
     fig, axes = plt.subplots(
         len(coefficients) + 3, 1, figsize=figsize, dpi=dpi, constrained_layout=True
     )
-    axes[0].plot([0, 100], [0, 0], color="black")
+    axes[0].plot([0, 100], [0, 0], color=COLORS["ink"])
     axes[0].set_xticks(np.linspace(0, 100, 6))
     axes[0].set(xlim=(0, maximum), yticks=[], ylabel="Points")
     for ax, name, beta in zip(axes[1:-2], score_columns, coefficients):
         values = np.linspace(0, 1, 6)
         points = (beta * values - min(beta, 0)) / unit
-        ax.plot([points.min(), points.max()], [0, 0], color="black")
+        ax.plot([points.min(), points.max()], [0, 0], color=COLORS["primary"])
         ax.set_xticks(points)
         ax.set_xticklabels([f"{v:.1f}" for v in values])
         ax.set(xlim=(0, maximum), yticks=[], ylabel=name)
-    axes[-2].plot([0, maximum], [0, 0], color="black")
+    axes[-2].plot([0, maximum], [0, 0], color=COLORS["ink"])
     axes[-2].set(xlim=(0, maximum), yticks=[], ylabel="Total points")
     positions = (logit(risk_ticks) - baseline) / unit
     inside = (positions >= 0) & (positions <= maximum)
-    axes[-1].plot([0, maximum], [0, 0], color="black")
+    axes[-1].plot([0, maximum], [0, 0], color=COLORS["secondary"])
     axes[-1].set_xticks(positions[inside])
     axes[-1].set_xticklabels([f"{p:.2f}" for p in risk_ticks[inside]])
     axes[-1].set(xlim=(0, maximum), yticks=[], ylabel="Risk")
     for ax in axes:
+        style_axes(ax).grid(False)
         ax.spines["bottom"].set_position(("data", 0))
         ax.set_ylim(-1, 1)
         for spine in ("left", "right", "top"):

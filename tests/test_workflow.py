@@ -41,6 +41,21 @@ def test_target_and_join_contracts(cohort):
     assert len(rad.join_data(cohort[["ID"]], cohort[["ID", "age"]])) == len(cohort)
 
 
+@pytest.mark.parametrize("patient_column", ["patient_id", "subject"])
+def test_reference_repeated_patients_rejected_before_holdout_and_cv(cohort, patient_column):
+    rows = cohort.copy()
+    rows[patient_column] = [f"P{i // 2}" for i in range(len(rows))]
+    role = {} if patient_column == "patient_id" else {"patient_id": patient_column}
+    with pytest.raises(ValueError, match="repeated patients"):
+        rad.split_data(rows.drop(columns="group"), "label", **role)
+    with pytest.raises(ValueError, match="repeated patients"):
+        rad.train_models(rows, "label", ["signal"], **role)
+    rows[patient_column] = rows.ID
+    assert len(rad.split_data(rows.drop(columns="group"), "label", **role)) == len(rows)
+    with pytest.raises(ValueError, match="exclude"):
+        rad.train_models(rows, "label", [patient_column], **role)
+
+
 def test_selector_handles_anticorrelation_and_missing():
     rng = np.random.RandomState(7)
     X = pd.DataFrame({"a": rng.normal(size=80), "b": rng.normal(size=80)})

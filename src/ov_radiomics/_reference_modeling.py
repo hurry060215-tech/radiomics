@@ -16,9 +16,23 @@ from ._validation import binary_target, unique_ids
 from .metrics import binary_metrics
 
 
-def split_data(data, target, id_col='ID', test_size=0.2, stratify=True, random_state=0, split='group'):
-    """One row per independent patient. Retain a supplied split instead of calling this."""
+def _independent_patients(data, id_col, patient_id):
     unique_ids(data, id_col)
+    if patient_id is None:
+        patient_id = 'patient_id' if 'patient_id' in data else id_col
+    if patient_id in data and data[patient_id].duplicated().any():
+        raise ValueError(
+            f'{patient_id} contains repeated patients. The Python backend requires one row per '
+            'patient; use SplitPlan and train_models(backend="rust") for grouped modeling.'
+        )
+    unique_ids(data, patient_id)
+    return patient_id
+
+
+def split_data(data, target, id_col='ID', test_size=0.2, stratify=True, random_state=0, split='group',
+               *, patient_id=None):
+    """One row per independent patient. Retain a supplied split instead of calling this."""
+    _independent_patients(data, id_col, patient_id)
     if split in data:
         raise ValueError(f'{split} already exists; preserve it or explicitly remove it first.')
     if not 0 < test_size < 1:
@@ -120,9 +134,7 @@ def train_models(data, target, features, split='group', models=('LR',), selector
     Initial scope: one sample per independent patient. Repeated patients are rejected.
     OOF predictions refit preprocessing, feature selection and the estimator in each fold.
     """
-    unique_ids(data, id_col)
-    if patient_id is not None:
-        unique_ids(data, patient_id)
+    patient_id = _independent_patients(data, id_col, patient_id)
     features = list(features)
     if not features or len(set(features)) != len(features) or set(features) & {target, split, id_col, patient_id}:
         raise ValueError('Features must be unique and exclude target, split and ID columns.')

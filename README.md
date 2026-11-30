@@ -6,7 +6,7 @@
 
 **An independent Rust engine for radiomics and lightweight pathology, with Python APIs and a Python-free CLI.**
 
-[Online documentation](https://hurry060215-tech.github.io/radiomics/) · [中文介绍](README.zh-CN.md) · [Installation](website/installation.md) · [Tutorials](website/tutorials/index.md) · [Your own data](docs/user-guide/file-workflows.md) · [API](docs/api.md) · [Technical report](docs/technical-report.md)
+[Online documentation](https://hurry060215-tech.github.io/radiomics/) · [中文介绍](README.zh-CN.md) · [Installation](https://hurry060215-tech.github.io/radiomics/latest/en/installation.html) · [Tutorials](https://hurry060215-tech.github.io/radiomics/latest/en/tutorials/index.html) · [Your own data](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/file-workflows.html) · [API](https://hurry060215-tech.github.io/radiomics/latest/reference/api.html) · [Technical report](https://hurry060215-tech.github.io/radiomics/latest/reference/technical-report.html)
 
 ## What can I do with it?
 
@@ -33,7 +33,7 @@ python -m pip install .
 python -c "import ov_radiomics as rad; print(rad.backend_info())"
 ```
 
-Source builds require Rust **1.85+** and a platform C/C++ linker. A prebuilt Windows/Linux wheel from a successful [Actions run](https://github.com/hurry060215-tech/radiomics/actions/workflows/tests.yml) can be installed directly without Rust. Base native workflows need NumPy, pandas and matplotlib; they do not require sklearn, SciPy, statsmodels, PyRadiomics, SimpleITK, ov, WSIData, Torch or a GPU. Read the [installation guide](website/installation.md) for platform details, wheel downloads and the separately built CLI.
+Source builds require Rust **1.85+** and a platform C/C++ linker. A prebuilt Windows/Linux wheel from a successful [Actions run](https://github.com/hurry060215-tech/radiomics/actions/workflows/tests.yml) can be installed directly without Rust. Base native workflows need NumPy, pandas and matplotlib; they do not require sklearn, SciPy, statsmodels, PyRadiomics, SimpleITK, ov, WSIData, Torch or a GPU. Read the [installation guide](https://hurry060215-tech.github.io/radiomics/latest/en/installation.html) for platform details, wheel downloads and the separately built CLI.
 
 The maintained branch ships the binding README needed for a clean PEP 517
 source build. The immutable `v0.1.0` Git tag/source archive predates that metadata
@@ -42,7 +42,7 @@ before `python -m pip install .` when building that tag. Prepared installation
 sdists already contain those assets; a GitHub source archive is not that
 prepared sdist. See the installation guide's source-tag prerequisite.
 
-## Start with an executed tutorial
+## Start with a tutorial
 
 ```bash
 python examples/native/01_extract.py --output artifacts/first-extraction
@@ -50,20 +50,22 @@ python -m pip install jupyterlab ipykernel
 jupyter lab
 ```
 
-Open a notebook in `website/tutorials/` and run its cells in order. Existing outputs show intermediate objects and figures; a fresh run creates a new result directory.
+From a complete source checkout, run the notebooks in `website/tutorials/` in order. Lessons 01–08 include saved outputs. Lessons 09–10 use your own files and keep outputs local. With only a wheel installed, start with the [short array example](https://hurry060215-tech.github.io/radiomics/latest/en/quickstart.html).
 
 | Tutorial | Data and lesson |
 |---|---|
-| [01 · NIfTI + ROI](website/tutorials/01_extract.ipynb) | Synthetic tiny images; inspect affine, parameters and exact 24-voxel ROI |
-| [02 · Imaging + clinical binary](website/tutorials/02_image_clinical_binary.ipynb) | Synthetic repeated lesions; shared patient splits and OOF fusion |
-| [03 · Multiclass + regression](website/tutorials/03_multiclass_regression.ipynb) | Explicit tasks/classes, native models and external prediction |
-| [04 · Regions, Delta + habitats](website/tutorials/04_regions_delta_habitat.ipynb) | Strict keys, anisotropic rings, longitudinal changes and local KMeans |
-| [05 · Patches → patients](website/tutorials/05_patch_patient.ipynb) | Synthetic RGB patches; QC, hierarchy and actual tile-feature maps |
-| [06 · Embeddings + local maps](website/tutorials/06_embedding_overlay.ipynb) | Explicit tile IDs, shuffled rows and true tile-level probabilities |
-| [07 · Real public CT](website/tutorials/07_public_ct.ipynb) | IBSI PAT1 CT/GTV, pinned downloads, ROI preview and native extraction |
-| [08 · Real public numerical cohort](website/tutorials/08_public_tabular.ipynb) | UCI WDBC: 569 source records, real B/M labels, native LR and held-out prediction |
+| [01 · NIfTI + ROI](https://hurry060215-tech.github.io/radiomics/latest/tutorials/01_extract.html) | Synthetic tiny images; inspect affine, parameters and exact 24-voxel ROI |
+| [02 · Imaging + clinical binary](https://hurry060215-tech.github.io/radiomics/latest/tutorials/02_image_clinical_binary.html) | Synthetic repeated lesions; shared patient splits and OOF fusion |
+| [03 · Multiclass + regression](https://hurry060215-tech.github.io/radiomics/latest/tutorials/03_multiclass_regression.html) | Explicit tasks/classes, native models and external prediction |
+| [04 · Regions, Delta + habitats](https://hurry060215-tech.github.io/radiomics/latest/tutorials/04_regions_delta_habitat.html) | Strict keys, anisotropic rings, longitudinal changes and local KMeans |
+| [05 · Patches → patients](https://hurry060215-tech.github.io/radiomics/latest/tutorials/05_patch_patient.html) | Synthetic RGB patches; QC, hierarchy and actual tile-feature maps |
+| [06 · Embeddings + local maps](https://hurry060215-tech.github.io/radiomics/latest/tutorials/06_embedding_overlay.html) | Explicit tile IDs, shuffled rows and true tile-level probabilities |
+| [07 · Real public CT](https://hurry060215-tech.github.io/radiomics/latest/tutorials/07_public_ct.html) | IBSI PAT1 CT/GTV, pinned downloads, ROI preview and native extraction |
+| [08 · Real public numerical cohort](https://hurry060215-tech.github.io/radiomics/latest/tutorials/08_public_tabular.html) | UCI WDBC: 569 source records, real B/M labels, native LR and held-out prediction |
+| [09 · Your NIfTI images and masks](https://hurry060215-tech.github.io/radiomics/latest/tutorials/09_local_image_features.html) | Supply image/mask pairs and identifiers, inspect geometry and extract features |
+| [10 · Your feature tables](https://hurry060215-tech.github.io/radiomics/latest/tutorials/10_local_modeling.html) | Reuse a fixed split, compare models and reload a saved model for prediction |
 
-The first six are synthetic demonstrations. The seventh uses real public CT under **CC-BY-NC-3.0**, with no clinical outcomes. The eighth uses real **CC-BY-4.0** UCI cell-nucleus measurements; these are existing numerical features, not features extracted by this radiomics engine. Its source-record groups do not prove independent patients, and its holdout is not external clinical validation. Raw files stay outside Git. See [data sources and licenses](website/datasets.md).
+The first six are synthetic demonstrations. The seventh uses real public CT under **CC-BY-NC-3.0**, with no clinical outcomes. The eighth uses real **CC-BY-4.0** UCI cell-nucleus measurements; these are existing numerical features, not features extracted by this radiomics engine. Its source-record groups do not prove independent patients, and its holdout is not external clinical validation. Raw files stay outside Git. See [data sources and licenses](https://hurry060215-tech.github.io/radiomics/latest/datasets.html).
 
 ## Use your own files
 

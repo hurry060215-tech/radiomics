@@ -15,6 +15,11 @@ name: release candidates and approved registry publication
         type: choice
         options: [artifacts, testpypi, pypi]
 
+      candidate_run:
+        description: Successful artifacts run ID to promote for a registry upload
+        required: false
+        type: string
+
 permissions:
   contents: read
 
@@ -38,10 +43,12 @@ jobs:
           python tools/check_release_version.py --version "$RELEASE_VERSION"
 
   acceptance:
+    if: inputs.destination == 'artifacts'
     needs: validate
     uses: ./.github/workflows/tests.yml
 
   wheels:
+    if: inputs.destination == 'artifacts'
     needs: validate
     strategy:
       fail-fast: false
@@ -74,24 +81,6 @@ jobs:
           path: dist/*.whl
           if-no-files-found: error
 
-  sdist:
-    needs: validate
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - uses: dtolnay/rust-toolchain@stable
-      - run: python -m pip install maturin==1.16.0
-      - run: python tools/package_native.py --output artifacts/release-sdist-assets
-      - run: python -m maturin sdist --out dist
-      - uses: actions/upload-artifact@v4
-        with:
-          name: release-sdist
-          path: dist/*.tar.gz
-          if-no-files-found: error
-
   wheel-smoke:
     needs: wheels
     runs-on: ${{ matrix.os }}
@@ -119,25 +108,71 @@ jobs:
           uv pip install --python .release-smoke dist/*.whl
           uv run --no-project --python .release-smoke python -c "import ov_radiomics as r; assert r.__version__ == '$RELEASE_VERSION'; assert r.backend_info()['native_compatible']; assert r.binary_metrics([0,0,1,1],[.1,.4,.35,.8],backend='rust').auc == .75; print(r.backend_info())"
 
+  candidate:
+    needs: [acceptance, wheel-smoke]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-wheel-*
+          path: candidate/dist
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: sdist
+          path: tested-source
+      - name: Bind the tested distributions to the reviewed revision
+        run: |
+          (cd tested-source && sha256sum -c SHA256SUMS)
+          cp tested-source/*.tar.gz candidate/dist/
+          cd candidate
+          test "$(find dist -name '*.whl' | wc -l)" -eq 2
+          test "$(find dist -name '*.tar.gz' | wc -l)" -eq 1
+          sha256sum dist/* > SHA256SUMS
+          echo "$GITHUB_SHA" > SOURCE_REVISION
+      - uses: actions/upload-artifact@v4
+        with:
+          name: accepted-distributions
+          path: candidate/
+
   publish:
-    needs: [acceptance, wheel-smoke, sdist]
+    needs: validate
     if: inputs.destination != 'artifacts'
     runs-on: ubuntu-latest
     environment:
       name: ${{ inputs.destination }}
     permissions:
+      actions: read
+      contents: read
       id-token: write
     steps:
+      - name: Verify the selected candidate run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_RUN: ${{ inputs.candidate_run }}
+        run: |
+          [[ "$CANDIDATE_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANDIDATE_RUN" > run.json
+          jq -e --arg sha "$GITHUB_SHA" '.head_sha == $sha and .head_branch == "main" and .event == "workflow_dispatch" and .path == ".github/workflows/release.yml" and .conclusion == "success"' run.json
       - uses: actions/download-artifact@v4
         with:
-          pattern: release-*
-          path: dist
-          merge-multiple: true
+          name: accepted-distributions
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.candidate_run }}
+          path: candidate
+      - name: Verify exact release payload
+        working-directory: candidate
+        run: |
+          test "$(cat SOURCE_REVISION)" = "$GITHUB_SHA"
+          sha256sum -c SHA256SUMS
       - name: Publish to TestPyPI using its Trusted Publisher
         if: inputs.destination == 'testpypi'
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
+          packages-dir: candidate/dist/
           repository-url: https://test.pypi.org/legacy/
       - name: Publish to PyPI using its Trusted Publisher
         if: inputs.destination == 'pypi'
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: candidate/dist/

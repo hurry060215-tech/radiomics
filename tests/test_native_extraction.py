@@ -1,11 +1,13 @@
 """Image-to-feature acceptance that needs no Python imaging/model backend."""
 
 import builtins
+import json
 import struct
 import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -26,6 +28,21 @@ def write_nifti(path, values, shape=(3, 2)):
         struct.pack_into("<f", header, offset, value)
     header[344:348] = b"n+1\0"
     Path(path).write_bytes(header + struct.pack("<" + "d" * len(values), *values))
+
+
+def firstorder_config(labels):
+    return dict(
+        extraction=dict(
+            profile="python_golden_v1",
+            discretization=dict(method="fixed_width", width=1),
+            aggregation="direction_mean",
+            gldm_alpha=0,
+            voxel_array_shift=0,
+        ),
+        labels=labels,
+        preparation=[],
+        families=["firstorder"],
+    )
 
 
 @pytest.fixture
@@ -136,3 +153,81 @@ def test_per_sample_roi_labels_are_not_silently_ignored(samples, tmp_path):
     changed.loc[0, "roi_label"] = 2.5
     with pytest.raises(ValueError, match="without truncation"):
         rad.extract(changed, backend="rust", bin_width=1)
+
+
+@pytest.mark.parametrize("from_json", [False, True])
+def test_explicit_label_agrees_with_config_and_row_overrides(samples, tmp_path, from_json):
+    write_nifti(tmp_path / "mask.nii", [1, 1, 2, 2, 0, 0])
+    config = firstorder_config([2])
+    params = config
+    if from_json:
+        params = tmp_path / "extract.json"
+        params.write_text(json.dumps(config))
+    cache = tmp_path / "cache"
+    default = rad.extract(samples, backend="rust", params=params, cache=cache)
+    assert default.features.original_firstorder_Mean.tolist() == [2.0, 2.0]
+    with pytest.raises(ValueError, match="roi_label conflicts"):
+        rad.extract(samples, backend="rust", params=params, roi_label=1, cache=cache)
+    samples["roi_label"] = [1, None]
+    result = rad.extract(samples, backend="rust", params=params, roi_label=2, cache=cache)
+    assert result.features.set_index("ID").original_firstorder_Mean.to_dict() == {
+        "A": 2.0,
+        "B": 1.0,
+    }
+    recorded = {
+        row["metadata"]["sample_id"]: next(
+            json.loads(q["message"]) for q in row["quality"] if q["code"] == "effective_roi_labels"
+        )
+        for row in result.config["records"]
+    }
+    assert recorded == {"A": [2], "B": [1]}
+    assert result.cache_summary["hits"] == 1
+    assert result.cache_summary["misses"] == 1
+
+
+def test_background_label_rejected_for_prepared_sample_and_batch(samples, tmp_path):
+    write_nifti(tmp_path / "mask.nii", [0, 0, 1, 1, 0, 0])
+    image = rad.image.read_nifti(tmp_path / "image.nii")
+    mask = rad.mask.read_nifti(tmp_path / "mask.nii")
+    sample = rad.ImageSample(dict(sample_id="S", patient_id="P"), image, mask)
+    config = firstorder_config([1])
+    with pytest.raises(ValueError, match="background"):
+        sample.extract(config["extraction"], roi_label=0)
+    with pytest.raises(ValueError, match="background"):
+        rad.extract(samples, backend="rust", bin_width=1, roi_label=0)
+
+
+@pytest.mark.parametrize("shear", [0.0, 0.001])
+def test_float32_oblique_nifti_distance_operations(samples, tmp_path, shear):
+    # Compound rotation, anisotropic voxels, and float32 NIfTI-1 sform rows.
+    a, b, c = np.deg2rad([11, 27, 43])
+    rx = [[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]]
+    ry = [[np.cos(b), 0, np.sin(b)], [0, 1, 0], [-np.sin(b), 0, np.cos(b)]]
+    rz = [[np.cos(c), -np.sin(c), 0], [np.sin(c), np.cos(c), 0], [0, 0, 1]]
+    linear = np.asarray(rz) @ ry @ rx @ np.diag([1, 2, 3])
+    linear[:, 1] += shear * linear[:, 0]
+    path = tmp_path / "oblique.nii"
+    write_nifti(path, list(range(27)), shape=(3, 3, 3))
+    data = bytearray(path.read_bytes())
+    struct.pack_into("<8f", data, 76, 1, 1, 2, 3, 1, 1, 1, 1)
+    for i in range(3):
+        struct.pack_into("<4f", data, 280 + 16 * i, *linear[i], 0)
+    path.write_bytes(data)
+    image = rad.image.read_nifti(path)
+    labels = np.zeros((3, 3, 3), dtype=np.uint32)
+    labels[1, 1, 1] = 1
+    mask = rad.mask.from_array(labels, geometry=image.geometry)
+    flagged = any(q["code"] == "sheared_affine" for q in image.geometry["diagnostics"])
+    assert flagged == bool(shear)
+    if shear:
+        with pytest.raises(ValueError, match="Sheared affine"):
+            rad.image.resample_spacing(image, [2, 2, 2])
+        with pytest.raises(ValueError, match="Sheared affine"):
+            rad.mask.peritumoral_ring(mask, outer_mm=1.5)
+    else:
+        grid = rad.image.resample_spacing(image, [2, 2, 2]).geometry
+        np.testing.assert_allclose(np.linalg.norm(np.asarray(grid["affine"])[:3, :3], axis=0), 2)
+        ring = rad.mask.peritumoral_ring(mask, outer_mm=1.5)
+        expected = np.zeros_like(labels)
+        expected[1, 1, [0, 2]] = 1
+        np.testing.assert_array_equal(ring.array, expected)

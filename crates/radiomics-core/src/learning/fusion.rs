@@ -140,42 +140,18 @@ pub fn aggregate_patient_predictions(table: &PredictionTable) -> RadResult<Predi
                 "Patient aggregation cannot mix cohorts, folds or fitted training sources.",
             ));
         }
-        let subsets: Vec<Vec<&PredictionRow>> = if table.unit == PredictionUnit::Tile {
-            let mut slides: BTreeMap<&str, Vec<&PredictionRow>> = BTreeMap::new();
-            for row in &group {
-                slides
-                    .entry(
-                        row.slide_id
-                            .as_deref()
-                            .ok_or_else(|| invalid("Tile predictions require slide identity."))?,
-                    )
-                    .or_default()
-                    .push(*row);
-            }
-            slides.into_values().collect()
-        } else {
-            vec![group.clone()]
-        };
+        let subsets =
+            super::patient_prediction_subsets(&group, table.unit, |row| row.slide_id.as_deref())?;
         let (probabilities, value) = if table.task == Task::Regression {
-            let means: Vec<_> = subsets
-                .iter()
-                .map(|subset| {
-                    subset.iter().map(|r| r.value.unwrap()).sum::<f64>() / subset.len() as f64
-                })
-                .collect();
-            (vec![], Some(means.iter().sum::<f64>() / means.len() as f64))
+            (
+                vec![],
+                Some(super::patient_prediction_mean(&subsets, |r| {
+                    r.value.unwrap()
+                })),
+            )
         } else {
             let probabilities = (0..table.classes.len())
-                .map(|c| {
-                    subsets
-                        .iter()
-                        .map(|subset| {
-                            subset.iter().map(|r| r.probabilities[c]).sum::<f64>()
-                                / subset.len() as f64
-                        })
-                        .sum::<f64>()
-                        / subsets.len() as f64
-                })
+                .map(|c| super::patient_prediction_mean(&subsets, |r| r.probabilities[c]))
                 .collect();
             (probabilities, None)
         };

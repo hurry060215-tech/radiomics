@@ -68,6 +68,9 @@ def plot_overlay(directory, path, label, coordinate_label):
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.ticker import MaxNLocator
+
+    from ov_radiomics.plot_style import SEQUENTIAL, style_axes
 
     directory = Path(directory)
     manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
@@ -85,7 +88,7 @@ def plot_overlay(directory, path, label, coordinate_label):
     sx, sy = canvas["pixel_size0"]
     extent = (x0, x0 + canvas["width"] * sx, y0 + canvas["height"] * sy, y0)
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), constrained_layout=True)
-    cmap = plt.get_cmap("viridis").copy()
+    cmap = SEQUENTIAL.copy()
     cmap.set_bad((0, 0, 0, 0))
     image = axes[0].imshow(
         np.ma.masked_invalid(values),
@@ -104,16 +107,16 @@ def plot_overlay(directory, path, label, coordinate_label):
         vmin=0,
         vmax=max(1, int(coverage.max())),
     )
-    from matplotlib.ticker import MaxNLocator
-
     bar = fig.colorbar(image, ax=axes[1], label="Valid tile coverage count")
     bar.locator = MaxNLocator(integer=True)
     bar.update_ticks()
-    axes[0].set_title("Actual measured tile feature; overlap mean")
-    axes[1].set_title("Uncovered pixels transparent")
+    axes[0].set_title("Measured tile feature · overlap mean")
+    axes[1].set_title("Coverage of valid tile pixels")
     for axis in axes:
         axis.set(xlabel=coordinate_label + " x", ylabel=coordinate_label + " y")
-    fig.savefig(path, dpi=130, transparent=True)
+        style_axes(axis)
+        axis.grid(False)
+    fig.savefig(path, dpi=180, transparent=True)
     plt.close(fig)
 
 
@@ -122,20 +125,27 @@ def plot_patch_qc(patch, path):
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.colors import ListedColormap
+
+    from ov_radiomics.plot_style import COLORS, style_axes
 
     image = patch.image.array
     mask = np.asarray(patch.qc["tissue_mask"], dtype=bool).reshape(image.shape[:2])
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), constrained_layout=True)
     axes[0].imshow(image)
-    axes[0].set_title("Actual source image pixels")
+    axes[0].set_title("Decoded patch")
     axes[1].imshow(image)
-    axes[1].imshow(np.ma.masked_where(~mask, mask), cmap="spring", alpha=0.35, vmin=0, vmax=1)
-    scores = patch.qc["scores"]
-    axes[1].set_title(
-        "Rust QC tissue threshold mask\nTissue fraction=" + format(scores["tissue_fraction"], ".4f")
+    axes[1].imshow(
+        np.ma.masked_where(~mask, mask),
+        cmap=ListedColormap([COLORS["secondary"]]),
+        interpolation="nearest",
+        alpha=0.40,
     )
+    scores = patch.qc["scores"]
+    axes[1].set_title("QC tissue mask · " + format(scores["tissue_fraction"], ".1%") + " of patch")
     for axis in axes:
         axis.set(xlabel="Decoded patch x (pixels)", ylabel="Decoded patch y (pixels)")
-    fig.suptitle("QC display only; no automatic segmentation or clinical outcome.", fontsize=9)
-    fig.savefig(path, dpi=130)
+        style_axes(axis)
+        axis.grid(False)
+    fig.savefig(path, dpi=180, facecolor="white")
     plt.close(fig)

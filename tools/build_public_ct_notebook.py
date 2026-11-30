@@ -65,7 +65,10 @@ print('新的结果目录:', output)
 subprocess.run([sys.executable, str(REPO / 'examples/real/download_public_ct.py'),
                 '--output', str(cache), '--acknowledge-license'], check=True)
 samples = rad.read_cohort(cache / 'cohort.csv')
-display(samples[['ID', 'patient_id', 'image', 'mask']])
+preview = samples[['ID', 'patient_id', 'image', 'mask']].copy()
+for column in ['image', 'mask']:
+    preview[column] = preview[column].map(lambda path: Path(path).name)
+display(preview)
 assert len(samples) == 1
 """,
     ),
@@ -98,15 +101,19 @@ assert roi.any(), '指定label=1的ROI为空'
     ),
     (
         "code",
-        """z = int(roi.sum(axis=(1, 2)).argmax())
-fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+        """from ov_radiomics.plot_style import COLORS, style_axes
+z = int(roi.sum(axis=(1, 2)).argmax())
+fig, axes = plt.subplots(1, 2, figsize=(10.8, 4.4), constrained_layout=True)
 axes[0].imshow(volume[z], cmap='gray', origin='lower', vmin=-1000, vmax=400)
-axes[0].contour(roi[z], levels=[0.5], colors=['#ef6c44'], linewidths=1)
-axes[0].set(title=f'array[z={z}, y, x] · GTV label 1', xlabel='x index', ylabel='y index')
-axes[1].hist(volume[roi], bins=50, color='#386c8e')
-axes[1].set(title='ROI input intensities', xlabel='NIfTI scaled intensity', ylabel='Voxel count')
-fig.tight_layout()
-fig.savefig(output / 'ct-roi-and-intensity.png', dpi=140)
+axes[0].contour(roi[z], levels=[0.5], colors='white', linewidths=2.2)
+axes[0].contour(roi[z], levels=[0.5], colors=[COLORS['secondary']], linewidths=1.2)
+axes[0].set(title=f'PAT1 CT · GTV contour, z={z}', xlabel='Source voxel x index', ylabel='Source voxel y index')
+axes[1].hist(volume[roi], bins=50, color=COLORS['primary'], zorder=2)
+axes[1].set(title='GTV intensity distribution', xlabel='NIfTI scaled intensity', ylabel='Voxel count')
+for ax in axes:
+    style_axes(ax)
+axes[0].grid(False)
+fig.savefig(output / 'ct-roi-and-intensity.png', dpi=180, facecolor='white')
 plt.show()
 """,
     ),
@@ -178,7 +185,7 @@ python examples/real/nifti_extract.py --cohort my-cohort.csv --bin-width 25 --fe
 ]
 
 
-def build():
+def build(target=None):
     cells = []
     for i, (kind, text) in enumerate(CELLS):
         cell = {
@@ -200,7 +207,7 @@ def build():
         },
         cells=cells,
     )
-    target = ROOT / "website/tutorials/07_public_ct.ipynb"
+    target = Path(target) if target is not None else ROOT / "website/tutorials/07_public_ct.ipynb"
     target.write_bytes((json.dumps(notebook, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     print(target)
 

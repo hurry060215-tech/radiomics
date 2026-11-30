@@ -45,6 +45,20 @@ def test_unpacked_source_does_not_borrow_parent_git_identity(tmp_path, monkeypat
     assert builder.source_revision(archive) == "main"
 
 
+def test_documented_example_download_uses_current_source(tmp_path, monkeypatch):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "website/tutorials").mkdir(parents=True)
+    (tmp_path / "website/tutorials/07_public_ct.ipynb").write_text("{}")
+    (tmp_path / "docs/guide.md").write_text("[Example](../examples/real/demo.py)\n")
+    example = tmp_path / "examples/real/demo.py"
+    example.parent.mkdir(parents=True)
+    example.write_text("print('hello')\n")
+    monkeypatch.setattr(builder, "PAGES", ("guide.md",))
+    builder.build(tmp_path, source_ref="revision")
+    rendered = (tmp_path / "website/reference/guide.md").read_text()
+    assert "{download}`Example <../../examples/real/demo.py>`" in rendered
+
+
 FORBIDDEN = (
     "Onekey",
     "onekey",

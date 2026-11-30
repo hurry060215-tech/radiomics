@@ -9,8 +9,23 @@ import argparse
 import shutil
 from pathlib import Path
 
+import nbformat
 from build_tutorial_notebooks import generate_notebooks
 from run_tutorials import EXPECTED, run
+
+
+def copy_public_notebook(executed, destination):
+    """Publish the executed cells and images with portable display paths."""
+    notebook = nbformat.read(executed, as_version=4)
+    run_dir = str(Path(executed).parent / "artifacts")
+    for cell in notebook.cells:
+        for output in cell.get("outputs", []):
+            if "text" in output:
+                output.text = output.text.replace(run_dir, "$TUTORIAL_RUN")
+            for mime, value in output.get("data", {}).items():
+                if mime.startswith("text/") and isinstance(value, str):
+                    output.data[mime] = value.replace(run_dir, "$TUTORIAL_RUN")
+    Path(destination).write_bytes((nbformat.writes(notebook).rstrip("\n") + "\n").encode("utf-8"))
 
 
 def prepare(root, output):
@@ -24,9 +39,14 @@ def prepare(root, output):
     stage = output / "website"
     # Website download directives deliberately reference maintained ../docs.
     shutil.copytree(root / "docs", output / "docs")
+    # Relative example downloads must also resolve in the disposable source tree.
+    examples = output / "examples" / "real"
+    examples.mkdir(parents=True)
+    for script in (root / "examples" / "real").glob("*.py"):
+        shutil.copy2(script, examples / script.name)
     shutil.copytree(root / "website", stage, ignore=shutil.ignore_patterns("_build"))
     for name in EXPECTED:
-        shutil.copy2(
+        copy_public_notebook(
             output / "execution" / name / (name + ".ipynb"), stage / "tutorials" / (name + ".ipynb")
         )
     return stage

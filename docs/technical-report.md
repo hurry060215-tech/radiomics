@@ -4,9 +4,7 @@
 
 **文档状态：实测技术报告，按所列源码快照、数据集及验证范围解释。**
 
-**后续审计更新：** [标量精度审计](scalar-accuracy-audit.md)新增了高动态范围Mean的
-Python兼容性反例，当前尚未修复。本文记录的数据与Golden通过保持原事实，不能据此
-宣称这个新数值缺口或全部数值发布门槛已关闭。后端取舍见[独立决策](rust-backend-decision.md)。
+**标量精度更新。** 原审计在正负大数相互抵消时观察到 Mean 偏差。当前原生实现对 Mean 使用 Neumaier 补偿求和，该固定案例得到 0.5，与独立 `math.fsum` 对照一致。冻结的 PyRadiomics 3.0.1 观测为 0.0。原始 Golden 与容差保留，Variance、Skewness 和 Kurtosis 的中心矩仍使用原有累加。[标量精度审计与当前实测](scalar-accuracy-audit.md) · [后端取舍](rust-backend-decision.md)
 
 项目：[hurry060215-tech/radiomics](https://github.com/hurry060215-tech/radiomics)；Python 包/导入名保留 `ov-radiomics` / `ov_radiomics`，版本保留 `0.1.0`。
 

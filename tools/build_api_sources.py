@@ -50,6 +50,10 @@ def public_exports(root=ROOT):
             raise ValueError("Public exports must remain an explicit list of routed names.")
     normal, optional = [], []
     for name in names:
+        if name not in routes and (package / (name + ".py")).is_file():
+            # An explicitly exported submodule can have its own autosummary page.
+            normal.append(name)
+            continue
         module_tree = ast.parse((package / (routes[name] + ".py")).read_text(encoding="utf-8"))
         definitions = {
             node.name

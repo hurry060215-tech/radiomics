@@ -48,7 +48,7 @@ PAGES = (
     "sample-constructor-optimization.md",
     "release.md",
 )
-LINK = re.compile(r"(?P<head>\!?\[[^\]\n]*\]\()(?P<target>[^)\s]+)(?P<tail>\))")
+LINK = re.compile(r"(?P<head>\!?\[(?P<label>[^\]\n]*)\]\()(?P<target>[^)\s]+)(?P<tail>\))")
 
 
 def source_revision(root):
@@ -112,6 +112,16 @@ def build(root=ROOT, source_ref=None, check=False):
                 href = Path(os.path.relpath(destinations[resolved], target.parent)).as_posix()
             elif resolved.is_relative_to(website):
                 href = Path(os.path.relpath(resolved, target.parent)).as_posix()
+            elif (
+                resolved.parent == root / "examples" / "real"
+                and resolved.suffix == ".py"
+                and not marker
+            ):
+                if not resolved.is_file():
+                    raise FileNotFoundError(f"Missing documented example: {resolved}")
+                download = Path(os.path.relpath(resolved, target.parent)).as_posix()
+                label = match["label"].strip("`")
+                return "{download}`" + label + " <" + download + ">`"
             elif resolved.is_relative_to(root):
                 href = (
                     "https://github.com/hurry060215-tech/radiomics/blob/"

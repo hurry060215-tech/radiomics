@@ -2,7 +2,7 @@ name: documentation
 "on":
   push:
     branches: [main]
-    tags: [v0.1.0]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
   pull_request:
   workflow_dispatch:
 
@@ -70,6 +70,11 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
               output.write('latest_revision=' + metadata['latest_revision'] + '\n')
           PY
+      - name: Check README entry points and Chinese and English browser search
+        run: python tools/check_documentation_entries.py website/_build/publication/latest
+      - name: Run the published wheel example outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: python -I "$GITHUB_WORKSPACE/website/_static/wheel_quickstart.py"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
