@@ -32,7 +32,7 @@
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
-    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=76a2e1c9" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=9c7b00bc" />
   
   <!-- So that users can add custom icons -->
   <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
@@ -430,9 +430,38 @@
                   
   <section id="id1">
 <h1>快速开始与学习路线<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
-<p>先完成<a class="reference internal" href="installation.html"><span class="std std-doc">安装</span></a>，在完整仓库内运行。所有命令都使用新的输出目录。</p>
-<section id="id2">
-<h2>一分钟检查安装与提取<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>先完成<a class="reference internal" href="installation.html"><span class="std std-doc">安装</span></a>。数组示例只需安装 wheel，文件示例和 Notebook 使用完整仓库。</p>
+<section id="wheel-example">
+<span id="id2"></span><h2>在任意目录提取六个体素的均值<a class="headerlink" href="#wheel-example" title="Link to this heading">#</a></h2>
+<p>在安装 wheel 的解释器中运行以下代码。六个体素的值依次为 1、1、2、2、3、3，ROI 覆盖全部体素，预期均值为 2.0。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">ov_radiomics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rad</span>
+
+<span class="n">image</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">image</span><span class="o">.</span><span class="n">from_array</span><span class="p">(</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">]]),</span>
+    <span class="n">affine</span><span class="o">=</span><span class="p">[[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">20</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">30</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span>
+    <span class="n">spatial_unit</span><span class="o">=</span><span class="s2">"mm"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">mask</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">mask</span><span class="o">.</span><span class="n">from_array</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)),</span> <span class="n">geometry</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">geometry</span><span class="p">)</span>
+<span class="n">sample</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">ImageSample</span><span class="p">({</span><span class="s2">"sample_id"</span><span class="p">:</span> <span class="s2">"sample-1"</span><span class="p">,</span> <span class="s2">"patient_id"</span><span class="p">:</span> <span class="s2">"patient-1"</span><span class="p">},</span> <span class="n">image</span><span class="p">,</span> <span class="n">mask</span><span class="p">)</span>
+<span class="n">config</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"profile"</span><span class="p">:</span> <span class="s2">"python_golden_v1"</span><span class="p">,</span>
+    <span class="s2">"discretization"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"fixed_width"</span><span class="p">,</span> <span class="s2">"width"</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span>
+    <span class="s2">"aggregation"</span><span class="p">:</span> <span class="s2">"direction_mean"</span><span class="p">,</span>
+    <span class="s2">"gldm_alpha"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="s2">"voxel_array_shift"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="n">features</span> <span class="o">=</span> <span class="n">sample</span><span class="o">.</span><span class="n">extract</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">families</span><span class="o">=</span><span class="p">[</span><span class="s2">"firstorder"</span><span class="p">])</span><span class="o">.</span><span class="n">features</span>
+<span class="n">mean</span> <span class="o">=</span> <span class="n">features</span><span class="p">[</span><span class="s2">"original_firstorder_Mean"</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">mean</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">mean</span> <span class="o">==</span> <span class="mf">2.0</span>
+</pre></div>
+</div>
+<p>也可<a class="reference download internal" download="" href="_downloads/f911d09ba02c015bc2cb720d0594f18d/wheel_quickstart.py"><code class="xref download docutils literal notranslate"><span class="pre">下载同一示例</span></code></a>后运行。</p>
+</section>
+<section id="id3">
+<h2>从完整仓库运行文件示例<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import ov_radiomics as rad; print(rad.backend_info())"</span>
 python<span class="w"> </span>examples/native/01_extract.py<span class="w"> </span>--output<span class="w"> </span>artifacts/first-extraction
 </pre></div>
@@ -444,7 +473,7 @@ python<span class="w"> </span>examples/native/01_extract.py<span class="w"> </sp
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>jupyter<span class="w"> </span>lab
 </pre></div>
 </div>
-<p>打开 <code class="docutils literal notranslate"><span class="pre">website/tutorials/</span></code> 下的Notebook。每页包含逐步代码和已保存输出，从头重新运行会创建新目录。不要跳过环境、ID和数据检查单元。</p>
+<p>打开 <code class="docutils literal notranslate"><span class="pre">website/tutorials/</span></code> 下的 Notebook。01–08 附逐步代码和执行输出。09–10 使用自备数据，结果保存在本机。重新运行时使用新的输出目录，依次执行环境、ID 和数据检查单元。</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>目标</p></th>
@@ -485,12 +514,20 @@ python<span class="w"> </span>examples/native/01_extract.py<span class="w"> </sp
 <td><p><a class="reference internal" href="tutorials/08_public_tabular.html"><span class="std std-doc">08 公开表格</span></a></p></td>
 <td><p>UCI WDBC，569条记录、30项细胞核测量</p></td>
 </tr>
+<tr class="row-even"><td><p>本地影像与 ROI 提取</p></td>
+<td><p><a class="reference internal" href="tutorials/09_local_image_features.html"><span class="std std-doc">09 自备影像</span></a></p></td>
+<td><p>自备图像、掩膜、样本与患者标识</p></td>
+</tr>
+<tr class="row-odd"><td><p>固定分组训练与预测</p></td>
+<td><p><a class="reference internal" href="tutorials/10_local_modeling.html"><span class="std std-doc">10 本地建模</span></a></p></td>
+<td><p>自备特征表、研究分组与实际结局</p></td>
+</tr>
 </tbody>
 </table>
 </div>
 </section>
-<section id="id3">
-<h2>换成自己的文件<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<section id="id4">
+<h2>换成自己的文件<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
 <p>批处理和自己的研究优先用 <code class="docutils literal notranslate"><span class="pre">examples/real/</span></code> 的文件入口：</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/real/nifti_extract.py<span class="w"> </span>--help
 python<span class="w"> </span>examples/real/train_table.py<span class="w"> </span>train<span class="w"> </span>--help
@@ -550,9 +587,10 @@ python<span class="w"> </span>examples/real/patch_features.py<span class="w"> </
   </div>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">一分钟检查安装与提取</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wheel-example">在任意目录提取六个体素的均值</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">从完整仓库运行文件示例</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#notebook">用Notebook理解每一步</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">换成自己的文件</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">换成自己的文件</a></li>
 </ul>
   </nav></div>
 
@@ -600,8 +638,8 @@ python<span class="w"> </span>examples/real/patch_features.py<span class="w"> </
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="1eba7e5455d5c1bf830a9e1834e8f5274af07fd3">
-  Build <code>1eba7e5</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="d1cc19f899020f7932ea1b5520b852bfcf14574f">
+  Build <code>d1cc19f</code>
 </p></div>
       
     </div>

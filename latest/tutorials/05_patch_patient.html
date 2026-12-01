@@ -32,7 +32,7 @@
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=76a2e1c9" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=9c7b00bc" />
   
   <!-- So that users can add custom icons -->
   <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
@@ -505,7 +505,7 @@
 </div>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>{'metrics_backend': 'rust', 'rust_core_version': '0.1.0', 'schema_version': 1, 'api_revision': 2, 'native_compatible': True}
-输出目录: /tmp/radiomics-doctrees-8y5ry4nj/tutorials/execution/05_patch_patient/artifacts
+输出目录: $TUTORIAL_RUN
 </pre></div>
 </div>
 </div>
@@ -857,7 +857,7 @@
    'pixel_size0': [1.0, 1.0],
    'path': 'block-000000000004-000000000004.npz'}],
  'algorithm': 'native global-index pixel-center sampling; half-open rectangles; overlap mean',
- 'provenance': {'input_configuration_sha256': '7f934518738e9003c4321a8e8e6d2df36e1e4f192f791ea0c8349e0b8d8f3fcf',
+ 'provenance': {'input_configuration_sha256': 'bef11dc8f0b82e0e820d887b959fc9cf68ae95b7fa1a8eec2de3bf83b4a8cd39',
   'source': 'features',
   'slide_id': 'binary-P000-S0',
   'feature': 'rgb_R_mean',
@@ -874,6 +874,11 @@
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plot_small_overlay</span><span class="p">(</span><span class="n">output</span> <span class="o">/</span> <span class="s1">'tile-feature-overlay'</span><span class="p">,</span> <span class="n">output</span> <span class="o">/</span> <span class="s1">'tile-feature-overlay.png'</span><span class="p">,</span> <span class="n">value_label</span><span class="o">=</span><span class="s1">'RGB R mean (8-bit)'</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>findfont: Failed to find font weight semibold for DejaVu Sans, now using 700.
 </pre></div>
 </div>
 </div>
@@ -912,7 +917,7 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Outputs: /tmp/radiomics-doctrees-8y5ry4nj/tutorials/execution/05_patch_patient/artifacts
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Outputs: $TUTORIAL_RUN
 </pre></div>
 </div>
 </div>
@@ -930,7 +935,7 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/363ade75331fcbd1ffd8669bdadfee056e3b0dcdddb70258ba5c4928c190600d.png" src="../_images/363ade75331fcbd1ffd8669bdadfee056e3b0dcdddb70258ba5c4928c190600d.png" />
+<img alt="../_images/e72c3515c88c816b2f9471c6053a852c9ddbd5ffa39ed4c1b4e62b778c593053.png" src="../_images/e72c3515c88c816b2f9471c6053a852c9ddbd5ffa39ed4c1b4e62b778c593053.png" />
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>结果文件: ['aggregation.json', 'images', 'patch-objects.json', 'patient-features.csv', 'patient-features.csv.manifest.json', 'patient-metrics.csv', 'patient-model', 'provenance.json', 'qc-colors.jsonl', 'slide-features.parquet', 'slide-features.parquet.manifest.json', 'tile-feature-overlay', 'tile-feature-overlay.png', 'tiles.json', 'tutorial-runtime.json']
 </pre></div>
 </div>
@@ -1053,8 +1058,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="1eba7e5455d5c1bf830a9e1834e8f5274af07fd3">
-  Build <code>1eba7e5</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="d1cc19f899020f7932ea1b5520b852bfcf14574f">
+  Build <code>d1cc19f</code>
 </p></div>
       
     </div>

@@ -70,7 +70,7 @@ PowerShell 对应使用 `$env:DATA_ROOT` 和 `$env:RESULTS_DIR`。
 图像不重采样、不归一化、不裁剪、不截断。固定 `python_golden_v1`、fixed-count 32 bins、
 distance 1、direction_mean、GLDM alpha 0、voxel shift 0、threads 1；
 32 bins是教学协议，不声称临床 CT preset。提取16项一阶和39项纹理，保留缺失值，拒绝无穷值。
-部分输入可能有 shear／sform-qform 冲突，因此不调用要求正交网格的 `shape_basic`。
+本教程冻结的列清单只含一阶与纹理。独立的 `shape_basic` 可用 affine 行列式或叉积计算体积或面积；毫米瘤周距离等运算另行检查网格正交性。参见[特征与单位定义](../features-native.md)。
 预览采用源数组 z 索引切面，显示窗仅影响绘图，不用于提取，也不声称完成解剖重定向。
 
 输出有 `features.csv`、`qa.csv`、`source-hashes.json`、协议、两张图和 `receipt.json`。

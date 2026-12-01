@@ -97,6 +97,8 @@ result.save("results/selected-binary-01")
 
 每次训练输出 `best-model.rad` 和每模型的 `training/model-*.rad`。`.rad` 是版本化类型状态，保存训练填补/编码/缩放/筛选、模型、类别/特征顺序、阈值和训练来源；无需 pickle/joblib。
 
+完整模型会写入 `manifest.training_configuration.split_plan`。其中 `sample_patients` 关联样本与患者，分类任务的 `patient_classes` 记录类别。`fitted.training_samples` 保留训练样本与患者的映射。共享模型前，请按研究授权审阅这些标识和类别。建模前可使用一致的研究编码，以便检查跨队列患者重叠，由数据持有方单独保管映射表。公开复现可分享用合成数据训练的模型。手工删字段会破坏模型的溯源和校验。
+
 外部数据准备完整 `external-study.json`：
 
 ```json
@@ -123,7 +125,9 @@ result.save("results/selected-binary-01")
 python examples/real/train_table.py predict --model results/binary-01/best-model.rad --study data/external-study.json --output results/external-B-01
 ```
 
-也可以在训练命令加 `--predict-study data/external-study.json`；脚本保存后重新加载 `.rad`，实际验证加载前后外部预测完全一致。预测模式不接收训练命令的任务/类别覆盖参数，以保存 manifest 为准。
+训练命令的 `--predict-study data/external-study.json` 专用于无标签外部队列。请填写外部队列名称，患者须独立于已保存的 `train` 和 `test` 人群。脚本先验证输入，再保存并重新加载 `.rad`，逐项核对加载前后的外部预测。
+
+独立的 `predict` 命令也支持按原队列重新预测。已拟合的训练样本必须保留 `train` 标签，结果表的 `prediction_type` 标为 `apparent`。留出测试样本保留 `test` 标签，结果标为 `holdout`。两种入口都沿用保存模型的任务、类别顺序和阈值。
 
 已有 DataFrame 时可直接：
 

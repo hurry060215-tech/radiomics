@@ -39,6 +39,8 @@ python examples/real/nifti_extract.py --cohort my-study/cohort.csv --bin-width 2
 
 首轮先对少量自己的样本检查 `preview/` 图、`diagnostics.csv` 和 `failures.csv`：ROI 是否覆盖目标结构，方向/切片是否合理，标签是否选对。预览用于 QC，不替代所有三维几何检查。任何失败都需要解释；不能因为提取成功样本数减少而不记录被排除者。
 
+多标签 mask 可以在 `cohort.csv` 用 `roi_label` 为每行指定单个正整数标签。空值沿用全局选择。直接调用 Python `rad.extract` 时，如果同时传 `roi_label=2` 和完整 `params`，配置中应写 `labels=[2]`，否则会报错。要合并两个标签，在配置中写 `labels=[1, 2]` 并省略函数参数 `roi_label`。可以从每个样本的 `effective_roi_labels` 诊断核对实际使用的标签。
+
 输出包括 `features.csv`、其 `.manifest.json`、`metadata.csv`、失败/诊断记录、来源参数和预览图。查阅实际列名后再选模型特征，不把全部 bbox 坐标或中心标识无审查地加入预测器。
 
 ## 3. 准备真实临床和队列

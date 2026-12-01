@@ -1,28 +1,55 @@
+html[data-theme="light"] {
+  --pst-color-primary: #176b75;
+  --pst-color-link: #176b75;
+  --pst-color-link-hover: #934722;
+  --pst-color-text-base: #203342;
+  --pst-color-text-muted: #536477;
+  --pst-color-border: #cbd8db;
+  --pst-color-surface: #f1f6f6;
+  --portal-highlight: #af582d;
+  --portal-cta-text: #fff;
+}
+html[data-theme="dark"] {
+  --pst-color-primary: #8ad1d4;
+  --pst-color-link: #8ad1d4;
+  --pst-color-link-hover: #f4b396;
+  --pst-color-text-base: #e3eeee;
+  --pst-color-text-muted: #b3c4ca;
+  --pst-color-border: #435860;
+  --pst-color-surface: #213139;
+  --portal-highlight: #f4b396;
+  --portal-cta-text: #16292d;
+}
 .bd-main .bd-content .bd-article-container { max-width: 66rem; min-width: 0; }
 .bd-article { min-width: 0; overflow-wrap: anywhere; }
 .bd-article table { font-size: .92rem; }
-.bd-article h1 { line-height: 1.35; }
+.bd-article th { color: var(--pst-color-text-base); background-color: var(--pst-color-surface); }
+.bd-article .cell_output img { max-width: 100%; height: auto; border-radius: .35rem; background: #fff; }
+.bd-article h1 { line-height: 1.35; text-wrap: balance; }
 .bd-article p { line-height: 1.8; }
 .bd-article pre { line-height: 1.55; }
 
-.portal-intro { margin: 1.2rem 0 2.4rem; padding: 1.4rem 1.6rem; border-left: .3rem solid var(--pst-color-primary); background: var(--pst-color-surface); border-radius: .25rem; }
+.portal-intro { margin: 1.2rem 0 2.4rem; padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid var(--pst-color-border); border-left: .3rem solid var(--pst-color-primary); background: var(--pst-color-surface); border-radius: .5rem; }
 .portal-kicker, .route-label { font-size: .78rem; letter-spacing: .06em; font-weight: 650; color: var(--pst-color-text-muted); }
 .portal-lead { font-size: 1.12rem; max-width: 51rem; }
 .portal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.3rem; margin-top: 1.3rem; }
 .portal-actions a { font-weight: 600; text-decoration: none; }
-.portal-actions .portal-primary { padding: .65rem 1rem; color: var(--pst-color-background); background: var(--pst-color-primary); border-radius: .35rem; }
+.portal-actions .portal-primary { padding: .65rem 1rem; color: var(--portal-cta-text); background: var(--pst-color-primary); border-radius: .35rem; }
+.portal-actions .portal-primary:hover { text-decoration: underline; }
 .portal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.4rem 0 2rem; }
 .route-card { display: block; padding: 1.3rem 1.4rem; border: 1px solid var(--pst-color-border); border-radius: .6rem; color: var(--pst-color-text-base); text-decoration: none; background: var(--pst-color-background); }
 .route-card:hover { border-color: var(--pst-color-primary); background: var(--pst-color-surface); text-decoration: none; }
 .route-card:focus-visible, .portal-actions a:focus-visible { outline: 3px solid var(--pst-color-primary); outline-offset: 4px; }
 .route-card h3 { font-size: 1.14rem; margin: .65rem 0 .55rem; color: var(--pst-color-primary); }
 .route-card p { margin-bottom: .8rem; font-size: .95rem; }
+.route-card:has(.real) .route-label, .route-card:has(.real) h3 { color: var(--portal-highlight); }
 .route-output { font-size: .82rem; color: var(--pst-color-text-muted); }
 .data-badge { display: inline-block; font-size: .78rem; font-weight: 600; padding: .15rem .55rem; border: 1px solid var(--pst-color-border); border-radius: 1rem; }
 .data-badge.synthetic { color: var(--pst-color-text-muted); background: var(--pst-color-surface); }
-.data-badge.real { color: var(--pst-color-primary); border-color: var(--pst-color-primary); }
+.data-badge.real { color: var(--portal-highlight); border-color: currentColor; }
 .navbar-nav > li > .nav-link { white-space: nowrap; }
 @media (max-width: 700px) {
+  .bd-article h1 { font-size: clamp(1.75rem, 7.6vw, 2.2rem); }
   .portal-grid { grid-template-columns: 1fr; }
   .portal-intro { padding: 1rem; }
   .portal-lead { font-size: 1rem; }

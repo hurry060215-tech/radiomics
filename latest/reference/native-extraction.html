@@ -32,7 +32,7 @@
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=76a2e1c9" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=9c7b00bc" />
   
   <!-- So that users can add custom icons -->
   <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
@@ -372,6 +372,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/ov_radiomics.html">Public Python API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.backend_info.html">ov_radiomics.backend_info</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.match_images.html">ov_radiomics.match_images</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.check_images.html">ov_radiomics.check_images</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.extract.html">ov_radiomics.extract</a></li>
@@ -521,7 +522,7 @@
 <p>The Rust core, CLI <code class="docutils literal notranslate"><span class="pre">check</span></code>/<code class="docutils literal notranslate"><span class="pre">extract</span></code> and Python <code class="docutils literal notranslate"><span class="pre">backend=&quot;rust&quot;</span></code> entry point use
 the same reader/preparation/explicit Original feature engine without calling
 SimpleITK/PyRadiomics/sklearn/statsmodels. Full native modeling/statistical
-workflow integration is tracked separately in <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/1eba7e5455d5c1bf830a9e1834e8f5274af07fd3/docs/native-development.md">the ledger</a>.</p>
+workflow integration is tracked separately in <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/d1cc19f899020f7932ea1b5520b852bfcf14574f/docs/native-development.md">the ledger</a>.</p>
 <p>Build with <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">build</span> <span class="pre">--release</span> <span class="pre">-p</span> <span class="pre">ov-radiomics-cli</span> <span class="pre">--locked</span></code>. The binary is
 <code class="docutils literal notranslate"><span class="pre">target/release/radiomics</span></code> (Windows: <code class="docutils literal notranslate"><span class="pre">radiomics.exe</span></code>). Build the Python wheel with
 maturin; base installation needs no reference packages. Legacy scientific
@@ -532,6 +533,10 @@ Optional fields are <code class="docutils literal notranslate"><span class="pre"
 An optional integer <code class="docutils literal notranslate"><span class="pre">roi_label</span></code> selects one ROI per row and overrides the global
 label selection; effective labels are recorded per sample and included in cache
 identity. Missing row labels use the explicit extraction configuration.
+In Python, omitting both a complete config and <code class="docutils literal notranslate"><span class="pre">roi_label</span></code> selects label 1.
+When <code class="docutils literal notranslate"><span class="pre">params</span></code> supplies a complete config, an explicitly supplied <code class="docutils literal notranslate"><span class="pre">roi_label=N</span></code>
+must agree with <code class="docutils literal notranslate"><span class="pre">labels=[N]</span></code>. For a union of labels, use the config alone.
+Label 0 denotes background in both file and prepared-array extraction.
 Metadata stays outside numerical features. Bad images/ROIs remain failure records.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>radiomics<span class="w"> </span>check<span class="w"> </span>--cohort<span class="w"> </span>study.csv<span class="w"> </span>--output<span class="w"> </span>new-check.json
 radiomics<span class="w"> </span>extract<span class="w"> </span>--cohort<span class="w"> </span>study.csv<span class="w"> </span>--config<span class="w"> </span>examples/native-extract.json<span class="w"> </span>--output<span class="w"> </span>fresh-results<span class="w"> </span>--n-jobs<span class="w"> </span><span class="m">2</span>
@@ -572,13 +577,13 @@ Cache files are not silently overwritten. <code class="docutils literal notransl
 outputs have deterministic sample/feature order.
 Input content is checked again after computation; a moving input is rejected
 before any feature cache entry is accepted.</p>
-<p><a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/1eba7e5455d5c1bf830a9e1834e8f5274af07fd3/examples/native/01_extract.py">The executable tutorial</a> creates original
+<p><a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/d1cc19f899020f7932ea1b5520b852bfcf14574f/examples/native/01_extract.py">The executable tutorial</a> creates original
 anisotropic 3D fixtures with a flipped direction and nonzero origin. Three lesions
 belong to two patients, each with 24 ROI voxels / 576 mm³. <code class="docutils literal notranslate"><span class="pre">--cli</span></code> invokes the binary
 with an empty executable search path, compares exact CSV values with Python and
 requires matching implementation digests. A clean OS/container deployment remains
 a separate cross-platform gate. Numerical compatibility does not establish IBSI
-conformance or performance targets; see <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/1eba7e5455d5c1bf830a9e1834e8f5274af07fd3/docs/benchmark-v2.md">Benchmark v2</a>.</p>
+conformance or performance targets; see <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/d1cc19f899020f7932ea1b5520b852bfcf14574f/docs/benchmark-v2.md">Benchmark v2</a>.</p>
 </section>
 
 
@@ -664,8 +669,8 @@ conformance or performance targets; see <a class="reference external" href="http
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="1eba7e5455d5c1bf830a9e1834e8f5274af07fd3">
-  Build <code>1eba7e5</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="d1cc19f899020f7932ea1b5520b852bfcf14574f">
+  Build <code>d1cc19f</code>
 </p></div>
       
     </div>

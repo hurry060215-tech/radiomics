@@ -32,7 +32,7 @@
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=76a2e1c9" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=9c7b00bc" />
   
   <!-- So that users can add custom icons -->
   <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
@@ -528,7 +528,7 @@
  'clinical_validity_claim': False}
 </pre></div>
 </div>
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>新的输出目录: E:\radiomics-build\public-tabular-v1\execution\08_public_tabular\artifacts
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>新的输出目录: $TUTORIAL_RUN
 </pre></div>
 </div>
 </div>
@@ -911,8 +911,8 @@ Name: source records, dtype: int64
 <span class="n">held</span> <span class="o">=</span> <span class="n">held</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">held</span><span class="o">.</span><span class="n">group</span> <span class="o">==</span> <span class="s1">'test'</span><span class="p">]</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span>
     <span class="n">data</span><span class="p">[[</span><span class="s1">'patient_id'</span><span class="p">,</span> <span class="s1">'diagnosis'</span><span class="p">]],</span> <span class="n">on</span><span class="o">=</span><span class="s1">'patient_id'</span><span class="p">,</span> <span class="n">validate</span><span class="o">=</span><span class="s1">'one_to_one'</span><span class="p">)</span>
 <span class="n">ax</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">plot_roc</span><span class="p">((</span><span class="n">held</span><span class="o">.</span><span class="n">diagnosis</span> <span class="o">==</span> <span class="s1">'M'</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">),</span> <span class="p">{</span><span class="s1">'Fixed holdout'</span><span class="p">:</span> <span class="n">held</span><span class="o">.</span><span class="n">probability</span><span class="p">},</span>
-                  <span class="n">backend</span><span class="o">=</span><span class="s1">'rust'</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s1">'WDBC fixed record-group holdout; not clinical validation'</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">output</span> <span class="o">/</span> <span class="s1">'holdout-roc.png'</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s1">'tight'</span><span class="p">)</span>
+                  <span class="n">backend</span><span class="o">=</span><span class="s1">'rust'</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s1">'WDBC · fixed record-group holdout'</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">output</span> <span class="o">/</span> <span class="s1">'holdout-roc.png'</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">180</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s1">'tight'</span><span class="p">,</span> <span class="n">facecolor</span><span class="o">=</span><span class="s1">'white'</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
@@ -1080,7 +1080,7 @@ Name: source records, dtype: int64
   </tbody>
 </table>
 <p>1 rows × 24 columns</p>
-</div></div><img alt="../_images/1b60b71c86caa497c69ddd35e0abb6d56a8af7e5a4160fb691a82198e9cc31e5.png" src="../_images/1b60b71c86caa497c69ddd35e0abb6d56a8af7e5a4160fb691a82198e9cc31e5.png" />
+</div></div><img alt="../_images/2b6e654c0f1a05d2161381e08bf63c41998f4f66615e332a8a01a779ed5e493a.png" src="../_images/2b6e654c0f1a05d2161381e08bf63c41998f4f66615e332a8a01a779ed5e493a.png" />
 </div>
 </div>
 </section>
@@ -1147,7 +1147,7 @@ Name: source records, dtype: int64
       <td>None</td>
       <td>sample</td>
       <td>holdout</td>
-      <td>final:83a1f6b0556d9c7eb73f0e4cdca912b1de09f259...</td>
+      <td>final:4b09b701f11a6dda3c708d99ec4dd6ff59430b10...</td>
       <td>0.005949</td>
       <td>0.994051</td>
       <td>0.994051</td>
@@ -1163,7 +1163,7 @@ Name: source records, dtype: int64
       <td>None</td>
       <td>sample</td>
       <td>holdout</td>
-      <td>final:83a1f6b0556d9c7eb73f0e4cdca912b1de09f259...</td>
+      <td>final:4b09b701f11a6dda3c708d99ec4dd6ff59430b10...</td>
       <td>0.026347</td>
       <td>0.973653</td>
       <td>0.973653</td>
@@ -1179,7 +1179,7 @@ Name: source records, dtype: int64
       <td>None</td>
       <td>sample</td>
       <td>holdout</td>
-      <td>final:83a1f6b0556d9c7eb73f0e4cdca912b1de09f259...</td>
+      <td>final:4b09b701f11a6dda3c708d99ec4dd6ff59430b10...</td>
       <td>0.472116</td>
       <td>0.527884</td>
       <td>0.527884</td>
@@ -1195,7 +1195,7 @@ Name: source records, dtype: int64
       <td>None</td>
       <td>sample</td>
       <td>holdout</td>
-      <td>final:83a1f6b0556d9c7eb73f0e4cdca912b1de09f259...</td>
+      <td>final:4b09b701f11a6dda3c708d99ec4dd6ff59430b10...</td>
       <td>0.021341</td>
       <td>0.978659</td>
       <td>0.978659</td>
@@ -1211,7 +1211,7 @@ Name: source records, dtype: int64
       <td>None</td>
       <td>sample</td>
       <td>holdout</td>
-      <td>final:83a1f6b0556d9c7eb73f0e4cdca912b1de09f259...</td>
+      <td>final:4b09b701f11a6dda3c708d99ec4dd6ff59430b10...</td>
       <td>0.113944</td>
       <td>0.886056</td>
       <td>0.886056</td>
@@ -1360,8 +1360,8 @@ Name: source records, dtype: int64
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="1eba7e5455d5c1bf830a9e1834e8f5274af07fd3">
-  Build <code>1eba7e5</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="d1cc19f899020f7932ea1b5520b852bfcf14574f">
+  Build <code>d1cc19f</code>
 </p></div>
       
     </div>

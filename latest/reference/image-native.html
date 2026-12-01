@@ -32,7 +32,7 @@
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=76a2e1c9" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=9c7b00bc" />
   
   <!-- So that users can add custom icons -->
   <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
@@ -372,6 +372,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/ov_radiomics.html">Public Python API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.backend_info.html">ov_radiomics.backend_info</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.match_images.html">ov_radiomics.match_images</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.check_images.html">ov_radiomics.check_images</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.extract.html">ov_radiomics.extract</a></li>
@@ -543,8 +544,11 @@ orientation is unknown. The reader does not use a library-generated centered
 fallback affine.</p></li>
 <li><p>Sheared affines can be read and resampled onto an explicitly supplied reference
 grid. Millimeter margins, spacing-grid construction, and Euclidean distance
-operations require orthogonal axes. They report an error requiring explicit
-resampling instead of approximating the shear as axis spacings.</p></li>
+operations require orthogonal axes. A normalized axis dot product of at most
+twice float32 machine epsilon (about <code class="docutils literal notranslate"><span class="pre">2.38e-7</span></code> in absolute value) accommodates
+rounding of oblique rotations in NIfTI-1 sform rows. In 3D this bounds the
+relative distance error from treating these axes as orthogonal below <code class="docutils literal notranslate"><span class="pre">2.4e-7</span></code>.
+Larger deviations require explicit resampling. The original affine is retained.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">read_mask</span></code> requires scaled values to be nonnegative integers representable as
 <code class="docutils literal notranslate"><span class="pre">u32</span></code>. Fractional, nonfinite, or out-of-range labels are errors.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">read_raster</span></code> accepts PNG/JPEG decoded as RGB8 and single-page TIFF Gray8,
@@ -775,8 +779,8 @@ peak-memory claim follows from these unit tests.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="1eba7e5455d5c1bf830a9e1834e8f5274af07fd3">
-  Build <code>1eba7e5</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="d1cc19f899020f7932ea1b5520b852bfcf14574f">
+  Build <code>d1cc19f</code>
 </p></div>
       
     </div>

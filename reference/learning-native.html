@@ -32,7 +32,7 @@
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=76a2e1c9" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=9c7b00bc" />
   
   <!-- So that users can add custom icons -->
   <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
@@ -372,6 +372,7 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/ov_radiomics.html">Public Python API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.backend_info.html">ov_radiomics.backend_info</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.match_images.html">ov_radiomics.match_images</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.check_images.html">ov_radiomics.check_images</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.extract.html">ov_radiomics.extract</a></li>
@@ -540,9 +541,10 @@ cohort. The test and multiple external cohorts remain prediction-only, including
 when external outcomes are absent or use labels unknown to the training model.
 Evaluation must separately reject unknown observed classes.</p>
 <p>Default comparison conventions are binary ROC AUC, multiclass macro OvR ROC AUC,
-and regression RMSE. <code class="docutils literal notranslate"><span class="pre">scoring_unit=patient</span></code> averages sample probabilities/values
-within patients before computing each fold’s metric; outcomes within a patient
-must agree. <code class="docutils literal notranslate"><span class="pre">sample</span></code> scoring is explicit for sample-level outcomes. Fold metrics
+and regression RMSE. With <code class="docutils literal notranslate"><span class="pre">scoring_unit=patient</span></code>, sample predictions are averaged within each
+patient. With <code class="docutils literal notranslate"><span class="pre">fit_unit=tile</span></code>, tile predictions are averaged within each slide and slide means
+are averaged within each patient. Inner tuning, outer folds and patient reports share this rule.
+Outcomes within each patient must agree. <code class="docutils literal notranslate"><span class="pre">sample</span></code> scoring is explicit for sample-level outcomes. Fold metrics
 have equal weight. <code class="docutils literal notranslate"><span class="pre">selection_tie_atol</span></code> is an explicit saved field (the frozen
 workflow uses 1e-12); ties retain candidate order. A single fixed candidate does
 not invent inner CV scores or perform needless selection. Candidate failures,
@@ -580,7 +582,7 @@ without outcomes. These are software acceptance data, not clinical performance.<
 <p>Outer CV scores used for model comparison have selection uncertainty. Training
 predictions are apparent. A final held-out cohort remains necessary for evaluation;
 this workflow does not turn OOF scores used to fit a fusion model into unbiased
-validation of that fusion model. See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/1eba7e5455d5c1bf830a9e1834e8f5274af07fd3/docs/benchmark-v2.md">Benchmark v2</a> for separate
+validation of that fusion model. See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/d1cc19f899020f7932ea1b5520b852bfcf14574f/docs/benchmark-v2.md">Benchmark v2</a> for separate
 correctness/deployment gates and performance reporting.</p>
 <p><code class="docutils literal notranslate"><span class="pre">learning::fit_fusion</span></code> supports explicit weighted probability averaging and a
 native Logistic/softmax meta model. Named components must share the full validated
@@ -683,8 +685,8 @@ disjoint as well as disjoint from fitted training patients.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="1eba7e5455d5c1bf830a9e1834e8f5274af07fd3">
-  Build <code>1eba7e5</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="d1cc19f899020f7932ea1b5520b852bfcf14574f">
+  Build <code>d1cc19f</code>
 </p></div>
       
     </div>

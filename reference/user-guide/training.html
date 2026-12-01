@@ -32,7 +32,7 @@
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
-    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=76a2e1c9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=9c7b00bc" />
   
   <!-- So that users can add custom icons -->
   <script src="../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
@@ -368,6 +368,8 @@
   <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">按操作顺序阅读</span></p>
 <ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="imaging-workflows.html">影像与临床研究流程</a></li>
+<li class="toctree-l1"><a class="reference internal" href="visual-style.html">研究图的配色与导出</a></li>
 <li class="toctree-l1"><a class="reference internal" href="input-contracts.html">输入契约与身份</a></li>
 <li class="toctree-l1"><a class="reference internal" href="file-workflows.html">影像与临床文件工作流</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">三任务训练与外部预测</a></li>
@@ -518,6 +520,7 @@
 <section id="id7">
 <h2>保存、加载和无标签外部预测<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
 <p>每次训练输出 <code class="docutils literal notranslate"><span class="pre">best-model.rad</span></code> 和每模型的 <code class="docutils literal notranslate"><span class="pre">training/model-*.rad</span></code>。<code class="docutils literal notranslate"><span class="pre">.rad</span></code> 是版本化类型状态，保存训练填补/编码/缩放/筛选、模型、类别/特征顺序、阈值和训练来源；无需 pickle/joblib。</p>
+<p>完整模型会写入 <code class="docutils literal notranslate"><span class="pre">manifest.training_configuration.split_plan</span></code>。其中 <code class="docutils literal notranslate"><span class="pre">sample_patients</span></code> 关联样本与患者，分类任务的 <code class="docutils literal notranslate"><span class="pre">patient_classes</span></code> 记录类别。<code class="docutils literal notranslate"><span class="pre">fitted.training_samples</span></code> 保留训练样本与患者的映射。共享模型前，请按研究授权审阅这些标识和类别。建模前可使用一致的研究编码，以便检查跨队列患者重叠，由数据持有方单独保管映射表。公开复现可分享用合成数据训练的模型。手工删字段会破坏模型的溯源和校验。</p>
 <p>外部数据准备完整 <code class="docutils literal notranslate"><span class="pre">external-study.json</span></code>：</p>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">"schema_version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
@@ -541,7 +544,8 @@
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">examples</span><span class="p">/</span><span class="n">real</span><span class="p">/</span><span class="n">train_table</span><span class="p">.</span><span class="n">py</span> <span class="n">predict</span> <span class="p">-</span><span class="n">-model</span> <span class="n">results</span><span class="p">/</span><span class="n">binary</span><span class="p">-</span><span class="n">01</span><span class="p">/</span><span class="n">best-model</span><span class="p">.</span><span class="n">rad</span> <span class="p">-</span><span class="n">-study</span> <span class="n">data</span><span class="p">/</span><span class="n">external-study</span><span class="p">.</span><span class="n">json</span> <span class="p">-</span><span class="n">-output</span> <span class="n">results</span><span class="p">/</span><span class="n">external-B</span><span class="p">-</span><span class="n">01</span>
 </pre></div>
 </div>
-<p>也可以在训练命令加 <code class="docutils literal notranslate"><span class="pre">--predict-study</span> <span class="pre">data/external-study.json</span></code>；脚本保存后重新加载 <code class="docutils literal notranslate"><span class="pre">.rad</span></code>，实际验证加载前后外部预测完全一致。预测模式不接收训练命令的任务/类别覆盖参数，以保存 manifest 为准。</p>
+<p>训练命令的 <code class="docutils literal notranslate"><span class="pre">--predict-study</span> <span class="pre">data/external-study.json</span></code> 专用于无标签外部队列。请填写外部队列名称，患者须独立于已保存的 <code class="docutils literal notranslate"><span class="pre">train</span></code> 和 <code class="docutils literal notranslate"><span class="pre">test</span></code> 人群。脚本先验证输入，再保存并重新加载 <code class="docutils literal notranslate"><span class="pre">.rad</span></code>，逐项核对加载前后的外部预测。</p>
+<p>独立的 <code class="docutils literal notranslate"><span class="pre">predict</span></code> 命令也支持按原队列重新预测。已拟合的训练样本必须保留 <code class="docutils literal notranslate"><span class="pre">train</span></code> 标签，结果表的 <code class="docutils literal notranslate"><span class="pre">prediction_type</span></code> 标为 <code class="docutils literal notranslate"><span class="pre">apparent</span></code>。留出测试样本保留 <code class="docutils literal notranslate"><span class="pre">test</span></code> 标签，结果标为 <code class="docutils literal notranslate"><span class="pre">holdout</span></code>。两种入口都沿用保存模型的任务、类别顺序和阈值。</p>
 <p>已有 DataFrame 时可直接：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ov_radiomics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rad</span>
 <span class="n">bundle</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">load_model</span><span class="p">(</span><span class="s2">"results/binary-01/best-model.rad"</span><span class="p">)</span>
@@ -655,8 +659,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="1eba7e5455d5c1bf830a9e1834e8f5274af07fd3">
-  Build <code>1eba7e5</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="d1cc19f899020f7932ea1b5520b852bfcf14574f">
+  Build <code>d1cc19f</code>
 </p></div>
       
     </div>

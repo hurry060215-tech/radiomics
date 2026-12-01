@@ -32,7 +32,7 @@
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
-    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=76a2e1c9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=9c7b00bc" />
   
   <!-- So that users can add custom icons -->
   <script src="../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
@@ -368,6 +368,8 @@
   <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">按操作顺序阅读</span></p>
 <ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="imaging-workflows.html">影像与临床研究流程</a></li>
+<li class="toctree-l1"><a class="reference internal" href="visual-style.html">研究图的配色与导出</a></li>
 <li class="toctree-l1"><a class="reference internal" href="input-contracts.html">输入契约与身份</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">影像与临床文件工作流</a></li>
 <li class="toctree-l1"><a class="reference internal" href="training.html">三任务训练与外部预测</a></li>
@@ -465,6 +467,7 @@ S002,P001,images/P001_CT.nii.gz,masks/P001_lesion2.nii.gz,CT,tumor,L2,site_A
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">25</span></code> 是本命令<strong>显式选择的数值</strong>，不是通用 CT/MR/PET 临床预设。固定 bin count 可以改用 <code class="docutils literal notranslate"><span class="pre">--bin-count</span></code>；两个离散化选项二选一。默认不重采样，Original 范围；<code class="docutils literal notranslate"><span class="pre">basic</span></code> 提取一阶与 shape_basic，<code class="docutils literal notranslate"><span class="pre">full</span></code> 加入已支持的55项强度/纹理特征。shape_basic 的计数、体积/面积、bbox、质心是独立基础形态输出，不包括网格表面积或球形度。</p>
 <p>首轮先对少量自己的样本检查 <code class="docutils literal notranslate"><span class="pre">preview/</span></code> 图、<code class="docutils literal notranslate"><span class="pre">diagnostics.csv</span></code> 和 <code class="docutils literal notranslate"><span class="pre">failures.csv</span></code>：ROI 是否覆盖目标结构，方向/切片是否合理，标签是否选对。预览用于 QC，不替代所有三维几何检查。任何失败都需要解释；不能因为提取成功样本数减少而不记录被排除者。</p>
+<p>多标签 mask 可以在 <code class="docutils literal notranslate"><span class="pre">cohort.csv</span></code> 用 <code class="docutils literal notranslate"><span class="pre">roi_label</span></code> 为每行指定单个正整数标签。空值沿用全局选择。直接调用 Python <code class="docutils literal notranslate"><span class="pre">rad.extract</span></code> 时，如果同时传 <code class="docutils literal notranslate"><span class="pre">roi_label=2</span></code> 和完整 <code class="docutils literal notranslate"><span class="pre">params</span></code>，配置中应写 <code class="docutils literal notranslate"><span class="pre">labels=[2]</span></code>，否则会报错。要合并两个标签，在配置中写 <code class="docutils literal notranslate"><span class="pre">labels=[1,</span> <span class="pre">2]</span></code> 并省略函数参数 <code class="docutils literal notranslate"><span class="pre">roi_label</span></code>。可以从每个样本的 <code class="docutils literal notranslate"><span class="pre">effective_roi_labels</span></code> 诊断核对实际使用的标签。</p>
 <p>输出包括 <code class="docutils literal notranslate"><span class="pre">features.csv</span></code>、其 <code class="docutils literal notranslate"><span class="pre">.manifest.json</span></code>、<code class="docutils literal notranslate"><span class="pre">metadata.csv</span></code>、失败/诊断记录、来源参数和预览图。查阅实际列名后再选模型特征，不把全部 bbox 坐标或中心标识无审查地加入预测器。</p>
 </section>
 <section id="id2">
@@ -617,8 +620,8 @@ P002,test,no,58,M
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="1eba7e5455d5c1bf830a9e1834e8f5274af07fd3">
-  Build <code>1eba7e5</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="d1cc19f899020f7932ea1b5520b852bfcf14574f">
+  Build <code>d1cc19f</code>
 </p></div>
       
     </div>

@@ -3,7 +3,7 @@
 <div class="portal-intro">
 <p class="portal-kicker">RADIOMICS · 独立研究软件</p>
 <p class="portal-lead">Python 提供交互与绘图，原生核心支撑无 Python 的 CLI。明确选择每一步的后端，围绕输入、患者划分、参数与输出，完成影像组学和轻量病理分析；速度、峰值内存和数值误差分别验证。</p>
-<div class="portal-actions"><a class="portal-primary" href="installation.html">安装与首次运行</a><a href="tutorials/index.html">选择学习路线 →</a><a href="user-guide/index.html">使用自己的数据 →</a></div>
+<div class="portal-actions"><a class="portal-primary" href="installation.html">安装与首次运行</a><a href="research-atlas.zh-CN.html">浏览影像研究图录 →</a><a href="tutorials/index.html">选择学习路线 →</a><a href="user-guide/index.html">使用自己的数据 →</a></div>
 </div>
 
 ## 从你已有的输入开始
@@ -17,7 +17,7 @@
 
 ## 跟着教程学，带着自己的文件做
 
-第一次使用，先完成[安装检查与快速开始](quickstart.md)，再进入[八篇可逐单元运行的教程](tutorials/index.md)。01–06 使用固定合成数据学习软件行为；07 使用单例公开 CT；08 使用真实 UCI 细胞核测量表。每条路线都说明输入、步骤、输出和替换为自己数据的方法。
+第一次使用，先完成[安装检查与快速开始](quickstart.md)，再进入[十篇可逐单元运行的教程](tutorials/index.md)。01–06 使用固定合成数据学习软件行为，07 使用单例公开 CT，08 使用真实 UCI 细胞核测量表。前八篇附执行输出。09–10 使用自备影像、ROI 和特征表，结果保存在本机。
 
 已有研究文件时，从[用户指南](user-guide/index.md)准备 cohort、临床表、patch manifest 或 embedding 行 ID。影像与临床路径保留患者分组；病理路径保留 patient→slide→tile 层级和真实坐标。程序不从文件名或特征值猜结局。
 

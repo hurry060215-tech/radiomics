@@ -77,6 +77,10 @@ Linux 程序位于 `target/release/radiomics`，Windows 位于 `target/release/r
 
 ## 第一遍运行
 
+仅安装 wheel 时，在任意目录运行{ref}`六个体素的数组提取示例 <wheel-example>`，核对均值为 2.0。
+
+使用文件示例和 Notebook 时，先按上文下载完整仓库，再从仓库根目录运行。
+
 ```bash
 python examples/native/01_extract.py --output artifacts/first-extraction
 jupyter lab

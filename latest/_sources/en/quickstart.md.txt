@@ -22,30 +22,11 @@ rebuild in the active environment with `python -m maturin develop --release`.
 This synthetic example demonstrates geometry and feature extraction. Its
 numbers are software checks, not clinical evidence or recommended imaging settings.
 
-```python
-import numpy as np
-import ov_radiomics as rad
-
-image = rad.image.from_array(
-    np.array([[1., 1., 2.], [2., 3., 3.]]),
-    affine=[[2, 0, 0, 10], [0, 3, 0, -20], [0, 0, 4, 30], [0, 0, 0, 1]],
-    spatial_unit="mm",
-)
-mask = rad.mask.from_array(np.ones((2, 3)), geometry=image.geometry)
-sample = rad.ImageSample(
-    {"sample_id": "sample-1", "patient_id": "patient-1"}, image, mask
-)
-config = {
-    "profile": "python_golden_v1",
-    "discretization": {"method": "fixed_width", "width": 1},
-    "aggregation": "direction_mean",
-    "gldm_alpha": 0,
-    "voxel_array_shift": 0,
-}
-table = sample.extract(config, families=["firstorder"])
-print(table.features)
-assert table.features.original_firstorder_Mean.item() == 2.0
+```{literalinclude} ../_static/wheel_quickstart.py
+:language: python
 ```
+
+{download}`Download this example <../_static/wheel_quickstart.py>` to run it from any directory.
 
 The image and mask share explicit geometry. The mean is 2.0 for these six
 voxels. Do not infer alignment from array dimensions alone for real images.

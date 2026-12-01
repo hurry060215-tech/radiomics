@@ -1,5 +1,7 @@
 # Radiomics documentation
 
+<p><a href="../research-atlas.zh-CN.html">Browse the illustrated research atlas (Chinese) →</a></p>
+
 ov-radiomics is an independent research package with a Rust numerical core,
 a Python interface and a separate command-line executable. It supports explicit
 subsets of radiomics, clinical modeling and ordinary-image pathology workflows.

@@ -12,6 +12,11 @@ invokes a reference estimator or silently changes an unsupported algorithm.
 
 ## Current native interfaces
 
+For a custom Matplotlib figure, import `ov_radiomics.plot_style`. Its `style_axes(ax)`
+styles a single supplied axis. Use `CATEGORICAL` for groups, `SEQUENTIAL` for magnitudes,
+and `DIVERGING` with a neutral midpoint for signed measurements. The `COLORS` dictionary
+includes `positive`, `negative`, `neutral`, and `ink` for explicit role mappings.
+
 - [Image preparation and geometry](image-native.md), [feature subset and profiles](features-native.md),
   [cohort extraction](native-extraction.md), [CSV/Parquet roles and joins](table-io-native.md).
 - [Grouped three-task learning and portable .rad files](learning-native.md),
@@ -67,5 +72,5 @@ python -m sphinx -W --keep-going -b html website website/_build/html
 
 Native semantics, input roles, saved model contracts and known limitations remain
 in the linked native guides and [support matrix](support-matrix.md). The
-[legacy Python guide](https://github.com/hurry060215-tech/radiomics/blob/1eba7e5455d5c1bf830a9e1834e8f5274af07fd3/docs/legacy-python.md) describes optional estimator objects and
+[legacy Python guide](https://github.com/hurry060215-tech/radiomics/blob/d1cc19f899020f7932ea1b5520b852bfcf14574f/docs/legacy-python.md) describes optional estimator objects and
 its independent-row workflow; historical interfaces are not native promises.
