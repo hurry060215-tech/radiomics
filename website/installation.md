@@ -12,6 +12,10 @@
 
 预编译产物在[成功的 Actions 工作流](https://github.com/hurry060215-tech/radiomics/actions/workflows/tests.yml)底部的 Artifacts；下载需要登录 GitHub。wheel 的平台标签必须匹配自己的平台。Windows 的 `.exe` 不能直接在 Linux 使用；Linux CLI 解压后先运行 `chmod +x radiomics`。macOS 尚没有本轮的安装验收结论。
 
+## 下载已验收的候选包
+
+在[候选工作流](https://github.com/hurry060215-tech/radiomics/actions/workflows/release.yml)中选择成功的 `artifacts` 运行，登录 GitHub 后下载 `accepted-distributions`。解压后先查看 `SOURCE_REVISION`，再将所用文件的 SHA-256 与 `SHA256SUMS` 对照。两种平台的 wheel 和同提交 sdist 在 `dist/`，独立程序在 `cli/windows-x86_64/` 或 `cli/linux-x86_64/`。安装当前平台的一个 wheel 即可。
+
 ## 从源码安装
 
 准备 Python3.9或更新版本、Rust1.85或更新版本。Windows 需要 Visual Studio Build Tools 的 C++ 构建工具和 Windows SDK；Linux 需要系统 C/C++ 链接工具。先检查 `rustc --version` 和 `cargo --version`。

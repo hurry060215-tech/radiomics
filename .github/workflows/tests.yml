@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: tests-${{ github.event.pull_request.number || github.ref }}
+  group: tests-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -89,7 +89,7 @@ jobs:
         env:
           MPLBACKEND: Agg
       - name: Record candidate wheel checksums
-        run: python -c "import hashlib; from pathlib import Path; d=Path('dist'); d.joinpath('SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in sorted(d.glob('*.whl'))), encoding='utf-8')"
+        run: python -c "import hashlib; from pathlib import Path; d=Path('dist'); d.joinpath('SHA256SUMS').write_bytes(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in sorted(d.glob('*.whl'))).encode('utf-8'))"
       - uses: actions/upload-artifact@v4
         with:
           name: wheel-${{ matrix.os }}-${{ matrix.python }}
@@ -108,7 +108,7 @@ jobs:
       - run: python tools/package_native.py --output artifacts/package-assets-receipt
       - run: python -m maturin sdist --out dist
       - name: Record source-distribution checksums
-        run: python -c "import hashlib; from pathlib import Path; d=Path('dist'); d.joinpath('SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in sorted(d.glob('*.tar.gz'))), encoding='utf-8')"
+        run: python -c "import hashlib; from pathlib import Path; d=Path('dist'); d.joinpath('SHA256SUMS').write_bytes(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in sorted(d.glob('*.tar.gz'))).encode('utf-8'))"
       - uses: actions/upload-artifact@v4
         with:
           name: sdist
