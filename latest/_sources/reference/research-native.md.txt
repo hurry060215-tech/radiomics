@@ -97,7 +97,7 @@ that fit and cannot be interpreted as the same tissue type across patients.
 ## Verification and limitations
 
 The independently reviewed pre-implementation reference is described in
-[research-golden.md](https://github.com/hurry060215-tech/radiomics/blob/b2cca338147c962705bd97171943d3274b3f1f04/docs/research-golden.md). Six native tests compare exact keys,
+[research-golden.md](https://github.com/hurry060215-tech/radiomics/blob/ef8888dc53ae9b81be2476b8fe110062a6e5ee1f/docs/research-golden.md). Six native tests compare exact keys,
 IDs, row/column order, missing states and assignments, deterministic numerical
 scaler/center/inertia/direct-distance values at `atol=1e-10, rtol=1e-8`, explicit
 failures, held-out prediction immutability, named-column reordering, serialization

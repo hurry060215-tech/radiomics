@@ -29,6 +29,10 @@ and check that its mean is 2.0. Base Python dependencies are NumPy, pandas and m
 The native NIfTI, feature, modeling and ordinary pathology workflows do not
 require the optional reference or image backends.
 
+## Download an accepted candidate
+
+Open a successful artifact-only run in the [candidate workflow](https://github.com/hurry060215-tech/radiomics/actions/workflows/release.yml). Sign in to GitHub and download `accepted-distributions`. The extracted bundle contains `SOURCE_REVISION`, `SHA256SUMS`, the two wheels and source distribution in `dist/`, and the platform executables in `cli/`. Check the revision and file digest before installing the wheel that matches your platform.
+
 ## Source installation
 
 Source builds require Python 3.9+, Rust 1.85+ and a system linker. Windows also

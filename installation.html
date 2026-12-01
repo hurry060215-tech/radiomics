@@ -456,7 +456,11 @@
 <p>预编译产物在<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/actions/workflows/tests.yml">成功的 Actions 工作流</a>底部的 Artifacts；下载需要登录 GitHub。wheel 的平台标签必须匹配自己的平台。Windows 的 <code class="docutils literal notranslate"><span class="pre">.exe</span></code> 不能直接在 Linux 使用；Linux CLI 解压后先运行 <code class="docutils literal notranslate"><span class="pre">chmod</span> <span class="pre">+x</span> <span class="pre">radiomics</span></code>。macOS 尚没有本轮的安装验收结论。</p>
 </section>
 <section id="id3">
-<h2>从源码安装<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<h2>下载已验收的候选包<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>在<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/actions/workflows/release.yml">候选工作流</a>中选择成功的 <code class="docutils literal notranslate"><span class="pre">artifacts</span></code> 运行，登录 GitHub 后下载 <code class="docutils literal notranslate"><span class="pre">accepted-distributions</span></code>。解压后先查看 <code class="docutils literal notranslate"><span class="pre">SOURCE_REVISION</span></code>，再将所用文件的 SHA-256 与 <code class="docutils literal notranslate"><span class="pre">SHA256SUMS</span></code> 对照。两种平台的 wheel 和同提交 sdist 在 <code class="docutils literal notranslate"><span class="pre">dist/</span></code>，独立程序在 <code class="docutils literal notranslate"><span class="pre">cli/windows-x86_64/</span></code> 或 <code class="docutils literal notranslate"><span class="pre">cli/linux-x86_64/</span></code>。安装当前平台的一个 wheel 即可。</p>
+</section>
+<section id="id4">
+<h2>从源码安装<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
 <p>准备 Python3.9或更新版本、Rust1.85或更新版本。Windows 需要 Visual Studio Build Tools 的 C++ 构建工具和 Windows SDK；Linux 需要系统 C/C++ 链接工具。先检查 <code class="docutils literal notranslate"><span class="pre">rustc</span> <span class="pre">--version</span></code> 和 <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">--version</span></code>。</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/hurry060215-tech/radiomics.git
 <span class="nb">cd</span><span class="w"> </span>radiomics
@@ -504,8 +508,8 @@ python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </sp
 </div>
 <p>Linux 程序位于 <code class="docutils literal notranslate"><span class="pre">target/release/radiomics</span></code>，Windows 位于 <code class="docutils literal notranslate"><span class="pre">target/release/radiomics.exe</span></code>。后续 <code class="docutils literal notranslate"><span class="pre">radiomics</span></code> 命令指这个独立程序，需要使用完整路径或加入自己的 PATH。</p>
 </section>
-<section id="id4">
-<h2>第一遍运行<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<section id="id5">
+<h2>第一遍运行<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <p>仅安装 wheel 时，在任意目录运行<a class="reference internal" href="quickstart.html#wheel-example"><span class="std std-ref">六个体素的数组提取示例</span></a>，核对均值为 2.0。</p>
 <p>使用文件示例和 Notebook 时，先按上文下载完整仓库，再从仓库根目录运行。</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/native/01_extract.py<span class="w"> </span>--output<span class="w"> </span>artifacts/first-extraction
@@ -567,10 +571,11 @@ jupyter<span class="w"> </span>lab
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">选择安装方式</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">从源码安装</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">下载已验收的候选包</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">从源码安装</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tag">冻结源码 tag 的构建前置</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cli">独立 CLI</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">第一遍运行</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">第一遍运行</a></li>
 </ul>
   </nav></div>
 
@@ -618,8 +623,8 @@ jupyter<span class="w"> </span>lab
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="b2cca338147c962705bd97171943d3274b3f1f04">
-  Build <code>b2cca33</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="ef8888dc53ae9b81be2476b8fe110062a6e5ee1f">
+  Build <code>ef8888d</code>
 </p></div>
       
     </div>
