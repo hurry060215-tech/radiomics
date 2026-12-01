@@ -542,18 +542,31 @@
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/real/repeated_roi_icc.py<span class="w"> </span>--first<span class="w"> </span>first_delineation<span class="w"> </span>--second<span class="w"> </span>second_delineation<span class="w"> </span>--header-drift-mm<span class="w"> </span><span class="m">0</span>.001<span class="w"> </span>--output<span class="w"> </span>results/icc
 </pre></div>
 </div>
-<p>区域特征的输入契约见<a class="reference internal" href="../research-native.html"><span class="std std-doc">区域组合</span></a>。病理流程从实际像素坐标选择 patch，保留切片与层级键后再比较局部特征。<a class="reference download internal" download="" href="../../_downloads/924385b4708e7d6d86495b7675988b00/svs_patch_manifest.py"><code class="xref download docutils literal notranslate"><span class="pre">SVS</span> <span class="pre">选块脚本</span></code></a> · <a class="reference internal" href="pathology.html"><span class="std std-doc">病理操作指南</span></a></p>
 </section>
-<section id="id4">
-<h2>按既有分组描述右删失生存数据<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<section id="paired-tumor-ring">
+<span id="id4"></span><h2>从同一幅影像提取瘤内与毫米瘤周特征<a class="headerlink" href="#paired-tumor-ring" title="Link to this heading">#</a></h2>
+<p>用一个 cohort CSV 指定每个病灶样本的 <code class="docutils literal notranslate"><span class="pre">sample_id,patient_id,image,mask</span></code>，路径相对于 CSV。每行可提供正整数 <code class="docutils literal notranslate"><span class="pre">roi_label</span></code>（默认 1）及可选的 <code class="docutils literal notranslate"><span class="pre">organ_mask</span></code>。同一患者可有多行，样本 ID 必须唯一。准备带有毫米空间单位的 2D 或 3D NIfTI，并保留原始文件。</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/real/paired_roi_ring.py<span class="w"> </span>--cohort<span class="w"> </span>cohort.csv<span class="w"> </span>--outer-mm<span class="w"> </span><span class="m">3</span><span class="w"> </span>--bin-count<span class="w"> </span><span class="m">32</span><span class="w"> </span>--preview<span class="w"> </span>--output<span class="w"> </span>results/roi-ring
+</pre></div>
+</div>
+<p>该例按体素中心的物理距离选取 <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;</span> <span class="pre">距离</span> <span class="pre">≤</span> <span class="pre">3</span> <span class="pre">mm</span></code> 的外环，考虑各方向真实 spacing。可传 <code class="docutils literal notranslate"><span class="pre">--inner-mm</span></code> 排除最近的一段距离。指定 <code class="docutils literal notranslate"><span class="pre">organ_mask</span></code> 后只保留器官内非零体素；未指定时，环只受距离与影像视野限制。环与所选 ROI 的交集须为零。3 mm 和 32 个灰度箱是本例的显式参数。</p>
+<p>满足距离条件的未选中孔洞或其他标签也可能进入环，器官掩膜可限制其解剖范围。每个成功样本产生一行 <code class="docutils literal notranslate"><span class="pre">paired-features.csv</span></code>。前缀 <code class="docutils literal notranslate"><span class="pre">roi::</span></code> 和 <code class="docutils literal notranslate"><span class="pre">ring::</span></code> 区分两个区域，默认每区 16 项一阶和 11 项基础形态。需要全部原生特征时添加 <code class="docutils literal notranslate"><span class="pre">--full</span></code>。每次按两个区域各自的强度范围离散化。患者、病灶、模态及时间点元数据独立于数值列。下游模型沿用患者分组。</p>
+<p><code class="docutils literal notranslate"><span class="pre">pair-qc.csv</span></code> 保存每个输入的文件哈希、来源标签、网格偏移、两个区域的体素数、未定义特征数和外环触及视野边缘标记。边缘标记提示完整物理壳层可能超出可见范围。空环、标签缺失和不兼容几何记录为失败；程序保留成功行并以非零退出码提示检查。可选的首例 PNG 只预览一个切面，3D 特征使用完整掩膜。每次运行使用新的输出目录。</p>
+<p>默认使用原生网格检查。如果事先核实同尺寸影像与 mask 的微小差异仅来自头文件舍入，可明确传入 <code class="docutils literal notranslate"><span class="pre">--max-header-drift-mm</span></code>，仅在最远外角点位移不超过指定上限时就近重采样 mask。该选项不估算配准变换，也不变换影像强度。</p>
+<p><a class="reference download internal" download="" href="../../_downloads/c462d4ede3378913210b5dc9322402f1/paired_roi_ring.py"><code class="xref download docutils literal notranslate"><span class="pre">瘤内与毫米瘤周脚本</span></code></a> · <a class="reference download internal" download="" href="../../_downloads/49e2a219160e7e398b9a2e8f04164b2c/_common.py"><code class="xref download docutils literal notranslate"><span class="pre">共用函数</span></code></a> · <a class="reference internal" href="../research-native.html"><span class="std std-doc">区域组合契约</span></a></p>
+<p>扩展到多模态或前后两次扫描时，先核对配对键与源文件身份。可按配对键比较影像、mask 的 SHA-256，再结合采集记录确认模态和时间点。两套目录中配对文件字节完全相同时，能验证重复计算，不能据此估计模态增益或病灶变化。</p>
+<p>病理流程从实际像素坐标选择 patch，保留切片与层级键后再比较局部特征。<a class="reference download internal" download="" href="../../_downloads/924385b4708e7d6d86495b7675988b00/svs_patch_manifest.py"><code class="xref download docutils literal notranslate"><span class="pre">SVS</span> <span class="pre">选块脚本</span></code></a> · <a class="reference internal" href="pathology.html"><span class="std std-doc">病理操作指南</span></a></p>
+</section>
+<section id="id5">
+<h2>按既有分组描述右删失生存数据<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <p>若已有 <code class="docutils literal notranslate"><span class="pre">ID,group,duration,event</span></code>，可在安装了可选 statsmodels 的环境中画 Kaplan–Meier 曲线。每个 ID 一条记录，观察时间从共同起点计，<code class="docutils literal notranslate"><span class="pre">event=1</span></code> 表示该时刻发生事件，<code class="docutils literal notranslate"><span class="pre">event=0</span></code> 表示右删失。同一时刻的事件和删失均进入该时刻事件发生前的风险集。图中加号表示删失，底部表格列出相应时间点前仍在风险集的记录数；曲线只延伸到该组最后的观察时间。</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/real/survival_distribution.py<span class="w"> </span>--input<span class="w"> </span>data/survival.csv<span class="w"> </span>--time-unit<span class="w"> </span><span class="s2">"source units"</span><span class="w"> </span>--output<span class="w"> </span>results/survival
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">survival-table.csv</span></code> 保留每组各观察时刻的事件、删失、事前风险人数和 KM 概率；<code class="docutils literal notranslate"><span class="pre">risk-table.csv</span></code> 对应图中表格。按原始 train/val 分组描述样本构成可以发现随访长度或事件分布的差异。分组曲线本身不估计治疗效果，也不训练预后模型。<a class="reference download internal" download="" href="../../_downloads/b424ce7428882a44b4d78e5e309e2567/survival_distribution.py"><code class="xref download docutils literal notranslate"><span class="pre">生存分布脚本</span></code></a> · <a class="reference external" href="https://www.statsmodels.org/stable/generated/statsmodels.duration.survfunc.SurvfuncRight.html">statsmodels 的右删失估计定义</a></p>
 </section>
-<section id="id5">
-<h2>已有皮肤照片标注的坐标质控<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<section id="id6">
+<h2>已有皮肤照片标注的坐标质控<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
 <p>图像级分类、目标框和区域轮廓对应三个标注层级。将三种任务分别置于各自的目录中，每张 JPEG 配一份同名 LabelMe JSON。脚本校验 JSON 的图像名与实际解码尺寸，分类要求恰有一个启用的布尔 flag，矩形使用两个对角点，多边形至少有三个不同顶点并有非零面积。所有点都要是有限的 <code class="docutils literal notranslate"><span class="pre">(x,y)</span></code>，以左上角为原点，落在图像外边缘围成的坐标范围内。</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/real/image_annotation_qc.py<span class="w"> </span>--classification<span class="w"> </span>data/class-flags<span class="w"> </span>--detection<span class="w"> </span>data/boxes<span class="w"> </span>--segmentation<span class="w"> </span>data/polygons<span class="w"> </span>--output<span class="w"> </span>results/skin-qc
 </pre></div>
@@ -611,8 +624,9 @@
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">影像与临床概率融合</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">同一套记录怎样扩展</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">按既有分组描述右删失生存数据</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">已有皮肤照片标注的坐标质控</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#paired-tumor-ring">从同一幅影像提取瘤内与毫米瘤周特征</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">按既有分组描述右删失生存数据</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">已有皮肤照片标注的坐标质控</a></li>
 </ul>
   </nav></div>
 
@@ -660,8 +674,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="ef8888dc53ae9b81be2476b8fe110062a6e5ee1f">
-  Build <code>ef8888d</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="db1d48b2f51d78ff3a4dd42d28674f94443e5348">
+  Build <code>db1d48b</code>
 </p></div>
       
     </div>

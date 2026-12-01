@@ -6,12 +6,11 @@ from study records before interpreting the results as inter-reader reliability.
 """
 
 import argparse
-from itertools import product
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from _common import sha256, write_json
+from _common import grid_drift, sha256, write_json
 
 import ov_radiomics as rad
 from ov_radiomics.plot_style import COLORS, style_axes
@@ -26,17 +25,6 @@ REPRESENTATIVE = {
     "original_gldm_DependenceEntropy": "GLDM · Dependence entropy",
     "original_ngtdm_Coarseness": "NGTDM · Coarseness",
 }
-
-
-def grid_drift(image, mask):
-    a, b = image.geometry, mask.geometry
-    if a["ndim"] != b["ndim"] or a["shape"] != b["shape"] or a["unit"] != b["unit"]:
-        raise ValueError("Image and mask dimensions and spatial units must agree.")
-    if a["unit"] != "millimeter":
-        raise ValueError("The header-drift protocol requires millimeter units.")
-    corners = np.array([(*xyz, 1) for xyz in product(*[(-0.5, n - 0.5) for n in a["shape"]])])
-    delta = corners @ (image.affine - mask.affine).T
-    return float(np.linalg.norm(delta[:, :3], axis=1).max())
 
 
 def measure(image, mask, pair, config, label, tolerance):

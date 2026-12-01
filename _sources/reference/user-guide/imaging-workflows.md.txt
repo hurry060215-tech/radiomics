@@ -53,7 +53,28 @@ python examples/real/ct_clinical_fusion.py --labels data/labels.csv --clinical d
 python examples/real/repeated_roi_icc.py --first first_delineation --second second_delineation --header-drift-mm 0.001 --output results/icc
 ```
 
-区域特征的输入契约见[区域组合](../research-native.md)。病理流程从实际像素坐标选择 patch，保留切片与层级键后再比较局部特征。{download}`SVS 选块脚本 <../../../examples/real/svs_patch_manifest.py>` · [病理操作指南](pathology.md)
+(paired-tumor-ring)=
+## 从同一幅影像提取瘤内与毫米瘤周特征
+
+用一个 cohort CSV 指定每个病灶样本的 `sample_id,patient_id,image,mask`，路径相对于 CSV。每行可提供正整数 `roi_label`（默认 1）及可选的 `organ_mask`。同一患者可有多行，样本 ID 必须唯一。准备带有毫米空间单位的 2D 或 3D NIfTI，并保留原始文件。
+
+```sh
+python examples/real/paired_roi_ring.py --cohort cohort.csv --outer-mm 3 --bin-count 32 --preview --output results/roi-ring
+```
+
+该例按体素中心的物理距离选取 `0 < 距离 ≤ 3 mm` 的外环，考虑各方向真实 spacing。可传 `--inner-mm` 排除最近的一段距离。指定 `organ_mask` 后只保留器官内非零体素；未指定时，环只受距离与影像视野限制。环与所选 ROI 的交集须为零。3 mm 和 32 个灰度箱是本例的显式参数。
+
+满足距离条件的未选中孔洞或其他标签也可能进入环，器官掩膜可限制其解剖范围。每个成功样本产生一行 `paired-features.csv`。前缀 `roi::` 和 `ring::` 区分两个区域，默认每区 16 项一阶和 11 项基础形态。需要全部原生特征时添加 `--full`。每次按两个区域各自的强度范围离散化。患者、病灶、模态及时间点元数据独立于数值列。下游模型沿用患者分组。
+
+`pair-qc.csv` 保存每个输入的文件哈希、来源标签、网格偏移、两个区域的体素数、未定义特征数和外环触及视野边缘标记。边缘标记提示完整物理壳层可能超出可见范围。空环、标签缺失和不兼容几何记录为失败；程序保留成功行并以非零退出码提示检查。可选的首例 PNG 只预览一个切面，3D 特征使用完整掩膜。每次运行使用新的输出目录。
+
+默认使用原生网格检查。如果事先核实同尺寸影像与 mask 的微小差异仅来自头文件舍入，可明确传入 `--max-header-drift-mm`，仅在最远外角点位移不超过指定上限时就近重采样 mask。该选项不估算配准变换，也不变换影像强度。
+
+{download}`瘤内与毫米瘤周脚本 <../../../examples/real/paired_roi_ring.py>` · {download}`共用函数 <../../../examples/real/_common.py>` · [区域组合契约](../research-native.md)
+
+扩展到多模态或前后两次扫描时，先核对配对键与源文件身份。可按配对键比较影像、mask 的 SHA-256，再结合采集记录确认模态和时间点。两套目录中配对文件字节完全相同时，能验证重复计算，不能据此估计模态增益或病灶变化。
+
+病理流程从实际像素坐标选择 patch，保留切片与层级键后再比较局部特征。{download}`SVS 选块脚本 <../../../examples/real/svs_patch_manifest.py>` · [病理操作指南](pathology.md)
 
 ## 按既有分组描述右删失生存数据
 

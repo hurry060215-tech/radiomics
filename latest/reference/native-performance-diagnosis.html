@@ -48,7 +48,7 @@
     <link rel="canonical" href="https://hurry060215-tech.github.io/radiomics/latest/reference/native-performance-diagnosis.html" />
     <link rel="index" title="索引" href="../genindex.html" />
     <link rel="search" title="搜索" href="../search.html" />
-    <link rel="next" title="小范围优化：省去Sample验证前的临时深复制" href="sample-constructor-optimization.html" />
+    <link rel="next" title="Prepared-array extraction on the public PAT1 CT" href="array-construction-performance.html" />
     <link rel="prev" title="独立 L5 部署成本证据：snapshot-native-v3" href="deployment-benchmark-v2-results.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="zh-CN"/>
@@ -381,6 +381,7 @@
 <li class="toctree-l2"><a class="reference internal" href="learning-pathology-benchmark-v2-results.html">Machine Learning / Statistics 与 Pathology 测量</a></li>
 <li class="toctree-l2"><a class="reference internal" href="deployment-benchmark-v2-results.html">L5 部署与启动成本</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">Python/Rust数组边界诊断</a></li>
+<li class="toctree-l2"><a class="reference internal" href="array-construction-performance.html">PAT1 准备数组与文件入口候选复测</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sample-constructor-optimization.html">Sample构造有限优化及未观察到的内存收益</a></li>
 </ul>
 </details></li>
@@ -468,7 +469,7 @@
 <li><p>每阶段1次预热、7次实际观测；每轮轮转阶段执行顺序。共98个Python观测、63个Rust观测、7条完整数组调用的实际request trace。预热也另存原始记录。</p></li>
 <li><p>诊断运行前Root协调其他任务停止Sphinx/浏览器/编译；正式v3全部完成后发出all-clear。没有删去慢样本。</p></li>
 </ul>
-<p>测量代码快照为 <code class="docutils literal notranslate"><span class="pre">719612f</span></code>。后续提交只添加证据、说明及独立执行器的错误输出保护，不改变本次已记录的观测。全部原始计时、嵌套trace、源文件及构建身份见<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/ef8888dc53ae9b81be2476b8fe110062a6e5ee1f/docs/native-performance-diagnosis-data-redacted.json">诊断数据</a>。它不包含CT像素或大型请求payload。完整本地目录为 <code class="docutils literal notranslate"><span class="pre">$WORKDIR/native-boundary-diagnosis/baseline-v3/</span></code>。</p>
+<p>测量代码快照为 <code class="docutils literal notranslate"><span class="pre">719612f</span></code>。后续提交只添加证据、说明及独立执行器的错误输出保护，不改变本次已记录的观测。全部原始计时、嵌套trace、源文件及构建身份见<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/db1d48b2f51d78ff3a4dd42d28674f94443e5348/docs/native-performance-diagnosis-data-redacted.json">诊断数据</a>。它不包含CT像素或大型请求payload。完整本地目录为 <code class="docutils literal notranslate"><span class="pre">$WORKDIR/native-boundary-diagnosis/baseline-v3/</span></code>。</p>
 </section>
 <section id="id2">
 <h2>真实调用链和重复工作<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
@@ -686,7 +687,7 @@
 </section>
 <section id="id5">
 <h2>小规模实际内存诊断<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
-<p>时间诊断后另作一次固定内存诊断，没有重测或替换正式性能套件：三条路径各3个fresh process，共9条观测，约4.6秒一次完成。代码快照 <code class="docutils literal notranslate"><span class="pre">bc550cd</span></code>，全部66特征仍与原冻结参考匹配。完整原始绝对RSS、阶段快照、实际PID与构建身份见<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/ef8888dc53ae9b81be2476b8fe110062a6e5ee1f/docs/native-memory-diagnosis-data-redacted.json">内存诊断数据</a>，外置目录为 <code class="docutils literal notranslate"><span class="pre">$WORKDIR/native-boundary-diagnosis/memory-v1/</span></code>。</p>
+<p>时间诊断后另作一次固定内存诊断，没有重测或替换正式性能套件：三条路径各3个fresh process，共9条观测，约4.6秒一次完成。代码快照 <code class="docutils literal notranslate"><span class="pre">bc550cd</span></code>，全部66特征仍与原冻结参考匹配。完整原始绝对RSS、阶段快照、实际PID与构建身份见<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/db1d48b2f51d78ff3a4dd42d28674f94443e5348/docs/native-memory-diagnosis-data-redacted.json">内存诊断数据</a>，外置目录为 <code class="docutils literal notranslate"><span class="pre">$WORKDIR/native-boundary-diagnosis/memory-v1/</span></code>。</p>
 <p>Python worker直接读冻结cropped <code class="docutils literal notranslate"><span class="pre">.npy</span></code>，Rust worker直接读同一cropped typed JSON；协调者事先逐元素核对两种载体的values/labels、完整affine和bin配置。<strong>所有worker都未先读完整NIfTI源卷</strong>，避免全图解码setup峰值覆盖L2阶段。每个worker在自己的进程内调用Windows <code class="docutils literal notranslate"><span class="pre">GetProcessMemoryInfo</span></code>，报告当前WorkingSetSize和PeakWorkingSetSize，最后在写完输出后补footer。</p>
 <p>六个Python worker的venv launcher PID均与实际worker PID不同；工具分别记录两者。实际RSS始终来自worker自身API，其阶段PID和footer PID一致，未把Popen返回的launcher当成算法worker。三个Rust worker的launcher/worker PID相同。</p>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -791,11 +792,11 @@
       </div>
     </a>
     <a class="right-next"
-       href="sample-constructor-optimization.html"
+       href="array-construction-performance.html"
        title="下一页">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">下一页</p>
-        <p class="prev-next-title">小范围优化：省去Sample验证前的临时深复制</p>
+        <p class="prev-next-title">Prepared-array extraction on the public PAT1 CT</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -875,8 +876,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="ef8888dc53ae9b81be2476b8fe110062a6e5ee1f">
-  Build <code>ef8888d</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="db1d48b2f51d78ff3a4dd42d28674f94443e5348">
+  Build <code>db1d48b</code>
 </p></div>
       
     </div>

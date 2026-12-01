@@ -49,7 +49,7 @@
     <link rel="index" title="索引" href="../genindex.html" />
     <link rel="search" title="搜索" href="../search.html" />
     <link rel="next" title="开发与贡献" href="../contributing.html" />
-    <link rel="prev" title="原生数组边界性能诊断：固定 PAT1 CT" href="native-performance-diagnosis.html" />
+    <link rel="prev" title="Prepared-array extraction on the public PAT1 CT" href="array-construction-performance.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="zh-CN"/>
   <meta name="docsearch:version" content="" />
@@ -381,6 +381,7 @@
 <li class="toctree-l2"><a class="reference internal" href="learning-pathology-benchmark-v2-results.html">Machine Learning / Statistics 与 Pathology 测量</a></li>
 <li class="toctree-l2"><a class="reference internal" href="deployment-benchmark-v2-results.html">L5 部署与启动成本</a></li>
 <li class="toctree-l2"><a class="reference internal" href="native-performance-diagnosis.html">Python/Rust数组边界诊断</a></li>
+<li class="toctree-l2"><a class="reference internal" href="array-construction-performance.html">PAT1 准备数组与文件入口候选复测</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">Sample构造有限优化及未观察到的内存收益</a></li>
 </ul>
 </details></li>
@@ -528,7 +529,7 @@ RSS来自实际worker自身，launcher PID只另作身份记录。</p></li>
 </section>
 <section id="id2">
 <h2>原始记录与限制<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
-<p>完整<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/ef8888dc53ae9b81be2476b8fe110062a6e5ee1f/docs/sample-constructor-optimization-data-redacted.json">路径脱敏数据</a>保留每轮、warmup、worker PID、
+<p>完整<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/db1d48b2f51d78ff3a4dd42d28674f94443e5348/docs/sample-constructor-optimization-data-redacted.json">路径脱敏数据</a>保留每轮、warmup、worker PID、
 内存footer、输入/包/二进制摘要和前后身份复核。外置运行目录：
 <code class="docutils literal notranslate"><span class="pre">$WORKDIR/sample-constructor/comparison-v2/</span></code>。</p>
 <p>首次 <code class="docutils literal notranslate"><span class="pre">comparison-v1</span></code> 因原native-only环境没有threadpoolctl而各worker失败，未取得有效
@@ -551,12 +552,12 @@ RSS来自实际worker自身，launcher PID只另作身份记录。</p></li>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="native-performance-diagnosis.html"
+       href="array-construction-performance.html"
        title="上一页">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">上一页</p>
-        <p class="prev-next-title">原生数组边界性能诊断：固定 PAT1 CT</p>
+        <p class="prev-next-title">Prepared-array extraction on the public PAT1 CT</p>
       </div>
     </a>
     <a class="right-next"
@@ -637,8 +638,8 @@ RSS来自实际worker自身，launcher PID只另作身份记录。</p></li>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="ef8888dc53ae9b81be2476b8fe110062a6e5ee1f">
-  Build <code>ef8888d</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="db1d48b2f51d78ff3a4dd42d28674f94443e5348">
+  Build <code>db1d48b</code>
 </p></div>
       
     </div>

@@ -9,6 +9,7 @@ Radiomics 测量 <../reference/radiomics-benchmark-v2-results>
 Machine Learning / Statistics 与 Pathology 测量 <../reference/learning-pathology-benchmark-v2-results>
 L5 部署与启动成本 <../reference/deployment-benchmark-v2-results>
 Python/Rust数组边界诊断 <../reference/native-performance-diagnosis>
+PAT1 准备数组与文件入口候选复测 <../reference/array-construction-performance>
 Sample构造有限优化及未观察到的内存收益 <../reference/sample-constructor-optimization>
 ```
 

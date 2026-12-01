@@ -3,9 +3,21 @@
 import csv
 import hashlib
 import json
+from itertools import product
 from pathlib import Path
 
 import numpy as np
+
+
+def grid_drift(image, mask):
+    a, b = image.geometry, mask.geometry
+    if a["ndim"] != b["ndim"] or a["shape"] != b["shape"] or a["unit"] != b["unit"]:
+        raise ValueError("Image and mask dimensions and spatial units must agree.")
+    if a["unit"] != "millimeter":
+        raise ValueError("The header-drift protocol requires millimeter units.")
+    corners = np.array([(*xyz, 1) for xyz in product(*[(-0.5, n - 0.5) for n in a["shape"]])])
+    delta = corners @ (image.affine - mask.affine).T
+    return float(np.linalg.norm(delta[:, :3], axis=1).max())
 
 
 def sha256(path):
