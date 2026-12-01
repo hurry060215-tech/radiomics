@@ -73,13 +73,18 @@ jobs:
       - run: python tools/package_native.py --output artifacts/package-assets-receipt
       - name: Build the manylinux2014 x86_64 release candidate
         if: runner.os == 'Linux'
-        uses: PyO3/maturin-action@v1
-        with:
-          command: build
-          maturin-version: v1.16.0
-          manylinux: '2014'
-          target: x86_64
-          args: --release --locked --out dist -i python${{ matrix.python }}
+        shell: bash
+        env:
+          WHEEL_PYTHON: ${{ matrix.python }}
+        run: |
+          # Official Maturin v1.16.0 amd64 image, based on manylinux2014. It already
+          # contains Rust, Maturin and all four interpreters used in this matrix.
+          mkdir -p dist
+          py_tag=cp${WHEEL_PYTHON/./}
+          docker run --rm --platform linux/amd64 --volume "$GITHUB_WORKSPACE:/io" --workdir /io \
+            ghcr.io/pyo3/maturin@sha256:2a184457d1d567a77826e36991beda88ade5034c0c38ce6dcf64864f16ca3591 \
+            build --release --locked --compatibility manylinux2014 --out /io/dist \
+            -i "/opt/python/${py_tag}-${py_tag}/bin/python"
       - name: Build the Windows x86_64 release candidate
         if: runner.os == 'Windows'
         run: python -m maturin build --release --locked --out dist --target x86_64-pc-windows-msvc
