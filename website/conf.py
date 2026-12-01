@@ -1,4 +1,5 @@
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -50,3 +51,17 @@ templates_path = ["_templates"]
 myst_heading_anchors = 3
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
+
+
+def copy_research_atlas(app, exception):
+    if exception is None and app.builder.name == "html":
+        examples = Path(app.srcdir).parent / "examples" / "real"
+        destination = Path(app.outdir)
+        shutil.copy2(examples / "research-atlas.zh-CN.html", destination)
+        shutil.copytree(
+            examples / "atlas-figures", destination / "atlas-figures", dirs_exist_ok=True
+        )
+
+
+def setup(app):
+    app.connect("build-finished", copy_research_atlas)

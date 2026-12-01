@@ -6,7 +6,7 @@
 
 **An independent Rust engine for radiomics and lightweight pathology, with Python APIs and a Python-free CLI.**
 
-[Online documentation](https://hurry060215-tech.github.io/radiomics/) · [中文介绍](README.zh-CN.md) · [Installation](https://hurry060215-tech.github.io/radiomics/latest/en/installation.html) · [Tutorials](https://hurry060215-tech.github.io/radiomics/latest/en/tutorials/index.html) · [Your own data](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/file-workflows.html) · [API](https://hurry060215-tech.github.io/radiomics/latest/reference/api.html) · [Technical report](https://hurry060215-tech.github.io/radiomics/latest/reference/technical-report.html)
+[Online documentation](https://hurry060215-tech.github.io/radiomics/) · [中文介绍](README.zh-CN.md) · [Installation](https://hurry060215-tech.github.io/radiomics/latest/en/installation.html) · [Tutorials](https://hurry060215-tech.github.io/radiomics/latest/en/tutorials/index.html) · [Your own data](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/file-workflows.html) · [API](https://hurry060215-tech.github.io/radiomics/latest/reference/api.html) · [Technical report](https://hurry060215-tech.github.io/radiomics/latest/reference/technical-report.html) · [Research atlas](https://hurry060215-tech.github.io/radiomics/latest/research-atlas.zh-CN.html)
 
 ## What can I do with it?
 

@@ -44,6 +44,8 @@ def prepare(root, output):
     examples.mkdir(parents=True)
     for script in (root / "examples" / "real").glob("*.py"):
         shutil.copy2(script, examples / script.name)
+    shutil.copy2(root / "examples/real/research-atlas.zh-CN.html", examples)
+    shutil.copytree(root / "examples/real/atlas-figures", examples / "atlas-figures")
     shutil.copytree(root / "website", stage, ignore=shutil.ignore_patterns("_build"))
     for name in EXPECTED:
         copy_public_notebook(

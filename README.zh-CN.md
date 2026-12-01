@@ -3,7 +3,7 @@
 独立 Rust 影像组学与轻量病理分析项目。Python提供API、表格和绘图，独立CLI调用同一
 计算核心。发行包为 `ov-radiomics`，导入为 `ov_radiomics`，版本保持0.1.0。
 
-[在线文档与教程](https://hurry060215-tech.github.io/radiomics/)
+[在线文档与教程](https://hurry060215-tech.github.io/radiomics/) · [公开研究图录](https://hurry060215-tech.github.io/radiomics/latest/research-atlas.zh-CN.html)
 
 | 从哪里开始 | 入口 |
 |---|---|

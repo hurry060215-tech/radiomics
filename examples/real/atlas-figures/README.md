@@ -1,0 +1,5 @@
+# Research atlas figures
+
+`ibsi-phantom.svg` visualizes the four axial image-index slices of the committed IBSI digital phantom. Each polygon corresponds to one source voxel. The fill follows the displayed intensity scale within the supplied ROI. Cells outside the ROI use the dark outline color. The mask covers 74 of 80 voxels. Original phantom by Alex Zwanenburg, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The source arrays and attribution are in the [phantom fixture](../../../golden/ibsi_digital_v1/ATTRIBUTION.md).
+
+The seven PNGs are byte-for-byte copies of the `image/png` outputs of the corresponding executed [tutorial notebooks](../../../website/tutorials/). Lessons 01–06 use synthetic data. Lesson 08 uses the [WDBC dataset](https://doi.org/10.24432/C5DW2B) by W. Wolberg, O. Mangasarian, N. Street and W. Street (1993), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its ROC uses the fixed source-record holdout described in that tutorial.

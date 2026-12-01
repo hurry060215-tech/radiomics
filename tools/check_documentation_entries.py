@@ -35,6 +35,20 @@ def check_readme_links(html):
     print(f"Validated {len(checked)} distinct README links against the built site.")
 
 
+def check_atlas(html):
+    name = "research-atlas.zh-CN.html"
+    source = ROOT / "examples" / "real"
+    if (html / name).read_bytes() != (source / name).read_bytes():
+        raise ValueError("The published atlas differs from the repository page")
+    page = BeautifulSoup((source / name).read_bytes(), "html.parser")
+    figures = {tag["src"] for tag in page.select("img[src]")}
+    figures.update(tag["href"] for tag in page.select('a[href^="atlas-figures/"]'))
+    for figure in figures:
+        if (html / figure).read_bytes() != (source / figure).read_bytes():
+            raise ValueError(f"The published atlas figure differs from its source: {figure}")
+    print(f"Validated the research atlas and its {len(figures)} distinct figures.")
+
+
 def check_search(html, chrome):
     queries = {
         "患者": "reference/user-guide/training.html",
@@ -84,4 +98,5 @@ if __name__ == "__main__":
     parser.add_argument("--chrome", default="google-chrome", help="Chrome executable")
     args = parser.parse_args()
     check_readme_links(args.html)
+    check_atlas(args.html)
     check_search(args.html, args.chrome)

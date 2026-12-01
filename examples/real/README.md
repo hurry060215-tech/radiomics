@@ -86,4 +86,4 @@ python examples/real/patch_features.py --manifest /your/source-image.csv --coord
 
 本页处理真实输入的文件/计算/显示能力，不建立临床模型有效性或数据使用许可之外的权利。带结局建模请使用用户真实表和患者分组；这些脚本不补造缺失研究数据。
 
-[研究图录 HTML 版式](research-atlas.zh-CN.html) 保存了本地图集的排版和交互。把它放在本地结果目录的根部，按 HTML 的相对路径提供图版和矢量文件即可浏览。图中队列计数、坐标和说明对应本次示例，更换数据时须同步更新。
+[在线研究图录](https://hurry060215-tech.github.io/radiomics/latest/research-atlas.zh-CN.html) 展示 IBSI 公共数字体模和教程的七张执行图。克隆仓库后可直接用浏览器打开[本地图录](research-atlas.zh-CN.html)，图像随附在同级 `atlas-figures/` 中。各图可放大查看、下载并追溯到对应教程。
