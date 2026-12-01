@@ -29,6 +29,8 @@ python examples/real/nifti_extract.py --cohort /your/cohort.csv --bin-count 32 -
 
 只有实际临床/结局表可进入建模。单个公开患者或无结局文件不能通过随意填写0/1变成训练数据。可把 `features.csv`、其 manifest 和真实 clinical/outcome 表交给 [`train_table.py`](train_table.py)，按显式 `StudyTableSpec`/患者分组方案处理。
 
+若研究需要同一病灶的瘤内和瘤周特征，使用[成对区域脚本](paired_roi_ring.py)，按毫米定义外环并联合导出两个区域的数据。输入清单、可选器官边界和失败行说明见[影像工作流指南](../../docs/user-guide/imaging-workflows.md)。
+
 ## 2. 公开 PAT1 数据：外部缓存、固定 SHA 和许可
 
 ```bash

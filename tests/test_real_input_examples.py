@@ -21,6 +21,52 @@ def load(name):
     return module
 
 
+def test_file_driven_paired_ring_keeps_sample_keys_and_reports_incomplete_pairs(
+    tmp_path, native_backend
+):
+    phantom = DIRECTORY.parents[1] / "golden/ibsi_digital_v1"
+    sample = dict(patient_id="P", image=phantom / "image.nii.gz", mask=phantom / "mask.nii.gz")
+    cohort = tmp_path / "cohort.csv"
+    pd.DataFrame(
+        [
+            dict(sample, sample_id="001", region="lesion"),
+            dict(sample, sample_id="002", organ_mask=sample["mask"]),
+            dict(sample, sample_id="003", roi_label="99"),
+        ]
+    ).to_csv(cohort, index=False)
+    output = tmp_path / "paired"
+    code = load("paired_roi_ring").main(
+        [
+            "--cohort",
+            str(cohort),
+            "--outer-mm",
+            "2",
+            "--bin-count",
+            "8",
+            "--preview",
+            "--output",
+            str(output),
+        ]
+    )
+    assert code == 1
+    report = json.loads((output / "summary.json").read_text())
+    assert (report["samples"], report["complete_pairs"], report["failed"]) == (3, 1, 2)
+    qc = pd.read_csv(output / "pair-qc.csv", dtype={"sample_id": str}).set_index("sample_id")
+    assert qc.loc["001", "roi_voxels"] == 74
+    assert qc.loc["001", "ring_voxels"] == 6
+    assert bool(qc.loc["001", "ring_touches_image_edge"])
+    assert "Empty ring" in qc.loc["002", "error"]
+    assert "absent" in qc.loc["003", "error"]
+    frame = pd.read_csv(output / "paired-features.csv", dtype={"sample_id": str})
+    assert frame.sample_id.tolist() == ["001"]
+    assert frame.patient_id.tolist() == ["P"]
+    assert frame.input_region.tolist() == ["lesion"]
+    assert frame.filter(regex="^(roi|ring)::").shape == (1, 54)
+    assert frame["roi::original_shape_basic_VoxelCount"].item() == 74
+    assert frame["ring::original_shape_basic_VoxelCount"].item() == 6
+    assert (output / "region-preview.png").read_bytes().startswith(b"\x89PNG")
+
+
 def test_external_study_excludes_training_and_holdout_before_writing(
     tmp_path, monkeypatch, native_backend
 ):

@@ -2,6 +2,8 @@
 
 2026 年 11 月 30 日，审核对象为 `hurry060215-tech/radiomics` 的 `main@1eba7e5455d5c1bf830a9e1834e8f5274af07fd3`、该提交构建的 Windows wheel 和 CLI，以及已部署的文档站。**下一轮先修复五个影响研究结果或合法输入的入口，再安排候选分发、真实性能复测和独立队列验证。** [审核提交](https://github.com/hurry060215-tech/radiomics/tree/1eba7e5455d5c1bf830a9e1834e8f5274af07fd3) · [文档发布元数据](https://hurry060215-tech.github.io/radiomics/publication.json)
 
+本页保留审核时的行为和复现条件。修复后的验收口径、旧研究迁移和制品验证见[实施核对记录](../implementation-status.zh-CN.md)。
+
 ## 已验证的基线
 
 | 范围 | 本轮可复核的结果 |

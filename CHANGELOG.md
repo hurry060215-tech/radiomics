@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- Resolve conflicting ROI selections, tolerate NIfTI-1 sform rounding, guard repeated
+  patients in the reference holdout, and align tile-level model selection with
+  slide-weighted patient evaluation. The external-study example checks identity
+  before producing predictions. See the [migration checks](docs/user-guide/training.md).
+- Build the source distribution, two abi3 wheels and independent native CLI
+  executables into a checksum-verified candidate bundle. Promote the selected
+  wheels from the tested platform jobs and run the first-use example on all
+  eight supported platform/Python pairs.
+- Add a file-driven tumor and physical-margin ring workflow with explicit label
+  selection, alignment diagnostics, paired region keys and per-sample failures.
+
 - Remove withdrawn audit material from public sources and publish separately
   identified path-redacted historical receipts; preserve original evidence in an
   external archive with original-to-public SHA256 mappings.

@@ -17,4 +17,6 @@
 04_regions_delta_habitat
 ```
 
+已有实际影像和病灶掩膜时，按{ref}`瘤内与毫米瘤周文件流程 <paired-tumor-ring>`建立清单、运行提取，并按样本核查配对体素数与视野边缘标记。
+
 首次接触真实 NIfTI，可先走[公开 CT 路线](real-data.md)。已有特征表和真实结局，再进入[建模与统计](modeling.md)。参数与算法子集见 [API 参考](../reference.md)，适用配置见[支持矩阵](../reference/support-matrix.md)。
