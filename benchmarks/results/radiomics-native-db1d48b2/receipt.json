@@ -1,0 +1,74 @@
+{
+  "schema": "radiomics.full_frozen_grid.scalar_receipt.v1",
+  "revision": "db1d48b2f51d78ff3a4dd42d28674f94443e5348",
+  "tree": "39a90c966e067cf007c0f5cc02623f7ce2a985e3",
+  "core_sha256": "b287262383e6865d04b0a4d248700638d924cf6f14f5b4df65ea8ca6a97531d7",
+  "wheel_sha256": "4b6ac92393afc42e7b6c806a7a1bc3539dec1f1ab25e65106548bd5af5fc4daa",
+  "cli_sha256": "a2140337272f2be8a810fad1da8d01874ee4e67c1903702bdf64caa39370a290",
+  "release_profile": {
+    "codegen_units": 1,
+    "lto": "thin",
+    "name": "release",
+    "opt_level": 3
+  },
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "python": "3.9.21",
+  "maturin": "1.16.0",
+  "expected_cases": 60,
+  "measured_cases": 60,
+  "paired_backend_observations": 840,
+  "cache_observations": 14,
+  "total_observations": 854,
+  "all_pairs_and_cache_numerically_verified": true,
+  "correctness_status": "passed_measured_applicable_cases",
+  "operational_status": "passed_recorded_observations",
+  "speed_target_misses": [
+    "L2-public_ct_pat1-full-n1-j1-warm_prepared_arrays",
+    "L3-public_ct_pat1-full-n1-j1-warm_uncached"
+  ],
+  "memory_engineering_misses": [],
+  "L2_runtime_engineering_misses": [],
+  "maximum_observed_rss_mib": 152.02734375,
+  "frozen_plan_sha256": "a37b033956721ce3ae6ef54fa4cc4a9e62bf001b50611b4886a873e77786058c",
+  "frozen_ct_plan_sha256": "14192fe46356e5cc9e494779ab1f5556a6012b7602e9f9e5c20979d5591be963",
+  "dimension_binding_sha256": "36730dda2d5cc0d928879684df57285d761e1d45e56571ed598e11b77b1509c7",
+  "full_private_artifact_hashes": {
+    "plan.json": "3db75000f877d71dfb5eec0c8b3fc993d8dbfae9f39515b41d24a74b00e18738",
+    "ct-plan.json": "5f7e80640f4bfda4db27e90b1c32b7b2ca9fb0bd7b77c123c168cdf12ab9736d",
+    "dimension-binding.json": "398a9a93eada2b352a278b7c5a1767cd4830634ad57d2fd8f12a47c8e614bf9b",
+    "input-manifest.json": "4f0b5b555b97b34342095fd984cf92d1ba632baed18eea13ba21db2161138e9b",
+    "provenance.json": "577bf8dfe5def99f4d7f71b9e3733bf2401e5f2eb5f9f54d746fc7ac0df86287",
+    "report.json": "0490c705ada861446d27b4a193788510fb26df466b4f534768f74800cdd69a8e",
+    "report.md": "74725a18d804195dcb38a1fdabe14442958c6f54a98e7b367f074902d541ccbc",
+    "raw-observations.jsonl": "f03c30e0936729691e451219aa2e94695b38aedb54b577dd6de4060717f4c9f2"
+  },
+  "published_artifact_hashes": {
+    "cases.csv": "29c9469c682d3b02fa85f801c8422b802aae58e75feccb05c0a65355d41bd6c5",
+    "observations.jsonl.gz": "1726dc941c58c789fb25c379bd1cbd8441da485a021d1fca36f6467fd3c83b0f"
+  },
+  "scope": "Public observables retain individual worker timings, rows and memory; per-record feature vectors, paths, source images, machine-local study files and build products stay outside this receipt.",
+  "host": {
+    "platform": "Windows-10-10.0.22631-SP0",
+    "cpu": "Intel(R) Core(TM) Ultra 9 285K",
+    "logical_cpus": 24
+  },
+  "library_versions": {
+    "pyradiomics": "3.0.1",
+    "SimpleITK": "2.4.1",
+    "numpy": "1.23.0",
+    "pandas": "1.3.5",
+    "threadpoolctl": "3.6.0"
+  },
+  "reference_revision": "c428a771c8cf682c462162b6babc836150d5d9d6",
+  "numerical_reference_binary_hashes_verified": true,
+  "speed_targets_applicable": 10,
+  "independent_crosscheck": {
+    "case_rows": 60,
+    "observation_rows": 854,
+    "source_export_sha256": {
+      "observations.csv": "16c5363326537f104c359ab2bcce652bca0711e7036e6f2161b1f1f634520258",
+      "per-case.csv": "2f09a3ad8960319551f657fc32a81a5c49d0101d8f9a5565d17691e0f08521e3",
+      "verified-grid.json": "4091dd144fa22cdb90d92155c9d79806ff459cf22692b3a608a58f1f4c52c98d"
+    }
+  }
+}

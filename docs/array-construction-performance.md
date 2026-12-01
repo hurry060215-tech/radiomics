@@ -15,13 +15,22 @@ The baseline and array-only candidate were built in release mode from the same p
 | Native array-only candidate, 1 thread | 107.680 | 82.965 | 183.619 | 117.625 |
 | Native array-only candidate, 8 feature threads | 43.456 | 83.574 | 118.136 | 118.043 |
 
-All 56 timed and 56 warmup feature vectors met the original frozen per-column tolerances. Ordered native values were byte-identical across the baseline, candidate and both thread settings. Peak RSS is the median worker lifetime resident high-water mark. At one thread the L2 speed ratio against the reference was 1.513×, narrowly above the 1.5× target on this machine, with a 26% lower peak RSS than the native baseline. L3 at one thread was 1.258× the reference for this array-only candidate.
+All 56 timed and 56 warmup feature vectors met the original frozen per-column tolerances. Ordered native values were byte-identical across the baseline, candidate and both thread settings. Peak RSS is the median worker lifetime resident high-water mark. At one thread the L2 speed ratio against the reference was 1.513脳, narrowly above the 1.5脳 target on this machine, with a 26% lower peak RSS than the native baseline. L3 at one thread was 1.258脳 the reference for this array-only candidate.
 
-Five additional frozen L2 rows, each processing 16 ROIs, passed the same numerical checks in seven reference/candidate pairs. Their single-threaded reference/candidate time ratios were 3.77× and 3.50× for the two synthetic 2D sizes, 2.40× and 1.88× for the two synthetic 3D sizes, and 3.90× for the IBSI digital phantom. Each of the 35 frozen selective-family L1 rows also passed a separate untimed two-backend comparison. The [machine-readable aggregate](../benchmarks/results/pat1-array-construction-20261201/summary.json) contains the run date, wheel and source hashes, medians, dispersion, verification counts and raw-receipt digests. The [historical v2 report](radiomics-benchmark-v2-results.md) retains the complete earlier grid.
+Five additional frozen L2 rows, each processing 16 ROIs, passed the same numerical checks in seven reference/candidate pairs. Their single-threaded reference/candidate time ratios were 3.77脳 and 3.50脳 for the two synthetic 2D sizes, 2.40脳 and 1.88脳 for the two synthetic 3D sizes, and 3.90脳 for the IBSI digital phantom. Each of the 35 frozen selective-family L1 rows also passed a separate untimed two-backend comparison. The [machine-readable aggregate](../benchmarks/results/pat1-array-construction-20261201/summary.json) contains the run date, wheel and source hashes, medians, dispersion, verification counts and raw-receipt digests. The [historical v2 report](radiomics-benchmark-v2-results.md) retains the complete earlier grid.
 
 ## Combined reader and array candidate
 
-The subsequent combined candidate also used bulk scalar NIfTI decoding. An independent run with the public driver below measured the same four implementations, warmups and repetitions. Its L2 medians were 162.435 ms (reference), 210.336 ms (baseline), 107.285 ms (candidate, one feature thread) and 42.565 ms (candidate, eight feature threads). Corresponding L3 medians were 222.025, 184.337, 173.444 and 108.469 ms. The combined single-threaded candidate measured 1.514× reference speed on L2 and 1.280× on L3. L3 still fell below its 1.5× single-thread speed target. All 66 values passed on every warmup and timed call; both native thread settings and the baseline were byte-identical. The aggregate records the new wheel and reader hashes separately.
+The second candidate adds bulk scalar NIfTI decoding to the array change. An independent run used the public driver below and the same four configurations, with one warmup and seven fresh timed processes per stage/backend.
+
+| Implementation | L2 median ms | L2 peak RSS MiB | L3 median ms | L3 peak RSS MiB |
+|---|---:|---:|---:|---:|
+| Frozen PyRadiomics 3.0.1, 1 thread | 162.435 | 139.617 | 222.025 | 143.301 |
+| Native baseline, 1 thread | 210.336 | 112.586 | 184.337 | 117.512 |
+| Native combined candidate, 1 thread | 107.285 | 82.863 | 173.444 | 117.602 |
+| Native combined candidate, 8 feature threads | 42.565 | 83.574 | 108.469 | 117.891 |
+
+The combined single-threaded candidate measured 1.514× reference speed on L2 and 1.280× on L3. L3 remained below the 1.5× single-thread speed target. With eight feature threads the ratios were 3.816× and 2.047×, respectively, against the single-threaded reference. All 66 values passed on every warmup and timed call. The baseline and both candidate thread settings produced byte-identical native vectors. The aggregate records the two runs with separate wheel, source and receipt hashes.
 
 ## Repeat the PAT1 comparison
 

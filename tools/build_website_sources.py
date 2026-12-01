@@ -36,6 +36,7 @@ PAGES = (
     "pathology-cli-native.md",
     "technical-report.md",
     "radiomics-benchmark-v2-results.md",
+    "radiomics-benchmark-db1d48b2.md",
     "learning-pathology-benchmark-v2-results.md",
     "deployment-benchmark-v2-results.md",
     "python-native.md",

@@ -6,6 +6,7 @@
 :maxdepth: 1
 
 Radiomics 测量 <../reference/radiomics-benchmark-v2-results>
+最新完整冻结复测，60 个配置 <../reference/radiomics-benchmark-db1d48b2>
 Machine Learning / Statistics 与 Pathology 测量 <../reference/learning-pathology-benchmark-v2-results>
 L5 部署与启动成本 <../reference/deployment-benchmark-v2-results>
 Python/Rust数组边界诊断 <../reference/native-performance-diagnosis>
