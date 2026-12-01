@@ -47,42 +47,8 @@ jobs:
     needs: validate
     uses: ./.github/workflows/tests.yml
 
-  wheels:
-    if: inputs.destination == 'artifacts'
-    needs: validate
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - uses: dtolnay/rust-toolchain@stable
-      - run: python -m pip install maturin==1.16.0
-      - run: python tools/package_native.py --output artifacts/release-package-assets
-      - name: Build Linux abi3 wheel
-        if: runner.os == 'Linux'
-        uses: PyO3/maturin-action@v1
-        with:
-          command: build
-          maturin-version: v1.16.0
-          manylinux: '2014'
-          target: x86_64
-          args: --release --locked --out dist -i python3.11
-      - name: Build Windows abi3 wheel
-        if: runner.os == 'Windows'
-        run: python -m maturin build --release --locked --out dist --target x86_64-pc-windows-msvc
-      - uses: actions/upload-artifact@v4
-        with:
-          name: release-wheel-${{ matrix.os }}
-          path: dist/*.whl
-          if-no-files-found: error
-
   wheel-smoke:
-    needs: wheels
+    needs: acceptance
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -90,23 +56,26 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         python: ['3.9', '3.10', '3.11', '3.12']
     steps:
+      - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
         with:
           version: '0.13.8'
           enable-cache: false
       - uses: actions/download-artifact@v4
         with:
-          name: release-wheel-${{ matrix.os }}
+          name: wheel-${{ matrix.os }}-3.11
           path: dist
       - name: Install the same abi3 candidate across the supported matrix
         shell: bash
         env:
           RELEASE_VERSION: ${{ inputs.version }}
         run: |
+          (cd dist && sha256sum -c SHA256SUMS)
           uv python install "${{ matrix.python }}"
           uv venv --managed-python --python "${{ matrix.python }}" --seed .release-smoke
           uv pip install --python .release-smoke dist/*.whl
           uv run --no-project --python .release-smoke python -c "import ov_radiomics as r; assert r.__version__ == '$RELEASE_VERSION'; assert r.backend_info()['native_compatible']; assert r.binary_metrics([0,0,1,1],[.1,.4,.35,.8],backend='rust').auc == .75; print(r.backend_info())"
+          uv run --no-project --python .release-smoke python -I website/_static/wheel_quickstart.py
 
   candidate:
     needs: [acceptance, wheel-smoke]
@@ -114,21 +83,36 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: release-wheel-*
-          path: candidate/dist
-          merge-multiple: true
+          pattern: wheel-*-3.11
+          path: tested-wheels
       - uses: actions/download-artifact@v4
         with:
           name: sdist
           path: tested-source
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-cli-windows-latest
+          path: candidate/cli/windows-x86_64
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-cli-ubuntu-latest
+          path: candidate/cli/linux-x86_64
       - name: Bind the tested distributions to the reviewed revision
         run: |
           (cd tested-source && sha256sum -c SHA256SUMS)
+          mkdir -p candidate/dist
+          for platform in ubuntu-latest windows-latest; do
+            wheel_dir="tested-wheels/wheel-${platform}-3.11"
+            (cd "$wheel_dir" && sha256sum -c SHA256SUMS)
+            cp "$wheel_dir"/*.whl candidate/dist/
+          done
           cp tested-source/*.tar.gz candidate/dist/
           cd candidate
           test "$(find dist -name '*.whl' | wc -l)" -eq 2
           test "$(find dist -name '*.tar.gz' | wc -l)" -eq 1
-          sha256sum dist/* > SHA256SUMS
+          test -s cli/windows-x86_64/radiomics.exe
+          test -s cli/linux-x86_64/radiomics
+          sha256sum dist/* cli/windows-x86_64/radiomics.exe cli/linux-x86_64/radiomics > SHA256SUMS
           echo "$GITHUB_SHA" > SOURCE_REVISION
       - uses: actions/upload-artifact@v4
         with:

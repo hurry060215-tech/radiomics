@@ -255,6 +255,29 @@ jobs:
         env:
           MPLBACKEND: Agg
       - run: cargo build --release -p ov-radiomics-cli --locked
+      - name: Verify the built CLI against the digital phantom
+        shell: bash
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import tempfile
+
+          fixtures = Path("golden/ibsi_digital_v1").resolve()
+          executable = Path("target/release", "radiomics.exe" if os.name == "nt" else "radiomics").resolve()
+          with tempfile.TemporaryDirectory() as directory:
+              cohort = Path(directory) / "cohort.csv"
+              with cohort.open("w", newline="", encoding="utf-8") as stream:
+                  csv.writer(stream).writerows([
+                      ["sample_id", "patient_id", "image", "mask"],
+                      ["phantom", "P", fixtures / "image.nii.gz", fixtures / "mask.nii.gz"],
+                  ])
+              rows = json.loads(subprocess.check_output([str(executable), "check", "--cohort", str(cohort)]))
+              assert len(rows) == 1 and rows[0]["ok"] and rows[0]["roi_voxels"] == 74, rows
+          PY
       - name: Install isolated notebook execution tools
         if: runner.os == 'Linux'
         run: python -m pip install nbformat nbclient ipykernel
