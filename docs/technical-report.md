@@ -6,7 +6,7 @@
 
 **标量精度更新。** 原审计在正负大数相互抵消时观察到 Mean 偏差。当前原生实现对 Mean 使用 Neumaier 补偿求和，该固定案例得到 0.5，与独立 `math.fsum` 对照一致。冻结的 PyRadiomics 3.0.1 观测为 0.0。原始 Golden 与容差保留，Variance、Skewness 和 Kurtosis 的中心矩仍使用原有累加。[标量精度审计与当前实测](scalar-accuracy-audit.md) · [后端取舍](rust-backend-decision.md)
 
-2026 年 12 月的后续核对见[原计划实施记录](audits/implementation-status.zh-CN.md)和[预载数组性能复测](array-construction-performance.md)。下述 Benchmark v2 数字属于各自标记的历史提交。
+2026 年 12 月的后续核对见[原计划实施记录](audits/implementation-status.zh-CN.md)、[预载数组性能复测](array-construction-performance.md)及[GLRLM 按边界面扫描的 PAT1 定点实验](pat1-glrlm-line-traversal.md)。下述 Benchmark v2 数字属于各自标记的历史提交。
 
 项目：[hurry060215-tech/radiomics](https://github.com/hurry060215-tech/radiomics)；Python 包/导入名保留 `ov-radiomics` / `ov_radiomics`，版本保留 `0.1.0`。
 

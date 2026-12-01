@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import statistics
 import sys
 from pathlib import Path
 
@@ -9,6 +10,7 @@ import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+
 sys.path.insert(0, str(ROOT / "tools"))
 spec = importlib.util.spec_from_file_location(
     "benchmark_radiomics", ROOT / "tools/benchmark_radiomics.py"
@@ -335,3 +337,33 @@ def test_windows_localized_metadata_is_captured_as_bytes_without_locale_reader_f
     for encoding in ("utf-8", "utf-16", "gb18030"):
         observed, _ = module.decode_windows_metadata(text.encode(encoding))
         assert observed == text
+
+
+def test_pat1_glrlm_archive_binds_targeted_workers_to_measured_source():
+    path = ROOT / "benchmarks/results/pat1-glrlm-101dfdf/measurements.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert data["baseline"]["source_revision"] == "db1d48b2f51d78ff3a4dd42d28674f94443e5348"
+    assert data["candidate"]["source_revision"] == "101dfdfd3adbd3bccbc01bec0a97060420b304d6"
+    assert data["candidate"]["source_tree"] == "96328750260f3a6de9307614067809b1c6cd84a7"
+    assert data["candidate"]["wheel_sha256"] == (
+        "0475e5771d2f5f592b7e39fda7e1668ab8a2639c3706f8e8a92f60c18f5eba75"
+    )
+    matrices = data["raw_matrix_acceptance"]
+    assert matrices["passed"] and matrices["count_matrices"] == 28
+    assert matrices["implementation_sha256"] == data["candidate"]["core_implementation_sha256"]
+    assert len(data["baseline_ablation"]["workers"]) == 7
+    observations = data["observations"]
+    assert [row["worker"] for row in observations] == list(range(1, 57))
+    for stage in ("L2", "L3"):
+        for engine in ("reference", "baseline1", "candidate1", "candidate8"):
+            rows = [
+                row for row in observations if row["stage"] == stage and row["engine"] == engine
+            ]
+            assert sorted(row["repetition"] for row in rows) == list(range(1, 8))
+            summary = data["formal_targeted_summary"][stage][engine]
+            assert statistics.median(row["elapsed_ms"] for row in rows) == summary["median_ms"]
+            assert (
+                statistics.median(row["peak_rss_bytes"] for row in rows) / 2**20
+                == (summary["median_peak_rss_mib"])
+            )
+            assert {row["ordered_f64_sha256"] for row in rows} == {summary["ordered_f64_sha256"]}
