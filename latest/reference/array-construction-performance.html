@@ -378,6 +378,7 @@
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../development/benchmarks.html">独立基准报告</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="radiomics-benchmark-v2-results.html">Radiomics 测量</a></li>
+<li class="toctree-l2"><a class="reference internal" href="radiomics-benchmark-db1d48b2.html">最新完整冻结复测，60 个配置</a></li>
 <li class="toctree-l2"><a class="reference internal" href="learning-pathology-benchmark-v2-results.html">Machine Learning / Statistics 与 Pathology 测量</a></li>
 <li class="toctree-l2"><a class="reference internal" href="deployment-benchmark-v2-results.html">L5 部署与启动成本</a></li>
 <li class="toctree-l2"><a class="reference internal" href="native-performance-diagnosis.html">Python/Rust数组边界诊断</a></li>
@@ -494,16 +495,54 @@
 </tbody>
 </table>
 </div>
-<p>All 56 timed and 56 warmup feature vectors met the original frozen per-column tolerances. Ordered native values were byte-identical across the baseline, candidate and both thread settings. Peak RSS is the median worker lifetime resident high-water mark. At one thread the L2 speed ratio against the reference was 1.513×, narrowly above the 1.5× target on this machine, with a 26% lower peak RSS than the native baseline. L3 at one thread was 1.258× the reference for this array-only candidate.</p>
-<p>Five additional frozen L2 rows, each processing 16 ROIs, passed the same numerical checks in seven reference/candidate pairs. Their single-threaded reference/candidate time ratios were 3.77× and 3.50× for the two synthetic 2D sizes, 2.40× and 1.88× for the two synthetic 3D sizes, and 3.90× for the IBSI digital phantom. Each of the 35 frozen selective-family L1 rows also passed a separate untimed two-backend comparison. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/db1d48b2f51d78ff3a4dd42d28674f94443e5348/benchmarks/results/pat1-array-construction-20261201/summary.json">machine-readable aggregate</a> contains the run date, wheel and source hashes, medians, dispersion, verification counts and raw-receipt digests. The <a class="reference internal" href="radiomics-benchmark-v2-results.html"><span class="std std-doc">historical v2 report</span></a> retains the complete earlier grid.</p>
+<p>All 56 timed and 56 warmup feature vectors met the original frozen per-column tolerances. Ordered native values were byte-identical across the baseline, candidate and both thread settings. Peak RSS is the median worker lifetime resident high-water mark. At one thread the L2 speed ratio against the reference was 1.513脳, narrowly above the 1.5脳 target on this machine, with a 26% lower peak RSS than the native baseline. L3 at one thread was 1.258脳 the reference for this array-only candidate.</p>
+<p>Five additional frozen L2 rows, each processing 16 ROIs, passed the same numerical checks in seven reference/candidate pairs. Their single-threaded reference/candidate time ratios were 3.77脳 and 3.50脳 for the two synthetic 2D sizes, 2.40脳 and 1.88脳 for the two synthetic 3D sizes, and 3.90脳 for the IBSI digital phantom. Each of the 35 frozen selective-family L1 rows also passed a separate untimed two-backend comparison. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/18849ad391e89238e9d2ceb86c0a0282d9cc1b0e/benchmarks/results/pat1-array-construction-20261201/summary.json">machine-readable aggregate</a> contains the run date, wheel and source hashes, medians, dispersion, verification counts and raw-receipt digests. The <a class="reference internal" href="radiomics-benchmark-v2-results.html"><span class="std std-doc">historical v2 report</span></a> retains the complete earlier grid.</p>
 </section>
 <section id="combined-reader-and-array-candidate">
 <h2>Combined reader and array candidate<a class="headerlink" href="#combined-reader-and-array-candidate" title="Link to this heading">#</a></h2>
-<p>The subsequent combined candidate also used bulk scalar NIfTI decoding. An independent run with the public driver below measured the same four implementations, warmups and repetitions. Its L2 medians were 162.435 ms (reference), 210.336 ms (baseline), 107.285 ms (candidate, one feature thread) and 42.565 ms (candidate, eight feature threads). Corresponding L3 medians were 222.025, 184.337, 173.444 and 108.469 ms. The combined single-threaded candidate measured 1.514× reference speed on L2 and 1.280× on L3. L3 still fell below its 1.5× single-thread speed target. All 66 values passed on every warmup and timed call; both native thread settings and the baseline were byte-identical. The aggregate records the new wheel and reader hashes separately.</p>
+<p>The second candidate adds bulk scalar NIfTI decoding to the array change. An independent run used the public driver below and the same four configurations, with one warmup and seven fresh timed processes per stage/backend.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Implementation</p></th>
+<th class="head text-right"><p>L2 median ms</p></th>
+<th class="head text-right"><p>L2 peak RSS MiB</p></th>
+<th class="head text-right"><p>L3 median ms</p></th>
+<th class="head text-right"><p>L3 peak RSS MiB</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Frozen PyRadiomics 3.0.1, 1 thread</p></td>
+<td class="text-right"><p>162.435</p></td>
+<td class="text-right"><p>139.617</p></td>
+<td class="text-right"><p>222.025</p></td>
+<td class="text-right"><p>143.301</p></td>
+</tr>
+<tr class="row-odd"><td><p>Native baseline, 1 thread</p></td>
+<td class="text-right"><p>210.336</p></td>
+<td class="text-right"><p>112.586</p></td>
+<td class="text-right"><p>184.337</p></td>
+<td class="text-right"><p>117.512</p></td>
+</tr>
+<tr class="row-even"><td><p>Native combined candidate, 1 thread</p></td>
+<td class="text-right"><p>107.285</p></td>
+<td class="text-right"><p>82.863</p></td>
+<td class="text-right"><p>173.444</p></td>
+<td class="text-right"><p>117.602</p></td>
+</tr>
+<tr class="row-odd"><td><p>Native combined candidate, 8 feature threads</p></td>
+<td class="text-right"><p>42.565</p></td>
+<td class="text-right"><p>83.574</p></td>
+<td class="text-right"><p>108.469</p></td>
+<td class="text-right"><p>117.891</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The combined single-threaded candidate measured 1.514× reference speed on L2 and 1.280× on L3. L3 remained below the 1.5× single-thread speed target. With eight feature threads the ratios were 3.816× and 2.047×, respectively, against the single-threaded reference. All 66 values passed on every warmup and timed call. The baseline and both candidate thread settings produced byte-identical native vectors. The aggregate records the two runs with separate wheel, source and receipt hashes.</p>
 </section>
 <section id="repeat-the-pat1-comparison">
 <h2>Repeat the PAT1 comparison<a class="headerlink" href="#repeat-the-pat1-comparison" title="Link to this heading">#</a></h2>
-<p>Use the existing <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/db1d48b2f51d78ff3a4dd42d28674f94443e5348/docs/benchmark-radiomics-runner.md">frozen fixture preparation</a>, two built wheels compatible with the same native Python interpreter, and the isolated public PyRadiomics 3.0.1 reference environment. The <code class="docutils literal notranslate"><span class="pre">--fixtures</span></code> argument names the <code class="docutils literal notranslate"><span class="pre">public_ct_pat1</span></code> directory beneath the prepared manifest. The coordinator, native interpreter and reference interpreter need the dependencies used by the existing benchmark workers. <code class="docutils literal notranslate"><span class="pre">--acknowledge-license</span></code> confirms the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/db1d48b2f51d78ff3a4dd42d28674f94443e5348/golden/public_ct_v1/LICENSE_NOTICE.md">PAT1 data terms</a>.</p>
+<p>Use the existing <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/18849ad391e89238e9d2ceb86c0a0282d9cc1b0e/docs/benchmark-radiomics-runner.md">frozen fixture preparation</a>, two built wheels compatible with the same native Python interpreter, and the isolated public PyRadiomics 3.0.1 reference environment. The <code class="docutils literal notranslate"><span class="pre">--fixtures</span></code> argument names the <code class="docutils literal notranslate"><span class="pre">public_ct_pat1</span></code> directory beneath the prepared manifest. The coordinator, native interpreter and reference interpreter need the dependencies used by the existing benchmark workers. <code class="docutils literal notranslate"><span class="pre">--acknowledge-license</span></code> confirms the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/18849ad391e89238e9d2ceb86c0a0282d9cc1b0e/golden/public_ct_v1/LICENSE_NOTICE.md">PAT1 data terms</a>.</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">benchmark_pat1_candidate</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-fixtures</span> <span class="p">&lt;</span><span class="n">fixture-root</span><span class="p">&gt;/</span><span class="n">public_ct_pat1</span> <span class="p">-</span><span class="n">-baseline-wheel</span> <span class="p">&lt;</span><span class="n">baseline</span><span class="p">.</span><span class="n">whl</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-candidate-wheel</span> <span class="p">&lt;</span><span class="n">candidate</span><span class="p">.</span><span class="n">whl</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-native-python</span> <span class="p">&lt;</span><span class="n">native-python</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-reference-python</span> <span class="p">&lt;</span><span class="n">reference-python</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-output</span> <span class="p">&lt;</span><span class="nb">new-external</span><span class="n">-directory</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-acknowledge-license</span>
 </pre></div>
 </div>
@@ -608,8 +647,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="db1d48b2f51d78ff3a4dd42d28674f94443e5348">
-  Build <code>db1d48b</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="18849ad391e89238e9d2ceb86c0a0282d9cc1b0e">
+  Build <code>18849ad</code>
 </p></div>
       
     </div>

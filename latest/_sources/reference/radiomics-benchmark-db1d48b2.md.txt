@@ -1,0 +1,26 @@
+---
+orphan: true
+---
+
+# 完整冻结性能复测 · db1d48b2
+
+2026 年 12 月 1 日，使用干净提交 `db1d48b2f51d78ff3a4dd42d28674f94443e5348` 构建 release wheel 与 CLI，在固定的 Windows x86-64、Intel Core Ultra 9 285K（24 个逻辑 CPU）机器上完成原 Benchmark v2 的 60 个主配置。35 个 L1 特征族配置、6 个 L2 完整数组提取配置、7 个 L3 文件工作流配置、12 个 L4 批吞吐配置，每个各做七对双后端观测；另有七次缓存填充与七次已验证命中。共 **840 + 14 = 854 次观测**。
+
+**数值和运行验收全部通过。** 60 个配置的峰值 RSS 工程线（原生/参考 ≤ 1.20）和 6 个 L2 耗时工程线（原生/参考 ≤ 1.10）均通过。单个工作进程最高观测 RSS 为 152.03 MiB，均低于冻结的 2 GiB 预算。设置了 1.5× 速度目标的十个配置中，八个达到；余下两项都是同一公开 CT 的单线程完整流程。
+
+| 正式单线程 PAT1 配置 | 参考耗时中位数 | 原生耗时中位数 | 参考时间 / 原生时间 | 参考 / 原生峰值 RSS 中位数 |
+|---|---:|---:|---:|---:|
+| L2：准备好的 tight-crop 数组 → 66 列特征 | 158.913 ms | 107.533 ms | **1.478×** | 143.97 / 86.98 MiB |
+| L3：原始 NIfTI 读取 → 裁剪 → 66 列特征及导出 | 226.380 ms | 175.491 ms | **1.290×** | 147.56 / 121.25 MiB |
+
+在该次正式运行的参考耗时下，L2 要达到 1.5× 需不超过 105.94 ms，尚差约 1.59 ms。L3 需不超过 150.92 ms，尚差约 24.57 ms。另一次独立定点复测在相同数据上分别得到 1.514× 和 1.280×，其参考中位数与本次略有差别。两次独立运行的实际判定均予以保留。[候选单线程与八线程定点结果](array-construction-performance.md)
+
+五个合成或数字体模 L2 配置各处理 16 个 ROI，单线程加速比分别为 3.735×、3.530×、2.373×、1.860× 和 3.875×。原生缓存另在冻结的 8 ROI 流程上测得填充中位数 36.554 ms、已经核实的全部命中中位数 6.991 ms。每次填充均为 8 个未命中，每次复用均为 8 个命中。
+
+## 怎样复核
+
+- [60 行逐配置表](https://github.com/hurry060215-tech/radiomics/blob/18849ad391e89238e9d2ceb86c0a0282d9cc1b0e/benchmarks/results/radiomics-native-db1d48b2/cases.csv)含每项两后端的耗时中位数、IQR、经验 p95、峰值内存中位数、吞吐和适用的阈值判定。
+- [854 条逐工作进程观测](https://github.com/hurry060215-tech/radiomics/blob/18849ad391e89238e9d2ceb86c0a0282d9cc1b0e/benchmarks/results/radiomics-native-db1d48b2/observations.jsonl.gz)保留配对编号与顺序、时间、峰值 RSS、样本量、运行及比较状态、输入及输出摘要；缓存观测也包含在内。
+- [提交、构建与校验清单](https://github.com/hurry060215-tech/radiomics/blob/18849ad391e89238e9d2ceb86c0a0282d9cc1b0e/benchmarks/results/radiomics-native-db1d48b2/receipt.json)绑定 Git tree、wheel、CLI、核心源码、锁定计划及 CT/维度补充、完整报告与原始日志 SHA256。发布前已将 60 行汇总和 854 行逐观测与另一份独立导出交叉核对。
+
+参考环境为公开 PyRadiomics 3.0.1 的冻结源码和编译产物、SimpleITK 2.4.1、NumPy 1.23.0、pandas 1.3.5 与 Python 3.9.21。原计划、54 份输入工件和成对数值容差沿用原定义；PAT1 只有一份公开 CT 及 ROI，其他批量配置包含对固定输入的重复调用。复现需按[正式运行器与输入协议](https://github.com/hurry060215-tech/radiomics/blob/18849ad391e89238e9d2ceb86c0a0282d9cc1b0e/docs/benchmark-radiomics-runner.md)准备新的运行目录，并保留[PAT1 数据许可](https://github.com/hurry060215-tech/radiomics/blob/18849ad391e89238e9d2ceb86c0a0282d9cc1b0e/golden/public_ct_v1/LICENSE_NOTICE.md)。[历史 48ecb310 结果](radiomics-benchmark-v2-results.md)可用于检查演变，不能据单机速度推断其他机器或临床队列上的收益。
