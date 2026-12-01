@@ -344,6 +344,77 @@ fn shifted(point: [usize; 3], offset: [i32; 3], shape: [usize; 3]) -> Option<usi
     }
     Some(q[0] + shape[0] * (q[1] + shape[1] * q[2]))
 }
+
+fn count_run_line(
+    values: impl Iterator<Item = u32>,
+    entries: &mut BTreeMap<(u32, u32), u64>,
+) -> bool {
+    let (mut gray, mut length, mut elements) = (0, 0u32, 0usize);
+    for value in values {
+        elements += usize::from(value > 0);
+        if gray != value {
+            if gray > 0 {
+                *entries.entry((gray, length)).or_insert(0) += 1;
+            }
+            gray = value;
+            length = 0;
+        }
+        length += u32::from(value > 0);
+    }
+    if gray > 0 {
+        *entries.entry((gray, length)).or_insert(0) += 1;
+    }
+    // A hole stops a run, but does not end the geometric line.
+    elements > 1
+}
+
+fn directional_runs(image: &DiscretizedImage, dir: [i32; 3], gray_levels: &[u32]) -> CountMatrix {
+    let shape = image.shape;
+    let plane = shape[0] * shape[1];
+    let stride =
+        dir[0] as isize + dir[1] as isize * shape[0] as isize + dir[2] as isize * plane as isize;
+    let mut entries = BTreeMap::new();
+    let mut multi_element = false;
+    let mut remaining = shape.map(|size| 0..size);
+    for axis in 0..3 {
+        if dir[axis] == 0 {
+            continue;
+        }
+        // A line enters at a boundary face. Remove that face before visiting
+        // the next axis so that starts on shared edges and corners count once.
+        let mut face = remaining.clone();
+        if dir[axis] > 0 {
+            face[axis] = 0..1;
+            remaining[axis].start = 1;
+        } else {
+            face[axis] = shape[axis] - 1..shape[axis];
+            remaining[axis].end -= 1;
+        }
+        for z in face[2].clone() {
+            for y in face[1].clone() {
+                for x in face[0].clone() {
+                    let position = [x, y, z];
+                    let steps = (0..3)
+                        .map(|d| match dir[d] {
+                            1 => shape[d] - position[d],
+                            -1 => position[d] + 1,
+                            _ => usize::MAX,
+                        })
+                        .min()
+                        .unwrap();
+                    let start = (x + shape[0] * y + plane * z) as isize;
+                    let values = (0..steps)
+                        .map(|step| image.values[(start + step as isize * stride) as usize]);
+                    multi_element |= count_run_line(values, &mut entries);
+                }
+            }
+        }
+    }
+    if !multi_element {
+        entries.clear();
+    }
+    CountMatrix::from_entries(entries, gray_levels)
+}
 /// Half-neighborhood in PyRadiomics C angle order, converted from z,y,x to x,y,z.
 fn directions(shape: [usize; 3], full: bool) -> Vec<[i32; 3]> {
     let mut output = Vec::new();
@@ -532,44 +603,9 @@ fn texture_counts(
             });
         }
         if selected.contains(&FeatureFamily::Glrlm) {
-            let reverse = offset.map(|v| -v);
-            let mut entries = BTreeMap::new();
-            let mut multi_element = false;
-            // Walk each entire geometric line exactly once. ROI holes terminate
-            // individual runs but remain part of that line for multi-element status.
-            for i in 0..discrete.values.len() {
-                if shifted(coordinates(i, shape), reverse, shape).is_some() {
-                    continue;
-                }
-                let mut cursor = Some(i);
-                let (mut gray, mut length, mut elements) = (0, 0u32, 0usize);
-                while let Some(j) = cursor {
-                    let value = discrete.values[j];
-                    if value > 0 {
-                        elements += 1;
-                    }
-                    if value != gray {
-                        if gray > 0 {
-                            *entries.entry((gray, length)).or_insert(0) += 1;
-                        }
-                        gray = value;
-                        length = u32::from(value > 0);
-                    } else if value > 0 {
-                        length += 1;
-                    }
-                    cursor = shifted(coordinates(j, shape), offset, shape);
-                }
-                if gray > 0 {
-                    *entries.entry((gray, length)).or_insert(0) += 1;
-                }
-                multi_element |= elements > 1;
-            }
-            if !multi_element {
-                entries.clear();
-            }
             glrlm.push(DirectionalMatrix {
                 offset,
-                matrix: CountMatrix::from_entries(entries, actual),
+                matrix: directional_runs(discrete, offset, actual),
             });
         }
     }
@@ -1330,6 +1366,77 @@ fn extract_families_view_impl(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn glrlm_raw_counts_match_voxel_run_starts() {
+        // Count each maximal run from its first foreground voxel. Independently
+        // check the two-foreground-voxels-on-a-line rule, including across holes.
+        fn expected(image: &DiscretizedImage, dir: [i32; 3]) -> CountMatrix {
+            let mut entries = BTreeMap::new();
+            let mut has_multiple = false;
+            let next = |i, step| shifted(coordinates(i, image.shape), step, image.shape);
+            for (i, &gray) in image.values.iter().enumerate().filter(|(_, v)| **v > 0) {
+                let ray = std::iter::successors(next(i, dir), |&j| next(j, dir));
+                has_multiple |= ray.clone().any(|j| image.values[j] > 0);
+                if next(i, dir.map(|x| -x)).is_some_and(|j| image.values[j] == gray) {
+                    continue;
+                }
+                let length = 1 + ray.take_while(|&j| image.values[j] == gray).count() as u32;
+                *entries.entry((gray, length)).or_insert(0) += 1;
+            }
+            if !has_multiple {
+                entries.clear();
+            }
+            CountMatrix::from_entries(entries, &image.gray_levels)
+        }
+
+        for shape in [
+            [6, 5, 1],
+            [4, 5, 3],
+            [1, 5, 4],
+            [6, 1, 3],
+            [5, 1, 1],
+            [1, 1, 1],
+        ] {
+            for single_voxel in [false, true] {
+                let values: Vec<_> = (0..shape.iter().product())
+                    .map(|i| {
+                        let [x, y, z] = coordinates(i, shape);
+                        if single_voxel {
+                            u32::from(i == 0)
+                        } else {
+                            [1, 7, 0, 0, 59, 7][(x / 2 + y + 3 * z) % 6]
+                        }
+                    })
+                    .collect();
+                let gray_levels = values
+                    .iter()
+                    .copied()
+                    .filter(|v| *v > 0)
+                    .collect::<BTreeSet<_>>()
+                    .into_iter()
+                    .collect();
+                let image = DiscretizedImage {
+                    shape,
+                    values,
+                    gray_levels,
+                };
+                let matrices = texture_matrices_selected(
+                    &image,
+                    0,
+                    &[FeatureFamily::Glrlm].into_iter().collect(),
+                    false,
+                )
+                .unwrap();
+                let dirs = directions(shape, false);
+                assert_eq!(matrices.glrlm.len(), dirs.len());
+                for (actual, dir) in matrices.glrlm.iter().zip(dirs) {
+                    assert_eq!(actual.offset, dir);
+                    assert_eq!(actual.matrix, expected(&image, dir), "{shape:?}, {dir:?}");
+                }
+            }
+        }
+    }
     use crate::contracts::{Geometry, SpatialUnit};
 
     #[test]
