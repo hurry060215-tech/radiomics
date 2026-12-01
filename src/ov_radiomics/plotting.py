@@ -404,7 +404,7 @@ def plot_embedding(X, y=None, method="pca", random_state=0, ax=None, figsize=(6,
     if y is None:
         ax.scatter(coordinates[:, 0], coordinates[:, 1], color=COLORS["primary"])
     else:
-        codes, levels = pd.factorize(y, sort=True)
+        codes, levels = pd.factorize(pd.Series(y), sort=True)
         if len(codes) != len(coordinates):
             raise ValueError("Embedding labels must match the number of samples.")
         group_colors = [CATEGORICAL[i % len(CATEGORICAL)] for i in range(len(levels))]
