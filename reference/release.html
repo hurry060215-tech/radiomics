@@ -454,13 +454,26 @@ archives and prepared installation sdists are different artifacts; see the
 <p>Registry publication is a separate approval action. No token is stored in this
 repository. The manual <code class="docutils literal notranslate"><span class="pre">release.yml</span></code> workflow defaults to <code class="docutils literal notranslate"><span class="pre">destination=artifacts</span></code>:
 it checks the requested version against Python, Cargo and CITATION metadata,
-runs the acceptance workflow, and builds Linux and Windows x86-64 abi3 wheels
+runs the acceptance workflow, and collects the tested Linux and Windows x86-64 abi3 wheels
 plus a prepared sdist from the selected, immutable Actions commit SHA.</p>
 <p>Two <code class="docutils literal notranslate"><span class="pre">cp39-abi3</span></code> wheels cover the eight Python 3.9–3.12/platform combinations.
 The same two candidate wheels are smoke-tested across all eight combinations;
 eight duplicate filenames must not be uploaded to the registry. The acceptance
 workflow also tests installation from the prepared sdist without a checkout.
 macOS, ARM and Python versions beyond the tested matrix are not release claims.</p>
+<p>The artifact named <code class="docutils literal notranslate"><span class="pre">accepted-distributions</span></code> binds all five files to one
+<code class="docutils literal notranslate"><span class="pre">SOURCE_REVISION</span></code>. The two CPython 3.11 matrix wheels are installed unchanged
+on 3.9–3.12 and run the public quickstart. Both CLI executables check the digital
+phantom (74 selected voxels) on their own platform. The Linux executable also
+runs the offline Python-free workflows. The <code class="docutils literal notranslate"><span class="pre">cli/</span></code> directory is separate from
+the registry payload in <code class="docutils literal notranslate"><span class="pre">dist/</span></code>. After extracting the artifact:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>cat<span class="w"> </span>SOURCE_REVISION
+sha256sum<span class="w"> </span>-c<span class="w"> </span>SHA256SUMS
+</pre></div>
+</div>
+<p>On Windows, compare <code class="docutils literal notranslate"><span class="pre">Get-FileHash</span> <span class="pre">-Algorithm</span> <span class="pre">SHA256</span> <span class="pre">&lt;file&gt;</span></code> with its entry in
+<code class="docutils literal notranslate"><span class="pre">SHA256SUMS</span></code>. Linux users should run <code class="docutils literal notranslate"><span class="pre">chmod</span> <span class="pre">+x</span> <span class="pre">cli/linux-x86_64/radiomics</span></code>
+after extracting the Actions ZIP.</p>
 <section id="maintainer-setup-and-release-sequence">
 <h2>Maintainer setup and release sequence<a class="headerlink" href="#maintainer-setup-and-release-sequence" title="Link to this heading">#</a></h2>
 <ol class="arabic">
@@ -580,8 +593,8 @@ wheel; the OmicVerse adapter already carries the inactive placeholder.</p></li>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="d1cc19f899020f7932ea1b5520b852bfcf14574f">
-  Build <code>d1cc19f</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="b2cca338147c962705bd97171943d3274b3f1f04">
+  Build <code>b2cca33</code>
 </p></div>
       
     </div>

@@ -57,7 +57,7 @@ orphan: true
 
 ## 原始记录与限制
 
-完整[路径脱敏数据](https://github.com/hurry060215-tech/radiomics/blob/d1cc19f899020f7932ea1b5520b852bfcf14574f/docs/sample-constructor-optimization-data-redacted.json)保留每轮、warmup、worker PID、
+完整[路径脱敏数据](https://github.com/hurry060215-tech/radiomics/blob/b2cca338147c962705bd97171943d3274b3f1f04/docs/sample-constructor-optimization-data-redacted.json)保留每轮、warmup、worker PID、
 内存footer、输入/包/二进制摘要和前后身份复核。外置运行目录：
 `$WORKDIR/sample-constructor/comparison-v2/`。
 

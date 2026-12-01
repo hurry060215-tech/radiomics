@@ -12,7 +12,7 @@ archives and prepared installation sdists are different artifacts; see the
 Registry publication is a separate approval action. No token is stored in this
 repository. The manual `release.yml` workflow defaults to `destination=artifacts`:
 it checks the requested version against Python, Cargo and CITATION metadata,
-runs the acceptance workflow, and builds Linux and Windows x86-64 abi3 wheels
+runs the acceptance workflow, and collects the tested Linux and Windows x86-64 abi3 wheels
 plus a prepared sdist from the selected, immutable Actions commit SHA.
 
 Two `cp39-abi3` wheels cover the eight Python 3.9–3.12/platform combinations.
@@ -20,6 +20,22 @@ The same two candidate wheels are smoke-tested across all eight combinations;
 eight duplicate filenames must not be uploaded to the registry. The acceptance
 workflow also tests installation from the prepared sdist without a checkout.
 macOS, ARM and Python versions beyond the tested matrix are not release claims.
+
+The artifact named `accepted-distributions` binds all five files to one
+`SOURCE_REVISION`. The two CPython 3.11 matrix wheels are installed unchanged
+on 3.9–3.12 and run the public quickstart. Both CLI executables check the digital
+phantom (74 selected voxels) on their own platform. The Linux executable also
+runs the offline Python-free workflows. The `cli/` directory is separate from
+the registry payload in `dist/`. After extracting the artifact:
+
+```sh
+cat SOURCE_REVISION
+sha256sum -c SHA256SUMS
+```
+
+On Windows, compare `Get-FileHash -Algorithm SHA256 <file>` with its entry in
+`SHA256SUMS`. Linux users should run `chmod +x cli/linux-x86_64/radiomics`
+after extracting the Actions ZIP.
 
 ## Maintainer setup and release sequence
 

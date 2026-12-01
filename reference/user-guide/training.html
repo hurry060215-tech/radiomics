@@ -556,6 +556,35 @@
 </div>
 <p>未知 schema、缺少特征、类型不匹配或训练患者与外部重叠明确报错。不因列顺序变化重新拟合，也不因为有相同行数就接受缺失或错误 ID。</p>
 </section>
+<section id="id8">
+<h2>旧研究结果应如何复核<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>原分析条件</p></th>
+<th class="head"><p>应复核或重算的结果</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>一位患者有多行，使用默认 Python 随机留出或按行交叉验证</p></td>
+<td><p>从原始患者列逐折核对训练、验证、测试患者交集。出现重叠时，用患者分组重建划分，在训练折内重新拟合填补、筛选、模型与融合。重新导出 OOF 以及留出指标。只在旧预测上重算 AUC 不能修复泄漏。</p></td>
+</tr>
+<tr class="row-odd"><td><p>病理按 tile 拟合、按患者选模，一名患者有多张切片，切片的 tile 数量不等</p></td>
+<td><p>用保存的带 slide ID 的折外预测，先在切片内平均，再给每张切片等权，逐折重算患者指标。如旧指标参与参数搜索或模型选择，重新执行内外层训练和最终选择，保存新模型及阈值。</p></td>
+</tr>
+<tr class="row-even"><td><p>旧文件名含 external-predictions</p></td>
+<td><p>检查患者集合与训练、已知留出的交集，同时查看每行的 group 和 prediction_type。将 apparent 与已知 holdout 分开报告；真正独立的无标签输入使用专用外部入口。</p></td>
+</tr>
+<tr class="row-odd"><td><p>同时使用 roi_label 和完整配置，或曾选择背景标签 0</p></td>
+<td><p>逐样本检查 effective_roi_labels 及原始 mask。发现错误选择时在新目录重提特征、重建相关缓存、重新拟合和评价依赖这些特征的模型。</p></td>
+</tr>
+<tr class="row-even"><td><p>合法的斜轴 NIfTI 曾被判定为剪切而排除</p></td>
+<td><p>回到原始头字段重做几何检查。记录恢复纳入的病例、重采样方法与物理单位，更新病例流，并复核受纳入变化影响的研究结果。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>保存原分析的提交、划分与指标，给新结果一个独立目录。若只有生成的报告、缺少患者键或折外预测，先记录不能追溯的环节，再据原始输入重跑。</p>
+</section>
 </section>
 
 
@@ -612,6 +641,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">患者分组到底发生在哪里</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">需要筛选或参数网格时</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">保存、加载和无标签外部预测</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">旧研究结果应如何复核</a></li>
 </ul>
   </nav></div>
 
@@ -659,8 +689,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="d1cc19f899020f7932ea1b5520b852bfcf14574f">
-  Build <code>d1cc19f</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="b2cca338147c962705bd97171943d3274b3f1f04">
+  Build <code>b2cca33</code>
 </p></div>
       
     </div>
