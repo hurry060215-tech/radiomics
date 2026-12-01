@@ -75,7 +75,7 @@ without outcomes. These are software acceptance data, not clinical performance.
 Outer CV scores used for model comparison have selection uncertainty. Training
 predictions are apparent. A final held-out cohort remains necessary for evaluation;
 this workflow does not turn OOF scores used to fit a fusion model into unbiased
-validation of that fusion model. See [Benchmark v2](https://github.com/hurry060215-tech/radiomics/blob/faa8105ab365d502ba6ac702950bba2ccc9c88b7/docs/benchmark-v2.md) for separate
+validation of that fusion model. See [Benchmark v2](https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/docs/benchmark-v2.md) for separate
 correctness/deployment gates and performance reporting.
 
 `learning::fit_fusion` supports explicit weighted probability averaging and a

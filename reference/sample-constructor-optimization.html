@@ -49,7 +49,7 @@
     <link rel="index" title="索引" href="../genindex.html" />
     <link rel="search" title="搜索" href="../search.html" />
     <link rel="next" title="开发与贡献" href="../contributing.html" />
-    <link rel="prev" title="Prepared-array extraction on the public PAT1 CT" href="array-construction-performance.html" />
+    <link rel="prev" title="PAT1 定点实验：GLRLM 按边界面扫描" href="pat1-glrlm-line-traversal.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="zh-CN"/>
   <meta name="docsearch:version" content="" />
@@ -378,11 +378,13 @@
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../development/benchmarks.html">独立基准报告</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="radiomics-benchmark-v2-results.html">Radiomics 测量</a></li>
-<li class="toctree-l2"><a class="reference internal" href="radiomics-benchmark-db1d48b2.html">最新完整冻结复测，60 个配置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="radiomics-benchmark-e058439d.html">最终 e058439d 完整冻结复测，60 个配置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="radiomics-benchmark-db1d48b2.html">前轮 db1d48b2 完整冻结复测，60 个配置</a></li>
 <li class="toctree-l2"><a class="reference internal" href="learning-pathology-benchmark-v2-results.html">Machine Learning / Statistics 与 Pathology 测量</a></li>
 <li class="toctree-l2"><a class="reference internal" href="deployment-benchmark-v2-results.html">L5 部署与启动成本</a></li>
 <li class="toctree-l2"><a class="reference internal" href="native-performance-diagnosis.html">Python/Rust数组边界诊断</a></li>
 <li class="toctree-l2"><a class="reference internal" href="array-construction-performance.html">PAT1 准备数组与文件入口候选复测</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pat1-glrlm-line-traversal.html">PAT1 GLRLM 按边界面扫描，56 次定点观测</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">Sample构造有限优化及未观察到的内存收益</a></li>
 </ul>
 </details></li>
@@ -530,7 +532,7 @@ RSS来自实际worker自身，launcher PID只另作身份记录。</p></li>
 </section>
 <section id="id2">
 <h2>原始记录与限制<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
-<p>完整<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/faa8105ab365d502ba6ac702950bba2ccc9c88b7/docs/sample-constructor-optimization-data-redacted.json">路径脱敏数据</a>保留每轮、warmup、worker PID、
+<p>完整<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/docs/sample-constructor-optimization-data-redacted.json">路径脱敏数据</a>保留每轮、warmup、worker PID、
 内存footer、输入/包/二进制摘要和前后身份复核。外置运行目录：
 <code class="docutils literal notranslate"><span class="pre">$WORKDIR/sample-constructor/comparison-v2/</span></code>。</p>
 <p>首次 <code class="docutils literal notranslate"><span class="pre">comparison-v1</span></code> 因原native-only环境没有threadpoolctl而各worker失败，未取得有效
@@ -553,12 +555,12 @@ RSS来自实际worker自身，launcher PID只另作身份记录。</p></li>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="array-construction-performance.html"
+       href="pat1-glrlm-line-traversal.html"
        title="上一页">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">上一页</p>
-        <p class="prev-next-title">Prepared-array extraction on the public PAT1 CT</p>
+        <p class="prev-next-title">PAT1 定点实验：GLRLM 按边界面扫描</p>
       </div>
     </a>
     <a class="right-next"
@@ -639,8 +641,8 @@ RSS来自实际worker自身，launcher PID只另作身份记录。</p></li>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="faa8105ab365d502ba6ac702950bba2ccc9c88b7">
-  Build <code>faa8105</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="4766198274aa3059a8b62425dd80b5ba73bb5b93">
+  Build <code>4766198</code>
 </p></div>
       
     </div>

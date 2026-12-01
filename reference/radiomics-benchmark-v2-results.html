@@ -48,7 +48,7 @@
     <link rel="canonical" href="https://hurry060215-tech.github.io/radiomics/latest/reference/radiomics-benchmark-v2-results.html" />
     <link rel="index" title="索引" href="../genindex.html" />
     <link rel="search" title="搜索" href="../search.html" />
-    <link rel="next" title="完整冻结性能复测 · db1d48b2" href="radiomics-benchmark-db1d48b2.html" />
+    <link rel="next" title="最终冻结性能复测 · e058439d" href="radiomics-benchmark-e058439d.html" />
     <link rel="prev" title="Benchmark v2：三套独立报告" href="../development/benchmarks.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="zh-CN"/>
@@ -378,11 +378,13 @@
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../development/benchmarks.html">独立基准报告</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">Radiomics 测量</a></li>
-<li class="toctree-l2"><a class="reference internal" href="radiomics-benchmark-db1d48b2.html">最新完整冻结复测，60 个配置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="radiomics-benchmark-e058439d.html">最终 e058439d 完整冻结复测，60 个配置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="radiomics-benchmark-db1d48b2.html">前轮 db1d48b2 完整冻结复测，60 个配置</a></li>
 <li class="toctree-l2"><a class="reference internal" href="learning-pathology-benchmark-v2-results.html">Machine Learning / Statistics 与 Pathology 测量</a></li>
 <li class="toctree-l2"><a class="reference internal" href="deployment-benchmark-v2-results.html">L5 部署与启动成本</a></li>
 <li class="toctree-l2"><a class="reference internal" href="native-performance-diagnosis.html">Python/Rust数组边界诊断</a></li>
 <li class="toctree-l2"><a class="reference internal" href="array-construction-performance.html">PAT1 准备数组与文件入口候选复测</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pat1-glrlm-line-traversal.html">PAT1 GLRLM 按边界面扫描，56 次定点观测</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sample-constructor-optimization.html">Sample构造有限优化及未观察到的内存收益</a></li>
 </ul>
 </details></li>
@@ -487,12 +489,12 @@ IDs, feature list, seed, cases, repeats, tolerances and thresholds stayed fixed
 throughout measurement. The earlier failed untimed2D configuration and the
 zero-observation localized metadata-probe failure remain retained evidence.</p></li>
 </ul>
-<p>The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/faa8105ab365d502ba6ac702950bba2ccc9c88b7/benchmarks/results/radiomics-native-48ecb310">versioned artifact directory</a>
-contains the full <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/faa8105ab365d502ba6ac702950bba2ccc9c88b7/benchmarks/results/radiomics-native-48ecb310/provenance-redacted.json">machine/build/run provenance</a>,
-<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/faa8105ab365d502ba6ac702950bba2ccc9c88b7/benchmarks/results/radiomics-native-48ecb310/report-redacted.json">60-case report</a>,
-<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/faa8105ab365d502ba6ac702950bba2ccc9c88b7/benchmarks/results/radiomics-native-48ecb310/report.md">human-readable all-case table</a>,
-and compressed <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/faa8105ab365d502ba6ac702950bba2ccc9c88b7/benchmarks/results/radiomics-native-48ecb310/raw-observations-redacted.jsonl.gz">all observation records, with machine paths redacted</a>.
-The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/faa8105ab365d502ba6ac702950bba2ccc9c88b7/benchmarks/results/radiomics-native-48ecb310/artifact-index.json">artifact index</a>
+<p>The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/benchmarks/results/radiomics-native-48ecb310">versioned artifact directory</a>
+contains the full <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/benchmarks/results/radiomics-native-48ecb310/provenance-redacted.json">machine/build/run provenance</a>,
+<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/benchmarks/results/radiomics-native-48ecb310/report-redacted.json">60-case report</a>,
+<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/benchmarks/results/radiomics-native-48ecb310/report.md">human-readable all-case table</a>,
+and compressed <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/benchmarks/results/radiomics-native-48ecb310/raw-observations-redacted.jsonl.gz">all observation records, with machine paths redacted</a>.
+The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/benchmarks/results/radiomics-native-48ecb310/artifact-index.json">artifact index</a>
 records hashes, observed request/report timestamps and the external per-worker
 CSV/config/comparison/stdout/stderr location. No raw CT voxels or prepared arrays
 were added to the repository/package. Public CT terms remain CC-BY-NC-3.0;
@@ -753,11 +755,11 @@ validated separately; no original observation or frozen measurement is replaced.
       </div>
     </a>
     <a class="right-next"
-       href="radiomics-benchmark-db1d48b2.html"
+       href="radiomics-benchmark-e058439d.html"
        title="下一页">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">下一页</p>
-        <p class="prev-next-title">完整冻结性能复测 · db1d48b2</p>
+        <p class="prev-next-title">最终冻结性能复测 · e058439d</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -835,8 +837,8 @@ validated separately; no original observation or frozen measurement is replaced.
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="faa8105ab365d502ba6ac702950bba2ccc9c88b7">
-  Build <code>faa8105</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="4766198274aa3059a8b62425dd80b5ba73bb5b93">
+  Build <code>4766198</code>
 </p></div>
       
     </div>

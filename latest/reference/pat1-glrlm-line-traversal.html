@@ -1,0 +1,689 @@
+
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>PAT1 定点实验：GLRLM 按边界面扫描 &#8212; Radiomics · 教程与文档</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=9c7b00bc" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=7d86a446"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/translations.js?v=beaddf03"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/pat1-glrlm-line-traversal';</script>
+    <link rel="canonical" href="https://hurry060215-tech.github.io/radiomics/latest/reference/pat1-glrlm-line-traversal.html" />
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="小范围优化：省去Sample验证前的临时深复制" href="sample-constructor-optimization.html" />
+    <link rel="prev" title="Prepared-array extraction on the public PAT1 CT" href="array-construction-performance.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Radiomics · 教程与文档</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../installation.html">
+    安装
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../user-guide/index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../guide/ecosystem.html">
+    生态分工
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../en/index.html">
+    English
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../reference.html">
+    API
+  </a>
+</li>
+
+
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="../development/index.html">
+    验证与开发
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="亮色"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="暗色"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/hurry060215-tech/radiomics" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../installation.html">
+    安装
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../user-guide/index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../guide/ecosystem.html">
+    生态分工
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../en/index.html">
+    English
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    验证与开发
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="亮色"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="暗色"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/hurry060215-tech/radiomics" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../validation.html">验证与适用范围</a></li>
+<li class="toctree-l1"><a class="reference internal" href="support-matrix.html">原生支持矩阵</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../development/methods.html">方法与技术报告</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="technical-report.html">软件技术报告</a></li>
+<li class="toctree-l2"><a class="reference internal" href="native-boundaries.html">原生能力边界</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rust-backend-decision.html">Rust范围与后端选择</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scalar-accuracy-audit.html">独立标量精度审计</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../development/benchmarks.html">独立基准报告</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="radiomics-benchmark-v2-results.html">Radiomics 测量</a></li>
+<li class="toctree-l2"><a class="reference internal" href="radiomics-benchmark-e058439d.html">最终 e058439d 完整冻结复测，60 个配置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="radiomics-benchmark-db1d48b2.html">前轮 db1d48b2 完整冻结复测，60 个配置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="learning-pathology-benchmark-v2-results.html">Machine Learning / Statistics 与 Pathology 测量</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deployment-benchmark-v2-results.html">L5 部署与启动成本</a></li>
+<li class="toctree-l2"><a class="reference internal" href="native-performance-diagnosis.html">Python/Rust数组边界诊断</a></li>
+<li class="toctree-l2"><a class="reference internal" href="array-construction-performance.html">PAT1 准备数组与文件入口候选复测</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">PAT1 GLRLM 按边界面扫描，56 次定点观测</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sample-constructor-optimization.html">Sample构造有限优化及未观察到的内存收益</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributing.html">开发与贡献</a></li>
+<li class="toctree-l1"><a class="reference internal" href="release.html">源码版本与包发布</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../development/index.html" class="nav-link">验证与开发</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="../development/benchmarks.html" class="nav-link">Benchmark v2：三套独立报告</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">PAT1 定点实验：GLRLM 按边界面扫描</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="pat1-glrlm">
+<h1>PAT1 定点实验：GLRLM 按边界面扫描<a class="headerlink" href="#pat1-glrlm" title="Link to this heading">#</a></h1>
+<p>2026-12-01，在 Windows x86-64 单机上，修改灰度游程矩阵（GLRLM）的扫描后，PAT1 单线程文件流程从 <strong>173.760 ms 降至 145.012 ms</strong>，相对同轮 PyRadiomics 3.0.1 的 225.367 ms 达到 <strong>1.554×</strong>。两版原生程序产生相同的 66 项有序 float64 输出，真实 CT 冻结子块的全部 <strong>28 个原始计数矩阵</strong>通过独立数值对照。<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/benchmarks/results/pat1-glrlm-101dfdf/measurements.json">56 个进程的观测与构建身份</a></p>
+<section id="id1">
+<h2>测量的源码<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>角色</p></th>
+<th class="head"><p>源码提交</p></th>
+<th class="head"><p>release wheel SHA-256</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>基线</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">db1d48b2f51d78ff3a4dd42d28674f94443e5348</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4b6ac92393afc42e7b6c806a7a1bc3539dec1f1ab25e65106548bd5af5fc4daa</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>实验候选</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">101dfdfd3adbd3bccbc01bec0a97060420b304d6</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0475e5771d2f5f592b7e39fda7e1668ab8a2639c3706f8e8a92f60c18f5eba75</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>56 项定点观测绑定到实验提交 <code class="docutils literal notranslate"><span class="pre">101dfdf</span></code>。其 Git tree 为 <code class="docutils literal notranslate"><span class="pre">96328750260f3a6de9307614067809b1c6cd84a7</span></code>，Rust 核心实现 SHA-256 为 <code class="docutils literal notranslate"><span class="pre">58dc660ee4887f8fa3cc33b0c83a7c247bb9529cc3ed867f3c40c26b95799d76</span></code>。主线集成提交 <code class="docutils literal notranslate"><span class="pre">e058439d4f5ff8fe5bbdd37c544af14d39273f81</span></code> 包含相同的 <code class="docutils literal notranslate"><span class="pre">crates/radiomics-core/src/features.rs</span></code>（Git blob <code class="docutils literal notranslate"><span class="pre">38adab01313c0e46699c86077a01b583593df89d</span></code>）。基线与主线集成提交各自保留了独立的 60 配置、854 次完整网格观测。下文 56 次定点数字均来自实验 wheel。<a class="reference internal" href="radiomics-benchmark-db1d48b2.html"><span class="std std-doc">基线完整网格</span></a> · <a class="reference internal" href="radiomics-benchmark-e058439d.html"><span class="std std-doc">集成提交完整网格</span></a></p>
+</section>
+<section id="glrlm">
+<h2>怎样确定要优化 GLRLM<a class="headerlink" href="#glrlm" title="Link to this heading">#</a></h2>
+<p>使用基线 wheel，对已经准备好的 PAT1 样本逐一启用或移除特征族。样本尺寸为 100 × 99 × 26，包含 125,256 个 ROI 体素。每个新进程先构建一次样本，在计时区外完成每种模式的一次预热，随后每种模式实测一次公开 <code class="docutils literal notranslate"><span class="pre">ImageSample.extract(...,</span> <span class="pre">threads=1).features</span></code>。七个新进程轮换模式顺序，奇偶轮次交替倒序。每种子集得到的特征值与该进程完整结果的相应字段逐位核对。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>特征族设置</p></th>
+<th class="head text-right"><p>七个进程的中位耗时</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>全部</p></td>
+<td class="text-right"><p>104.384 ms</p></td>
+</tr>
+<tr class="row-odd"><td><p>全部去掉 GLRLM</p></td>
+<td class="text-right"><p>53.801 ms</p></td>
+</tr>
+<tr class="row-even"><td><p>仅 GLRLM</p></td>
+<td class="text-right"><p>56.553 ms</p></td>
+</tr>
+<tr class="row-odd"><td><p>全部去掉 GLCM</p></td>
+<td class="text-right"><p>95.378 ms</p></td>
+</tr>
+<tr class="row-even"><td><p>全部去掉 GLSZM</p></td>
+<td class="text-right"><p>81.023 ms</p></td>
+</tr>
+<tr class="row-odd"><td><p>全部去掉 GLDM 和 NGTDM</p></td>
+<td class="text-right"><p>92.384 ms</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>逐进程配对后，移除 GLRLM 的时间差中位数为 50.544 ms，占完整提取中位时间的 48.4%。预先设定的继续条件为至少 3 ms 且至少 3%。各次调用都承担共同的准备与汇总代价，因此这些差值只描述本次移除特征族的边际影响。<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/benchmarks/results/pat1-glrlm-101dfdf/ablate.py">诊断工作者</a></p>
+</section>
+<section id="id2">
+<h2>矩阵与结果如何核查<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>旧实现为每个方向遍历全图来判断一条线的起点，随后在逐体素推进时重新求坐标。新实现仅访问该方向的入射边界面，将共边与角点分配到第一个入射面。每条线只计算一次可走步数，再按固定线性步长读值。ROI 空洞会截断游程，同一直线上被空洞隔开的两个前景体素依然计入方向有效性。</p>
+<ul class="simple">
+<li><p>独立单元测试从每个前景体素判断同灰度游程是否起始，核对所有方向的位移、行轴、列轴及原始计数。它覆盖真正的二维、三维、单例轴、单体素前景、空洞和非连续灰度。<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/crates/radiomics-core/src/features.rs">原始矩阵回归</a></p></li>
+<li><p>对真实 PAT1 使用冻结协议指定的固定子块。完整及裁剪图像/掩膜缓冲区与离散灰度摘要匹配。13 个 GLCM、13 个 GLRLM、1 个 GLSZM 和 1 个 GLDM 的原始计数与 PyRadiomics 冻结参考一致，另核对了 8 行 NGTDM。原始计数验证的空间范围是该固定子块。定点耗时使用上文的完整 ROI 工作负载。<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/tests/public_ct_native_runner.py">验收程序</a> · <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/golden/public_ct_v1/README.md">冻结参考</a></p></li>
+<li><p>候选 wheel 的 Python 套件通过 383 项；核心及 CLI 的 Rust 测试通过 168 项，其中核心库单元测试 104 项。定点运行器也对每个计时结果执行原有参考容差检查。基线、候选单线程和候选八线程的有序 66 项均得到 SHA-256 <code class="docutils literal notranslate"><span class="pre">7257d6428b77714cf3986f445cc336560d9bffda4f34c329ce53f7dc71715ae1</span></code>。</p></li>
+</ul>
+</section>
+<section id="id3">
+<h2>同轮性能比较<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>使用 Intel Core Ultra 9 285K、Windows build 22631、Rust 1.100.0、Python 3.9.21 和 maturin 1.16.0。每个阶段对四个引擎配置各运行七个新进程，每进程预热一次、计时一次，轮换引擎顺序。L2 包括从预载数组构建对象和提取；L3 从 NIfTI 文件入口计时。RSS 为进程生命周期峰值的中位数。下表耗时为中位数，括号内为中位绝对偏差（MAD）。完整的最小值、最大值和逐项峰值 RSS 见观测文件。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>阶段</p></th>
+<th class="head text-right"><p>PyRadiomics 参考 ms</p></th>
+<th class="head text-right"><p>原生基线 1 线程 ms</p></th>
+<th class="head text-right"><p>原生候选 1 线程 ms</p></th>
+<th class="head text-right"><p>原生候选 8 线程 ms</p></th>
+<th class="head text-right"><p>参考 / 候选 1 线程</p></th>
+<th class="head"><p>峰值 RSS MiB：参考 / 基线 1 / 候选 1 / 候选 8</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>L2</p></td>
+<td class="text-right"><p>163.817 (0.858)</p></td>
+<td class="text-right"><p>106.516 (0.181)</p></td>
+<td class="text-right"><p>78.626 (0.832)</p></td>
+<td class="text-right"><p>40.550 (0.602)</p></td>
+<td class="text-right"><p><strong>2.083×</strong></p></td>
+<td><p>138.957 / 82.945 / 83.047 / 83.777</p></td>
+</tr>
+<tr class="row-odd"><td><p>L3</p></td>
+<td class="text-right"><p>225.367 (1.038)</p></td>
+<td class="text-right"><p>173.760 (0.510)</p></td>
+<td class="text-right"><p>145.012 (0.465)</p></td>
+<td class="text-right"><p>106.980 (0.662)</p></td>
+<td class="text-right"><p><strong>1.554×</strong></p></td>
+<td><p>142.973 / 117.504 / 117.512 / 118.012</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>合入条件为单线程 L3 相对基线至少缩短 5%，L2 与内存无实质退化，并通过数值门槛。实测单线程 L3 缩短 16.54%，L2 缩短 26.18%。候选单线程的 RSS 中位数相对原生基线增加约 0.008 MiB（L3）及 0.102 MiB（L2）。跨机器、其他数据和完整吞吐网格需按各自提交验证。</p>
+</section>
+<section id="id4">
+<h2>复现<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<ol class="arabic">
+<li><p>使用仓库的固定输入与参考环境，按<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/golden/public_ct_v1/README.md">公开 CT 协议</a>准备外部 PAT1 目录，遵守数据许可。基线与候选各用独立、干净工作树，以 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">tools/build_native_snapshot.py</span> <span class="pre">--output</span> <span class="pre">&lt;外部构建目录&gt;</span></code> 构建并保存 wheel、CLI 与构建清单。若只有主线历史，可在基线工作树中用 <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">restore</span> <span class="pre">--source=e058439d4f5ff8fe5bbdd37c544af14d39273f81</span> <span class="pre">--staged</span> <span class="pre">--worktree</span> <span class="pre">--</span> <span class="pre">crates/radiomics-core/src/features.rs</span></code> 恢复实验文件。用 <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">write-tree</span></code> 核对上文的实验 tree，再作本地提交构建。重新生成的提交标识与二进制摘要应单独记录。</p></li>
+<li><p>在装有基线 wheel 的解释器中，每次启动一个新进程运行 <code class="docutils literal notranslate"><span class="pre">benchmarks/results/pat1-glrlm-101dfdf/ablate.py</span> <span class="pre">--fixtures</span> <span class="pre">&lt;已准备的PAT1目录&gt;</span> <span class="pre">--repetition</span> <span class="pre">&lt;1至7&gt;</span> <span class="pre">--output</span> <span class="pre">&lt;新的JSON路径&gt;</span></code>。各族实际顺序和每次原始毫秒数均已归档。</p></li>
+<li><p>在候选工作树运行 <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">test</span> <span class="pre">-p</span> <span class="pre">ov-radiomics-core</span> <span class="pre">glrlm_raw_counts_match_voxel_run_starts</span> <span class="pre">--locked</span></code>，再运行 <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">build</span> <span class="pre">--release</span> <span class="pre">--locked</span> <span class="pre">-p</span> <span class="pre">ov-radiomics-core</span> <span class="pre">--example</span> <span class="pre">public_ct_probe</span></code>。使用相同目标和 release 配置构建 wheel、CLI 和 probe。先用 probe 程序保存真实矩阵 JSON，再在已安装候选 wheel 的原生验收环境运行比较：</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>&lt;public_ct_probe可执行文件&gt;<span class="w"> </span>&lt;PAT1源文件目录&gt;/image.nii.gz<span class="w"> </span>&lt;PAT1源文件目录&gt;/mask.nii.gz<span class="w"> </span>golden/public_ct_v1/protocol.json<span class="w"> </span>&lt;新的外部probe.json&gt;<span class="w"> </span>&lt;构建清单中的core_implementation_sha256&gt;
+python<span class="w"> </span>tests/public_ct_native_runner.py<span class="w"> </span>--data-dir<span class="w"> </span>&lt;PAT1源文件目录&gt;<span class="w"> </span>--cli<span class="w"> </span>&lt;候选CLI&gt;<span class="w"> </span>--build-manifest<span class="w"> </span>&lt;候选build-manifest.json&gt;<span class="w"> </span>--probe<span class="w"> </span>&lt;外部probe.json&gt;<span class="w"> </span>--output<span class="w"> </span>&lt;新的外部验收目录&gt;
+</pre></div>
+</div>
+</li>
+<li><p>用原有定点运行器复跑两个阶段。选定的外部输入目录应含 <code class="docutils literal notranslate"><span class="pre">values.npy</span></code>、<code class="docutils literal notranslate"><span class="pre">mask.npy</span></code>、原始 NIfTI 和绑定的参考文件，两个解释器分别满足固定参考环境与原生运行环境：</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>tools/benchmark_pat1_candidate.py<span class="w"> </span>--fixtures<span class="w"> </span>&lt;PAT1准备目录&gt;<span class="w"> </span>--baseline-wheel<span class="w"> </span>&lt;基线wheel&gt;<span class="w"> </span>--candidate-wheel<span class="w"> </span>&lt;候选wheel&gt;<span class="w"> </span>--reference-python<span class="w"> </span>&lt;参考解释器&gt;<span class="w"> </span>--native-python<span class="w"> </span>&lt;原生解释器&gt;<span class="w"> </span>--output<span class="w"> </span>&lt;新的外部定点目录&gt;<span class="w"> </span>--acknowledge-license
+</pre></div>
+</div>
+</li>
+</ol>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="array-construction-performance.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">Prepared-array extraction on the public PAT1 CT</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="sample-constructor-optimization.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">小范围优化：省去Sample验证前的临时深复制</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">测量的源码</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#glrlm">怎样确定要优化 GLRLM</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">矩阵与结果如何核查</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">同轮性能比较</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">复现</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <h3>本页</h3>
+    <ul class="this-page-menu">
+      <li><a href="../_sources/reference/pat1-glrlm-line-traversal.md.txt"
+            rel="nofollow">显示源代码</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 7.4.7创建。
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item"><p class="build-revision" data-build-revision="4766198274aa3059a8b62425dd80b5ba73bb5b93">
+  Build <code>4766198</code>
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

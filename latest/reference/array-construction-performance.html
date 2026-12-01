@@ -48,7 +48,7 @@
     <link rel="canonical" href="https://hurry060215-tech.github.io/radiomics/latest/reference/array-construction-performance.html" />
     <link rel="index" title="索引" href="../genindex.html" />
     <link rel="search" title="搜索" href="../search.html" />
-    <link rel="next" title="小范围优化：省去Sample验证前的临时深复制" href="sample-constructor-optimization.html" />
+    <link rel="next" title="PAT1 定点实验：GLRLM 按边界面扫描" href="pat1-glrlm-line-traversal.html" />
     <link rel="prev" title="原生数组边界性能诊断：固定 PAT1 CT" href="native-performance-diagnosis.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="zh-CN"/>
@@ -378,11 +378,13 @@
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="../development/benchmarks.html">独立基准报告</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="radiomics-benchmark-v2-results.html">Radiomics 测量</a></li>
-<li class="toctree-l2"><a class="reference internal" href="radiomics-benchmark-db1d48b2.html">最新完整冻结复测，60 个配置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="radiomics-benchmark-e058439d.html">最终 e058439d 完整冻结复测，60 个配置</a></li>
+<li class="toctree-l2"><a class="reference internal" href="radiomics-benchmark-db1d48b2.html">前轮 db1d48b2 完整冻结复测，60 个配置</a></li>
 <li class="toctree-l2"><a class="reference internal" href="learning-pathology-benchmark-v2-results.html">Machine Learning / Statistics 与 Pathology 测量</a></li>
 <li class="toctree-l2"><a class="reference internal" href="deployment-benchmark-v2-results.html">L5 部署与启动成本</a></li>
 <li class="toctree-l2"><a class="reference internal" href="native-performance-diagnosis.html">Python/Rust数组边界诊断</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">PAT1 准备数组与文件入口候选复测</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pat1-glrlm-line-traversal.html">PAT1 GLRLM 按边界面扫描，56 次定点观测</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sample-constructor-optimization.html">Sample构造有限优化及未观察到的内存收益</a></li>
 </ul>
 </details></li>
@@ -496,7 +498,7 @@
 </table>
 </div>
 <p>All 56 timed and 56 warmup feature vectors met the original frozen per-column tolerances. Ordered native values were byte-identical across the baseline, candidate and both thread settings. Peak RSS is the median worker lifetime resident high-water mark. At one thread the L2 speed ratio against the reference was 1.513脳, narrowly above the 1.5脳 target on this machine, with a 26% lower peak RSS than the native baseline. L3 at one thread was 1.258脳 the reference for this array-only candidate.</p>
-<p>Five additional frozen L2 rows, each processing 16 ROIs, passed the same numerical checks in seven reference/candidate pairs. Their single-threaded reference/candidate time ratios were 3.77脳 and 3.50脳 for the two synthetic 2D sizes, 2.40脳 and 1.88脳 for the two synthetic 3D sizes, and 3.90脳 for the IBSI digital phantom. Each of the 35 frozen selective-family L1 rows also passed a separate untimed two-backend comparison. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/faa8105ab365d502ba6ac702950bba2ccc9c88b7/benchmarks/results/pat1-array-construction-20261201/summary.json">machine-readable aggregate</a> contains the run date, wheel and source hashes, medians, dispersion, verification counts and raw-receipt digests. The <a class="reference internal" href="radiomics-benchmark-v2-results.html"><span class="std std-doc">historical v2 report</span></a> retains the complete earlier grid.</p>
+<p>Five additional frozen L2 rows, each processing 16 ROIs, passed the same numerical checks in seven reference/candidate pairs. Their single-threaded reference/candidate time ratios were 3.77脳 and 3.50脳 for the two synthetic 2D sizes, 2.40脳 and 1.88脳 for the two synthetic 3D sizes, and 3.90脳 for the IBSI digital phantom. Each of the 35 frozen selective-family L1 rows also passed a separate untimed two-backend comparison. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/benchmarks/results/pat1-array-construction-20261201/summary.json">machine-readable aggregate</a> contains the run date, wheel and source hashes, medians, dispersion, verification counts and raw-receipt digests. The <a class="reference internal" href="radiomics-benchmark-v2-results.html"><span class="std std-doc">historical v2 report</span></a> retains the complete earlier grid.</p>
 </section>
 <section id="combined-reader-and-array-candidate">
 <h2>Combined reader and array candidate<a class="headerlink" href="#combined-reader-and-array-candidate" title="Link to this heading">#</a></h2>
@@ -542,7 +544,7 @@
 </section>
 <section id="repeat-the-pat1-comparison">
 <h2>Repeat the PAT1 comparison<a class="headerlink" href="#repeat-the-pat1-comparison" title="Link to this heading">#</a></h2>
-<p>Use the existing <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/faa8105ab365d502ba6ac702950bba2ccc9c88b7/docs/benchmark-radiomics-runner.md">frozen fixture preparation</a>, two built wheels compatible with the same native Python interpreter, and the isolated public PyRadiomics 3.0.1 reference environment. The <code class="docutils literal notranslate"><span class="pre">--fixtures</span></code> argument names the <code class="docutils literal notranslate"><span class="pre">public_ct_pat1</span></code> directory beneath the prepared manifest. The coordinator, native interpreter and reference interpreter need the dependencies used by the existing benchmark workers. <code class="docutils literal notranslate"><span class="pre">--acknowledge-license</span></code> confirms the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/faa8105ab365d502ba6ac702950bba2ccc9c88b7/golden/public_ct_v1/LICENSE_NOTICE.md">PAT1 data terms</a>.</p>
+<p>Use the existing <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/docs/benchmark-radiomics-runner.md">frozen fixture preparation</a>, two built wheels compatible with the same native Python interpreter, and the isolated public PyRadiomics 3.0.1 reference environment. The <code class="docutils literal notranslate"><span class="pre">--fixtures</span></code> argument names the <code class="docutils literal notranslate"><span class="pre">public_ct_pat1</span></code> directory beneath the prepared manifest. The coordinator, native interpreter and reference interpreter need the dependencies used by the existing benchmark workers. <code class="docutils literal notranslate"><span class="pre">--acknowledge-license</span></code> confirms the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/golden/public_ct_v1/LICENSE_NOTICE.md">PAT1 data terms</a>.</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">benchmark_pat1_candidate</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-fixtures</span> <span class="p">&lt;</span><span class="n">fixture-root</span><span class="p">&gt;/</span><span class="n">public_ct_pat1</span> <span class="p">-</span><span class="n">-baseline-wheel</span> <span class="p">&lt;</span><span class="n">baseline</span><span class="p">.</span><span class="n">whl</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-candidate-wheel</span> <span class="p">&lt;</span><span class="n">candidate</span><span class="p">.</span><span class="n">whl</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-native-python</span> <span class="p">&lt;</span><span class="n">native-python</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-reference-python</span> <span class="p">&lt;</span><span class="n">reference-python</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-output</span> <span class="p">&lt;</span><span class="nb">new-external</span><span class="n">-directory</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-acknowledge-license</span>
 </pre></div>
 </div>
@@ -570,11 +572,11 @@
       </div>
     </a>
     <a class="right-next"
-       href="sample-constructor-optimization.html"
+       href="pat1-glrlm-line-traversal.html"
        title="下一页">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">下一页</p>
-        <p class="prev-next-title">小范围优化：省去Sample验证前的临时深复制</p>
+        <p class="prev-next-title">PAT1 定点实验：GLRLM 按边界面扫描</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -647,8 +649,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="faa8105ab365d502ba6ac702950bba2ccc9c88b7">
-  Build <code>faa8105</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="4766198274aa3059a8b62425dd80b5ba73bb5b93">
+  Build <code>4766198</code>
 </p></div>
       
     </div>

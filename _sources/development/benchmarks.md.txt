@@ -6,11 +6,13 @@
 :maxdepth: 1
 
 Radiomics 测量 <../reference/radiomics-benchmark-v2-results>
-最新完整冻结复测，60 个配置 <../reference/radiomics-benchmark-db1d48b2>
+最终 e058439d 完整冻结复测，60 个配置 <../reference/radiomics-benchmark-e058439d>
+前轮 db1d48b2 完整冻结复测，60 个配置 <../reference/radiomics-benchmark-db1d48b2>
 Machine Learning / Statistics 与 Pathology 测量 <../reference/learning-pathology-benchmark-v2-results>
 L5 部署与启动成本 <../reference/deployment-benchmark-v2-results>
 Python/Rust数组边界诊断 <../reference/native-performance-diagnosis>
 PAT1 准备数组与文件入口候选复测 <../reference/array-construction-performance>
+PAT1 GLRLM 按边界面扫描，56 次定点观测 <../reference/pat1-glrlm-line-traversal>
 Sample构造有限优化及未观察到的内存收益 <../reference/sample-constructor-optimization>
 ```
 
