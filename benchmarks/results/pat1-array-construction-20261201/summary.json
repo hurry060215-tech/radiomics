@@ -1,0 +1,293 @@
+{
+  "schema": "radiomics.pat1_array_construction.v1",
+  "date": "2026-12-01",
+  "baseline_revision": "d1cc19f899020f7932ea1b5520b852bfcf14574f",
+  "candidate_base_revision": "d1cc19f899020f7932ea1b5520b852bfcf14574f",
+  "scope": "Windows PAT1 L2/L3 with both release wheels and the fixed reference; additional matched L2 timing and observational L1 equivalence. This run predates any further file-reader changes.",
+  "host": {
+    "platform": "Windows-10-10.0.22631-SP0",
+    "machine": "AMD64",
+    "logical_cpus": 24,
+    "cpu": "Intel(R) Core(TM) Ultra 9 285K"
+  },
+  "python": "3.9.21",
+  "libraries": {
+    "numpy": "1.23.0",
+    "pandas": "1.3.5",
+    "SimpleITK": "2.4.1",
+    "pyradiomics": "3.0.1",
+    "threadpoolctl": "3.6.0"
+  },
+  "core_implementation_sha256": "086e9fba12662f9dc600c9448a42452aa51f6c08d927645b4e23dc0332e39f65",
+  "candidate_sources_lf_normalized_sha256": {
+    "crates/radiomics-python/src/typed_arrays.rs": "a7be020181c1e316eb66fcafad27c40f3fa45d441d115a5df9d523d65d5b8d0a",
+    "crates/radiomics-python/src/lib.rs": "979a38b4cb633dc6a4a92541a13fca4bc7e318dff67c941b9f592fd7b1203c4b",
+    "src/ov_radiomics/image.py": "6be3fd56e82ca7e2027aea09a1977dc275eb83ebe249ed1d78b3ab9f34629258",
+    "src/ov_radiomics/mask.py": "33bb928dd5deb080763239a0e153ced736a2681f76237405529b8fcf7c0a27a1",
+    "src/ov_radiomics/_types.py": "371c7e9424f850030a34f3515f202feac37ad9633e2406b9b438df648b004f93"
+  },
+  "baseline_sources_git_blob_bytes_sha256": {
+    "crates/radiomics-python/src/typed_arrays.rs": "1f52479087e983cbe2d85dcb401da50a461f93e0bc49f6908944df50149a9827",
+    "crates/radiomics-python/src/lib.rs": "fd6dfd96706bf7120f9fda515475891681226c14e1f831724b8d59baa4633d4f",
+    "src/ov_radiomics/image.py": "0f8fa8f532c858c2f7d62c13272c1e3d3bf2ca0eda9dea8fb48512c8bc88e054",
+    "src/ov_radiomics/mask.py": "689ee9115627c3c2a4d0e7bc723ead50e64dac45ad0c2d0c68b17f4c9e69ed96",
+    "src/ov_radiomics/_types.py": "d00f12a24cc096bbdab939b9de86e67f9f53b4693d8c9d436e6107137b8e11ab"
+  },
+  "wheels": {
+    "baseline": {
+      "wheel_sha256": "02139aaacd8b89eddb79d505ed43e3353405bdd22d1b5be36683e7d93d8e7832",
+      "package_entries_sha256": {
+        "ov_radiomics/_native.pyd": "af9b9c920c7ecce09aca703a9603aec029da2983b02ef9dee93f559931e9470d",
+        "ov_radiomics/_types.py": "b5959fcf07b64d681900ca157b00a67ff9118210a5694e048f9e7d48ca3538ce",
+        "ov_radiomics/image.py": "7178a37aad0dc953045c38d8febff7dd96d84691a884f43f7bf2f8dc1747d13f",
+        "ov_radiomics/mask.py": "fdedae67905a64b7e768d0bdeb5e768190c817ff6c49b251d0eb810fb8477b96"
+      }
+    },
+    "final": {
+      "wheel_sha256": "018953444551ccda70a120da1f7a00cfa8423dfba8b7ac990d64cec6dc5c9db7",
+      "package_entries_sha256": {
+        "ov_radiomics/_native.pyd": "2da8d6152b26dd4bea83cb697180f24826370a62d11e413805499375527319c5",
+        "ov_radiomics/_types.py": "236c0c2add8c19c71945b165502cd72b2b82e3fb9fc26a8a4b99af65f1d2752d",
+        "ov_radiomics/image.py": "3da112e3fea67737dd1d7efb20111c0e37c67014f2408ecdd5cf3f3b2b4c6679",
+        "ov_radiomics/mask.py": "80d5f2d957cff7c847b0a07c3d4ab6ff3e7e2d59dfa4ed9e66bba219d2230c3a"
+      }
+    }
+  },
+  "reference_build_hashes_verified": true,
+  "reference_revision": "c428a771c8cf682c462162b6babc836150d5d9d6",
+  "frozen_fixture_and_measured_worker_files_sha256": {
+    "bbox_crop_reference.json": "8f08962ebc4a0eac4b283597960d0336ffed1157bdc928d2b9b3c3d14e8ee442",
+    "image.nii.gz": "909129fdf99d5f5fd17bc568b1834d31edce8663ea6746c6020720bfc1d7bbcb",
+    "mask.nii.gz": "0e9243e473b1255c60e6460df465d0b07b65436d6e0c691fe3d17bca0594ae78",
+    "mask.npy": "25b35e05d560b6769f6df1a9f929e33aeb7b3ac58b1ab37cc2182025ce1756e2",
+    "values.npy": "3d9fec950fc5f9503ad01a6e8079ae13599061298735ca6debcf42cb198a3b39",
+    "profile_parallel_extraction.py": "5ecbfc6bdd498e4bbd9ed213ee2c2739082211e3a793216581e94a340d0f4f31",
+    "benchmark_radiomics.py": "0a0cacaef9037b03335db1d0c3fcf88c737c0a978e315820a17fe07254f7a495",
+    "profile_native_boundary.py": "600c603f352c725eca3a49f984d1892426fe04ac52219677eb867f2d89e98091",
+    "profile_native_memory.py": "1e7a394f3f949910b7498b12909cff23610c020b1027890f4ea186bc01242da1",
+    "radiomics-plan.json": "a37b033956721ce3ae6ef54fa4cc4a9e62bf001b50611b4886a873e77786058c",
+    "radiomics-ct-plan.json": "14192fe46356e5cc9e494779ab1f5556a6012b7602e9f9e5c20979d5591be963"
+  },
+  "archived_receipt_sha256": {
+    "summary.json": "de8f8e0f6c5d9e00eda09a2d8363e24fe12e233f632f2a5e374fffe393ddb729",
+    "identity.json": "ce8047f3bd732a1463216372f56d3269229faa01a06283065da6be1c639314df",
+    "run.py": "8ff0af0f8b5cbe635ed2e62f0473ab4435cd6492bdf53e12159f602477fd45b7",
+    "grid.py": "06b52a8844a5d671b2b6b270d3a03f3ec959fbe91eea4c9651ffa7fcc28bbbf3",
+    "grid-L2-timed/summary.json": "971d76f2634c372572d22d756aa2db934bb814ee24d5a9939600c528e02946c3",
+    "grid-L1-validation/summary.json": "7fdd95e28c2ec9eda06f299dfd9fbc93c821fb1042d2f00293435ca1eb3d0c42"
+  },
+  "PAT1": {
+    "roi_count_per_call": 1,
+    "source_patient_count": 1,
+    "features_per_call": 66,
+    "timed_observations": 56,
+    "untimed_warmups": 56,
+    "repetitions_per_group": 7,
+    "all_66_match_frozen": true,
+    "native_feature_vectors_byte_identical_between_wheels_and_threads": true,
+    "results": {
+      "L2": {
+        "python": {
+          "median_ms": 162.9184,
+          "iqr_ms": 1.3077,
+          "median_peak_rss_mib": 139.1055,
+          "ordered_f64_sha256": "1ab8ca5da512d05ec733a34ea83d7c3b4c6565b02c52a10b4cb6f897fa549314"
+        },
+        "baseline1": {
+          "median_ms": 209.077,
+          "iqr_ms": 5.3687,
+          "median_peak_rss_mib": 112.2109,
+          "ordered_f64_sha256": "7257d6428b77714cf3986f445cc336560d9bffda4f34c329ce53f7dc71715ae1"
+        },
+        "rust1": {
+          "median_ms": 107.6803,
+          "iqr_ms": 0.8076,
+          "median_peak_rss_mib": 82.9648,
+          "ordered_f64_sha256": "7257d6428b77714cf3986f445cc336560d9bffda4f34c329ce53f7dc71715ae1"
+        },
+        "rust8": {
+          "median_ms": 43.4559,
+          "iqr_ms": 0.9732,
+          "median_peak_rss_mib": 83.5742,
+          "ordered_f64_sha256": "7257d6428b77714cf3986f445cc336560d9bffda4f34c329ce53f7dc71715ae1"
+        }
+      },
+      "L3": {
+        "python": {
+          "median_ms": 230.9179,
+          "iqr_ms": 10.2449,
+          "median_peak_rss_mib": 143.1484,
+          "ordered_f64_sha256": "1ab8ca5da512d05ec733a34ea83d7c3b4c6565b02c52a10b4cb6f897fa549314"
+        },
+        "baseline1": {
+          "median_ms": 184.9855,
+          "iqr_ms": 3.3198,
+          "median_peak_rss_mib": 117.3008,
+          "ordered_f64_sha256": "7257d6428b77714cf3986f445cc336560d9bffda4f34c329ce53f7dc71715ae1"
+        },
+        "rust1": {
+          "median_ms": 183.6189,
+          "iqr_ms": 2.8458,
+          "median_peak_rss_mib": 117.625,
+          "ordered_f64_sha256": "7257d6428b77714cf3986f445cc336560d9bffda4f34c329ce53f7dc71715ae1"
+        },
+        "rust8": {
+          "median_ms": 118.1359,
+          "iqr_ms": 2.1324,
+          "median_peak_rss_mib": 118.043,
+          "ordered_f64_sha256": "7257d6428b77714cf3986f445cc336560d9bffda4f34c329ce53f7dc71715ae1"
+        }
+      }
+    }
+  },
+  "other_L2": [
+    {
+      "case": "L2-synthetic_2d_g8-full-n16-j1-warm_prepared_arrays",
+      "observations": 14,
+      "median_ms": {
+        "python": 46.645,
+        "rust": 12.3653
+      },
+      "median_peak_rss_mib": {
+        "python": 107.1289,
+        "rust": 71.1406
+      },
+      "all_checks_pass": true
+    },
+    {
+      "case": "L2-synthetic_2d_g32-full-n16-j1-warm_prepared_arrays",
+      "observations": 14,
+      "median_ms": {
+        "python": 66.7725,
+        "rust": 19.0659
+      },
+      "median_peak_rss_mib": {
+        "python": 107.3086,
+        "rust": 71.0664
+      },
+      "all_checks_pass": true
+    },
+    {
+      "case": "L2-synthetic_3d_g8-full-n16-j1-warm_prepared_arrays",
+      "observations": 14,
+      "median_ms": {
+        "python": 58.4147,
+        "rust": 24.3041
+      },
+      "median_peak_rss_mib": {
+        "python": 106.9492,
+        "rust": 71.293
+      },
+      "all_checks_pass": true
+    },
+    {
+      "case": "L2-synthetic_3d_g32-full-n16-j1-warm_prepared_arrays",
+      "observations": 14,
+      "median_ms": {
+        "python": 107.8746,
+        "rust": 57.3489
+      },
+      "median_peak_rss_mib": {
+        "python": 107.7305,
+        "rust": 71.3477
+      },
+      "all_checks_pass": true
+    },
+    {
+      "case": "L2-ibsi_digital_3d-full-n16-j1-warm_prepared_arrays",
+      "observations": 14,
+      "median_ms": {
+        "python": 42.4995,
+        "rust": 10.8846
+      },
+      "median_peak_rss_mib": {
+        "python": 106.9102,
+        "rust": 71.3711
+      },
+      "all_checks_pass": true
+    }
+  ],
+  "L1": {
+    "cases": 35,
+    "two_backend_untimed_comparisons": 35,
+    "all_passed": true
+  },
+  "figures_license": "No figures, source voxels or individual feature vectors included; data provenance and use terms are linked in the accompanying report.",
+  "combined_reader_followup": {
+    "baseline_revision": "d1cc19f899020f7932ea1b5520b852bfcf14574f",
+    "timed_observations": 56,
+    "untimed_warmups": 56,
+    "repeats": 7,
+    "wheel_sha256": {
+      "baseline1": "02139aaacd8b89eddb79d505ed43e3353405bdd22d1b5be36683e7d93d8e7832",
+      "candidate1": "570370cc8f93449db9752fc5951f5e14d146beea3e7b6027d6b33bc79086bce0"
+    },
+    "source_worker_sha256": {
+      "benchmark_pat1_candidate.py": "693996f18fe2ad58dd5c9b4776495f2f7b6d9036800a2b11c9aa863556d74a5e",
+      "benchmark_radiomics.py": "0a0cacaef9037b03335db1d0c3fcf88c737c0a978e315820a17fe07254f7a495",
+      "profile_parallel_extraction.py": "1cea4e63641406050c1b91a6e2a69e7a22042ba1f8425b8be8f935d7e0209ebf",
+      "profile_native_boundary.py": "600c603f352c725eca3a49f984d1892426fe04ac52219677eb867f2d89e98091",
+      "profile_native_memory.py": "1e7a394f3f949910b7498b12909cff23610c020b1027890f4ea186bc01242da1"
+    },
+    "core_implementation_sha256": "b287262383e6865d04b0a4d248700638d924cf6f14f5b4df65ea8ca6a97531d7",
+    "core_reader_source_lf_sha256": "e97871f4ed672dbbe1c1ff32bd01db327b0aa295361497b806133b2a91825036",
+    "native_feature_vectors_byte_identical": true,
+    "all_66_match_frozen": true,
+    "results": {
+      "L2": {
+        "reference": {
+          "median_ms": 162.4352,
+          "median_peak_rss_mib": 139.6171875,
+          "ordered_f64_sha256": "1ab8ca5da512d05ec733a34ea83d7c3b4c6565b02c52a10b4cb6f897fa549314",
+          "iqr_ms": 3.6924
+        },
+        "baseline1": {
+          "median_ms": 210.3363,
+          "median_peak_rss_mib": 112.5859375,
+          "ordered_f64_sha256": "7257d6428b77714cf3986f445cc336560d9bffda4f34c329ce53f7dc71715ae1",
+          "iqr_ms": 2.4431
+        },
+        "candidate1": {
+          "median_ms": 107.2849,
+          "median_peak_rss_mib": 82.86328125,
+          "ordered_f64_sha256": "7257d6428b77714cf3986f445cc336560d9bffda4f34c329ce53f7dc71715ae1",
+          "iqr_ms": 1.0677
+        },
+        "candidate8": {
+          "median_ms": 42.565,
+          "median_peak_rss_mib": 83.57421875,
+          "ordered_f64_sha256": "7257d6428b77714cf3986f445cc336560d9bffda4f34c329ce53f7dc71715ae1",
+          "iqr_ms": 1.9365
+        }
+      },
+      "L3": {
+        "reference": {
+          "median_ms": 222.0251000000001,
+          "median_peak_rss_mib": 143.30078125,
+          "ordered_f64_sha256": "1ab8ca5da512d05ec733a34ea83d7c3b4c6565b02c52a10b4cb6f897fa549314",
+          "iqr_ms": 4.0539
+        },
+        "baseline1": {
+          "median_ms": 184.3369,
+          "median_peak_rss_mib": 117.51171875,
+          "ordered_f64_sha256": "7257d6428b77714cf3986f445cc336560d9bffda4f34c329ce53f7dc71715ae1",
+          "iqr_ms": 3.227
+        },
+        "candidate1": {
+          "median_ms": 173.4442,
+          "median_peak_rss_mib": 117.6015625,
+          "ordered_f64_sha256": "7257d6428b77714cf3986f445cc336560d9bffda4f34c329ce53f7dc71715ae1",
+          "iqr_ms": 2.9241
+        },
+        "candidate8": {
+          "median_ms": 108.4692,
+          "median_peak_rss_mib": 117.890625,
+          "ordered_f64_sha256": "7257d6428b77714cf3986f445cc336560d9bffda4f34c329ce53f7dc71715ae1",
+          "iqr_ms": 1.9093
+        }
+      }
+    },
+    "summary_sha256": "303bf00647e6bfc673a3c243bb2724e82915db1500b1cf25dce21abd8beac2b3",
+    "identity_sha256": "1944bbc4267a54d9e64f19a2e00d5bcec7597448824f6cbc5713f72faad74867"
+  }
+}

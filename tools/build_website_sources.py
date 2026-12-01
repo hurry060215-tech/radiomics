@@ -43,6 +43,7 @@ PAGES = (
     "native-boundaries.md",
     "public-evidence.md",
     "native-performance-diagnosis.md",
+    "array-construction-performance.md",
     "rust-backend-decision.md",
     "scalar-accuracy-audit.md",
     "sample-constructor-optimization.md",

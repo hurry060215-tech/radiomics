@@ -5,6 +5,8 @@ feature formulas, feature names, explicit nonfinite states and JSON contracts.
 The original 854 benchmark v2 observations and their published L2/L3 results
 remain unchanged. The timings below are a separate boundary diagnostic.
 
+The later [array-construction comparison](array-construction-performance.md) measures the image and mask factories, using the frozen PAT1 input and an additional same-machine PyRadiomics reference.
+
 ## Ownership and compatibility
 
 `ImageSample` normalizes the image once into an internal immutable `Arc<[f64]>`.

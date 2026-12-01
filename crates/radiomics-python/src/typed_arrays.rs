@@ -63,6 +63,22 @@ fn check_shape(shape: &[usize], geometry: &Geometry) -> PyResult<()> {
     Ok(())
 }
 
+/// Validate the small header for a detached NumPy volume. Scalar dtype/range
+/// is checked at the array boundary; the core has no per-value image checks.
+#[pyfunction]
+pub fn validate_array_geometry(geometry: &str, shape: Vec<usize>) -> PyResult<String> {
+    let geometry: Geometry = serde_json::from_str(geometry).map_err(error)?;
+    geometry.validate().map_err(error)?;
+    if shape.len() != usize::from(geometry.ndim)
+        || !shape.iter().rev().eq(geometry.shape[..shape.len()].iter())
+    {
+        return Err(error(
+            "Array shape differs from the declared image geometry.",
+        ));
+    }
+    serde_json::to_string(&geometry).map_err(error)
+}
+
 fn encoded_features(
     image: ImageView<'_>,
     mask: &MaskVolume,

@@ -457,9 +457,7 @@ def from_array(values, *, affine=None, spatial_unit="unknown"):
     units = {"mm": "millimeter", "m": "meter", "um": "micron"}
     unit = units.get(spatial_unit, spatial_unit)
     geometry = dict(shape=shape, ndim=array.ndim, affine=affine.tolist(), unit=unit, diagnostics=[])
-    return ImageVolume(
-        dict(geometry=geometry, values=np.asarray(array, dtype=float).ravel(order="C").tolist())
-    )
+    return ImageVolume._from_array(array, geometry)
 
 
 def read_nifti(path):

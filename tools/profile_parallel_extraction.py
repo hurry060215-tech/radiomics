@@ -20,7 +20,7 @@ from profile_native_memory import own_memory
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def worker(args):
+def worker(args, *, retain_features=False):
     for name in (
         "OMP_NUM_THREADS",
         "OPENBLAS_NUM_THREADS",
@@ -127,6 +127,8 @@ def worker(args):
         all_66_features_match_frozen_reference=True,
         lifetime_peak_rss_bytes=max(row["lifetime_peak_rss_bytes"] for row in snapshots),
     )
+    if retain_features:
+        report["final_feature_values"] = features
     (output / "worker.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     footer = own_memory("after_output_written")
     print(

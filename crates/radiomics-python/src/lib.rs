@@ -15,7 +15,7 @@ mod _native {
     use super::*;
 
     #[pymodule_export]
-    use crate::typed_arrays::{array_features_typed, OwnedArraySample};
+    use crate::typed_arrays::{array_features_typed, validate_array_geometry, OwnedArraySample};
 
     #[pyfunction]
     fn request_json(py: Python<'_>, payload: String) -> PyResult<String> {

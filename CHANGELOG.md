@@ -10,6 +10,8 @@
   executables into a checksum-verified candidate bundle. Promote the selected
   wheels from the tested platform jobs and run the first-use example on all
   eight supported platform/Python pairs.
+- Validate detached array volumes from their headers and shape, and decode real
+  NIfTI buffers in native storage order with the existing scalar rescaling rules.
 - Add a file-driven tumor and physical-margin ring workflow with explicit label
   selection, alignment diagnostics, paired region keys and per-sample failures.
 

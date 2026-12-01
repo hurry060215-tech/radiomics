@@ -82,6 +82,9 @@ class _NativeObject:
         self._payload = request(self._operation, **{self._argument: value})
 
     def to_dict(self):
+        return self._copy_payload()
+
+    def _copy_payload(self):
         return deepcopy(self._payload)
 
     @classmethod
@@ -98,6 +101,39 @@ class ImageVolume(_NativeObject):
     """Scalar 2D/3D x-fastest buffer with complete native-unit RAS geometry."""
 
     _operation, _argument = "validate_image", "image"
+    _buffer_name, _dtype = "values", "float64"
+
+    @classmethod
+    def _from_array(cls, array, geometry):
+        import numpy as np
+
+        from ._native_common import encode_json
+
+        validate = getattr(resolve_backend("rust"), "validate_array_geometry", None)
+        if validate is None:
+            return cls(
+                {
+                    "geometry": geometry,
+                    cls._buffer_name: np.asarray(array, dtype=cls._dtype).ravel().tolist(),
+                }
+            )
+        header = json.loads(validate(encode_json(geometry), array.shape))
+        # Volume construction must detach even an already contiguous input.
+        buffer = np.array(array, dtype=cls._dtype, order="C", copy=True).ravel()
+        return cls._from_native({"geometry": header, cls._buffer_name: buffer})
+
+    def _copy_payload(self):
+        import numpy as np
+
+        buffer = self._payload[self._buffer_name]
+        if not isinstance(buffer, np.ndarray):
+            return super()._copy_payload()
+        values = buffer.tolist()
+        if buffer.dtype.kind == "f":
+            for index in np.flatnonzero(~np.isfinite(buffer)):
+                value = buffer[index]
+                values[index] = "NaN" if np.isnan(value) else ("Inf" if value > 0 else "-Inf")
+        return {"geometry": self.geometry, self._buffer_name: values}
 
     @property
     def geometry(self):
@@ -109,7 +145,10 @@ class ImageVolume(_NativeObject):
 
         geometry = self._payload["geometry"]
         shape = tuple(reversed(geometry["shape"][: geometry["ndim"]]))
-        return np.asarray(self._payload["values"], dtype=float).reshape(shape)
+        # The public array remains an independently writable value snapshot.
+        return np.array(self._payload[self._buffer_name], dtype=self._dtype, copy=True).reshape(
+            shape
+        )
 
     @property
     def affine(self):
@@ -120,14 +159,7 @@ class ImageVolume(_NativeObject):
 
 class MaskVolume(ImageVolume):
     _operation, _argument = "validate_mask", "mask"
-
-    @property
-    def array(self):
-        import numpy as np
-
-        geometry = self._payload["geometry"]
-        shape = tuple(reversed(geometry["shape"][: geometry["ndim"]]))
-        return np.asarray(self._payload["labels"], dtype=np.uint32).reshape(shape)
+    _buffer_name, _dtype = "labels", "uint32"
 
 
 def _sample_volume_payload(value, volume_type):

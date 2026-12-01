@@ -11,20 +11,25 @@ from .image import _volume_payload
 
 def from_array(labels, *, geometry):
     array = np.asarray(labels)
-    if np.iscomplexobj(array) or array.ndim not in (2, 3) or not np.isfinite(array).all():
+    kind = array.dtype.kind
+    if array.ndim not in (2, 3) or kind not in "biuf":
         raise ValueError("Masks require finite scalar 2D/3D nonnegative integer labels.")
-    if (
-        np.any(array < 0)
-        or np.any(array > np.iinfo(np.uint32).max)
-        or np.any(array != np.floor(array))
-    ):
-        raise ValueError("Mask labels must be exact nonnegative uint32 values, without truncation.")
+    # Boolean and unsigned integers up to 32 bits already meet the label contract.
+    if kind not in "bu" or array.itemsize > 4:
+        if kind == "f" and not np.isfinite(array).all():
+            raise ValueError("Masks require finite scalar 2D/3D nonnegative integer labels.")
+        if (
+            np.any(array < 0)
+            or np.any(array >= 2**32)
+            or (kind == "f" and np.any(array != np.floor(array)))
+        ):
+            raise ValueError(
+                "Mask labels must be exact nonnegative uint32 values, without truncation."
+            )
     expected = tuple(reversed(geometry["shape"][: geometry["ndim"]]))
     if tuple(array.shape) != expected:
         raise ValueError("Mask NumPy shape/axes differ from the declared native image geometry.")
-    return MaskVolume(
-        dict(geometry=geometry, labels=array.astype(np.uint32).ravel(order="C").tolist())
-    )
+    return MaskVolume._from_array(array, geometry)
 
 
 def read_nifti(path):

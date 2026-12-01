@@ -8,7 +8,8 @@ use crate::contracts::{
     Geometry, ImageVolume, MaskVolume, QualityRecord, RasterImage, RasterPixels, SpatialUnit,
 };
 use crate::errors::{ErrorCode, RadResult, RadiomicsError};
-use nifti::{NiftiObject, NiftiType, RandomAccessNiftiVolume, ReaderOptions};
+use nifti::volume::element::NiftiDataRescaler;
+use nifti::{DataElement, InMemNiftiVolume, NiftiObject, NiftiType, ReaderOptions};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet, VecDeque},
@@ -63,24 +64,7 @@ pub fn read_nifti(path: impl AsRef<Path>) -> RadResult<ImageVolume> {
             "NIfTI must be explicitly 2D or 3D; split 4D/multichannel inputs first.",
         ));
     }
-    if !matches!(
-        header.data_type().map_err(|e| invalid(e.to_string()))?,
-        NiftiType::Uint8
-            | NiftiType::Int8
-            | NiftiType::Uint16
-            | NiftiType::Int16
-            | NiftiType::Uint32
-            | NiftiType::Int32
-            | NiftiType::Uint64
-            | NiftiType::Int64
-            | NiftiType::Float32
-            | NiftiType::Float64
-    ) {
-        return Err(error(
-            ErrorCode::Unsupported,
-            "Only real scalar NIfTI datatypes are supported; RGB/complex inputs are not scalar.",
-        ));
-    }
+    let decoder = scalar_decoder(header.data_type().map_err(|e| invalid(e.to_string()))?)?;
     let shape = [
         header.dim[1] as usize,
         header.dim[2] as usize,
@@ -173,22 +157,49 @@ pub fn read_nifti(path: impl AsRef<Path>) -> RadResult<ImageVolume> {
     if geometry.require_orthogonal().is_err() {
         geometry.diagnostics.push(diagnostic("sheared_affine", "Affine contains shear. Reading and affine resampling are allowed; orthogonal-grid distance operations require explicit resampling.".into(), "warning"));
     }
-    let volume = object.volume();
-    let mut values = Vec::with_capacity(geometry.voxel_count()?);
-    for z in 0..shape[2] {
-        for y in 0..shape[1] {
-            for x in 0..shape[0] {
-                let coords = [x as u16, y as u16, z as u16];
-                let value = volume
-                    .get_f64(&coords[..geometry.ndim as usize])
-                    .map_err(|e| error(ErrorCode::Io, e.to_string()))?;
-                values.push(value);
-            }
-        }
-    }
+    let (slope, intercept) = (header.scl_slope, header.scl_inter);
+    let values = decoder(object.into_volume(), slope, intercept)?;
     let image = ImageVolume { geometry, values };
     image.validate()?;
     Ok(image)
+}
+
+type ScalarDecoder = fn(InMemNiftiVolume, f32, f32) -> RadResult<Vec<f64>>;
+
+fn scaled_buffer<T: DataElement>(
+    volume: InMemNiftiVolume,
+    slope: f32,
+    intercept: f32,
+    cast: fn(T) -> f64,
+) -> RadResult<Vec<f64>> {
+    // The crate decodes the contiguous on-disk x-fastest buffer in native
+    // byte order. Apply the same f64 scaling as its random-access reader.
+    let raw = volume
+        .into_nifti_typed_data::<T>()
+        .map_err(|e| error(ErrorCode::Io, e.to_string()))?;
+    Ok(raw
+        .into_iter()
+        .map(|value| f64::nifti_rescale(cast(value), slope, intercept))
+        .collect())
+}
+
+fn scalar_decoder(datatype: NiftiType) -> RadResult<ScalarDecoder> {
+    Ok(match datatype {
+        NiftiType::Uint8 => |v, s, i| scaled_buffer(v, s, i, f64::from_u8),
+        NiftiType::Int8 => |v, s, i| scaled_buffer(v, s, i, f64::from_i8),
+        NiftiType::Uint16 => |v, s, i| scaled_buffer(v, s, i, f64::from_u16),
+        NiftiType::Int16 => |v, s, i| scaled_buffer(v, s, i, f64::from_i16),
+        NiftiType::Uint32 => |v, s, i| scaled_buffer(v, s, i, f64::from_u32),
+        NiftiType::Int32 => |v, s, i| scaled_buffer(v, s, i, f64::from_i32),
+        NiftiType::Uint64 => |v, s, i| scaled_buffer(v, s, i, f64::from_u64),
+        NiftiType::Int64 => |v, s, i| scaled_buffer(v, s, i, f64::from_i64),
+        NiftiType::Float32 => |v, s, i| scaled_buffer(v, s, i, f64::from_f32),
+        NiftiType::Float64 => |v, s, i| scaled_buffer(v, s, i, f64::from_f64),
+        _ => return Err(error(
+            ErrorCode::Unsupported,
+            "Only real scalar NIfTI datatypes are supported; RGB/complex inputs are not scalar.",
+        )),
+    })
 }
 
 fn qform_affine(h: &nifti::NiftiHeader) -> RadResult<[[f64; 4]; 4]> {

@@ -29,6 +29,7 @@ def test_native_array_image_mask_geometry_preparation_and_extraction():
         )
         == "mm2"
     )
+
     family = sample.extract(config, families=["firstorder"])
     assert len(family.definitions) == 16
     assert all(
@@ -51,6 +52,30 @@ def test_native_array_image_mask_geometry_preparation_and_extraction():
     assert matched.geometry == resampled.geometry
     with pytest.raises(ValueError, match="shape/axes"):
         rad.mask.from_array(np.ones((3, 2)), geometry=image.geometry)
+
+
+def test_array_volumes_detach_strided_inputs_and_preserve_json_states():
+    values = np.array([[np.nan, 2.5, np.inf], [-np.inf, -0.0, 4.0]], dtype=">f8")[:, ::-1]
+    labels = np.array([[1, 0, 1], [0, 2, 0]], dtype=">u2")[:, ::-1]
+    image = rad.image.from_array(values, spatial_unit="mm")
+    mask = rad.mask.from_array(labels, geometry=image.geometry)
+    original = image.to_dict()
+    assert original["values"] == ["Inf", 2.5, "NaN", 4.0, -0.0, "-Inf"]
+    assert mask.to_dict()["labels"] == [1, 0, 1, 0, 2, 0]
+    values[:] = 123
+    labels[:] = 4
+    image.array[:] = -1
+    mask.array[:] = 99
+    assert image.to_dict() == original
+    assert mask.to_dict()["labels"] == [1, 0, 1, 0, 2, 0]
+    assert np.signbit(image.array[1, 1])
+    with pytest.raises(ValueError, match="singular"):
+        rad.image.from_array([[1.0]], affine=np.diag([1, 0, 1, 1]))
+    geometry = rad.image.from_array([[1.0]]).geometry
+    for dtype in (np.float32, np.float64, np.uint64, np.int64):
+        with pytest.raises(ValueError, match="without truncation"):
+            rad.mask.from_array(np.array([[2**32]], dtype=dtype), geometry=geometry)
+    assert rad.mask.from_array([[2**32 - 1]], geometry=geometry).array.item() == 2**32 - 1
 
 
 def test_unknown_units_shear_and_complex_data_are_explicit():
