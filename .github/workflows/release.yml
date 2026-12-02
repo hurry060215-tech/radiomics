@@ -140,7 +140,9 @@ jobs:
       - name: Run the complete desktop example in the kit environment
         shell: pwsh
         run: |
-          python desktop-kit/examples/wizard/bootstrap.py --demo-output "${{ runner.temp }}/wizard-example"
+          $smokeKit = Join-Path $env:RUNNER_TEMP "wizard-smoke-kit"
+          Copy-Item -LiteralPath desktop-kit -Destination $smokeKit -Recurse
+          python "$smokeKit/examples/wizard/bootstrap.py" --demo-output "${{ runner.temp }}/wizard-example"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Test-Path "${{ runner.temp }}/wizard-example/results.html")) { throw 'Missing example report' }
       - uses: actions/upload-artifact@v4
