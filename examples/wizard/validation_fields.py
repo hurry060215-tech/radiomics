@@ -36,7 +36,9 @@ def note(parent, row, text, *, span=3):
 def text_field(parent, row, label, default="", *, column=0, span=2):
     value = StringVar(master=parent, value=default)
     entry = ttk.Entry(parent, textvariable=value)
-    ttk.Label(parent, text=label).grid(row=row, column=column, sticky="w", padx=(0, 10), pady=3)
+    ttk.Label(parent, text=label).grid(
+        row=row, column=column, sticky="w", padx=(12 if column else 0, 10), pady=3
+    )
     entry.grid(row=row, column=column + 1, columnspan=span, sticky="ew", pady=3)
     return value
 

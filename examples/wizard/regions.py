@@ -108,12 +108,12 @@ class RegionsPage(ttk.Frame):
         self.output_parent = path_field(self, 6, "结果保存位置")
         note(
             self,
-            7,
+            8,
             "每次新建一个任务目录。paired-regions/paired-features.csv "
             "保存特征，pair-qc.csv 记录空环、失败样本以及触及影像边缘的外环。",
         )
         ttk.Button(self, text="开始成对提取", command=self.submit).grid(
-            row=8, column=0, columnspan=3, sticky="w", pady=(5, 0)
+            row=7, column=0, columnspan=3, sticky="w", pady=(5, 0)
         )
 
     def submit(self):
