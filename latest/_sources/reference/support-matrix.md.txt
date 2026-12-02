@@ -12,7 +12,7 @@ clinical validation or permission to publish a new package version.
 |---|---|---|
 | Image input | Scalar 2D/3D NIfTI, `.nii/.nii.gz`, full affine and units | Geometry/round-trip/invalid-input tests; public CT compatibility. Unsliced 4D, complex and multichannel NIfTI are errors. |
 | Preparation / ROI | Explicit crop, spacing/reference resampling, clipping/scaling, label/components/dilation, anisotropic mm rings | Shared Rust operations; mask nearest-neighbor only; physical distance rejects unknown units/shear. |
-| Image features | Original 55 named first-order/texture descriptors plus 11 `shape_basic` descriptors | [Exact feature list](features-native.md); no claim that every member of a feature family is supported. |
+| Image features | Default `python_golden_v1`: 55 named intensity/texture features + 11 basic shape. Opt-in `python_original93_v1`: 93 intensity/texture. In 3D, `python_original_v1`: 93 + 14 mesh/PCA shape = 107 | [Feature contracts and numerical validation](features-native.md); mesh measurements require known units and orthogonal axes. |
 | Table I/O | CSV/Parquet with explicit ID/outcome/feature roles, strict joins, missing markers and manifests | Rust parser; Python `read_study` / `FeatureTable.read` views do not require pyarrow. |
 | Preprocessing / selection | Median/mode, one-hot, Standard/MinMax/Robust, variance, Pearson redundancy, task-specific univariate/BH/sparse selection | Train-only fitted state; all-missing/unknown category/zero-feature errors. |
 | Models | Binary/multinomial LR, OLS/Ridge regression, KNN, classification GaussianNB, CART RandomForest | Three-task frozen predictions/objectives/convergence; forest exact small trees and separate behavioral thresholds. |
@@ -32,7 +32,7 @@ not count as native implementation. Base native tests omit these packages.
 
 Actual pinned AnnData/WSIData dense, in-memory metadata/H5AD adaptation was
 tested with real containers, geometry, table IDs, historical snapshots and MPP.
-See [the precise environment and limitations](https://github.com/hurry060215-tech/radiomics/blob/ac89f4df6aa17264892c6b1ca1df4054039c2e83/docs/optional-interop-acceptance.md).
+See [the precise environment and limitations](https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/docs/optional-interop-acceptance.md).
 This is not complete WSIData dependency, backed/sparse, decoder or training
 coverage. Ordinary arrays and the basic pathology path work without these packages.
 
@@ -93,5 +93,5 @@ GUI and automatic paper generation remain outside this round.
 
 Formal PyPI/crates.io publication, version changes and ov source integration
 require separate authorization. The six executable tutorials are documented in
-[native Python workflows](python-native.md); the [completion audit](https://github.com/hurry060215-tech/radiomics/blob/ac89f4df6aa17264892c6b1ca1df4054039c2e83/docs/completion-audit.md)
+[native Python workflows](python-native.md); the [completion audit](https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/docs/completion-audit.md)
 tracks remaining delivery gates rather than redefining completion around this matrix.

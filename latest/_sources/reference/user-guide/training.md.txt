@@ -12,7 +12,7 @@ orphan: true
 将中心写入 `center`，缺少中心字段时按已声明的外部队列汇总。融合模型沿用具名组件
 输入映射。示例中的 `independent_site` 是研究者声明的数据来源，独立性需要医院自行核实。
 
-可直接复制[字段模板](https://github.com/hurry060215-tech/radiomics/blob/ac89f4df6aa17264892c6b1ca1df4054039c2e83/examples/real/external-validation-templates/README.md)，或运行
+可直接复制[字段模板](https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/examples/real/external-validation-templates/README.md)，或运行
 `python examples/real/external_validation.py templates --output site-template`。
 其中包括患者临床表、影像特征表、盲态研究 JSON、延后提供的结局表，以及两个可选
 研究键表，示例行均为虚构。换用真实模型时请同步替换特征、单位、分类和适用的测量定义。

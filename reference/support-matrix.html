@@ -472,8 +472,8 @@ clinical validation or permission to publish a new package version.</p>
 <td><p>Shared Rust operations; mask nearest-neighbor only; physical distance rejects unknown units/shear.</p></td>
 </tr>
 <tr class="row-even"><td><p>Image features</p></td>
-<td><p>Original 55 named first-order/texture descriptors plus 11 <code class="docutils literal notranslate"><span class="pre">shape_basic</span></code> descriptors</p></td>
-<td><p><a class="reference internal" href="features-native.html"><span class="std std-doc">Exact feature list</span></a>; no claim that every member of a feature family is supported.</p></td>
+<td><p>Default <code class="docutils literal notranslate"><span class="pre">python_golden_v1</span></code>: 55 named intensity/texture features + 11 basic shape. Opt-in <code class="docutils literal notranslate"><span class="pre">python_original93_v1</span></code>: 93 intensity/texture. In 3D, <code class="docutils literal notranslate"><span class="pre">python_original_v1</span></code>: 93 + 14 mesh/PCA shape = 107</p></td>
+<td><p><a class="reference internal" href="features-native.html"><span class="std std-doc">Feature contracts and numerical validation</span></a>; mesh measurements require known units and orthogonal axes.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Table I/O</p></td>
 <td><p>CSV/Parquet with explicit ID/outcome/feature roles, strict joins, missing markers and manifests</p></td>
@@ -525,7 +525,7 @@ lazy sklearn/SciPy/statsmodels/PyRadiomics/joblib imports. Their availability do
 not count as native implementation. Base native tests omit these packages.</p>
 <p>Actual pinned AnnData/WSIData dense, in-memory metadata/H5AD adaptation was
 tested with real containers, geometry, table IDs, historical snapshots and MPP.
-See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/ac89f4df6aa17264892c6b1ca1df4054039c2e83/docs/optional-interop-acceptance.md">the precise environment and limitations</a>.
+See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/docs/optional-interop-acceptance.md">the precise environment and limitations</a>.
 This is not complete WSIData dependency, backed/sparse, decoder or training
 coverage. Ordinary arrays and the basic pathology path work without these packages.</p>
 <p>Externally prepared masks, registered images, filtered features and embeddings
@@ -581,7 +581,7 @@ ComBat; complex survival/NRI/IDI; deep training/automatic segmentation/MIL;
 GUI and automatic paper generation remain outside this round.</p>
 <p>Formal PyPI/crates.io publication, version changes and ov source integration
 require separate authorization. The six executable tutorials are documented in
-<a class="reference internal" href="python-native.html"><span class="std std-doc">native Python workflows</span></a>; the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/ac89f4df6aa17264892c6b1ca1df4054039c2e83/docs/completion-audit.md">completion audit</a>
+<a class="reference internal" href="python-native.html"><span class="std std-doc">native Python workflows</span></a>; the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/docs/completion-audit.md">completion audit</a>
 tracks remaining delivery gates rather than redefining completion around this matrix.</p>
 </section>
 </section>
@@ -684,8 +684,8 @@ tracks remaining delivery gates rather than redefining completion around this ma
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="ac89f4df6aa17264892c6b1ca1df4054039c2e83">
-  Build <code>ac89f4d</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="0ef59f0a3b9920fe4cb08ed7d05e870e68241a09">
+  Build <code>0ef59f0</code>
 </p></div>
       
     </div>

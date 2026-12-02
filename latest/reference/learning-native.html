@@ -560,7 +560,7 @@ For fusion, pass the same named component study map used by the full model. Both
 the same transform, logistic, aggregation and fusion kernels. This export accepts fitted
 Logistic components, including categorical transforms and selected features. A package cannot
 check whether an externally named patient actually occurred in training; that check belongs to
-the originating institution. See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/ac89f4df6aa17264892c6b1ca1df4054039c2e83/SECURITY.md">data handling</a> before sharing.</p>
+the originating institution. See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/SECURITY.md">data handling</a> before sharing.</p>
 <p><code class="docutils literal notranslate"><span class="pre">learning::train</span></code> and <code class="docutils literal notranslate"><span class="pre">learning::predict</span></code> use the same Rust preprocessing,
 selection, model and metric implementations. Python and CLI call this shared
 workflow; executable user entry points are described in the <a class="reference internal" href="user-guide/file-workflows.html"><span class="std std-doc">file guide</span></a>.
@@ -624,7 +624,7 @@ without outcomes. These are software acceptance data, not clinical performance.<
 <p>Outer CV scores used for model comparison have selection uncertainty. Training
 predictions are apparent. A final held-out cohort remains necessary for evaluation;
 this workflow does not turn OOF scores used to fit a fusion model into unbiased
-validation of that fusion model. See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/ac89f4df6aa17264892c6b1ca1df4054039c2e83/docs/benchmark-v2.md">Benchmark v2</a> for separate
+validation of that fusion model. See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/docs/benchmark-v2.md">Benchmark v2</a> for separate
 correctness/deployment gates and performance reporting.</p>
 <p><code class="docutils literal notranslate"><span class="pre">learning::fit_fusion</span></code> supports explicit weighted probability averaging and a
 native Logistic/softmax meta model. Named components must share the full validated
@@ -741,8 +741,8 @@ disjoint as well as disjoint from fitted training patients.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="ac89f4df6aa17264892c6b1ca1df4054039c2e83">
-  Build <code>ac89f4d</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="0ef59f0a3b9920fe4cb08ed7d05e870e68241a09">
+  Build <code>0ef59f0</code>
 </p></div>
       
     </div>

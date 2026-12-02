@@ -671,10 +671,69 @@ iteration on rank-deficient directional matrices.
 Reference comparisons cover irregular anisotropic, disconnected sparse-gray
 and constant synthetic 3D ROIs, including shifted intensities and low-rank
 directional GLCMs. They check every
-name and scalar at <code class="docutils literal notranslate"><span class="pre">atol=1e-10,</span> <span class="pre">rtol=1e-8</span></code>. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/ac89f4df6aa17264892c6b1ca1df4054039c2e83/golden/original_v1/statistics-reference.json">frozen values</a> come from
-<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/ac89f4df6aa17264892c6b1ca1df4054039c2e83/tools/golden_original_v1.py">the independent generator</a> running public
+name and scalar at <code class="docutils literal notranslate"><span class="pre">atol=1e-10,</span> <span class="pre">rtol=1e-8</span></code>. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/golden/original_v1/statistics-reference.json">frozen values</a> come from
+<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/tools/golden_original_v1.py">the independent generator</a> running public
 PyRadiomics 3.0.1, NumPy 1.23.0 and SimpleITK 2.4.1. The separate IBSI
 digital-phantom track keeps its original scope.</p>
+</section>
+<section id="mesh-and-pca-shape-for-107-original-features">
+<h2>Mesh and PCA shape for 107 Original features<a class="headerlink" href="#mesh-and-pca-shape-for-107-original-features" title="Link to this heading">#</a></h2>
+<p>For an orthogonal 3D NIfTI image and ROI with known spatial units, use
+<code class="docutils literal notranslate"><span class="pre">rad.extract(samples,</span> <span class="pre">backend=&quot;rust&quot;,</span> <span class="pre">profile=&quot;python_original_v1&quot;,</span> <span class="pre">bin_width=25)</span></code>.
+This profile returns the same 93 intensity/texture names as <code class="docutils literal notranslate"><span class="pre">python_original93_v1</span></code>,
+plus the following 14 names with prefix <code class="docutils literal notranslate"><span class="pre">original_shape_</span></code>. Bin width 25 is an
+explicit example. Prepared arrays use <code class="docutils literal notranslate"><span class="pre">sample.extract(config)</span></code>, and file batches
+and the native CLI accept the same <code class="docutils literal notranslate"><span class="pre">config.extraction.profile</span></code> in JSON.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Descriptor</p></th>
+<th class="head"><p>Measurement</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>MeshVolume, VoxelVolume</p></td>
+<td><p>Signed tetrahedral mesh volume and voxel count × spacing product (mm³)</p></td>
+</tr>
+<tr class="row-odd"><td><p>SurfaceArea, SurfaceVolumeRatio, Sphericity</p></td>
+<td><p>Triangle area (mm²), area/mesh volume (1/mm) and dimensionless compactness</p></td>
+</tr>
+<tr class="row-even"><td><p>Maximum3DDiameter</p></td>
+<td><p>Largest Euclidean distance between mesh vertices (mm)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Maximum2DDiameterSlice, Maximum2DDiameterColumn, Maximum2DDiameterRow</p></td>
+<td><p>Within image-index planes of constant z, y and x respectively (mm); these names follow the image axes even for oblique acquisition</p></td>
+</tr>
+<tr class="row-even"><td><p>MajorAxisLength, MinorAxisLength, LeastAxisLength</p></td>
+<td><p>Four times the square root of each descending population covariance eigenvalue of the physical voxel-center coordinates (mm)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Elongation, Flatness</p></td>
+<td><p>Minor/major and least/major PCA axis ratios</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The morphological mask defines shape, including when a distinct intensity mask
+is supplied. Surface geometry uses the original half-voxel marching-cubes case
+convention with a tight ROI bounding box and one virtual background layer.
+This local origin matters for signed volume in ambiguous cell configurations.
+The area and vertex distances use millimeter spacing. A single static triangle
+connectivity table comes from public PyRadiomics 3.0.1 under BSD-3-Clause;
+the Rust mesh traversal, volume accumulation, planar hulls, diameters and
+covariance implementation run without an external imaging backend. The
+<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/crates/radiomics-core/src/features/MESH_TABLE_LICENSE.txt">third-party notice</a>
+also ships in the software license and is accessible with <code class="docutils literal notranslate"><span class="pre">radiomics</span> <span class="pre">licenses</span></code>.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">families=[&quot;shape&quot;]</span></code> to select the 14 mesh/PCA columns. For a true 2D
+image, choose a statistics-only profile or feature families; 3D mesh shape
+requires explicit 3D geometry. Unknown units or sheared grids require resolution
+before 3D shape measurements. Translation and orthogonal orientation preserve
+these scalar shape measurements. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/golden/original_v1/shape-reference.json">shape references</a>
+include anisotropy, disconnected components, a planar lesion, a boundary lesion
+with a cavity, and the surface, volume and four diameter values for every
+nonempty binary 2×2×2 pattern. These are synthetic comparisons to public
+PyRadiomics 3.0.1, using the same tolerances as the 93-column track.</p>
+<p>The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/golden/original_v1/schema.json">ordered 107-column schema</a> lists each exact
+public feature name. Existing versioned <code class="docutils literal notranslate"><span class="pre">python_golden_v1</span></code> output retains its
+previous schema. An older binary rejects a newer profile explicitly.</p>
 </section>
 </section>
 
@@ -729,6 +788,7 @@ digital-phantom track keeps its original scope.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#matrix-definitions-and-diagnostic-access">Matrix definitions and diagnostic access</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validation-and-boundaries">Validation and boundaries</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#full-original-intensity-and-texture-profile">Full Original intensity and texture profile</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mesh-and-pca-shape-for-107-original-features">Mesh and PCA shape for 107 Original features</a></li>
 </ul>
   </nav></div>
 
@@ -776,8 +836,8 @@ digital-phantom track keeps its original scope.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="ac89f4df6aa17264892c6b1ca1df4054039c2e83">
-  Build <code>ac89f4d</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="0ef59f0a3b9920fe4cb08ed7d05e870e68241a09">
+  Build <code>0ef59f0</code>
 </p></div>
       
     </div>
