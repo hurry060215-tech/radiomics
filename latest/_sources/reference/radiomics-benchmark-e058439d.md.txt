@@ -21,8 +21,8 @@ orphan: true
 
 ## 可下载与复查的证据
 
-- [60 个配置与适用阈值](https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/benchmarks/results/radiomics-native-e058439d/cases.csv)含逐配置双后端中位耗时、四分位距、经验 p95、ROI 吞吐和峰值内存。
-- [854 条逐观测记录](https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/benchmarks/results/radiomics-native-e058439d/observations.jsonl.gz)含配对编号、执行顺序、后端、耗时、峰值 RSS、数值核对状态、输入与输出摘要，以及适用的缓存计数。
-- [构建与校验清单](https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/benchmarks/results/radiomics-native-e058439d/receipt.json)绑定源码、构建、固定协议、公开文件以及机器私有原报告和日志的 SHA256。重新按逐次耗时计算的中位数和速度比已与官方报告逐一核对。
+- [60 个配置与适用阈值](https://github.com/hurry060215-tech/radiomics/blob/3fdf1774a700b8bcf7245ef1c51ede03e4d7d301/benchmarks/results/radiomics-native-e058439d/cases.csv)含逐配置双后端中位耗时、四分位距、经验 p95、ROI 吞吐和峰值内存。
+- [854 条逐观测记录](https://github.com/hurry060215-tech/radiomics/blob/3fdf1774a700b8bcf7245ef1c51ede03e4d7d301/benchmarks/results/radiomics-native-e058439d/observations.jsonl.gz)含配对编号、执行顺序、后端、耗时、峰值 RSS、数值核对状态、输入与输出摘要，以及适用的缓存计数。
+- [构建与校验清单](https://github.com/hurry060215-tech/radiomics/blob/3fdf1774a700b8bcf7245ef1c51ede03e4d7d301/benchmarks/results/radiomics-native-e058439d/receipt.json)绑定源码、构建、固定协议、公开文件以及机器私有原报告和日志的 SHA256。重新按逐次耗时计算的中位数和速度比已与官方报告逐一核对。
 
-完整重跑采用仓库[正式基准运行器与既定协议](https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/docs/benchmark-radiomics-runner.md)，另建输入缓存、环境和输出目录。外部原始文件及许可证见 [PAT1 数据来源](https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/golden/public_ct_v1/LICENSE_NOTICE.md)；逐观测公开文件仅承载软件性能与数值核对摘要。
+完整重跑采用仓库[正式基准运行器与既定协议](https://github.com/hurry060215-tech/radiomics/blob/3fdf1774a700b8bcf7245ef1c51ede03e4d7d301/docs/benchmark-radiomics-runner.md)，另建输入缓存、环境和输出目录。外部原始文件及许可证见 [PAT1 数据来源](https://github.com/hurry060215-tech/radiomics/blob/3fdf1774a700b8bcf7245ef1c51ede03e4d7d301/golden/public_ct_v1/LICENSE_NOTICE.md)；逐观测公开文件仅承载软件性能与数值核对摘要。

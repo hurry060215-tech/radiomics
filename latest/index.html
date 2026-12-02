@@ -414,7 +414,7 @@
 <section id="id4">
 <h2>先确认支持范围，再解释结果<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
 <p>原生能力覆盖明确的 Original 特征子集、三任务建模和普通图像病理工具；自动分割、深度模型训练、通用 WSI 解码和配准不在本轮范围。请查<a class="reference internal" href="reference/support-matrix.html"><span class="std std-doc">支持矩阵</span></a>和<a class="reference internal" href="validation.html"><span class="std std-doc">验证说明</span></a>。Python 原生示例显式指定 <code class="docutils literal notranslate"><span class="pre">backend=&quot;rust&quot;</span></code>，CLI 调用同一计算核心。</p>
-<p>合成分数只证明流程可运行。单例 CT 没有训练结局；UCI source ID 不能证明患者独立。患者模型概率也不能作为局部 tile 预测图。正确性、研究效能与性能分别报告，详见<a class="reference internal" href="development/index.html"><span class="std std-doc">验证与开发</span></a>。</p>
+<p>合成分数只证明流程可运行。单例 CT 没有训练结局；UCI source ID 不能证明患者独立。患者模型概率也不能作为局部 tile 预测图。正确性、研究效能与性能分别报告，详见<a class="reference internal" href="development/index.html"><span class="std std-doc">验证与开发</span></a>。固定 PAT1 CT 的单线程预载数组和 NIfTI 至导出速度分别为参考的 <strong>1.991× / 1.563×</strong>，见<a class="reference internal" href="reference/radiomics-benchmark-e058439d.html"><span class="std std-doc">最终冻结性能报告</span></a>。</p>
 <div class="toctree-wrapper compound">
 </div>
 </section>
@@ -508,8 +508,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="faa8105ab365d502ba6ac702950bba2ccc9c88b7">
-  Build <code>faa8105</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="3fdf1774a700b8bcf7245ef1c51ede03e4d7d301">
+  Build <code>3fdf177</code>
 </p></div>
       
     </div>

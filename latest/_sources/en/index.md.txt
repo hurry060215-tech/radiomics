@@ -11,6 +11,10 @@ Start with [installation](installation.md), then run the
 [quickstart](quickstart.md). The [tutorial directory](tutorials/index.md) explains
 the inputs and limits of each route. Read the
 [support matrix](../reference/support-matrix.md) before choosing a backend.
+For the fixed public PAT1 CT, median single-thread speed versus PyRadiomics
+3.0.1 was **1.991×** for prepared arrays and **1.563×** from NIfTI through export.
+See the [final frozen benchmark](../reference/radiomics-benchmark-e058439d.md)
+for the machine, parameters and per-case results.
 
 The maintained guides and notebook narratives are primarily in Simplified
 Chinese. This English entry point covers installation, first execution,

@@ -32,7 +32,7 @@ not count as native implementation. Base native tests omit these packages.
 
 Actual pinned AnnData/WSIData dense, in-memory metadata/H5AD adaptation was
 tested with real containers, geometry, table IDs, historical snapshots and MPP.
-See [the precise environment and limitations](https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/docs/optional-interop-acceptance.md).
+See [the precise environment and limitations](https://github.com/hurry060215-tech/radiomics/blob/3fdf1774a700b8bcf7245ef1c51ede03e4d7d301/docs/optional-interop-acceptance.md).
 This is not complete WSIData dependency, backed/sparse, decoder or training
 coverage. Ordinary arrays and the basic pathology path work without these packages.
 
@@ -64,8 +64,12 @@ conform in the declared configurations; raw Kurtosis differs from excess kurtosi
 and remains explicitly nonconformant. Public CT numerical compatibility does not
 claim IBSI CT configuration conformance. There is no blanket IBSI certification.
 
-The complete [Radiomics benchmark](radiomics-benchmark-v2-results.md) preserves
-854 observations and explicit CT/prepared-array performance misses. The separate
+The [final frozen Radiomics benchmark](radiomics-benchmark-e058439d.md) covers 60
+configurations and 854 observations. All 10 declared speed targets passed. On
+the fixed public PAT1 CT on Windows x86-64, the median single-thread speed ratios
+were **1.991×** for prepared arrays and **1.563×** from source NIfTI through export
+relative to PyRadiomics 3.0.1. The [historical snapshot](radiomics-benchmark-v2-results.md)
+records 0.400× and 1.225× for those two paths. The separate
 [L5 report](deployment-benchmark-v2-results.md) measures only its declared startup
 endpoints, one offline payload install and logical footprint. Complete dependency
 installation cost and allocator counts remain unmeasured. The separate
@@ -85,5 +89,5 @@ GUI and automatic paper generation remain outside this round.
 
 Formal PyPI/crates.io publication, version changes and ov source integration
 require separate authorization. The six executable tutorials are documented in
-[native Python workflows](python-native.md); the [completion audit](https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/docs/completion-audit.md)
+[native Python workflows](python-native.md); the [completion audit](https://github.com/hurry060215-tech/radiomics/blob/3fdf1774a700b8bcf7245ef1c51ede03e4d7d301/docs/completion-audit.md)
 tracks remaining delivery gates rather than redefining completion around this matrix.

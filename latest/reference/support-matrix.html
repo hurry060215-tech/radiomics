@@ -525,7 +525,7 @@ lazy sklearn/SciPy/statsmodels/PyRadiomics/joblib imports. Their availability do
 not count as native implementation. Base native tests omit these packages.</p>
 <p>Actual pinned AnnData/WSIData dense, in-memory metadata/H5AD adaptation was
 tested with real containers, geometry, table IDs, historical snapshots and MPP.
-See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/docs/optional-interop-acceptance.md">the precise environment and limitations</a>.
+See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/3fdf1774a700b8bcf7245ef1c51ede03e4d7d301/docs/optional-interop-acceptance.md">the precise environment and limitations</a>.
 This is not complete WSIData dependency, backed/sparse, decoder or training
 coverage. Ordinary arrays and the basic pathology path work without these packages.</p>
 <p>Externally prepared masks, registered images, filtered features and embeddings
@@ -553,8 +553,12 @@ first-order family, or directional aggregation mathematically exact.</p>
 conform in the declared configurations; raw Kurtosis differs from excess kurtosis
 and remains explicitly nonconformant. Public CT numerical compatibility does not
 claim IBSI CT configuration conformance. There is no blanket IBSI certification.</p>
-<p>The complete <a class="reference internal" href="radiomics-benchmark-v2-results.html"><span class="std std-doc">Radiomics benchmark</span></a> preserves
-854 observations and explicit CT/prepared-array performance misses. The separate
+<p>The <a class="reference internal" href="radiomics-benchmark-e058439d.html"><span class="std std-doc">final frozen Radiomics benchmark</span></a> covers 60
+configurations and 854 observations. All 10 declared speed targets passed. On
+the fixed public PAT1 CT on Windows x86-64, the median single-thread speed ratios
+were <strong>1.991×</strong> for prepared arrays and <strong>1.563×</strong> from source NIfTI through export
+relative to PyRadiomics 3.0.1. The <a class="reference internal" href="radiomics-benchmark-v2-results.html"><span class="std std-doc">historical snapshot</span></a>
+records 0.400× and 1.225× for those two paths. The separate
 <a class="reference internal" href="deployment-benchmark-v2-results.html"><span class="std std-doc">L5 report</span></a> measures only its declared startup
 endpoints, one offline payload install and logical footprint. Complete dependency
 installation cost and allocator counts remain unmeasured. The separate
@@ -573,7 +577,7 @@ ComBat; complex survival/NRI/IDI; deep training/automatic segmentation/MIL;
 GUI and automatic paper generation remain outside this round.</p>
 <p>Formal PyPI/crates.io publication, version changes and ov source integration
 require separate authorization. The six executable tutorials are documented in
-<a class="reference internal" href="python-native.html"><span class="std std-doc">native Python workflows</span></a>; the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/docs/completion-audit.md">completion audit</a>
+<a class="reference internal" href="python-native.html"><span class="std std-doc">native Python workflows</span></a>; the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/3fdf1774a700b8bcf7245ef1c51ede03e4d7d301/docs/completion-audit.md">completion audit</a>
 tracks remaining delivery gates rather than redefining completion around this matrix.</p>
 </section>
 </section>
@@ -675,8 +679,8 @@ tracks remaining delivery gates rather than redefining completion around this ma
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="4766198274aa3059a8b62425dd80b5ba73bb5b93">
-  Build <code>4766198</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="3fdf1774a700b8bcf7245ef1c51ede03e4d7d301">
+  Build <code>3fdf177</code>
 </p></div>
       
     </div>

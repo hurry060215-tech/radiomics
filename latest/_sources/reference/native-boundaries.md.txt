@@ -102,8 +102,8 @@ filter or transformation that produced it.
 
 ## Reading historical and optional interfaces
 
-The [initial scope](https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/docs/scope.md) records historical optional-Python functionality.
-The [legacy API](https://github.com/hurry060215-tech/radiomics/blob/4766198274aa3059a8b62425dd80b5ba73bb5b93/docs/legacy-python.md) describes its own estimator objects and
+The [initial scope](https://github.com/hurry060215-tech/radiomics/blob/3fdf1774a700b8bcf7245ef1c51ede03e4d7d301/docs/scope.md) records historical optional-Python functionality.
+The [legacy API](https://github.com/hurry060215-tech/radiomics/blob/3fdf1774a700b8bcf7245ef1c51ede03e4d7d301/docs/legacy-python.md) describes its own estimator objects and
 persistence rather than the native model-bundle contract.
 Native calibration curves and bins do not establish a fitted Platt or isotonic
 recalibrator. SHAP, exploratory dimensionality reduction and other optional
