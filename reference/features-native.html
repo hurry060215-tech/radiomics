@@ -678,8 +678,8 @@ iteration on rank-deficient directional matrices.
 Reference comparisons cover irregular anisotropic, disconnected sparse-gray
 and constant synthetic 3D ROIs, including shifted intensities and low-rank
 directional GLCMs. They check every
-name and scalar at <code class="docutils literal notranslate"><span class="pre">atol=1e-10,</span> <span class="pre">rtol=1e-8</span></code>. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/257af9b03c5a23b4067d6fb1681bbc155da810d4/golden/original_v1/statistics-reference.json">frozen values</a> come from
-<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/257af9b03c5a23b4067d6fb1681bbc155da810d4/tools/golden_original_v1.py">the independent generator</a> running public
+name and scalar at <code class="docutils literal notranslate"><span class="pre">atol=1e-10,</span> <span class="pre">rtol=1e-8</span></code>. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/b2274096ad936fbc6575a1a9cddfbc4fcdecc427/golden/original_v1/statistics-reference.json">frozen values</a> come from
+<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/b2274096ad936fbc6575a1a9cddfbc4fcdecc427/tools/golden_original_v1.py">the independent generator</a> running public
 PyRadiomics 3.0.1, NumPy 1.23.0 and SimpleITK 2.4.1. The separate IBSI
 digital-phantom track keeps its original scope.</p>
 </section>
@@ -727,18 +727,18 @@ The area and vertex distances use millimeter spacing. A single static triangle
 connectivity table comes from public PyRadiomics 3.0.1 under BSD-3-Clause;
 the Rust mesh traversal, volume accumulation, planar hulls, diameters and
 covariance implementation run without an external imaging backend. The
-<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/257af9b03c5a23b4067d6fb1681bbc155da810d4/crates/radiomics-core/src/features/MESH_TABLE_LICENSE.txt">third-party notice</a>
+<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/b2274096ad936fbc6575a1a9cddfbc4fcdecc427/crates/radiomics-core/src/features/MESH_TABLE_LICENSE.txt">third-party notice</a>
 also ships in the software license and is accessible with <code class="docutils literal notranslate"><span class="pre">radiomics</span> <span class="pre">licenses</span></code>.</p>
 <p>Use <code class="docutils literal notranslate"><span class="pre">families=[&quot;shape&quot;]</span></code> to select the 14 mesh/PCA columns. For a true 2D
 image, choose a statistics-only profile or feature families; 3D mesh shape
 requires explicit 3D geometry. Unknown units or sheared grids require resolution
 before 3D shape measurements. Translation and orthogonal orientation preserve
-these scalar shape measurements. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/257af9b03c5a23b4067d6fb1681bbc155da810d4/golden/original_v1/shape-reference.json">shape references</a>
+these scalar shape measurements. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/b2274096ad936fbc6575a1a9cddfbc4fcdecc427/golden/original_v1/shape-reference.json">shape references</a>
 include anisotropy, disconnected components, a planar lesion, a boundary lesion
 with a cavity, and the surface, volume and four diameter values for every
 nonempty binary 2×2×2 pattern. These are synthetic comparisons to public
 PyRadiomics 3.0.1, using the same tolerances as the 93-column track.</p>
-<p>The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/257af9b03c5a23b4067d6fb1681bbc155da810d4/golden/original_v1/schema.json">ordered 107-column schema</a> lists each exact
+<p>The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/b2274096ad936fbc6575a1a9cddfbc4fcdecc427/golden/original_v1/schema.json">ordered 107-column schema</a> lists each exact
 public feature name. Existing versioned <code class="docutils literal notranslate"><span class="pre">python_golden_v1</span></code> output retains its
 previous schema. An older binary rejects a newer profile explicitly.</p>
 </section>
@@ -843,8 +843,8 @@ previous schema. An older binary rejects a newer profile explicitly.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="257af9b03c5a23b4067d6fb1681bbc155da810d4">
-  Build <code>257af9b</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="b2274096ad936fbc6575a1a9cddfbc4fcdecc427">
+  Build <code>b227409</code>
 </p></div>
       
     </div>
