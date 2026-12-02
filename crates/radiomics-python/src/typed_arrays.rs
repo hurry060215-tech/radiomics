@@ -1,6 +1,6 @@
 //! Typed, explicitly owned array boundary. The feature formulas remain in core.
 use core::contracts::{ExtractionConfig, Geometry, MaskVolume, SampleMetadata};
-use core::features::{FeatureFamily, ImageView, ALL_FAMILIES};
+use core::features::{default_families, FeatureFamily, ImageView};
 use numpy::{ndarray::ArrayView3, PyArray3, PyReadonlyArray3, PyUntypedArrayMethods};
 use ov_radiomics_core as core;
 use pyo3::exceptions::PyValueError;
@@ -90,7 +90,10 @@ fn encoded_features(
         parameters.intensity_mask.as_ref(),
         parameters.roi_label,
         &parameters.config,
-        parameters.families.as_deref().unwrap_or(&ALL_FAMILIES),
+        parameters
+            .families
+            .as_deref()
+            .unwrap_or_else(|| default_families(&parameters.config)),
         parameters.threads,
     )
     .map_err(error)?;

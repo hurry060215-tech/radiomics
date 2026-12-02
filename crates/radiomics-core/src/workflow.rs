@@ -486,7 +486,7 @@ fn extract_one(
         effective
             .families
             .as_deref()
-            .unwrap_or(&features::ALL_FAMILIES),
+            .unwrap_or_else(|| features::default_families(&effective.extraction)),
         threads,
     )?;
     let mut features = BTreeMap::new();
@@ -621,8 +621,10 @@ pub fn extract_batch_with_threads(
                 .iter()
                 .map(|name| FeatureDefinition {
                     name: name.clone(),
-                    definition: "python_golden_v1 explicit Original subset; see features-native.md"
-                        .into(),
+                    definition: format!(
+                        "{} explicit Original subset; see features-native.md",
+                        config.extraction.profile
+                    ),
                     unit: name
                         .rsplit_once('_')
                         .filter(|(_, u)| {
