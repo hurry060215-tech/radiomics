@@ -5,7 +5,7 @@
 [![Tests](https://github.com/hurry060215-tech/radiomics/actions/workflows/tests.yml/badge.svg)](https://github.com/hurry060215-tech/radiomics/actions/workflows/tests.yml)
 [![Documentation](https://github.com/hurry060215-tech/radiomics/actions/workflows/docs.yml/badge.svg)](https://github.com/hurry060215-tech/radiomics/actions/workflows/docs.yml)
 [![107 Original features](https://img.shields.io/badge/Original-107%20features-185b51)](https://hurry060215-tech.github.io/radiomics/latest/reference/features-native.html)
-[![License: MIT](https://img.shields.io/badge/license-MIT-506860)](LICENSE)
+[![License notices: MIT and BSD-3-Clause](https://img.shields.io/badge/license-MIT%20%2B%20BSD--3--Clause-506860)](LICENSE)
 
 **An open Rust engine for CT/MR radiomics, external-site validation, and lightweight pathology.** Use it through Python or the independent CLI.
 
@@ -46,6 +46,22 @@ repair: run `python tools/package_native.py --output artifacts/tag-source-assets
 before `python -m pip install .` when building that tag. Prepared installation
 sdists already contain those assets; a GitHub source archive is not that
 prepared sdist. See the installation guide's source-tag prerequisite.
+
+## Run the desktop wizard
+
+For the Windows starter kit, download `radiomics-wizard-windows-x86_64` from a successful [candidate run](https://github.com/hurry060215-tech/radiomics/actions/workflows/release.yml), unpack it, and double-click `Radiomics.cmd`. The launcher uses the bundled wheel and sets up a private environment. Windows x64 Python 3.9–3.12 with Tk is required.
+
+From a source checkout or an unpacked matching source distribution, activate the Python environment containing the compiled `ov-radiomics` package and run:
+
+```bash
+python examples/wizard/app.py
+```
+
+On Windows, you can also double-click **Radiomics.cmd** in the repository root. In a source checkout it uses the root `.venv` first, then `python` on your PATH. The GUI uses Tk (`tkinter`) and a desktop display; the demo uses the base NumPy, pandas and Matplotlib dependencies. `python -m tkinter` opens a small test window in a Tk-enabled environment.
+
+Choose **运行示例** (Run example), then **选择保存位置并运行示例** (Choose a save location and run). The wizard generates 64 synthetic 3D NIfTI images with ROI masks, clinical data and outcome labels; extracts 107 Original features per participant; and fits image, clinical and out-of-fold fusion models. Open **查看本次结果** (View results) to inspect the ROI contours, feature table and held-out ROC report. To run the same example in a terminal, use `python examples/wizard/app.py --demo-output results/first-demo` with a new output directory.
+
+The public source archive is available from GitHub without signing in. Candidate binaries currently use signed-in GitHub Actions artifact downloads; a versioned GitHub Release can provide stable anonymous binary links when published. PyPI and crates.io publication remain deferred. The project code carries the MIT license, the marching-cubes connectivity table carries BSD-3-Clause, and each tutorial dataset retains its own terms. [Installation and artifact checks](https://hurry060215-tech.github.io/radiomics/latest/en/installation.html) · [License notices](LICENSE)
 
 ## Start with a tutorial
 

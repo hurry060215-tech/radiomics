@@ -79,13 +79,21 @@ are explicit in the reports and do not imply strict process containment.
 
 The [optional Python DICOM adapter](user-guide/dicom-rtstruct.md) supports classic uncompressed single-frame CT/MR and a selected closed RTSTRUCT ROI. Enhanced multi-frame, cross-frame registration and treatment planning remain outside its scope.
 
+## Local research wizard
+
+From a checkout or unpacked source distribution, run `python examples/wizard/app.py`
+using the installed package and a Python interpreter with Tk. The Chinese wizard
+runs file-driven workflows locally, retains their commands and parameters, and
+links their outputs. Its entry points cover a synthetic first run, a user cohort,
+paired regions and external validation.
+
 ## Deferred, without placeholder implementations
 
 Registration optimizers/N4; general WSI/KFB/vendor decoding;
-complex stain separation; mesh surface/sphericity; LoG/Wavelet/LBP and local
+complex stain separation; LoG/Wavelet/LBP and local
 sliding textures; 2.5D; SLIC/GPU habitats; nonstandard topology/fractal/ITH;
 ComBat; complex survival/NRI/IDI; deep training/automatic segmentation/MIL;
-GUI and automatic paper generation remain outside this round.
+automatic paper generation remains outside this round.
 
 Formal PyPI/crates.io publication, version changes and ov source integration
 require separate authorization. The six executable tutorials are documented in

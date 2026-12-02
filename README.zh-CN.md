@@ -5,7 +5,7 @@
 [![Tests](https://github.com/hurry060215-tech/radiomics/actions/workflows/tests.yml/badge.svg)](https://github.com/hurry060215-tech/radiomics/actions/workflows/tests.yml)
 [![Documentation](https://github.com/hurry060215-tech/radiomics/actions/workflows/docs.yml/badge.svg)](https://github.com/hurry060215-tech/radiomics/actions/workflows/docs.yml)
 [![107 Original features](https://img.shields.io/badge/Original-107%20features-185b51)](https://hurry060215-tech.github.io/radiomics/latest/reference/features-native.html)
-[![License: MIT](https://img.shields.io/badge/license-MIT-506860)](LICENSE)
+[![软件许可：MIT 和 BSD-3-Clause](https://img.shields.io/badge/license-MIT%20%2B%20BSD--3--Clause-506860)](LICENSE)
 
 **面向 CT/MR 影像组学、跨医院验证与轻量病理的开源 Rust 引擎。** 提供 Python API 和独立 CLI。
 
@@ -13,6 +13,7 @@
 
 | 从哪里开始 | 入口 |
 |---|---|
+| 第一次使用，先看完整示例 | [桌面向导](#运行桌面向导) |
 | 安装、平台要求和预编译产物 | [安装指南](https://hurry060215-tech.github.io/radiomics/latest/installation.html) |
 | 无数据先跑通 | [快速开始](https://hurry060215-tech.github.io/radiomics/latest/quickstart.html) |
 | 逐单元学习或换用自己的数据 | [10 篇 Notebook：8 篇附执行输出，2 篇自备数据](https://hurry060215-tech.github.io/radiomics/latest/tutorials/index.html) |
@@ -38,6 +39,24 @@ python examples/native/01_extract.py --output artifacts/first-extraction
 源码安装需Rust1.85+及系统链接器；已有Windows/Linux wheel不需要Rust。基础原生流程
 不依赖sklearn、SciPy、statsmodels、PyRadiomics、SimpleITK、ov或GPU。wheel不会附带
 独立CLI，需要下载对应Actions产物或单独Cargo构建。
+
+## 运行桌面向导
+
+Windows x64 初次体验可以下载[候选工作流](https://github.com/hurry060215-tech/radiomics/actions/workflows/release.yml)中的 `radiomics-wizard-windows-x86_64`，解压并双击 `Radiomics.cmd`。首次启动用随包 wheel 创建专属环境，需本机有 Python 3.9–3.12 和 Tk。详见[中文向导指南](docs/user-guide/local-wizard.md)。
+
+准备一份源码检出或解压后的对应版本源码包，在装有原生 `ov-radiomics` 的 Python 环境中，从源码根目录运行：
+
+```bash
+python examples/wizard/app.py
+```
+
+Windows 也可以双击根目录的 **Radiomics.cmd**。在源码目录中，启动器优先使用根目录 `.venv`，其次使用当前环境 PATH 中的 `python`。图形界面需要有桌面显示且支持 Tk（`tkinter`）的 Python；`python -m tkinter` 可打开测试窗口。演示依赖基础安装中的 NumPy、pandas 和 Matplotlib。
+
+进入 **运行示例**，点击 **选择保存位置并运行示例**。向导生成 64 份合成 3D NIfTI、配对 ROI、临床表与标签，每人提取 107 项 Original 特征，再比较影像模型、临床模型和折外概率融合模型。点击 **查看本次结果**，可以检查 ROI 轮廓、逐人特征和留出集 ROC 报告。没有桌面显示时，可在终端运行 `python examples/wizard/app.py --demo-output results/first-demo`，指定一个新的结果目录。
+
+公开源码压缩包可从 GitHub 匿名下载。当前候选二进制通过登录后的 GitHub Actions 下载；待正式发布时，可使用带版本号的 GitHub Release 资产提供稳定的匿名下载地址。PyPI 与 crates.io 发布继续暂缓。项目主体代码使用 MIT，marching-cubes 三角连接表采用 BSD-3-Clause，教程数据遵循各自许可。[安装与文件校验](https://hurry060215-tech.github.io/radiomics/latest/installation.html) · [完整许可声明](LICENSE)
+
+## 功能与教程
 
 核心能力覆盖：标量2D/3D NIfTI、ROI和原生预处理；默认55项Original统计/纹理及11项基础形态；
 显式 `python_original_v1` 的3D原生107项（93项一阶/纹理和14项网格/PCA形态）；患者分组的二分类、多分类、回归；原生筛选、模型、统计、评价；

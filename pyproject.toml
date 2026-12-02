@@ -46,6 +46,8 @@ include = [
     {path = "tools/**/*.py", format = "sdist"},
     {path = "examples/native/**/*.py", format = "sdist"},
     {path = "examples/real/**/*", format = "sdist"},
+    {path = "examples/wizard/**/*", format = "sdist"},
+    {path = "Radiomics.cmd", format = "sdist"},
     {path = "website/**/*", format = "sdist"},
     {path = "CONTRIBUTING.md", format = "sdist"},
     {path = "CITATION.cff", format = "sdist"},
