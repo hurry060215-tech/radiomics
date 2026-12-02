@@ -156,6 +156,13 @@ jobs:
           roots = list(unpacked.iterdir())
           assert len(roots) == 1 and roots[0].is_dir(), roots
           source = roots[0]
+          for name in (
+              'Radiomics.cmd', 'examples/wizard/app.py', 'examples/wizard/demo.py',
+              'examples/wizard/demo-report.html', 'examples/wizard/desktop.py',
+              'examples/wizard/runner.py', 'examples/real/nifti_extract.py',
+              'examples/real/ct_clinical_fusion.py',
+          ):
+              assert (source / name).is_file(), f'Missing wizard source from sdist: {name}'
           tests = temporary / 'radiomics-installed-tests'
           tests.mkdir()
           for name in ('test_native_extraction.py', 'test_split_plan.py'):

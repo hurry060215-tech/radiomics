@@ -247,16 +247,33 @@ def train(args):
         prediction_exports(predicted, output, "external-predictions")
         write_json(output / "external-input-report.json", external.report)
     if args.plots:
+        from matplotlib import font_manager, rc_context
+
         best = next(run for run in result.to_dict()["models"] if run["name"] == result.best_model)
-        holdout_plots(
-            rad.PredictionTable(best["predictions"]),
-            data,
-            loaded.target,
-            args.task,
-            classes,
-            output,
-            args.threshold,
-        )
+        fonts = {}
+        labels = [*classes, *data["group"].unique()]
+        if any("\u3400" <= char <= "\u9fff" for label in labels for char in str(label)):
+            installed = {font.name for font in font_manager.fontManager.ttflist}
+            for family in (
+                "Microsoft YaHei",
+                "Noto Sans CJK SC",
+                "Source Han Sans SC",
+                "SimHei",
+                "PingFang SC",
+            ):
+                if family in installed:
+                    fonts["font.family"] = [family, "DejaVu Sans"]
+                    break
+        with rc_context(fonts):
+            holdout_plots(
+                rad.PredictionTable(best["predictions"]),
+                data,
+                loaded.target,
+                args.task,
+                classes,
+                output,
+                args.threshold,
+            )
     write_json(
         output / "run.json",
         dict(

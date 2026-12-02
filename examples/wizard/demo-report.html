@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>合成影像与临床演示报告</title>
+  <style>
+    body { margin: 2rem auto; padding: 0 1rem; max-width: 850px;
+           font: 16px/1.7 system-ui, sans-serif; color: #24343c; }
+    h1, h2 { line-height: 1.25; }
+    h2 { margin-top: 2rem; }
+    a { color: #176b75; }
+    figure { margin: 1rem 0; }
+    img { max-width: 100%; height: auto; }
+    figcaption { color: #536477; }
+    table { width: 100%; border-collapse: collapse; }
+    td, th { padding: .4rem; border-bottom: 1px solid #d8e1e5; text-align: left; }
+  </style>
+</head>
+<body><main>
+  <h1>合成影像与临床演示报告</h1>
+  <p>用 ${train} 名模拟参与者训练，再对预留的 ${holdout} 人预测，其中阳性 ${positive} 人。
+  影像、ROI、临床变量与结局均由固定随机种子生成。</p>
+
+  <h2>1. 核对影像和 ROI</h2>
+  <figure>
+    <img src="${preview}" alt="同一合成 NIfTI 图像及 ROI 轮廓">
+    <figcaption>左为输入图像，右为所选标签的轮廓。预览显示 ROI 覆盖最多的轴向索引层。</figcaption>
+  </figure>
+  <p><a href="../inputs/cohort.csv">影像清单</a> · <a href="../inputs/clinical.csv">临床表</a> ·
+     <a href="../inputs/labels.csv">结局及分组表</a> · <a href="../inputs/generation.json">生成参数</a></p>
+
+  <h2>2. 从特征表到模型</h2>
+  <p>每份影像提取 ${feature_count} 项 Original 特征。本例预先选择 ${features} 四项拟合影像模型，
+     另以 age、BMI 拟合临床模型。融合模型用相同训练分折产生的折外概率拟合。</p>
+  <p><a href="../extraction/extraction/features.csv">107 项特征表</a> ·
+     <a href="../extraction/diagnostics.csv">提取诊断</a> · <a href="../models/protocol.json">模型参数</a></p>
+
+  <h2>3. 在同一留出集上比较</h2>
+  <table>
+    <thead><tr><th>模型</th><th>AUC</th><th>Brier</th><th>检出阳性（阈值 ${threshold}）</th></tr></thead>
+    <tbody>${metric_rows}</tbody>
+  </table>
+  <figure><img src="roc.png" alt="三个模型在相同合成留出记录上的 ROC 曲线"></figure>
+  <p>AUC 描述排序能力，Brier 越小表示概率平方误差越小。此处数据量小，分数仅用于理解流程。</p>
+  <p><a href="../models/holdout-predictions.csv">逐人预测</a> ·
+     <a href="../models/holdout-metrics.csv">完整评价指标</a> ·
+     <a href="../models/fusion.rad">融合模型</a></p>
+</main></body>
+</html>

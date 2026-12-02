@@ -119,6 +119,38 @@ jobs:
           name: accepted-distributions
           path: candidate/
 
+  wizard-windows:
+    needs: candidate
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: accepted-distributions
+          path: accepted
+      - name: Assemble the desktop kit from the accepted wheel
+        shell: pwsh
+        run: |
+          $wheel = Get-ChildItem accepted/dist/*-win_amd64.whl
+          if (@($wheel).Count -ne 1) { throw 'Expected one Windows wheel' }
+          python tools/build_wizard_kit.py --wheel $wheel.FullName --output desktop-kit
+      - name: Run the complete desktop example in the kit environment
+        shell: pwsh
+        run: |
+          python desktop-kit/examples/wizard/bootstrap.py --demo-output "${{ runner.temp }}/wizard-example"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path "${{ runner.temp }}/wizard-example/results.html")) { throw 'Missing example report' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: radiomics-wizard-windows-x86_64
+          path: |
+            desktop-kit/
+            !desktop-kit/.wizard-env/**
+          if-no-files-found: error
+
   publish:
     needs: validate
     if: inputs.destination != 'artifacts'
