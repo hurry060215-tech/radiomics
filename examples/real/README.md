@@ -1,5 +1,8 @@
 # 真实文件输入示例
 
+`external_validation.py` 支持二分类模型的跨中心盲态预测、延后接收结局以及按独立保存的 SHA-256
+核验两份归档。三个命令、患者表格式和模拟数据标注见[训练指南](../../docs/user-guide/training.md)。
+
 这些脚本读取用户已有文件或明确许可的公开文件，不生成临床结局、训练/测试标签、患者身份、WSI 坐标或物理尺度。计算调用同一 Rust core；NumPy/Matplotlib 仅用于转换和显示。请先安装当前编译 wheel 及基础 Python 依赖，使用新输出目录。完整分析教程见 [`docs/user-guide`](../../docs/user-guide/)。
 
 ## 1. 自有 NIfTI＋ROI → 特征和真实 ROI 预览

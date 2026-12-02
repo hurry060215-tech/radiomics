@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "table": "features.csv",
+  "clinical": "clinical.csv",
+  "clinical_key": "patient",
+  "clinical_id_column": "patient_id",
+  "join_policy": "exact",
+  "id_column": "sample_id",
+  "patient_column": "patient_id",
+  "cohort_column": "cohort",
+  "outcome_column": null,
+  "numeric_features": ["volume_mm3", "age_years"],
+  "categorical_features": ["sex"],
+  "input_protocol": {
+    "schema_version": 1,
+    "features": {
+      "volume_mm3": {"definition": "Voxel-counting volume of the selected ROI", "unit": "mm3", "roi": {"label": 1}, "discretization": "not_applicable", "normalization": "none", "implementation": "example-site-v1"},
+      "age_years": {"definition": "Age at index imaging", "unit": "years", "roi": "not_applicable", "discretization": "not_applicable", "normalization": "none", "implementation": "example-site-v1"},
+      "sex": {"definition": "Recorded category at admission", "unit": "category", "roi": "not_applicable", "discretization": "not_applicable", "normalization": "none", "implementation": "example-site-v1"}
+    }
+  }
+}
