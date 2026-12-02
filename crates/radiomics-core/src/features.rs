@@ -14,6 +14,8 @@ use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+mod original;
+
 fn invalid(message: &str) -> RadiomicsError {
     RadiomicsError::new(ErrorCode::InvalidInput, message)
 }
@@ -39,6 +41,21 @@ pub const ALL_FAMILIES: [FeatureFamily; 7] = [
     FeatureFamily::Gldm,
     FeatureFamily::Ngtdm,
 ];
+const STATISTICS_FAMILIES: [FeatureFamily; 6] = [
+    FeatureFamily::FirstOrder,
+    FeatureFamily::Glcm,
+    FeatureFamily::Glrlm,
+    FeatureFamily::Glszm,
+    FeatureFamily::Gldm,
+    FeatureFamily::Ngtdm,
+];
+pub fn default_families(config: &ExtractionConfig) -> &'static [FeatureFamily] {
+    if config.profile == "python_original93_v1" {
+        &STATISTICS_FAMILIES
+    } else {
+        &ALL_FAMILIES
+    }
+}
 pub fn validate_families(families: &[FeatureFamily]) -> RadResult<()> {
     if families.is_empty() || families.iter().collect::<BTreeSet<_>>().len() != families.len() {
         return Err(invalid(
@@ -998,13 +1015,22 @@ fn insert_directional(
     matrices: &[DirectionalMatrix],
     aggregation: TextureAggregation,
     voxel_count: f64,
+    extended: bool,
 ) {
-    let feature_fn = |m: &CountMatrix| {
-        if family == "glcm" {
+    let feature_fn = |m: &CountMatrix, denominator: f64| {
+        let mut features = if family == "glcm" {
             glcm_features(m)
         } else {
-            size_features(m, family, voxel_count)
+            size_features(m, family, denominator)
+        };
+        if extended {
+            features.extend(if family == "glcm" {
+                original::glcm(m)
+            } else {
+                original::size_features(m, family)
+            });
         }
+        features
     };
     if aggregation == TextureAggregation::MergeMatrices {
         let merged = CountMatrix::merged(matrices);
@@ -1015,16 +1041,12 @@ fn insert_directional(
         } else {
             voxel_count
         };
-        let features = if family == "glrlm" {
-            size_features(&merged, family, denominator)
-        } else {
-            feature_fn(&merged)
-        };
+        let features = feature_fn(&merged, denominator);
         insert_family(output, family, features);
     } else {
         let mut sums: BTreeMap<&'static str, (f64, usize)> = BTreeMap::new();
         for matrix in matrices.iter().filter(|m| m.matrix.total() > 0.0) {
-            for (name, value) in feature_fn(&matrix.matrix) {
+            for (name, value) in feature_fn(&matrix.matrix, voxel_count) {
                 let state = sums.entry(name).or_insert((0.0, 0));
                 if !value.is_nan() {
                     state.0 += value;
@@ -1042,7 +1064,7 @@ fn insert_directional(
             insert_family(
                 output,
                 family,
-                feature_fn(&empty)
+                feature_fn(&empty, voxel_count)
                     .into_iter()
                     .map(|(name, _)| (name, f64::NAN))
                     .collect(),
@@ -1153,7 +1175,7 @@ pub fn extract(
         intensity_mask,
         roi_label,
         config,
-        &ALL_FAMILIES,
+        default_families(config),
     )
 }
 
@@ -1296,6 +1318,12 @@ fn extract_families_view_impl(
 ) -> RadResult<BTreeMap<String, f64>> {
     config.validate()?;
     validate_families(families)?;
+    let extended = config.profile == "python_original93_v1";
+    if extended && families.contains(&FeatureFamily::ShapeBasic) {
+        return Err(invalid(
+            "shape_basic is outside the selected Original statistics profile.",
+        ));
+    }
     let selected: BTreeSet<_> = families.iter().copied().collect();
     validate_pair(image, morphology_mask, roi_label)?;
     let mask = intensity_mask.unwrap_or(morphology_mask);
@@ -1327,6 +1355,16 @@ fn extract_families_view_impl(
     let n = values.len() as f64;
     if selected.contains(&FeatureFamily::FirstOrder) {
         output.extend(first_order(&values, &discrete, config.voxel_array_shift));
+        if extended {
+            let spacing = image.geometry.spacing_mm()?;
+            let measure = spacing[..usize::from(image.geometry.ndim)].iter().product();
+            let energy = output["original_firstorder_Energy"];
+            insert_family(
+                &mut output,
+                "firstorder",
+                original::first_order(&values, energy, measure),
+            );
+        }
     }
     if selected.iter().all(|family| {
         matches!(
@@ -1338,10 +1376,24 @@ fn extract_families_view_impl(
     }
     let matrices = texture_matrices_selected(&discrete, config.gldm_alpha, &selected, parallel)?;
     if selected.contains(&FeatureFamily::Glcm) {
-        insert_directional(&mut output, "glcm", &matrices.glcm, config.aggregation, n);
+        insert_directional(
+            &mut output,
+            "glcm",
+            &matrices.glcm,
+            config.aggregation,
+            n,
+            extended,
+        );
     }
     if selected.contains(&FeatureFamily::Glrlm) {
-        insert_directional(&mut output, "glrlm", &matrices.glrlm, config.aggregation, n);
+        insert_directional(
+            &mut output,
+            "glrlm",
+            &matrices.glrlm,
+            config.aggregation,
+            n,
+            extended,
+        );
     }
     if selected.contains(&FeatureFamily::Glszm) {
         insert_family(
@@ -1356,6 +1408,16 @@ fn extract_families_view_impl(
             "gldm",
             size_features(&matrices.gldm, "gldm", n),
         );
+    }
+    if extended {
+        for (family, name, matrix) in [
+            (FeatureFamily::Glszm, "glszm", &matrices.glszm),
+            (FeatureFamily::Gldm, "gldm", &matrices.gldm),
+        ] {
+            if selected.contains(&family) {
+                insert_family(&mut output, name, original::size_features(matrix, name));
+            }
+        }
     }
     if selected.contains(&FeatureFamily::Ngtdm) {
         insert_family(&mut output, "ngtdm", ngtdm_features(&matrices.ngtdm));

@@ -705,7 +705,9 @@ pub fn execute(payload: &str) -> RadResult<String> {
                 intensity_mask.as_ref(),
                 roi_label,
                 &config,
-                families.as_deref().unwrap_or(&core::features::ALL_FAMILIES),
+                families
+                    .as_deref()
+                    .unwrap_or_else(|| core::features::default_families(&config)),
                 threads,
             )?;
             let mapped: BTreeMap<_, _> = output

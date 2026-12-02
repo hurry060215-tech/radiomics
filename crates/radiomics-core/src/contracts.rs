@@ -551,7 +551,10 @@ pub struct ExtractionConfig {
 }
 impl ExtractionConfig {
     pub fn validate(&self) -> RadResult<()> {
-        if self.profile != "python_golden_v1" {
+        if !matches!(
+            self.profile.as_str(),
+            "python_golden_v1" | "python_original93_v1"
+        ) {
             return Err(RadiomicsError::new(
                 ErrorCode::Unsupported,
                 "Unknown extraction profile.",
