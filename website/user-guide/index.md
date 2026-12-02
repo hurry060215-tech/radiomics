@@ -17,6 +17,7 @@
 影像与临床研究流程 <../reference/user-guide/imaging-workflows>
 研究图的配色与导出 <../reference/user-guide/visual-style>
 输入契约与身份 <../reference/user-guide/input-contracts>
+DICOM 与 RTSTRUCT 导入 <../reference/user-guide/dicom-rtstruct>
 影像与临床文件工作流 <../reference/user-guide/file-workflows>
 三任务训练与外部预测 <../reference/user-guide/training>
 普通病理与外部 embedding <../reference/user-guide/pathology>

@@ -225,7 +225,9 @@ jobs:
       - run: python -m pip install 'numpy<2' 'setuptools<81' wheel SimpleITK PyWavelets pykwalify
       - run: python -m pip install --no-build-isolation 'pyradiomics==3.0.1'
       - run: python tools/package_native.py --output artifacts/package-assets-receipt
-      - run: python -m pip install -e '.[test,boost,reference]'
+      - run: python -m pip install -e '.[test,boost,reference,dicom]'
+      - name: Check the optional single-frame DICOM and RTSTRUCT converter
+        run: python -m pytest -q tests/test_dicom_rtstruct.py
       - run: python -c "import ov_radiomics as rad; assert rad.backend_info()['metrics_backend'] == 'rust'"
       - run: python -m pytest -q
         env:
