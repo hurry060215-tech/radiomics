@@ -340,7 +340,9 @@ class ImageSample(_NativeObject):
             features=[
                 dict(
                     name=name,
-                    definition=f"{config['profile']} explicit Original subset; see features-native.md",
+                    definition=(
+                        f"{config['profile']} explicit Original subset; see features-native.md"
+                    ),
                     unit=(
                         name.rsplit("_", 1)[-1]
                         if name.rsplit("_", 1)[-1]
