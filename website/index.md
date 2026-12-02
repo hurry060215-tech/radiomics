@@ -25,7 +25,7 @@
 
 原生能力覆盖明确的 Original 特征子集、三任务建模和普通图像病理工具；自动分割、深度模型训练、通用 WSI 解码和配准不在本轮范围。请查[支持矩阵](reference/support-matrix.md)和[验证说明](validation.md)。Python 原生示例显式指定 `backend="rust"`，CLI 调用同一计算核心。
 
-合成分数只证明流程可运行。单例 CT 没有训练结局；UCI source ID 不能证明患者独立。患者模型概率也不能作为局部 tile 预测图。正确性、研究效能与性能分别报告，详见[验证与开发](development/index.md)。
+合成分数只证明流程可运行。单例 CT 没有训练结局；UCI source ID 不能证明患者独立。患者模型概率也不能作为局部 tile 预测图。正确性、研究效能与性能分别报告，详见[验证与开发](development/index.md)。固定 PAT1 CT 的单线程预载数组和 NIfTI 至导出速度分别为参考的 **1.991× / 1.563×**，见[最终冻结性能报告](reference/radiomics-benchmark-e058439d.md)。
 
 ```{toctree}
 :hidden:

@@ -3,8 +3,14 @@
 ## 正确性与性能
 
 采用按模块选择后端的策略，一致性优先，速度、峰值内存和数值误差单独核对。
-[新的高动态范围标量审计](reference/scalar-accuracy-audit.md)发现了默认兼容路径的
-已知反例；原Golden通过不能推广为所有浮点输入相等。稳定算法原型尚未接入默认后端。
+原生 Mean 使用 Neumaier 补偿求和。高动态范围反例中，原生结果为 0.5，冻结
+PyRadiomics 结果为 0.0。参见[标量精度审计](reference/scalar-accuracy-audit.md)。
+
+最终冻结网格共有 60 个配置和 854 次观测，10 个速度目标全部达标。在固定的
+公开 PAT1 CT 和 Windows x86-64 主机上，原生单线程的预载数组及 NIfTI 至导出
+速度分别为 PyRadiomics 3.0.1 的 **1.991× / 1.563×**。
+[最终报告](reference/radiomics-benchmark-e058439d.md) ·
+[历史结果 0.400× / 1.225×](reference/radiomics-benchmark-v2-results.md)。
 
 发布硬门槛覆盖适用的正确性、数值稳定性、患者泄漏控制、保存加载和独立部署。性能目标单独报告；正确但较慢的实现必须披露并优化。
 
