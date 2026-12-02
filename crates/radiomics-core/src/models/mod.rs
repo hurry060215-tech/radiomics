@@ -276,6 +276,38 @@ pub enum ModelPrediction {
     },
 }
 
+pub(crate) fn logistic_prediction(
+    classes: &[String],
+    coefficients: &NumericBuffer,
+    intercepts: &[f64],
+    x: &NumericBuffer,
+) -> RadResult<ModelPrediction> {
+    let mut probabilities = Vec::with_capacity(x.rows * classes.len());
+    for row in x.values.chunks(x.cols) {
+        let logits: Vec<_> = coefficients
+            .values
+            .chunks(x.cols)
+            .zip(intercepts)
+            .map(|(coef, b)| row.iter().zip(coef).map(|(a, b)| a * b).sum::<f64>() + b)
+            .collect();
+        if logits.iter().any(|v| !v.is_finite()) {
+            return Err(invalid(
+                "Logistic prediction overflowed; check input scale.",
+            ));
+        }
+        if classes.len() == 2 {
+            let p = sigmoid(logits[0]);
+            probabilities.extend([1.0 - p, p]);
+        } else {
+            probabilities.extend(softmax(&logits));
+        }
+    }
+    Ok(ModelPrediction::Classification {
+        classes: classes.to_vec(),
+        probabilities: buffer(x.rows, classes.len(), probabilities),
+    })
+}
+
 pub(crate) fn design(x: &NumericBuffer, training: bool) -> RadResult<()> {
     x.validate()?;
     if x.cols == 0 || (training && x.rows == 0) || x.missing.iter().any(|&m| m) {
@@ -508,32 +540,7 @@ impl FittedModel {
                 classes,
                 coefficients,
                 intercepts,
-            } => {
-                let mut probabilities = Vec::with_capacity(x.rows * classes.len());
-                for row in x.values.chunks(x.cols) {
-                    let logits: Vec<_> = coefficients
-                        .values
-                        .chunks(x.cols)
-                        .zip(intercepts)
-                        .map(|(coef, b)| row.iter().zip(coef).map(|(a, b)| a * b).sum::<f64>() + b)
-                        .collect();
-                    if logits.iter().any(|v| !v.is_finite()) {
-                        return Err(invalid(
-                            "Logistic prediction overflowed; check input scale.",
-                        ));
-                    }
-                    if classes.len() == 2 {
-                        let p = sigmoid(logits[0]);
-                        probabilities.extend([1.0 - p, p]);
-                    } else {
-                        probabilities.extend(softmax(&logits));
-                    }
-                }
-                Ok(ModelPrediction::Classification {
-                    classes: classes.clone(),
-                    probabilities: buffer(x.rows, classes.len(), probabilities),
-                })
-            }
+            } => logistic_prediction(classes, coefficients, intercepts, x),
             ModelState::Knn { training, target } => predict_knn(&self.spec, training, target, x),
             ModelState::GaussianNb {
                 classes,

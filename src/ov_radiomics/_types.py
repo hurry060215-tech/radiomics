@@ -527,6 +527,12 @@ class ModelBundle:
             }
         return request("check_input_protocol", manifest=self.manifest, protocol=protocol)
 
+    def export_inference(self, path):
+        """Export a supported fitted logistic/fusion package to a new inference-only file."""
+        from ._native_common import request
+
+        return request("export_inference", model=self.to_dict(), path=str(path))
+
     def predict_study(self, study):
         """Predict a canonical StudyData (or named fusion studies) without outcomes."""
         from ._native_common import request

@@ -31,6 +31,8 @@ enum Command {
     Train(workflow_commands::TrainCommand),
     /// Predict from a portable native pipeline or fusion model, without refitting.
     Predict(workflow_commands::PredictCommand),
+    /// Export a new inference-only artifact without patient-level training provenance.
+    ExportInference(workflow_commands::ExportInferenceCommand),
     /// Evaluate matching predictions at their declared sample or patient level.
     Evaluate(workflow_commands::EvaluateCommand),
     /// Fit a patient probability fusion using verified shared OOF partitions.
@@ -71,6 +73,7 @@ fn run(cli: Cli) -> RadResult<u8> {
         Command::Pathology(args) => workflow_commands::pathology(args),
         Command::Train(args) => workflow_commands::train(args),
         Command::Predict(args) => workflow_commands::predict(args),
+        Command::ExportInference(args) => workflow_commands::export_inference(args),
         Command::Evaluate(args) => workflow_commands::evaluate(args),
         Command::Fuse(args) => workflow_commands::fuse(args),
         Command::Check {

@@ -1,10 +1,10 @@
 use super::common::*;
 use clap::Args;
 use ov_radiomics_core::{
-    bundle::{ModelBundle, ModelManifest},
+    bundle::ModelBundle,
     errors::RadResult,
+    learning::inference::{ExternalModel, InferencePackage},
     learning::{self, FittedFusion, FittedPipeline},
-    table_io::LoadReport,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -24,10 +24,6 @@ pub struct PredictCommand {
     pub output: PathBuf,
     #[arg(long)]
     pub overwrite: bool,
-}
-#[derive(Deserialize)]
-struct Header {
-    manifest: ModelManifest,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -62,22 +58,66 @@ fn unique_paths<'de, D: serde::Deserializer<'de>>(
     }
     deserializer.deserialize_map(Visitor)
 }
-struct RoutedPrediction {
-    protocols: BTreeMap<String, learning::ProtocolReport>,
-    table: ov_radiomics_core::contracts::PredictionTable,
-    reports: BTreeMap<String, LoadReport>,
-    specifications: BTreeMap<String, serde_json::Value>,
-    manifest: ModelManifest,
+
+#[derive(Debug, Args, Serialize)]
+pub struct ExportInferenceCommand {
+    #[arg(long)]
+    pub model: PathBuf,
+    #[arg(long)]
+    pub output: PathBuf,
+}
+pub fn export_inference(args: ExportInferenceCommand) -> RadResult<u8> {
+    let model = InferencePackage::from_full_value(read_json(&args.model)?)?;
+    model.save(&args.output)?;
+    println!(
+        "{}",
+        json!({"status":"complete","schema_version":model.schema_version,"output":args.output})
+    );
+    Ok(0)
+}
+enum Model {
+    Pipeline(Box<ModelBundle<FittedPipeline>>),
+    Fusion(Box<ModelBundle<FittedFusion>>),
+    External(Box<InferencePackage>),
 }
 pub fn predict(args: PredictCommand) -> RadResult<u8> {
-    let header: Header = read_json(&args.model)?;
-    header.manifest.validate()?;
-    let kind = header
-        .manifest
-        .training_configuration
-        .get("model_kind")
-        .and_then(|v| v.as_str())
-        .ok_or_else(|| schema("Model manifest has no explicit model_kind."))?;
+    let raw: serde_json::Value = read_json(&args.model)?;
+    let model = if raw.get("format").and_then(|v| v.as_str())
+        == Some("radiomics.external-inference")
+    {
+        let p: InferencePackage = serde_json::from_value(raw)?;
+        p.validate()?;
+        Model::External(Box::new(p))
+    } else {
+        match raw.pointer("/manifest/training_configuration/model_kind").and_then(|v|v.as_str()){
+            Some("pipeline")=>{let p:ModelBundle<FittedPipeline>=serde_json::from_value(raw)?;p.validate()?;Model::Pipeline(Box::new(p))},
+            Some("fusion")=>{let p:ModelBundle<FittedFusion>=serde_json::from_value(raw)?;p.validate()?;Model::Fusion(Box::new(p))},
+            _=>return Err(schema("Unknown model_kind; expected an audited pipeline/fusion or external inference package.")),
+        }
+    };
+    let (task, threshold, version, kind) = match &model {
+        Model::Pipeline(p) => (
+            p.manifest.task,
+            p.manifest.threshold,
+            p.manifest.schema_version,
+            "pipeline",
+        ),
+        Model::Fusion(p) => (
+            p.manifest.task,
+            p.manifest.threshold,
+            p.manifest.schema_version,
+            "fusion",
+        ),
+        Model::External(p) => (
+            p.task,
+            p.threshold,
+            p.schema_version,
+            match p.model {
+                ExternalModel::Pipeline { .. } => "external_pipeline",
+                ExternalModel::Fusion { .. } => "external_fusion",
+            },
+        ),
+    };
     let output = Output::preflight(
         &args.output,
         args.overwrite,
@@ -90,96 +130,75 @@ pub fn predict(args: PredictCommand) -> RadResult<u8> {
         ]
         .map(PathBuf::from),
     )?;
-    let routed = match kind {
-        "pipeline" => {
-            let model = ModelBundle::<FittedPipeline>::load(&args.model)?;
-            let (spec, loaded) = load_study_record(&args.data, model.manifest.task)?;
-            let predictions = learning::predict(&model, &loaded.data)?;
-            RoutedPrediction {
-                protocols: BTreeMap::from([(
-                    "pipeline".into(),
-                    learning::check_input_protocol(
-                        &model.manifest,
-                        loaded.data.input_protocol.as_ref(),
-                    )?,
-                )]),
-                table: predictions,
-                reports: BTreeMap::from([("pipeline".into(), loaded.report)]),
-                specifications: BTreeMap::from([(
-                    "pipeline".into(),
-                    json!({"specification":spec,"spec_directory":std::fs::canonicalize(parent(&args.data))?}),
-                )]),
-                manifest: model.manifest.clone(),
-            }
+    let expected: Option<BTreeSet<String>> = match &model {
+        Model::Fusion(m) => Some(m.fitted.components.iter().map(|c| c.name.clone()).collect()),
+        Model::External(m) if matches!(m.model, ExternalModel::Fusion { .. }) => {
+            Some(m.pipelines().iter().map(|(n, _)| n.to_string()).collect())
         }
-        "fusion" => {
-            let model = ModelBundle::<FittedFusion>::load(&args.model)?;
-            let inputs: FusionInputs = read_json(&args.data)?;
-            if inputs.schema_version != 1 {
-                return Err(schema("Unknown fusion input schema version."));
-            }
-            let expected: BTreeSet<_> = model
-                .fitted
-                .components
-                .iter()
-                .map(|c| c.name.clone())
-                .collect();
-            if inputs.components.keys().cloned().collect::<BTreeSet<_>>() != expected {
-                return Err(schema(
-                    "Fusion inputs must exactly match the fitted named components.",
-                ));
-            }
-            let mut data = BTreeMap::new();
-            let mut protocols = BTreeMap::new();
-            let mut reports = BTreeMap::new();
-            let mut specifications = BTreeMap::new();
-            for (name, path) in inputs.components {
-                let path = resolve(parent(&args.data), &path);
-                let (spec, loaded) = load_study_record(&path, model.manifest.task)?;
-                let component = model
-                    .fitted
+        _ => None,
+    };
+    let paths = if let Some(expected) = expected {
+        let inputs: FusionInputs = read_json(&args.data)?;
+        if inputs.schema_version != 1
+            || inputs.components.keys().cloned().collect::<BTreeSet<_>>() != expected
+        {
+            return Err(schema(
+                "Fusion input schema and names must exactly match the fitted named components.",
+            ));
+        }
+        inputs
+            .components
+            .into_iter()
+            .map(|(n, path)| (n, resolve(parent(&args.data), &path)))
+            .collect()
+    } else {
+        BTreeMap::from([("pipeline".into(), args.data.clone())])
+    };
+    let mut studies = BTreeMap::new();
+    let mut reports = BTreeMap::new();
+    let mut specifications = BTreeMap::new();
+    let mut protocols = BTreeMap::new();
+    for (name, path) in paths {
+        let (spec, loaded) = load_study_record(&path, task)?;
+        let supplied = loaded.data.input_protocol.as_ref();
+        let report = match &model {
+            Model::Pipeline(m) => learning::check_input_protocol(&m.manifest, supplied)?,
+            Model::Fusion(m) => learning::check_input_protocol(
+                &m.fitted
                     .components
                     .iter()
                     .find(|c| c.name == name)
-                    .expect("component names checked above");
-                protocols.insert(
-                    name.clone(),
-                    learning::check_input_protocol(
-                        &component.model.manifest,
-                        loaded.data.input_protocol.as_ref(),
-                    )?,
-                );
-                data.insert(name.clone(), loaded.data);
-                specifications.insert(name.clone(),json!({"specification":spec,"spec_directory":std::fs::canonicalize(parent(&path))?}));
-                reports.insert(name, loaded.report);
-            }
-            let predictions = learning::predict_fusion(&model, &data)?;
-            RoutedPrediction {
-                table: predictions,
-                protocols,
-                reports,
-                specifications,
-                manifest: model.manifest.clone(),
-            }
-        }
-        _ => {
-            return Err(schema(format!(
-                "Unknown model_kind '{kind}'; expected pipeline or fusion."
-            )))
-        }
+                    .unwrap()
+                    .model
+                    .manifest,
+                supplied,
+            )?,
+            Model::External(m) => m
+                .pipelines()
+                .into_iter()
+                .find(|(n, _)| *n == name)
+                .unwrap()
+                .1
+                .report(supplied)?,
+        };
+        protocols.insert(name.clone(), report);
+        studies.insert(name.clone(), loaded.data);
+        specifications.insert(
+            name.clone(),
+            json!({"specification":spec,"spec_directory":std::fs::canonicalize(parent(&path))?}),
+        );
+        reports.insert(name, loaded.report);
+    }
+    let predictions = match &model {
+        Model::Pipeline(m) => learning::predict(m, &studies["pipeline"])?,
+        Model::Fusion(m) => learning::predict_fusion(m, &studies)?,
+        Model::External(m) => m.predict(&studies)?,
     };
-    let RoutedPrediction {
-        table: predictions,
-        protocols,
-        reports,
-        specifications,
-        manifest,
-    } = routed;
     output.begin()?;
     output.predictions("predictions.json", "predictions.csv", &predictions)?;
     output.json("load_report.json", &reports)?;
     output.json("input_protocol_report.json", &protocols)?;
-    output.json("prediction_metadata.json",&json!({"format":"radiomics.cli.prediction","schema_version":1,"task":predictions.task,"classes":predictions.classes,"unit":predictions.unit,"model_kind":kind,"model_schema_version":manifest.schema_version,"model_threshold":manifest.threshold,"input_specifications":specifications,"rows":predictions.rows.len(),"cohorts":predictions.rows.iter().map(|r|r.cohort.as_str()).collect::<BTreeSet<_>>(),"runtime":"rust","fit_performed":false}))?;
+    output.json("prediction_metadata.json",&json!({"format":"radiomics.cli.prediction","schema_version":1,"task":predictions.task,"classes":predictions.classes,"unit":predictions.unit,"model_kind":kind,"model_schema_version":version,"model_threshold":threshold,"input_specifications":specifications,"rows":predictions.rows.len(),"cohorts":predictions.rows.iter().map(|r|r.cohort.as_str()).collect::<BTreeSet<_>>(),"runtime":"rust","fit_performed":false}))?;
     println!(
         "{}",
         json!({"status":"complete","command":"predict","rows":predictions.rows.len(),"unit":predictions.unit,"output":args.output})

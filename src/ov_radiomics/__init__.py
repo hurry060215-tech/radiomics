@@ -11,6 +11,7 @@ __version__ = "0.1.0"
 # Old public symbols still resolve to the same function/class; reference packages
 # are imported only when their functionality is requested.
 _EXPORTS = {
+    "inference": ("InferenceBundle", "load_inference"),
     "image": ("match_images", "check_images", "extract", "read_cohort", "ExtractionResult"),
     "selection": ("FeatureSelector",),
     "table": ("read_study", "read_feature_table", "LoadedStudy"),

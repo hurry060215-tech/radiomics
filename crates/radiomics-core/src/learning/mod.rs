@@ -1,6 +1,7 @@
 //! Patient-scoped native learning workflows and portable fitted pipelines.
 mod data;
 mod fusion;
+pub mod inference;
 mod input_protocol;
 mod io_spec;
 mod pipeline;
