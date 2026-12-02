@@ -519,6 +519,24 @@
                   
   <section id="patient-grouped-native-learning">
 <h1>Patient-grouped native learning<a class="headerlink" href="#patient-grouped-native-learning" title="Link to this heading">#</a></h1>
+<section id="measurement-protocols-at-prediction">
+<h2>Measurement protocols at prediction<a class="headerlink" href="#measurement-protocols-at-prediction" title="Link to this heading">#</a></h2>
+<p>Native study specifications can carry an optional name-keyed input protocol. The same object is
+accepted by Python <code class="docutils literal notranslate"><span class="pre">train_models(...,</span> <span class="pre">backend=&quot;rust&quot;,</span> <span class="pre">input_protocol=...)</span></code>, <code class="docutils literal notranslate"><span class="pre">bundle.predict</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">bundle.predict_proba</span></code>. A loaded study carries the protocol in its DataFrame attributes.
+For example, declare a volume measurement as follows.</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="nt">"schema_version"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">"features"</span><span class="p">:{</span><span class="nt">"volume"</span><span class="p">:{</span><span class="nt">"definition"</span><span class="p">:</span><span class="s2">"voxel-counting volume"</span><span class="p">,</span><span class="nt">"unit"</span><span class="p">:</span><span class="s2">"mm3"</span><span class="p">,</span><span class="nt">"roi"</span><span class="p">:{</span><span class="nt">"label"</span><span class="p">:</span><span class="mi">1</span><span class="p">},</span><span class="nt">"discretization"</span><span class="p">:</span><span class="s2">"not_applicable"</span><span class="p">,</span><span class="nt">"normalization"</span><span class="p">:</span><span class="s2">"none"</span><span class="p">,</span><span class="nt">"implementation"</span><span class="p">:</span><span class="s2">"study-protocol-v1"</span><span class="p">}}}</span>
+</pre></div>
+</div>
+<p>The model keeps declarations for its required input columns and numerical ranges and missing
+counts from its training rows. Reordering columns or declarations preserves alignment.
+<code class="docutils literal notranslate"><span class="pre">bundle.check_input_protocol(protocol)</span></code> returns <code class="docutils literal notranslate"><span class="pre">compatible</span></code>, <code class="docutils literal notranslate"><span class="pre">conflict</span></code>, or <code class="docutils literal notranslate"><span class="pre">unknown</span></code>, with
+expected and supplied values for each conflicting or missing field. A known conflict stops
+prediction. Missing evidence remains visible and permits historical models and external tables
+to be scored. Identified Python predictions expose <code class="docutils literal notranslate"><span class="pre">input_protocol_report</span></code>; CLI <code class="docutils literal notranslate"><span class="pre">predict</span></code>
+writes <code class="docutils literal notranslate"><span class="pre">input_protocol_report.json</span></code> for the pipeline or its named fusion components.
+For a native feature table the reader imports available definition, unit, and measurement
+parameters. Supply unrecorded facts explicitly; a conflicting declaration is rejected.</p>
 <p><code class="docutils literal notranslate"><span class="pre">learning::train</span></code> and <code class="docutils literal notranslate"><span class="pre">learning::predict</span></code> use the same Rust preprocessing,
 selection, model and metric implementations. Python and CLI call this shared
 workflow; executable user entry points are described in the <a class="reference internal" href="user-guide/file-workflows.html"><span class="std std-doc">file guide</span></a>.
@@ -582,7 +600,7 @@ without outcomes. These are software acceptance data, not clinical performance.<
 <p>Outer CV scores used for model comparison have selection uncertainty. Training
 predictions are apparent. A final held-out cohort remains necessary for evaluation;
 this workflow does not turn OOF scores used to fit a fusion model into unbiased
-validation of that fusion model. See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/3fdf1774a700b8bcf7245ef1c51ede03e4d7d301/docs/benchmark-v2.md">Benchmark v2</a> for separate
+validation of that fusion model. See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/994f27542bcadc3887bf52811cd5bbc379ffca15/docs/benchmark-v2.md">Benchmark v2</a> for separate
 correctness/deployment gates and performance reporting.</p>
 <p><code class="docutils literal notranslate"><span class="pre">learning::fit_fusion</span></code> supports explicit weighted probability averaging and a
 native Logistic/softmax meta model. Named components must share the full validated
@@ -600,6 +618,7 @@ the exact named raw component inputs, validates schemas, aggregates genuine base
 predictions to patients, and returns patient-level output. Patient probabilities
 cannot become local pathology scores. New external cohorts are mutually patient
 disjoint as well as disjoint from fitted training patients.</p>
+</section>
 </section>
 
 
@@ -640,6 +659,18 @@ disjoint as well as disjoint from fitted training patients.</p>
                 <dialog id="pst-secondary-sidebar-modal"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#measurement-protocols-at-prediction">Measurement protocols at prediction</a></li>
+</ul>
+  </nav></div>
 
   <div class="sidebar-secondary-item">
   <div role="note" aria-label="source link">
@@ -685,8 +716,8 @@ disjoint as well as disjoint from fitted training patients.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="3fdf1774a700b8bcf7245ef1c51ede03e4d7d301">
-  Build <code>3fdf177</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="994f27542bcadc3887bf52811cd5bbc379ffca15">
+  Build <code>994f275</code>
 </p></div>
       
     </div>

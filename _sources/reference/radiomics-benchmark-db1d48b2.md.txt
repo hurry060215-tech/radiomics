@@ -19,8 +19,8 @@ orphan: true
 
 ## 怎样复核
 
-- [60 行逐配置表](https://github.com/hurry060215-tech/radiomics/blob/3fdf1774a700b8bcf7245ef1c51ede03e4d7d301/benchmarks/results/radiomics-native-db1d48b2/cases.csv)含每项两后端的耗时中位数、IQR、经验 p95、峰值内存中位数、吞吐和适用的阈值判定。
-- [854 条逐工作进程观测](https://github.com/hurry060215-tech/radiomics/blob/3fdf1774a700b8bcf7245ef1c51ede03e4d7d301/benchmarks/results/radiomics-native-db1d48b2/observations.jsonl.gz)保留配对编号与顺序、时间、峰值 RSS、样本量、运行及比较状态、输入及输出摘要；缓存观测也包含在内。
-- [提交、构建与校验清单](https://github.com/hurry060215-tech/radiomics/blob/3fdf1774a700b8bcf7245ef1c51ede03e4d7d301/benchmarks/results/radiomics-native-db1d48b2/receipt.json)绑定 Git tree、wheel、CLI、核心源码、锁定计划及 CT/维度补充、完整报告与原始日志 SHA256。发布前已将 60 行汇总和 854 行逐观测与另一份独立导出交叉核对。
+- [60 行逐配置表](https://github.com/hurry060215-tech/radiomics/blob/994f27542bcadc3887bf52811cd5bbc379ffca15/benchmarks/results/radiomics-native-db1d48b2/cases.csv)含每项两后端的耗时中位数、IQR、经验 p95、峰值内存中位数、吞吐和适用的阈值判定。
+- [854 条逐工作进程观测](https://github.com/hurry060215-tech/radiomics/blob/994f27542bcadc3887bf52811cd5bbc379ffca15/benchmarks/results/radiomics-native-db1d48b2/observations.jsonl.gz)保留配对编号与顺序、时间、峰值 RSS、样本量、运行及比较状态、输入及输出摘要；缓存观测也包含在内。
+- [提交、构建与校验清单](https://github.com/hurry060215-tech/radiomics/blob/994f27542bcadc3887bf52811cd5bbc379ffca15/benchmarks/results/radiomics-native-db1d48b2/receipt.json)绑定 Git tree、wheel、CLI、核心源码、锁定计划及 CT/维度补充、完整报告与原始日志 SHA256。发布前已将 60 行汇总和 854 行逐观测与另一份独立导出交叉核对。
 
-参考环境为公开 PyRadiomics 3.0.1 的冻结源码和编译产物、SimpleITK 2.4.1、NumPy 1.23.0、pandas 1.3.5 与 Python 3.9.21。原计划、54 份输入工件和成对数值容差沿用原定义；PAT1 只有一份公开 CT 及 ROI，其他批量配置包含对固定输入的重复调用。复现需按[正式运行器与输入协议](https://github.com/hurry060215-tech/radiomics/blob/3fdf1774a700b8bcf7245ef1c51ede03e4d7d301/docs/benchmark-radiomics-runner.md)准备新的运行目录，并保留[PAT1 数据许可](https://github.com/hurry060215-tech/radiomics/blob/3fdf1774a700b8bcf7245ef1c51ede03e4d7d301/golden/public_ct_v1/LICENSE_NOTICE.md)。[历史 48ecb310 结果](radiomics-benchmark-v2-results.md)可用于检查演变，不能据单机速度推断其他机器或临床队列上的收益。
+参考环境为公开 PyRadiomics 3.0.1 的冻结源码和编译产物、SimpleITK 2.4.1、NumPy 1.23.0、pandas 1.3.5 与 Python 3.9.21。原计划、54 份输入工件和成对数值容差沿用原定义；PAT1 只有一份公开 CT 及 ROI，其他批量配置包含对固定输入的重复调用。复现需按[正式运行器与输入协议](https://github.com/hurry060215-tech/radiomics/blob/994f27542bcadc3887bf52811cd5bbc379ffca15/docs/benchmark-radiomics-runner.md)准备新的运行目录，并保留[PAT1 数据许可](https://github.com/hurry060215-tech/radiomics/blob/994f27542bcadc3887bf52811cd5bbc379ffca15/golden/public_ct_v1/LICENSE_NOTICE.md)。[历史 48ecb310 结果](radiomics-benchmark-v2-results.md)可用于检查演变，不能据单机速度推断其他机器或临床队列上的收益。
