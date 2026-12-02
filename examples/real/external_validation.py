@@ -1,0 +1,490 @@
+"""Freeze unlabeled external patient predictions, then score independently supplied outcomes."""
+
+import argparse
+import csv
+import hashlib
+import io
+import json
+import math
+import os
+import tempfile
+from pathlib import Path
+from statistics import NormalDist
+
+import numpy as np
+import pandas as pd
+
+import ov_radiomics as rad
+
+PREDICTION_FILES = {
+    "predictions.csv",
+    "input-report.json",
+    "source-manifest.json",
+    "patient-flow.json",
+}
+EVALUATION_FILES = {"labels.csv", "metrics.json"}
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def file_sha(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as src:
+        for block in iter(lambda: src.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def encoded(value):
+    return (
+        json.dumps(value, ensure_ascii=False, allow_nan=False, sort_keys=True, indent=2) + "\n"
+    ).encode("utf8")
+
+
+def csv_bytes(frame):
+    stream = io.StringIO(newline="")
+    writer = csv.writer(stream, lineterminator="\n")
+    writer.writerow(frame.columns)
+    writer.writerows(frame.itertuples(index=False, name=None))
+    return stream.getvalue().encode("utf8")
+
+
+def publish(directory, files, lock_name, metadata):
+    directory = Path(directory).absolute()
+    directory.parent.mkdir(parents=True, exist_ok=True)
+    if directory.exists():
+        raise FileExistsError(f"Choose a new output directory: {directory}")
+    lock = encoded(dict(metadata, files={name: sha(data) for name, data in files.items()}))
+    with tempfile.TemporaryDirectory(dir=directory.parent) as stage:
+        staged = Path(stage) / "result"
+        staged.mkdir()
+        for name, data in files.items():
+            (staged / name).write_bytes(data)
+        (staged / lock_name).write_bytes(lock)
+        if directory.exists():
+            raise FileExistsError(directory)
+        os.rename(staged, directory)
+    print(json.dumps(dict(output=str(directory), lock=lock_name, sha256=sha(lock))))
+    return sha(lock)
+
+
+def verified(directory, name, anchor, required, kind):
+    """Use an independently retained digest, never a checksum obtained from inside the run."""
+    directory = Path(directory)
+    raw = (directory / name).read_bytes()
+    if sha(raw) != anchor:
+        raise ValueError(f"Externally retained SHA-256 differs from {name}.")
+    lock = json.loads(raw)
+    if (
+        lock.get("schema_version") != 1
+        or lock.get("kind") != kind
+        or set(lock["files"]) != required
+    ):
+        raise ValueError(f"Unexpected archive schema or file set in {name}.")
+    data = {}
+    for item, digest in lock["files"].items():
+        data[item] = (directory / item).read_bytes()
+        if sha(data[item]) != digest:
+            raise ValueError(f"Locked file bytes changed: {item}.")
+    return lock, data
+
+
+def model_inputs(model):
+    payload = model.to_dict()
+    if isinstance(model, rad.InferenceBundle):
+        inner = payload["model"]
+        fusion = model.is_fusion
+        pipelines = (
+            {c["name"]: c["pipeline"] for c in inner["components"]}
+            if fusion
+            else {"pipeline": inner["pipeline"]}
+        )
+        stats = {n: p["numeric_reference"] for n, p in pipelines.items()}
+        return (
+            fusion,
+            stats,
+            "Verify patient independence at the source site. The inference package has no roster.",
+        )
+    fusion = payload["manifest"]["training_configuration"]["model_kind"] == "fusion"
+    models = (
+        {c["name"]: c["model"] for c in payload["fitted"]["components"]}
+        if fusion
+        else {"pipeline": payload}
+    )
+    stats = {}
+    for name, component in models.items():
+        references = (
+            component["manifest"]["training_configuration"]
+            .get("numeric_training_reference", {})
+            .copy()
+        )
+        for state in component["fitted"]["preprocessing"]["numeric"]:
+            references.setdefault(
+                state["name"],
+                dict(min=state["minimum"], max=state["maximum"], observed=None, missing=None),
+            )
+        stats[name] = references
+    return (
+        fusion,
+        stats,
+        "Native prediction checks supplied patient identities against the stored cohorts.",
+    )
+
+
+def study_inputs(path, fusion, names):
+    spec = json.loads(path.read_text(encoding="utf8"))
+    if not fusion:
+        return {"pipeline": path}
+    if spec.get("schema_version") != 1 or set(spec.get("components", {})) != set(names):
+        raise ValueError(
+            "Fusion study file must declare the exact named component StudyTableSpec files."
+        )
+    return {n: path.parent / f for n, f in spec["components"].items()}
+
+
+def source_files(path):
+    spec = json.loads(path.read_text(encoding="utf8"))
+    if "outcome_column" not in spec or spec["outcome_column"] is not None:
+        raise ValueError("Blind study must declare outcome_column=null.")
+    if not isinstance(spec.get("numeric_features"), list) or not isinstance(
+        spec.get("categorical_features"), list
+    ):
+        raise ValueError(
+            "Supply explicit numeric_features and categorical_features for blind validation."
+        )
+    if not spec.get("id_column") or not spec.get("patient_column"):
+        raise ValueError("Supply explicit id_column and patient_column.")
+    paths = {"study_spec": path}
+    for role in ("table", "metadata", "clinical", "feature_manifest"):
+        if spec.get(role):
+            paths[role] = path.parent / spec[role]
+    return paths
+
+
+def numeric_drift(frame, references):
+    report = {}
+    for name, ref in references.items():
+        if name not in frame:
+            continue
+        values = pd.to_numeric(frame[name], errors="raise").dropna()
+        lo, hi = ref.get("min"), ref.get("max")
+        observed, missing = ref.get("observed"), ref.get("missing")
+        outside = None if lo is None or hi is None else int(((values < lo) | (values > hi)).sum())
+        report[name] = dict(
+            training_range=[lo, hi],
+            training_missing_rate=(
+                missing / (missing + observed)
+                if missing is not None and observed is not None and missing + observed
+                else None
+            ),
+            external_missing=int(len(frame) - len(values)),
+            external_missing_rate=float(1 - len(values) / len(frame)),
+            external_range=[float(values.min()), float(values.max())]
+            if len(values)
+            else [None, None],
+            outside_training_range=outside,
+            outside_training_range_fraction=None
+            if outside is None or not len(values)
+            else outside / len(values),
+        )
+    return report
+
+
+def predict(args):
+    path = args.model.resolve()
+    model_bytes = path.read_bytes()
+    model_sha = sha(model_bytes)
+    raw_model = json.loads(model_bytes)
+    model = (
+        rad.InferenceBundle(raw_model)
+        if raw_model.get("format") == "radiomics.external-inference"
+        else rad.ModelBundle(raw_model)
+    )
+    manifest = model.manifest
+    if manifest["task"] != "binary":
+        raise ValueError("This validation report requires a binary probability model.")
+    classes = manifest["classes"]
+    threshold = manifest["threshold"]
+    fusion, references, independence = model_inputs(model)
+    data = {}
+    before = {}
+    paths = {}
+    drift = {}
+    flow = {}
+    centers = {}
+    paths["input"] = args.study.resolve()
+    before["input"] = file_sha(paths["input"])
+    for name, spec_path in study_inputs(paths["input"], fusion, references).items():
+        component_files = source_files(spec_path)
+        for role, p in component_files.items():
+            key = f"{name}/{role}"
+            paths[key] = p
+            before[key] = file_sha(p)
+        loaded = rad.read_study(spec_path, task="binary")
+        canonical = loaded.to_dict()["data"]
+        frame = loaded.dataframe
+        if canonical["outcome"]["task"] != "unlabeled" or any(
+            x in ("train", "test") for x in canonical["cohorts"]
+        ):
+            raise ValueError("Blinded input must contain only unlabeled, named external cohorts.")
+        if not len(frame):
+            raise ValueError("Blinded study input is empty.")
+        for meta, cohort in zip(canonical["samples"], canonical["cohorts"]):
+            label = meta.get("center") or cohort
+            old = centers.setdefault(meta["patient_id"], (label, cohort))
+            if old != (label, cohort):
+                raise ValueError(
+                    "A patient has conflicting center or cohort identities across study rows."
+                )
+        data[name] = canonical
+        drift[name] = numeric_drift(frame, references[name])
+        flow[name] = dict(rows=len(frame), patients=int(frame.patient_id.nunique()))
+    result = model.predict_study(data if fusion else data["pipeline"])
+    tc = result.input_protocol_report
+    patients = result if result.prediction_unit == "patient" else result.aggregate_patients()
+    scored = patients.dataframe
+    if scored.patient_id.duplicated().any() or not scored.prediction_type.eq("external").all():
+        raise ValueError("Expected exactly one genuinely external prediction per patient.")
+    scored = pd.DataFrame(
+        {
+            "ID": scored.patient_id,
+            "cohort": scored.group,
+            "center": [centers[p][0] for p in scored.patient_id],
+            "probability": scored.probability,
+        }
+    )
+    for key, p in paths.items():
+        if file_sha(p) != before[key]:
+            raise ValueError(f"Source changed during prediction: {key}")
+    if file_sha(path) != model_sha:
+        raise ValueError("Model file changed during prediction.")
+    probabilities = {}
+    for center, rows in scored.groupby("center"):
+        q = rows.probability.quantile([0, 0.25, 0.5, 0.75, 1]).tolist()
+        probabilities[str(center)] = dict(
+            patients=len(rows),
+            min_q25_median_q75_max=q,
+            mean=float(rows.probability.mean()),
+            at_or_above_threshold=int((rows.probability >= threshold).sum()),
+        )
+    files = {
+        "input-report.json": encoded(
+            dict(
+                protocol=tc,
+                numeric_drift=drift,
+                probabilities_by_center=probabilities,
+                independence=independence,
+            )
+        ),
+        "source-manifest.json": encoded(dict(model_sha256=model_sha, input_sha256=before)),
+        "patient-flow.json": encoded(dict(components=flow, patient_predictions=len(scored))),
+        "predictions.csv": csv_bytes(scored),
+    }
+    return publish(
+        args.output,
+        files,
+        "prediction-lock.json",
+        dict(
+            kind="blinded_patient_predictions",
+            schema_version=1,
+            study_type=args.study_type,
+            task="binary",
+            classes=classes,
+            positive_class=classes[1],
+            threshold=threshold,
+            model_sha256=model_sha,
+            fit_performed=False,
+        ),
+    )
+
+
+def wilson(events, n):
+    if not n:
+        return [None, None]
+    z = NormalDist().inv_cdf(0.975)
+    p = events / n
+    den = 1 + z * z / n
+    m = (p + z * z / (2 * n)) / den
+    d = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
+    return [max(0.0, m - d), min(1.0, m + d)]
+
+
+def score(rows, classes, threshold):
+    selected = rows[rows.target != ""]
+    n = len(selected)
+    y = selected.target.eq(classes[1]).to_numpy(dtype=int)
+    p = selected.probability.to_numpy(dtype=float)
+    pos = int(y.sum())
+    neg = n - pos
+    result = dict(
+        predicted=len(rows),
+        scored=n,
+        missing_labels=len(rows) - n,
+        events=pos,
+        auc=None,
+        auc_delong_95=[None, None],
+    )
+    if not n:
+        return dict(result, status="no_observed_outcomes")
+    if pos and neg:
+        m = rad.binary_metrics(
+            y,
+            p,
+            threshold=threshold,
+            ci_method="delong" if min(pos, neg) >= 2 else None,
+            backend="rust",
+        )
+        result["auc"] = float(m.auc)
+        if np.isfinite([m.ci_low, m.ci_high]).all():
+            result["auc_delong_95"] = [float(m.ci_low), float(m.ci_high)]
+    pred = p >= threshold
+    tp = int(((y == 1) & pred).sum())
+    tn = int(((y == 0) & ~pred).sum())
+    bins = np.minimum((5 * p).astype(int), 4)
+    cal = []
+    for i in range(5):
+        mask = bins == i
+        num = int(mask.sum())
+        e = int(y[mask].sum())
+        cal.append(
+            dict(
+                lower=i / 5,
+                upper=(i + 1) / 5,
+                n=num,
+                events=e,
+                mean_predicted=float(p[mask].mean()) if num else None,
+                observed=e / num if num else None,
+                observed_wilson95=wilson(e, num),
+            )
+        )
+    return dict(
+        result,
+        status="evaluated" if pos and neg else "single_observed_class",
+        brier=float(np.mean((p - y) ** 2)),
+        log_loss=float(
+            -np.mean(y * np.log(np.clip(p, 1e-15, 1)) + (1 - y) * np.log(np.clip(1 - p, 1e-15, 1)))
+        ),
+        sensitivity=tp / pos if pos else None,
+        specificity=tn / neg if neg else None,
+        confusion=dict(TP=tp, TN=tn, FP=neg - tn, FN=pos - tp),
+        mean_predicted=float(p.mean()),
+        observed_prevalence=pos / n,
+        calibration=cal,
+    )
+
+
+def evaluate(args):
+    lock, files = verified(
+        args.run,
+        "prediction-lock.json",
+        args.expected_lock_sha256,
+        PREDICTION_FILES,
+        "blinded_patient_predictions",
+    )
+    raw = args.labels.read_bytes()
+    if args.expected_labels_sha256 and sha(raw) != args.expected_labels_sha256:
+        raise ValueError("The received labels differ from their supplied checksum.")
+    source = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""))
+    if next(source, None) != ["ID", "target"]:
+        raise ValueError("The labels CSV header must be ID,target.")
+    labels = list(source)
+    if any(len(row) != 2 for row in labels):
+        raise ValueError("Each label record requires exactly ID,target.")
+    labels = pd.DataFrame(labels, columns=["ID", "target"])
+    preds = pd.read_csv(
+        io.BytesIO(files["predictions.csv"]),
+        dtype={"ID": str, "cohort": str, "center": str},
+        converters={"probability": float},
+        keep_default_na=False,
+    )
+    if (
+        labels.ID.str.strip().eq("").any()
+        or labels.ID.duplicated().any()
+        or set(labels.ID) != set(preds.ID)
+    ):
+        raise ValueError(
+            "Label IDs must be unique and exactly match the locked patient prediction IDs."
+        )
+    if not set(labels.target) <= set(lock["classes"]) | {""}:
+        raise ValueError("Unexpected outcome class.")
+    joined = preds.merge(labels, on="ID", validate="one_to_one")
+
+    def report(rows):
+        return score(rows, lock["classes"], lock["threshold"])
+
+    metrics = dict(
+        study_type=lock["study_type"],
+        model_sha256=lock["model_sha256"],
+        threshold=lock["threshold"],
+        positive_class=lock["positive_class"],
+        overall=report(joined),
+        by_center={str(n): report(g) for n, g in joined.groupby("center")},
+    )
+    return publish(
+        args.output,
+        {"labels.csv": raw, "metrics.json": encoded(metrics)},
+        "evaluation-lock.json",
+        dict(
+            kind="patient_evaluation",
+            schema_version=1,
+            prediction_lock_sha256=args.expected_lock_sha256,
+        ),
+    )
+
+
+def verify(args):
+    elock, _ = verified(
+        args.evaluation,
+        "evaluation-lock.json",
+        args.expected_evaluation_sha256,
+        EVALUATION_FILES,
+        "patient_evaluation",
+    )
+    verified(
+        args.run,
+        "prediction-lock.json",
+        elock["prediction_lock_sha256"],
+        PREDICTION_FILES,
+        "blinded_patient_predictions",
+    )
+    print(
+        json.dumps(
+            dict(
+                status="verified",
+                prediction_lock_sha256=elock["prediction_lock_sha256"],
+                evaluation_lock_sha256=args.expected_evaluation_sha256,
+            )
+        )
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="action", required=True)
+    p = sub.add_parser("predict")
+    p.add_argument("--model", type=Path, required=True)
+    p.add_argument("--study", type=Path, required=True)
+    p.add_argument("--output", type=Path, required=True)
+    p.add_argument(
+        "--study-type",
+        choices=["synthetic", "retrospective_temporal", "independent_site"],
+        required=True,
+    )
+    e = sub.add_parser("evaluate")
+    e.add_argument("--run", type=Path, required=True)
+    e.add_argument("--labels", type=Path, required=True)
+    e.add_argument("--expected-lock-sha256", required=True)
+    e.add_argument("--expected-labels-sha256")
+    e.add_argument("--output", type=Path, required=True)
+    v = sub.add_parser("verify")
+    v.add_argument("--run", type=Path, required=True)
+    v.add_argument("--evaluation", type=Path, required=True)
+    v.add_argument("--expected-evaluation-sha256", required=True)
+    args = parser.parse_args()
+    {"predict": predict, "evaluate": evaluate, "verify": verify}[args.action](args)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,5 +1,36 @@
 # 三任务原生训练、患者分组与无标签预测
 
+## 跨医院无标签预测与结局核验
+
+先冻结训练模型的类别顺序、阈值和特征测量协议。接收端使用完整模型或单独导出的
+`.rad-inference`。本例面向二分类，每位患者只在一次评价中计数。StudyTableSpec
+应显式给出样本、患者、队列、数值及分类特征列，并设置 `"outcome_column": null`。
+将中心写入 `center`，缺少中心字段时按已声明的外部队列汇总。融合模型沿用具名组件
+输入映射。示例中的 `independent_site` 是研究者声明的数据来源，独立性需要医院自行核实。
+
+```console
+python examples/real/external_validation.py predict --model model.rad-inference --study external-study.json --study-type independent_site --output external-blind
+python examples/real/external_validation.py evaluate --run external-blind --labels outcomes.csv --expected-lock-sha256 <预测时保存的摘要> --output external-scored
+python examples/real/external_validation.py verify --run external-blind --evaluation external-scored --expected-evaluation-sha256 <评价时保存的摘要>
+```
+
+每步向标准输出写出一行 JSON。将返回的 SHA-256 单独保存在研究登记记录中，以便后来识别
+被同时改写的数据与目录内清单。结局文件表头为 `ID,target`，其中 ID 为预测表中的患者键；
+顺序可以改变，重复、额外或缺少 ID 会报错。未观察到的结局保留该患者行、留空 target，
+报告会给出缺失病例数。获得结局文件时可传入数据提供方独立给出的 `--expected-labels-sha256`。
+
+预测归档给出每个来源的病例流、测量协议状态、各数值列的缺失率和超出训练值域的比例，以及
+各中心的患者概率分布。早期模型可能缺少训练缺失计数，报告中保留空值。评价归档保存原始
+结局文件字节、患者级 AUC 与可估计的 DeLong 区间、Brier、对数损失、固定阈值混淆矩阵和五档
+校准。只有单一结局类别的中心单列状态，缺失结局不会进入分母。两份归档都可能含患者资料。
+
+用 `--study-type synthetic` 标注模拟研究；同中心时间留出使用 `retrospective_temporal`。
+仅用公开的程序生成数据即可复现测试中的两个模拟接收中心：
+
+```console
+python -m pytest -q tests/test_blinded_external_workflow.py
+```
+
 ## 从任意自有 CSV/Parquet 特征开始
 
 特征不必来自本包。已有 radiomics、数值临床变量、聚合的病理或外部 embedding 都可以进入同一训练入口。特征定义、单位和来源需要一致，不能因为列名相同就认定不同软件的特征等价。
