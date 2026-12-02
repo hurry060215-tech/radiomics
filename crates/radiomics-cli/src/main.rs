@@ -25,6 +25,8 @@ struct Cli {
 }
 #[derive(Subcommand)]
 enum Command {
+    /// Display the notice for the third-party marching-cubes topology.
+    Licenses,
     /// Process ordinary patches, existing embeddings, masks and true tile maps.
     Pathology(workflow_commands::PathologyCommand),
     /// Fit grouped native pipelines from keyed CSV/Parquet study inputs.
@@ -68,6 +70,10 @@ enum Command {
 
 fn run(cli: Cli) -> RadResult<u8> {
     match cli.command {
+        Command::Licenses => {
+            print!("{}", ov_radiomics_core::features::MESH_TABLE_LICENSE);
+            Ok(0)
+        }
         Command::Pathology(args) => workflow_commands::pathology(args),
         Command::Train(args) => workflow_commands::train(args),
         Command::Predict(args) => workflow_commands::predict(args),

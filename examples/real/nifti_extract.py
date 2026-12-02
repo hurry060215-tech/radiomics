@@ -67,9 +67,12 @@ def main():
     )
     parser.add_argument(
         "--features",
-        choices=["basic", "full"],
+        choices=["basic", "full", "original93", "original107"],
         default="basic",
-        help="basic: firstorder16+shape_basic11; full: all55+shape_basic11.",
+        help=(
+            "basic: 16+11; full: legacy 55+11; original93: intensity/texture; "
+            "original107: adds 14 3D mesh/PCA features."
+        ),
     )
     parser.add_argument("--n-jobs", type=int, default=1)
     parser.add_argument("--cache", type=Path)
@@ -93,9 +96,12 @@ def main():
         if args.bin_width is not None
         else dict(method="fixed_count", count=args.bin_count)
     )
+    profile = {"original93": "python_original93_v1", "original107": "python_original_v1"}.get(
+        args.features, "python_golden_v1"
+    )
     config = dict(
         extraction=dict(
-            profile="python_golden_v1",
+            profile=profile,
             discretization=discretization,
             aggregation="direction_mean",
             gldm_alpha=0,
@@ -110,7 +116,7 @@ def main():
         samples,
         params=config,
         backend="rust",
-        profile="python_golden_v1",
+        profile=profile,
         n_jobs=args.n_jobs,
         cache=args.cache,
         on_error="record",

@@ -75,3 +75,8 @@ with an empty executable search path, compares exact CSV values with Python and
 requires matching implementation digests. A clean OS/container deployment remains
 a separate cross-platform gate. Numerical compatibility does not establish IBSI
 conformance or performance targets; see [Benchmark v2](benchmark-v2.md).
+
+For the native 3D 107-column profile, use `--features original107` with the file-driven
+NIfTI example, or set `extraction.profile` to `python_original_v1` in CLI JSON.
+The `original93` example option selects only the 93 intensity/texture columns;
+the previous `basic` and `full` options retain their earlier outputs.

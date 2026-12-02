@@ -8,7 +8,7 @@ clinical validation or permission to publish a new package version.
 |---|---|---|
 | Image input | Scalar 2D/3D NIfTI, `.nii/.nii.gz`, full affine and units | Geometry/round-trip/invalid-input tests; public CT compatibility. Unsliced 4D, complex and multichannel NIfTI are errors. |
 | Preparation / ROI | Explicit crop, spacing/reference resampling, clipping/scaling, label/components/dilation, anisotropic mm rings | Shared Rust operations; mask nearest-neighbor only; physical distance rejects unknown units/shear. |
-| Image features | Original 55 named first-order/texture descriptors plus 11 `shape_basic` descriptors | [Exact feature list](features-native.md); no claim that every member of a feature family is supported. |
+| Image features | Default `python_golden_v1`: 55 named intensity/texture features + 11 basic shape. Opt-in `python_original93_v1`: 93 intensity/texture. In 3D, `python_original_v1`: 93 + 14 mesh/PCA shape = 107 | [Feature contracts and numerical validation](features-native.md); mesh measurements require known units and orthogonal axes. |
 | Table I/O | CSV/Parquet with explicit ID/outcome/feature roles, strict joins, missing markers and manifests | Rust parser; Python `read_study` / `FeatureTable.read` views do not require pyarrow. |
 | Preprocessing / selection | Median/mode, one-hot, Standard/MinMax/Robust, variance, Pearson redundancy, task-specific univariate/BH/sparse selection | Train-only fitted state; all-missing/unknown category/zero-feature errors. |
 | Models | Binary/multinomial LR, OLS/Ridge regression, KNN, classification GaussianNB, CART RandomForest | Three-task frozen predictions/objectives/convergence; forest exact small trees and separate behavioral thresholds. |

@@ -181,7 +181,7 @@ impl ExtractConfig {
     pub fn validate(&self) -> RadResult<()> {
         self.extraction.validate()?;
         if let Some(families) = &self.families {
-            features::validate_families(families)?;
+            features::validate_profile_families(&self.extraction, families)?;
         }
         if self.labels.is_empty()
             || self.labels.contains(&0)

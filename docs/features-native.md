@@ -141,3 +141,47 @@ name and scalar at `atol=1e-10, rtol=1e-8`. The [frozen values](../golden/origin
 [the independent generator](../tools/golden_original_v1.py) running public
 PyRadiomics 3.0.1, NumPy 1.23.0 and SimpleITK 2.4.1. The separate IBSI
 digital-phantom track keeps its original scope.
+
+## Mesh and PCA shape for 107 Original features
+
+For an orthogonal 3D NIfTI image and ROI with known spatial units, use
+`rad.extract(samples, backend="rust", profile="python_original_v1", bin_width=25)`.
+This profile returns the same 93 intensity/texture names as `python_original93_v1`,
+plus the following 14 names with prefix `original_shape_`. Bin width 25 is an
+explicit example. Prepared arrays use `sample.extract(config)`, and file batches
+and the native CLI accept the same `config.extraction.profile` in JSON.
+
+| Descriptor | Measurement |
+|---|---|
+| MeshVolume, VoxelVolume | Signed tetrahedral mesh volume and voxel count × spacing product (mm³) |
+| SurfaceArea, SurfaceVolumeRatio, Sphericity | Triangle area (mm²), area/mesh volume (1/mm) and dimensionless compactness |
+| Maximum3DDiameter | Largest Euclidean distance between mesh vertices (mm) |
+| Maximum2DDiameterSlice, Maximum2DDiameterColumn, Maximum2DDiameterRow | Within image-index planes of constant z, y and x respectively (mm); these names follow the image axes even for oblique acquisition |
+| MajorAxisLength, MinorAxisLength, LeastAxisLength | Four times the square root of each descending population covariance eigenvalue of the physical voxel-center coordinates (mm) |
+| Elongation, Flatness | Minor/major and least/major PCA axis ratios |
+
+The morphological mask defines shape, including when a distinct intensity mask
+is supplied. Surface geometry uses the original half-voxel marching-cubes case
+convention with a tight ROI bounding box and one virtual background layer.
+This local origin matters for signed volume in ambiguous cell configurations.
+The area and vertex distances use millimeter spacing. A single static triangle
+connectivity table comes from public PyRadiomics 3.0.1 under BSD-3-Clause;
+the Rust mesh traversal, volume accumulation, planar hulls, diameters and
+covariance implementation run without an external imaging backend. The
+[third-party notice](../crates/radiomics-core/src/features/MESH_TABLE_LICENSE.txt)
+also ships in the software license and is accessible with `radiomics licenses`.
+
+Use `families=["shape"]` to select the 14 mesh/PCA columns. For a true 2D
+image, choose a statistics-only profile or feature families; 3D mesh shape
+requires explicit 3D geometry. Unknown units or sheared grids require resolution
+before 3D shape measurements. Translation and orthogonal orientation preserve
+these scalar shape measurements. The [shape references](../golden/original_v1/shape-reference.json)
+include anisotropy, disconnected components, a planar lesion, a boundary lesion
+with a cavity, and the surface, volume and four diameter values for every
+nonempty binary 2×2×2 pattern. These are synthetic comparisons to public
+PyRadiomics 3.0.1, using the same tolerances as the 93-column track.
+
+
+The [ordered 107-column schema](../golden/original_v1/schema.json) lists each exact
+public feature name. Existing versioned `python_golden_v1` output retains its
+previous schema. An older binary rejects a newer profile explicitly.

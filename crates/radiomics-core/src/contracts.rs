@@ -553,7 +553,7 @@ impl ExtractionConfig {
     pub fn validate(&self) -> RadResult<()> {
         if !matches!(
             self.profile.as_str(),
-            "python_golden_v1" | "python_original93_v1"
+            "python_golden_v1" | "python_original93_v1" | "python_original_v1"
         ) {
             return Err(RadiomicsError::new(
                 ErrorCode::Unsupported,
