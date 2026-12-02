@@ -48,4 +48,7 @@ def main():
 
 
 if __name__ == "__main__":
+    from wizard_console import configure_console
+
+    configure_console()
     main()
