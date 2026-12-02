@@ -54,3 +54,18 @@ html[data-theme="dark"] {
   .portal-intro { padding: 1rem; }
   .portal-lead { font-size: 1rem; }
 }
+
+/* Keep the shared mark and wordmark aligned in both color modes. */
+.navbar-brand.logo {
+  gap: .55rem;
+}
+.navbar-brand.logo img.logo__image {
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+}
+.navbar-brand.logo .logo__title {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-weight: 700;
+}
