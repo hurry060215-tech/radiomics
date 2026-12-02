@@ -377,6 +377,7 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="imaging-workflows.html">影像与临床研究流程</a></li>
 <li class="toctree-l1"><a class="reference internal" href="visual-style.html">研究图的配色与导出</a></li>
+<li class="toctree-l1"><a class="reference internal" href="local-wizard.html">本地中文研究向导</a></li>
 <li class="toctree-l1"><a class="reference internal" href="input-contracts.html">输入契约与身份</a></li>
 <li class="toctree-l1"><a class="reference internal" href="dicom-rtstruct.html">DICOM 与 RTSTRUCT 导入</a></li>
 <li class="toctree-l1"><a class="reference internal" href="file-workflows.html">影像与临床文件工作流</a></li>
@@ -455,7 +456,7 @@
 应显式给出样本、患者、队列、数值及分类特征列，并设置 <code class="docutils literal notranslate"><span class="pre">&quot;outcome_column&quot;:</span> <span class="pre">null</span></code>。
 将中心写入 <code class="docutils literal notranslate"><span class="pre">center</span></code>，缺少中心字段时按已声明的外部队列汇总。融合模型沿用具名组件
 输入映射。示例中的 <code class="docutils literal notranslate"><span class="pre">independent_site</span></code> 是研究者声明的数据来源，独立性需要医院自行核实。</p>
-<p>可直接复制<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/257af9b03c5a23b4067d6fb1681bbc155da810d4/examples/real/external-validation-templates/README.md">字段模板</a>，或运行
+<p>可直接复制<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/f6c984ebff2ffa6168545d44dfe0973e8dcfb051/examples/real/external-validation-templates/README.md">字段模板</a>，或运行
 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">examples/real/external_validation.py</span> <span class="pre">templates</span> <span class="pre">--output</span> <span class="pre">site-template</span></code>。
 其中包括患者临床表、影像特征表、盲态研究 JSON、延后提供的结局表，以及两个可选
 研究键表，示例行均为虚构。换用真实模型时请同步替换特征、单位、分类和适用的测量定义。</p>
@@ -737,8 +738,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="257af9b03c5a23b4067d6fb1681bbc155da810d4">
-  Build <code>257af9b</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="f6c984ebff2ffa6168545d44dfe0973e8dcfb051">
+  Build <code>f6c984e</code>
 </p></div>
       
     </div>

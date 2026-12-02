@@ -16,6 +16,7 @@
 
 影像与临床研究流程 <../reference/user-guide/imaging-workflows>
 研究图的配色与导出 <../reference/user-guide/visual-style>
+本地中文研究向导 <../reference/user-guide/local-wizard>
 输入契约与身份 <../reference/user-guide/input-contracts>
 DICOM 与 RTSTRUCT 导入 <../reference/user-guide/dicom-rtstruct>
 影像与临床文件工作流 <../reference/user-guide/file-workflows>
