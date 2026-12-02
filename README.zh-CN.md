@@ -1,9 +1,15 @@
 # radiomics
 
-独立 Rust 影像组学与轻量病理分析项目。Python提供API、表格和绘图，独立CLI调用同一
-计算核心。发行包为 `ov-radiomics`，导入为 `ov_radiomics`，版本保持0.1.0。
+![Radiomics · Imaging features and validation](website/_static/brand/readme-cover.png)
 
-[在线文档与教程](https://hurry060215-tech.github.io/radiomics/) · [公开研究图录](https://hurry060215-tech.github.io/radiomics/latest/research-atlas.zh-CN.html)
+[![Tests](https://github.com/hurry060215-tech/radiomics/actions/workflows/tests.yml/badge.svg)](https://github.com/hurry060215-tech/radiomics/actions/workflows/tests.yml)
+[![Documentation](https://github.com/hurry060215-tech/radiomics/actions/workflows/docs.yml/badge.svg)](https://github.com/hurry060215-tech/radiomics/actions/workflows/docs.yml)
+[![107 Original features](https://img.shields.io/badge/Original-107%20features-185b51)](https://hurry060215-tech.github.io/radiomics/latest/reference/features-native.html)
+[![License: MIT](https://img.shields.io/badge/license-MIT-506860)](LICENSE)
+
+**面向 CT/MR 影像组学、跨医院验证与轻量病理的开源 Rust 引擎。** 提供 Python API 和独立 CLI。
+
+[在线文档](https://hurry060215-tech.github.io/radiomics/latest/) · [公开研究图录](https://hurry060215-tech.github.io/radiomics/latest/research-atlas.zh-CN.html) · [正式性能报告](https://hurry060215-tech.github.io/radiomics/latest/reference/radiomics-benchmark-e058439d.html) · [English](README.md)
 
 | 从哪里开始 | 入口 |
 |---|---|
@@ -12,7 +18,9 @@
 | 逐单元学习或换用自己的数据 | [10 篇 Notebook：8 篇附执行输出，2 篇自备数据](https://hurry060215-tech.github.io/radiomics/latest/tutorials/index.html) |
 | 想看真实公开影像 | [IBSI PAT1 CT/ROI](https://hurry060215-tech.github.io/radiomics/latest/tutorials/07_public_ct.html) |
 | 真实公开表格的建模演示 | [UCI WDBC的569条记录](https://hurry060215-tech.github.io/radiomics/latest/tutorials/08_public_tabular.html) |
-| 使用自己的NIfTI、ROI、临床表 | [文件驱动研究流程](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/file-workflows.html) |
+| 使用自己的 NIfTI、ROI、临床表 | [文件驱动研究流程](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/file-workflows.html) |
+| 从 CT/MR DICOM 和 RTSTRUCT 开始 | [影像与轮廓导入](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/dicom-rtstruct.html) |
+| 导出模型、锁定外院预测并评估 | [跨医院验证](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/training.html#id2) |
 | 使用patch、mask、embedding | [轻量病理教程](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/pathology.html) |
 | 想核对方法与性能 | [技术报告](https://hurry060215-tech.github.io/radiomics/latest/reference/technical-report.html)、[支持矩阵](https://hurry060215-tech.github.io/radiomics/latest/reference/support-matrix.html) |
 

@@ -1,12 +1,17 @@
 # radiomics
 
+![Radiomics · Imaging features and validation](website/_static/brand/readme-cover.png)
+
 [![Tests](https://github.com/hurry060215-tech/radiomics/actions/workflows/tests.yml/badge.svg)](https://github.com/hurry060215-tech/radiomics/actions/workflows/tests.yml)
 [![Documentation](https://github.com/hurry060215-tech/radiomics/actions/workflows/docs.yml/badge.svg)](https://github.com/hurry060215-tech/radiomics/actions/workflows/docs.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![107 Original features](https://img.shields.io/badge/Original-107%20features-185b51)](https://hurry060215-tech.github.io/radiomics/latest/reference/features-native.html)
+[![License: MIT](https://img.shields.io/badge/license-MIT-506860)](LICENSE)
 
-**An independent Rust engine for radiomics and lightweight pathology, with Python APIs and a Python-free CLI.**
+**An open Rust engine for CT/MR radiomics, external-site validation, and lightweight pathology.** Use it through Python or the independent CLI.
 
-[Online documentation](https://hurry060215-tech.github.io/radiomics/) · [中文介绍](README.zh-CN.md) · [Installation](https://hurry060215-tech.github.io/radiomics/latest/en/installation.html) · [Tutorials](https://hurry060215-tech.github.io/radiomics/latest/en/tutorials/index.html) · [Your own data](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/file-workflows.html) · [API](https://hurry060215-tech.github.io/radiomics/latest/reference/api.html) · [Technical report](https://hurry060215-tech.github.io/radiomics/latest/reference/technical-report.html) · [Research atlas](https://hurry060215-tech.github.io/radiomics/latest/research-atlas.zh-CN.html)
+[Quickstart](https://hurry060215-tech.github.io/radiomics/latest/en/quickstart.html) · [Installation](https://hurry060215-tech.github.io/radiomics/latest/en/installation.html) · [Tutorials](https://hurry060215-tech.github.io/radiomics/latest/en/tutorials/index.html) · [中文](README.zh-CN.md)
+
+[DICOM and RTSTRUCT](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/dicom-rtstruct.html) · [External-site validation](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/training.html#id2) · [Benchmarks](https://hurry060215-tech.github.io/radiomics/latest/reference/radiomics-benchmark-e058439d.html) · [API](https://hurry060215-tech.github.io/radiomics/latest/reference/api.html) · [Research atlas](https://hurry060215-tech.github.io/radiomics/latest/research-atlas.zh-CN.html)
 
 ## What can I do with it?
 

@@ -19,6 +19,8 @@ autosummary_ignore_module_all = False
 autodoc_typehints = "description"
 html_theme = "pydata_sphinx_theme"
 html_title = "Radiomics · 教程与文档"
+html_logo = "_static/brand/mark.png"
+html_favicon = "_static/brand/favicon.ico"
 documentation_version = os.environ.get("RADIOMICS_DOC_VERSION", "latest")
 html_baseurl = "https://hurry060215-tech.github.io/radiomics/" + documentation_version + "/"
 language = "zh_CN"
@@ -36,6 +38,7 @@ nb_execution_excludepatterns = [
 ]
 exclude_patterns = ["_build"]
 html_theme_options = {
+    "logo": {"text": "Radiomics"},
     "github_url": "https://github.com/hurry060215-tech/radiomics",
     "navigation_depth": 3,
     "show_toc_level": 2,
