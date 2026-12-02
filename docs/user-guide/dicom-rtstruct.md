@@ -12,7 +12,7 @@ python -m ov_radiomics.dicom --series-dir images --rtstruct contours.dcm --roi-n
 
 | 输出 | 核对事项 |
 |---|---|
-| `image.nii.gz` | 逐片应用原始像素的线性 slope/intercept，保留真实强度，使用 float64。MONOCHROME1 的显示反转不参与强度计算。 |
+| `image.nii.gz` | 逐片应用原始像素的线性 slope/intercept，保留真实强度，使用 float64。MONOCHROME1 只在预览时反转灰阶，NIfTI 保留来源数值。 |
 | `mask.nii.gz` | uint8 标签 1 对应选中 ROI。仅在有轮廓的切面栅格化，未画切面保持空白。 |
 | `cohort.csv` | 含明确的样本、患者、模态、ROI 标签，以及相对于清单的图像与 mask 路径。可直接交给 `examples/real/nifti_extract.py --cohort converted/cohort.csv` 并明确提供离散化参数和输出路径。 |
 | `overlay.png`、`qc.json` | 预览 ROI 面积最大的源索引切面。QC 保存矩阵尺寸、毫米间距、RAS affine、轮廓数、体素数、切面偏差以及输入摘要。叠加图由该输入影像生成，应与影像同样受控保存。 |

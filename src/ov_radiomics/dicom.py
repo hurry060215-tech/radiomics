@@ -499,7 +499,8 @@ def convert_rtstruct(
         ax = fig.subplots()
         plane = volume[:, :, k].T
         lo, hi = np.percentile(plane, [1, 99])
-        ax.imshow(plane, cmap="gray", origin="lower", vmin=lo, vmax=hi, interpolation="nearest")
+        cmap = "gray_r" if first.PhotometricInterpretation == "MONOCHROME1" else "gray"
+        ax.imshow(plane, cmap=cmap, origin="lower", vmin=lo, vmax=hi, interpolation="nearest")
         overlay = np.zeros((*plane.shape, 4))
         overlay[mask[:, :, k].T.astype(bool)] = [0.9, 0.36, 0.17, 0.45]
         ax.imshow(overlay, origin="lower", interpolation="nearest")
@@ -510,6 +511,8 @@ def convert_rtstruct(
         )
         fig.savefig(stage / "overlay.png", dpi=150)
         qc["overlay_slice_index"] = k
+        qc["overlay_window"] = [float(lo), float(hi)]
+        qc["photometric_interpretation"] = str(first.PhotometricInterpretation)
         (stage / "qc.json").write_text(
             json.dumps(qc, indent=2, allow_nan=False) + "\n", encoding="utf8"
         )

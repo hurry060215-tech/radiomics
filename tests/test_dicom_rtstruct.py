@@ -51,6 +51,11 @@ def test_synthetic_oblique_pixels_holes_and_native_contract(tmp_path, modality):
         c.ContourData = np.array(c.ContourData).reshape(-1, 3)[::-1].ravel().tolist()
     save(rt, source / "rtstruct.dcm")
     # Per-slice scaling is intentional, guarding against using only the first slice's transform.
+    if modality == "MR":
+        for file in (source / "images").glob("*.dcm"):
+            dark = pydicom.dcmread(file)
+            dark.PhotometricInterpretation = "MONOCHROME1"
+            save(dark, file)
     image_path = next((source / "images").glob("*.dcm"))
     ds = pydicom.dcmread(image_path)
     ds.RescaleSlope = "3"
@@ -78,6 +83,10 @@ def test_synthetic_oblique_pixels_holes_and_native_contract(tmp_path, modality):
             values[:, :, index],
             d.pixel_array.T.astype(float) * float(d.RescaleSlope) + float(d.RescaleIntercept),
         )
+    assert qc["photometric_interpretation"] == (
+        "MONOCHROME1" if modality == "MR" else "MONOCHROME2"
+    )
+    assert qc["overlay_window"][0] <= qc["overlay_window"][1]
     assert qc["roi_voxels"] == facts["roi_voxels"] and qc["contour_type"] == "CLOSEDPLANAR_XOR"
     assert len(qc["ordered_image_files_sha256"]) == 64 and qc["contoured_slices"] == 5
     assert (out / "overlay.png").read_bytes().startswith(b"\x89PNG")
