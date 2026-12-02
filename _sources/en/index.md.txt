@@ -1,3 +1,14 @@
+---
+myst:
+  html_meta:
+    "property=og:title": "Radiomics · Imaging features and validation"
+    "property=og:description": "Open Rust engine for CT/MR radiomics, 107 Original features, DICOM/RTSTRUCT import and external-site validation."
+    "property=og:type": "website"
+    "property=og:image": "https://hurry060215-tech.github.io/radiomics/latest/_static/brand/social-preview.png"
+    "property=og:image:alt": "Radiomics brand artwork with an illustrated synthetic ROI"
+    "twitter:card": "summary_large_image"
+---
+
 # Radiomics documentation
 
 <p><a href="../research-atlas.zh-CN.html">Browse the illustrated research atlas (Chinese) →</a></p>

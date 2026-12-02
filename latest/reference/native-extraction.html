@@ -32,7 +32,7 @@
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=9c7b00bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=04cf0e65" />
   
   <!-- So that users can add custom icons -->
   <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
@@ -46,6 +46,7 @@
     <script src="../_static/translations.js?v=beaddf03"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'reference/native-extraction';</script>
     <link rel="canonical" href="https://hurry060215-tech.github.io/radiomics/latest/reference/native-extraction.html" />
+    <link rel="icon" href="../_static/favicon.ico"/>
     <link rel="index" title="索引" href="../genindex.html" />
     <link rel="search" title="搜索" href="../search.html" />
     <link rel="next" title="Native keyed research transformations and basic habitats" href="research-native.html" />
@@ -113,8 +114,14 @@
   
   
   
+    
+    
+    
+    <img src="../_static/mark.png" class="logo__image only-light" alt=""/>
+    <img src="../_static/mark.png" class="logo__image only-dark pst-js-only" alt=""/>
   
-    <p class="title logo__title">Radiomics · 教程与文档</p>
+  
+    <p class="title logo__title">Radiomics</p>
   
 </a></div>
     
@@ -525,7 +532,7 @@
 <p>The Rust core, CLI <code class="docutils literal notranslate"><span class="pre">check</span></code>/<code class="docutils literal notranslate"><span class="pre">extract</span></code> and Python <code class="docutils literal notranslate"><span class="pre">backend=&quot;rust&quot;</span></code> entry point use
 the same reader/preparation/explicit Original feature engine without calling
 SimpleITK/PyRadiomics/sklearn/statsmodels. Full native modeling/statistical
-workflow integration is tracked separately in <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/docs/native-development.md">the ledger</a>.</p>
+workflow integration is tracked separately in <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/257af9b03c5a23b4067d6fb1681bbc155da810d4/docs/native-development.md">the ledger</a>.</p>
 <p>Build with <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">build</span> <span class="pre">--release</span> <span class="pre">-p</span> <span class="pre">ov-radiomics-cli</span> <span class="pre">--locked</span></code>. The binary is
 <code class="docutils literal notranslate"><span class="pre">target/release/radiomics</span></code> (Windows: <code class="docutils literal notranslate"><span class="pre">radiomics.exe</span></code>). Build the Python wheel with
 maturin; base installation needs no reference packages. Legacy scientific
@@ -580,13 +587,13 @@ Cache files are not silently overwritten. <code class="docutils literal notransl
 outputs have deterministic sample/feature order.
 Input content is checked again after computation; a moving input is rejected
 before any feature cache entry is accepted.</p>
-<p><a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/examples/native/01_extract.py">The executable tutorial</a> creates original
+<p><a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/257af9b03c5a23b4067d6fb1681bbc155da810d4/examples/native/01_extract.py">The executable tutorial</a> creates original
 anisotropic 3D fixtures with a flipped direction and nonzero origin. Three lesions
 belong to two patients, each with 24 ROI voxels / 576 mm³. <code class="docutils literal notranslate"><span class="pre">--cli</span></code> invokes the binary
 with an empty executable search path, compares exact CSV values with Python and
 requires matching implementation digests. A clean OS/container deployment remains
 a separate cross-platform gate. Numerical compatibility does not establish IBSI
-conformance or performance targets; see <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/docs/benchmark-v2.md">Benchmark v2</a>.</p>
+conformance or performance targets; see <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/257af9b03c5a23b4067d6fb1681bbc155da810d4/docs/benchmark-v2.md">Benchmark v2</a>.</p>
 <p>For the native 3D 107-column profile, use <code class="docutils literal notranslate"><span class="pre">--features</span> <span class="pre">original107</span></code> with the file-driven
 NIfTI example, or set <code class="docutils literal notranslate"><span class="pre">extraction.profile</span></code> to <code class="docutils literal notranslate"><span class="pre">python_original_v1</span></code> in CLI JSON.
 The <code class="docutils literal notranslate"><span class="pre">original93</span></code> example option selects only the 93 intensity/texture columns;
@@ -676,8 +683,8 @@ the previous <code class="docutils literal notranslate"><span class="pre">basic<
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="0ef59f0a3b9920fe4cb08ed7d05e870e68241a09">
-  Build <code>0ef59f0</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="257af9b03c5a23b4067d6fb1681bbc155da810d4">
+  Build <code>257af9b</code>
 </p></div>
       
     </div>

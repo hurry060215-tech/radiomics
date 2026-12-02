@@ -1,3 +1,14 @@
+---
+myst:
+  html_meta:
+    "property=og:title": "Radiomics · 影像组学与外院验证"
+    "property=og:description": "CT/MR 影像组学、107 项 Original 特征、DICOM/RTSTRUCT 导入与跨医院模型验证。"
+    "property=og:type": "website"
+    "property=og:image": "https://hurry060215-tech.github.io/radiomics/latest/_static/brand/social-preview.png"
+    "property=og:image:alt": "Radiomics brand artwork with an illustrated synthetic ROI"
+    "twitter:card": "summary_large_image"
+---
+
 # 从影像与表格，走到可审查的研究结果
 
 <div class="portal-intro">

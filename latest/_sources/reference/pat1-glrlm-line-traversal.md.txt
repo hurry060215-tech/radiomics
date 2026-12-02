@@ -4,7 +4,7 @@ orphan: true
 
 # PAT1 定点实验：GLRLM 按边界面扫描
 
-2026-12-01，在 Windows x86-64 单机上，修改灰度游程矩阵（GLRLM）的扫描后，PAT1 单线程文件流程从 **173.760 ms 降至 145.012 ms**，相对同轮 PyRadiomics 3.0.1 的 225.367 ms 达到 **1.554×**。两版原生程序产生相同的 66 项有序 float64 输出，真实 CT 冻结子块的全部 **28 个原始计数矩阵**通过独立数值对照。[56 个进程的观测与构建身份](https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/benchmarks/results/pat1-glrlm-101dfdf/measurements.json)
+2026-12-01，在 Windows x86-64 单机上，修改灰度游程矩阵（GLRLM）的扫描后，PAT1 单线程文件流程从 **173.760 ms 降至 145.012 ms**，相对同轮 PyRadiomics 3.0.1 的 225.367 ms 达到 **1.554×**。两版原生程序产生相同的 66 项有序 float64 输出，真实 CT 冻结子块的全部 **28 个原始计数矩阵**通过独立数值对照。[56 个进程的观测与构建身份](https://github.com/hurry060215-tech/radiomics/blob/257af9b03c5a23b4067d6fb1681bbc155da810d4/benchmarks/results/pat1-glrlm-101dfdf/measurements.json)
 
 ## 测量的源码
 
@@ -28,14 +28,14 @@ orphan: true
 | 全部去掉 GLSZM | 81.023 ms |
 | 全部去掉 GLDM 和 NGTDM | 92.384 ms |
 
-逐进程配对后，移除 GLRLM 的时间差中位数为 50.544 ms，占完整提取中位时间的 48.4%。预先设定的继续条件为至少 3 ms 且至少 3%。各次调用都承担共同的准备与汇总代价，因此这些差值只描述本次移除特征族的边际影响。[诊断工作者](https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/benchmarks/results/pat1-glrlm-101dfdf/ablate.py)
+逐进程配对后，移除 GLRLM 的时间差中位数为 50.544 ms，占完整提取中位时间的 48.4%。预先设定的继续条件为至少 3 ms 且至少 3%。各次调用都承担共同的准备与汇总代价，因此这些差值只描述本次移除特征族的边际影响。[诊断工作者](https://github.com/hurry060215-tech/radiomics/blob/257af9b03c5a23b4067d6fb1681bbc155da810d4/benchmarks/results/pat1-glrlm-101dfdf/ablate.py)
 
 ## 矩阵与结果如何核查
 
 旧实现为每个方向遍历全图来判断一条线的起点，随后在逐体素推进时重新求坐标。新实现仅访问该方向的入射边界面，将共边与角点分配到第一个入射面。每条线只计算一次可走步数，再按固定线性步长读值。ROI 空洞会截断游程，同一直线上被空洞隔开的两个前景体素依然计入方向有效性。
 
-- 独立单元测试从每个前景体素判断同灰度游程是否起始，核对所有方向的位移、行轴、列轴及原始计数。它覆盖真正的二维、三维、单例轴、单体素前景、空洞和非连续灰度。[原始矩阵回归](https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/crates/radiomics-core/src/features.rs)
-- 对真实 PAT1 使用冻结协议指定的固定子块。完整及裁剪图像/掩膜缓冲区与离散灰度摘要匹配。13 个 GLCM、13 个 GLRLM、1 个 GLSZM 和 1 个 GLDM 的原始计数与 PyRadiomics 冻结参考一致，另核对了 8 行 NGTDM。原始计数验证的空间范围是该固定子块。定点耗时使用上文的完整 ROI 工作负载。[验收程序](https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/tests/public_ct_native_runner.py) · [冻结参考](https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/golden/public_ct_v1/README.md)
+- 独立单元测试从每个前景体素判断同灰度游程是否起始，核对所有方向的位移、行轴、列轴及原始计数。它覆盖真正的二维、三维、单例轴、单体素前景、空洞和非连续灰度。[原始矩阵回归](https://github.com/hurry060215-tech/radiomics/blob/257af9b03c5a23b4067d6fb1681bbc155da810d4/crates/radiomics-core/src/features.rs)
+- 对真实 PAT1 使用冻结协议指定的固定子块。完整及裁剪图像/掩膜缓冲区与离散灰度摘要匹配。13 个 GLCM、13 个 GLRLM、1 个 GLSZM 和 1 个 GLDM 的原始计数与 PyRadiomics 冻结参考一致，另核对了 8 行 NGTDM。原始计数验证的空间范围是该固定子块。定点耗时使用上文的完整 ROI 工作负载。[验收程序](https://github.com/hurry060215-tech/radiomics/blob/257af9b03c5a23b4067d6fb1681bbc155da810d4/tests/public_ct_native_runner.py) · [冻结参考](https://github.com/hurry060215-tech/radiomics/blob/257af9b03c5a23b4067d6fb1681bbc155da810d4/golden/public_ct_v1/README.md)
 - 候选 wheel 的 Python 套件通过 383 项；核心及 CLI 的 Rust 测试通过 168 项，其中核心库单元测试 104 项。定点运行器也对每个计时结果执行原有参考容差检查。基线、候选单线程和候选八线程的有序 66 项均得到 SHA-256 `7257d6428b77714cf3986f445cc336560d9bffda4f34c329ce53f7dc71715ae1`。
 
 ## 同轮性能比较
@@ -51,7 +51,7 @@ orphan: true
 
 ## 复现
 
-1. 使用仓库的固定输入与参考环境，按[公开 CT 协议](https://github.com/hurry060215-tech/radiomics/blob/0ef59f0a3b9920fe4cb08ed7d05e870e68241a09/golden/public_ct_v1/README.md)准备外部 PAT1 目录，遵守数据许可。基线与候选各用独立、干净工作树，以 `python tools/build_native_snapshot.py --output <外部构建目录>` 构建并保存 wheel、CLI 与构建清单。若只有主线历史，可在基线工作树中用 `git restore --source=e058439d4f5ff8fe5bbdd37c544af14d39273f81 --staged --worktree -- crates/radiomics-core/src/features.rs` 恢复实验文件。用 `git write-tree` 核对上文的实验 tree，再作本地提交构建。重新生成的提交标识与二进制摘要应单独记录。
+1. 使用仓库的固定输入与参考环境，按[公开 CT 协议](https://github.com/hurry060215-tech/radiomics/blob/257af9b03c5a23b4067d6fb1681bbc155da810d4/golden/public_ct_v1/README.md)准备外部 PAT1 目录，遵守数据许可。基线与候选各用独立、干净工作树，以 `python tools/build_native_snapshot.py --output <外部构建目录>` 构建并保存 wheel、CLI 与构建清单。若只有主线历史，可在基线工作树中用 `git restore --source=e058439d4f5ff8fe5bbdd37c544af14d39273f81 --staged --worktree -- crates/radiomics-core/src/features.rs` 恢复实验文件。用 `git write-tree` 核对上文的实验 tree，再作本地提交构建。重新生成的提交标识与二进制摘要应单独记录。
 2. 在装有基线 wheel 的解释器中，每次启动一个新进程运行 `benchmarks/results/pat1-glrlm-101dfdf/ablate.py --fixtures <已准备的PAT1目录> --repetition <1至7> --output <新的JSON路径>`。各族实际顺序和每次原始毫秒数均已归档。
 3. 在候选工作树运行 `cargo test -p ov-radiomics-core glrlm_raw_counts_match_voxel_run_starts --locked`，再运行 `cargo build --release --locked -p ov-radiomics-core --example public_ct_probe`。使用相同目标和 release 配置构建 wheel、CLI 和 probe。先用 probe 程序保存真实矩阵 JSON，再在已安装候选 wheel 的原生验收环境运行比较：
 
