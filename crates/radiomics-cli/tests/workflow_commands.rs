@@ -690,6 +690,11 @@ fn native_cli_three_tasks_train_predict_save_load_csv_parquet_and_no_python_path
         );
         let parquet = format!("{name}-parquet-data.json");
         let parquet_predictions = format!("{name}-prediction-parquet");
+        assert_eq!(
+            json_file(&work.path(&format!("{no_labels}/input_protocol_report.json")))["pipeline"]
+                ["status"],
+            "unknown"
+        );
         work.success(&[
             "predict",
             "--model",

@@ -63,6 +63,7 @@ fn unique_paths<'de, D: serde::Deserializer<'de>>(
     deserializer.deserialize_map(Visitor)
 }
 struct RoutedPrediction {
+    protocols: BTreeMap<String, learning::ProtocolReport>,
     table: ov_radiomics_core::contracts::PredictionTable,
     reports: BTreeMap<String, LoadReport>,
     specifications: BTreeMap<String, serde_json::Value>,
@@ -85,6 +86,7 @@ pub fn predict(args: PredictCommand) -> RadResult<u8> {
             "predictions.csv",
             "load_report.json",
             "prediction_metadata.json",
+            "input_protocol_report.json",
         ]
         .map(PathBuf::from),
     )?;
@@ -94,6 +96,13 @@ pub fn predict(args: PredictCommand) -> RadResult<u8> {
             let (spec, loaded) = load_study_record(&args.data, model.manifest.task)?;
             let predictions = learning::predict(&model, &loaded.data)?;
             RoutedPrediction {
+                protocols: BTreeMap::from([(
+                    "pipeline".into(),
+                    learning::check_input_protocol(
+                        &model.manifest,
+                        loaded.data.input_protocol.as_ref(),
+                    )?,
+                )]),
                 table: predictions,
                 reports: BTreeMap::from([("pipeline".into(), loaded.report)]),
                 specifications: BTreeMap::from([(
@@ -121,11 +130,25 @@ pub fn predict(args: PredictCommand) -> RadResult<u8> {
                 ));
             }
             let mut data = BTreeMap::new();
+            let mut protocols = BTreeMap::new();
             let mut reports = BTreeMap::new();
             let mut specifications = BTreeMap::new();
             for (name, path) in inputs.components {
                 let path = resolve(parent(&args.data), &path);
                 let (spec, loaded) = load_study_record(&path, model.manifest.task)?;
+                let component = model
+                    .fitted
+                    .components
+                    .iter()
+                    .find(|c| c.name == name)
+                    .expect("component names checked above");
+                protocols.insert(
+                    name.clone(),
+                    learning::check_input_protocol(
+                        &component.model.manifest,
+                        loaded.data.input_protocol.as_ref(),
+                    )?,
+                );
                 data.insert(name.clone(), loaded.data);
                 specifications.insert(name.clone(),json!({"specification":spec,"spec_directory":std::fs::canonicalize(parent(&path))?}));
                 reports.insert(name, loaded.report);
@@ -133,6 +156,7 @@ pub fn predict(args: PredictCommand) -> RadResult<u8> {
             let predictions = learning::predict_fusion(&model, &data)?;
             RoutedPrediction {
                 table: predictions,
+                protocols,
                 reports,
                 specifications,
                 manifest: model.manifest.clone(),
@@ -146,6 +170,7 @@ pub fn predict(args: PredictCommand) -> RadResult<u8> {
     };
     let RoutedPrediction {
         table: predictions,
+        protocols,
         reports,
         specifications,
         manifest,
@@ -153,6 +178,7 @@ pub fn predict(args: PredictCommand) -> RadResult<u8> {
     output.begin()?;
     output.predictions("predictions.json", "predictions.csv", &predictions)?;
     output.json("load_report.json", &reports)?;
+    output.json("input_protocol_report.json", &protocols)?;
     output.json("prediction_metadata.json",&json!({"format":"radiomics.cli.prediction","schema_version":1,"task":predictions.task,"classes":predictions.classes,"unit":predictions.unit,"model_kind":kind,"model_schema_version":manifest.schema_version,"model_threshold":manifest.threshold,"input_specifications":specifications,"rows":predictions.rows.len(),"cohorts":predictions.rows.iter().map(|r|r.cohort.as_str()).collect::<BTreeSet<_>>(),"runtime":"rust","fit_performed":false}))?;
     println!(
         "{}",

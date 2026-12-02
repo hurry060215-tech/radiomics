@@ -67,6 +67,8 @@ class LoadedStudy:
                     "The declared outcome name collides with canonical ID/cohort/feature columns."
                 )
             frame[outcome["name"]] = outcome["values"]
+        if data.get("input_protocol") is not None:
+            frame.attrs["input_protocol"] = deepcopy(data["input_protocol"])
         return frame
 
 

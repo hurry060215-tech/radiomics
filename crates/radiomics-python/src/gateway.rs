@@ -84,6 +84,10 @@ enum Request {
         model: Box<core::bundle::ModelBundle<FittedPipeline>>,
         study: StudyData,
     },
+    CheckInputProtocol {
+        manifest: core::bundle::ModelManifest,
+        protocol: Option<core::learning::InputProtocol>,
+    },
     ValidatePipeline {
         model: Box<core::bundle::ModelBundle<FittedPipeline>>,
     },
@@ -95,6 +99,7 @@ enum Request {
     PredictMatrix {
         model: Box<core::bundle::ModelBundle<FittedPipeline>>,
         features: TabularData,
+        input_protocol: Option<core::learning::InputProtocol>,
     },
     FitFusion {
         inputs: Vec<NamedTraining>,
@@ -385,6 +390,9 @@ pub fn execute(payload: &str) -> RadResult<String> {
         Request::PredictPipeline { model, study } => {
             encoded(&core::learning::predict(&model, &study)?)
         }
+        Request::CheckInputProtocol { manifest, protocol } => encoded(
+            &core::learning::check_input_protocol(&manifest, protocol.as_ref())?,
+        ),
         Request::ValidatePipeline { model } => {
             model.validate()?;
             encoded(&model)
@@ -397,8 +405,14 @@ pub fn execute(payload: &str) -> RadResult<String> {
             model.save(&path, overwrite)?;
             encoded(&path)
         }
-        Request::PredictMatrix { model, features } => {
+        Request::PredictMatrix {
+            model,
+            features,
+            input_protocol,
+        } => {
             model.validate()?;
+            core::learning::check_input_protocol(&model.manifest, input_protocol.as_ref())?
+                .require_no_conflicts()?;
             encoded(&model.fitted.predict(&features)?)
         }
         Request::FitFusion { inputs, config } => {
