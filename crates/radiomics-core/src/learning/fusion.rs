@@ -433,47 +433,65 @@ fn fused_table(
     keep_fold: bool,
 ) -> RadResult<PredictionTable> {
     let names: Vec<_> = state.components.iter().map(|c| c.name.clone()).collect();
-    let (x, ids, cohorts, folds) = aligned_matrix(tables, &names)?;
-    let classes = &state.split_plan.classes;
-    let probabilities = match &state.config.method {
-        FusionMethod::Weighted { weights } => {
-            let sum = weights.iter().sum::<f64>();
-            let maps: Vec<BTreeMap<&str, &PredictionRow>> = tables
-                .iter()
-                .map(|t| t.rows.iter().map(|r| (r.patient_id.as_str(), r)).collect())
-                .collect();
-            let values: Vec<_> = ids
-                .iter()
-                .flat_map(|id| {
-                    (0..classes.len()).map(|k| {
-                        maps.iter()
-                            .zip(weights)
-                            .map(|(m, w)| m[id.as_str()].probabilities[k] * w)
-                            .sum::<f64>()
-                            / sum
-                    })
-                })
-                .collect();
-            NumericBuffer {
-                rows: ids.len(),
-                cols: classes.len(),
-                missing: vec![false; values.len()],
-                values,
-            }
-        }
-        FusionMethod::Logistic { .. } => match state
-            .meta_model
-            .as_ref()
-            .ok_or_else(|| invalid("Missing fitted meta model."))?
-            .predict(&x)?
-        {
-            ModelPrediction::Classification { probabilities, .. } => probabilities,
-            _ => {
-                return Err(invalid(
-                    "A Logistic fusion model returned a regression value.",
-                ))
-            }
+    let weights = match &state.config.method {
+        FusionMethod::Weighted { weights } => Some(weights.as_slice()),
+        FusionMethod::Logistic { .. } => None,
+    };
+    combine_tables(
+        tables,
+        &names,
+        weights,
+        |x| {
+            state
+                .meta_model
+                .as_ref()
+                .ok_or_else(|| invalid("Missing fitted meta model."))?
+                .predict(x)
         },
+        source,
+        keep_fold,
+    )
+}
+pub(super) fn combine_tables(
+    tables: &[PredictionTable],
+    names: &[String],
+    weights: Option<&[f64]>,
+    meta_predict: impl FnOnce(&NumericBuffer) -> RadResult<ModelPrediction>,
+    source: &str,
+    keep_fold: bool,
+) -> RadResult<PredictionTable> {
+    let (x, ids, cohorts, folds) = aligned_matrix(tables, names)?;
+    let classes = &tables[0].classes;
+    let probabilities = if let Some(weights) = weights {
+        let sum = weights.iter().sum::<f64>();
+        let maps: Vec<BTreeMap<&str, &PredictionRow>> = tables
+            .iter()
+            .map(|t| t.rows.iter().map(|r| (r.patient_id.as_str(), r)).collect())
+            .collect();
+        let values: Vec<_> = ids
+            .iter()
+            .flat_map(|id| {
+                (0..classes.len()).map(|k| {
+                    maps.iter()
+                        .zip(weights)
+                        .map(|(m, w)| m[id.as_str()].probabilities[k] * w)
+                        .sum::<f64>()
+                        / sum
+                })
+            })
+            .collect();
+        NumericBuffer {
+            rows: ids.len(),
+            cols: classes.len(),
+            missing: vec![false; values.len()],
+            values,
+        }
+    } else if let ModelPrediction::Classification { probabilities, .. } = meta_predict(&x)? {
+        probabilities
+    } else {
+        return Err(invalid(
+            "A Logistic fusion model returned a regression value.",
+        ));
     };
     let rows = ids
         .iter()
@@ -492,7 +510,7 @@ fn fused_table(
         })
         .collect();
     let table = PredictionTable {
-        task: state.split_plan.task,
+        task: tables[0].task,
         unit: PredictionUnit::Patient,
         classes: classes.clone(),
         rows,

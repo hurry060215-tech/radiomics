@@ -88,6 +88,21 @@ enum Request {
         manifest: core::bundle::ModelManifest,
         protocol: Option<core::learning::InputProtocol>,
     },
+    ExportInference {
+        model: serde_json::Value,
+        path: String,
+    },
+    ValidateInference {
+        package: Box<inference::InferencePackage>,
+    },
+    PredictInference {
+        package: Box<inference::InferencePackage>,
+        studies: BTreeMap<String, StudyData>,
+    },
+    InferenceProtocol {
+        package: Box<inference::InferencePackage>,
+        protocols: BTreeMap<String, Option<InputProtocol>>,
+    },
     ValidatePipeline {
         model: Box<core::bundle::ModelBundle<FittedPipeline>>,
     },
@@ -387,6 +402,25 @@ pub fn execute(payload: &str) -> RadResult<String> {
             config,
             n_jobs,
         } => encoded(&core::learning::train(&study, &plan, &config, n_jobs)?),
+        Request::ExportInference { model, path } => {
+            let package = inference::InferencePackage::from_full_value(model)?;
+            package.save(std::path::Path::new(&path))?;
+            encoded(&path)
+        }
+        Request::ValidateInference { package } => {
+            package.validate()?;
+            encoded(&package)
+        }
+        Request::PredictInference { package, studies } => encoded(&package.predict(&studies)?),
+        Request::InferenceProtocol { package, protocols } => {
+            package.validate()?;
+            let reports = package
+                .pipelines()
+                .into_iter()
+                .map(|(n, p)| Ok((n, p.report(protocols.get(n).and_then(Option::as_ref))?)))
+                .collect::<core::errors::RadResult<BTreeMap<_, _>>>()?;
+            encoded(&reports)
+        }
         Request::PredictPipeline { model, study } => {
             encoded(&core::learning::predict(&model, &study)?)
         }
