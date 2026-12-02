@@ -125,3 +125,26 @@ conversion/binning/selected-matrix/scalar work, not invented internal timings.
 
 Reference definitions: [PyRadiomics 3.0.1 source](https://github.com/AIM-Harvard/pyradiomics/tree/v3.0.1/radiomics),
 [documented IBSI differences](https://pyradiomics.readthedocs.io/en/stable/faq.html).
+
+## Full Original intensity and texture profile
+
+Set `profile="python_original93_v1"` to request 93 named Original descriptors:
+18 first-order, 24 GLCM, 16 GLRLM, 16 GLSZM, 14 GLDM, and 5 NGTDM. The
+existing `python_golden_v1` configuration and its family selectors retain the
+earlier column contract (55 statistical/texture descriptors plus 11
+`shape_basic` descriptors by default). The 93-column profile excludes shape.
+Use declared physical units for first-order TotalEnergy, which multiplies
+shifted Energy by the product of the active-axis spacings in millimeters.
+
+The additional descriptors use the same ROI, actual gray levels and directional
+aggregation rules as the existing count matrices. MCC uses the second singular value of the symmetrically normalized co-occurrence
+matrix per direction, computed by a bounded symmetric eigensolver. Zero marginals
+contribute zeros; a one-level ROI returns 1. This avoids an unbounded QR
+iteration on rank-deficient directional matrices.
+Reference comparisons cover irregular anisotropic, disconnected sparse-gray
+and constant synthetic 3D ROIs, including shifted intensities and low-rank
+directional GLCMs. They check every
+name and scalar at `atol=1e-10, rtol=1e-8`. The [frozen values](https://github.com/hurry060215-tech/radiomics/blob/df2dbdba4d9b7e3ae087e7ccb151b067b9210b40/golden/original_v1/statistics-reference.json) come from
+[the independent generator](https://github.com/hurry060215-tech/radiomics/blob/df2dbdba4d9b7e3ae087e7ccb151b067b9210b40/tools/golden_original_v1.py) running public
+PyRadiomics 3.0.1, NumPy 1.23.0 and SimpleITK 2.4.1. The separate IBSI
+digital-phantom track keeps its original scope.

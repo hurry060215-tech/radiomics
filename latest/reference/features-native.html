@@ -651,6 +651,28 @@ conversion/binning/selected-matrix/scalar work, not invented internal timings.</
 <p>Reference definitions: <a class="reference external" href="https://github.com/AIM-Harvard/pyradiomics/tree/v3.0.1/radiomics">PyRadiomics 3.0.1 source</a>,
 <a class="reference external" href="https://pyradiomics.readthedocs.io/en/stable/faq.html">documented IBSI differences</a>.</p>
 </section>
+<section id="full-original-intensity-and-texture-profile">
+<h2>Full Original intensity and texture profile<a class="headerlink" href="#full-original-intensity-and-texture-profile" title="Link to this heading">#</a></h2>
+<p>Set <code class="docutils literal notranslate"><span class="pre">profile=&quot;python_original93_v1&quot;</span></code> to request 93 named Original descriptors:
+18 first-order, 24 GLCM, 16 GLRLM, 16 GLSZM, 14 GLDM, and 5 NGTDM. The
+existing <code class="docutils literal notranslate"><span class="pre">python_golden_v1</span></code> configuration and its family selectors retain the
+earlier column contract (55 statistical/texture descriptors plus 11
+<code class="docutils literal notranslate"><span class="pre">shape_basic</span></code> descriptors by default). The 93-column profile excludes shape.
+Use declared physical units for first-order TotalEnergy, which multiplies
+shifted Energy by the product of the active-axis spacings in millimeters.</p>
+<p>The additional descriptors use the same ROI, actual gray levels and directional
+aggregation rules as the existing count matrices. MCC uses the second singular value of the symmetrically normalized co-occurrence
+matrix per direction, computed by a bounded symmetric eigensolver. Zero marginals
+contribute zeros; a one-level ROI returns 1. This avoids an unbounded QR
+iteration on rank-deficient directional matrices.
+Reference comparisons cover irregular anisotropic, disconnected sparse-gray
+and constant synthetic 3D ROIs, including shifted intensities and low-rank
+directional GLCMs. They check every
+name and scalar at <code class="docutils literal notranslate"><span class="pre">atol=1e-10,</span> <span class="pre">rtol=1e-8</span></code>. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/df2dbdba4d9b7e3ae087e7ccb151b067b9210b40/golden/original_v1/statistics-reference.json">frozen values</a> come from
+<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/df2dbdba4d9b7e3ae087e7ccb151b067b9210b40/tools/golden_original_v1.py">the independent generator</a> running public
+PyRadiomics 3.0.1, NumPy 1.23.0 and SimpleITK 2.4.1. The separate IBSI
+digital-phantom track keeps its original scope.</p>
+</section>
 </section>
 
 
@@ -703,6 +725,7 @@ conversion/binning/selected-matrix/scalar work, not invented internal timings.</
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#explicit-supported-features">Explicit supported features</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#matrix-definitions-and-diagnostic-access">Matrix definitions and diagnostic access</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validation-and-boundaries">Validation and boundaries</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#full-original-intensity-and-texture-profile">Full Original intensity and texture profile</a></li>
 </ul>
   </nav></div>
 
@@ -750,8 +773,8 @@ conversion/binning/selected-matrix/scalar work, not invented internal timings.</
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="994f27542bcadc3887bf52811cd5bbc379ffca15">
-  Build <code>994f275</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="df2dbdba4d9b7e3ae087e7ccb151b067b9210b40">
+  Build <code>df2dbdb</code>
 </p></div>
       
     </div>
