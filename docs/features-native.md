@@ -137,8 +137,7 @@ aggregation rules as the existing count matrices. MCC uses the second-largest
 eigenvalue of Haralick's Q per GLCM direction; flat one-level matrices return 1.
 Reference comparisons cover irregular anisotropic, disconnected sparse-gray
 and constant synthetic 3D ROIs, including shifted intensities. They check every
-name and scalar at `atol=1e-10, rtol=1e-8`. The [frozen
-values](../golden/original_v1/statistics-reference.json) come from [the
-independent generator](../tools/golden_original_v1.py) running public
+name and scalar at `atol=1e-10, rtol=1e-8`. The [frozen values](../golden/original_v1/statistics-reference.json) come from
+[the independent generator](../tools/golden_original_v1.py) running public
 PyRadiomics 3.0.1, NumPy 1.23.0 and SimpleITK 2.4.1. The separate IBSI
 digital-phantom track keeps its original scope.
