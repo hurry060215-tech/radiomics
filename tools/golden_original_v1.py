@@ -45,6 +45,15 @@ def inputs():
         0,
     )
 
+    # This directional occupancy pattern includes zero marginals and repeated
+    # eigenvalues in its rank-deficient GLCMs.
+    rng = np.random.default_rng(22)
+    shape = (4, 6, 6)
+    image = rng.integers(0, 27, size=shape).astype(float)
+    mask = rng.random(shape) > 0.42
+    mask[0, 0, 0] = False
+    yield "low_rank_directional", image, mask, (0.75, 1.07, 2.056), 1, 0
+
 
 def generate():
     if radiomics.__version__.lstrip("v") != "3.0.1":

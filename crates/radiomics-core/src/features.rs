@@ -1016,8 +1016,8 @@ fn insert_directional(
     aggregation: TextureAggregation,
     voxel_count: f64,
     extended: bool,
-) {
-    let feature_fn = |m: &CountMatrix, denominator: f64| {
+) -> RadResult<()> {
+    let feature_fn = |m: &CountMatrix, denominator: f64| -> RadResult<Vec<(&'static str, f64)>> {
         let mut features = if family == "glcm" {
             glcm_features(m)
         } else {
@@ -1025,12 +1025,12 @@ fn insert_directional(
         };
         if extended {
             features.extend(if family == "glcm" {
-                original::glcm(m)
+                original::glcm(m)?
             } else {
                 original::size_features(m, family)
             });
         }
-        features
+        Ok(features)
     };
     if aggregation == TextureAggregation::MergeMatrices {
         let merged = CountMatrix::merged(matrices);
@@ -1041,12 +1041,12 @@ fn insert_directional(
         } else {
             voxel_count
         };
-        let features = feature_fn(&merged, denominator);
+        let features = feature_fn(&merged, denominator)?;
         insert_family(output, family, features);
     } else {
         let mut sums: BTreeMap<&'static str, (f64, usize)> = BTreeMap::new();
         for matrix in matrices.iter().filter(|m| m.matrix.total() > 0.0) {
-            for (name, value) in feature_fn(&matrix.matrix, voxel_count) {
+            for (name, value) in feature_fn(&matrix.matrix, voxel_count)? {
                 let state = sums.entry(name).or_insert((0.0, 0));
                 if !value.is_nan() {
                     state.0 += value;
@@ -1064,7 +1064,7 @@ fn insert_directional(
             insert_family(
                 output,
                 family,
-                feature_fn(&empty, voxel_count)
+                feature_fn(&empty, voxel_count)?
                     .into_iter()
                     .map(|(name, _)| (name, f64::NAN))
                     .collect(),
@@ -1088,6 +1088,7 @@ fn insert_directional(
             );
         }
     }
+    Ok(())
 }
 
 fn shape_basic(mask: &MaskVolume, label: u32) -> BTreeMap<String, f64> {
@@ -1383,7 +1384,7 @@ fn extract_families_view_impl(
             config.aggregation,
             n,
             extended,
-        );
+        )?;
     }
     if selected.contains(&FeatureFamily::Glrlm) {
         insert_directional(
@@ -1393,7 +1394,7 @@ fn extract_families_view_impl(
             config.aggregation,
             n,
             extended,
-        );
+        )?;
     }
     if selected.contains(&FeatureFamily::Glszm) {
         insert_family(
