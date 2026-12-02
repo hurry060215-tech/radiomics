@@ -22,7 +22,12 @@ PREDICTION_FILES = {
     "source-manifest.json",
     "patient-flow.json",
 }
-EVALUATION_FILES = {"labels.csv", "metrics.json"}
+EVALUATION_FILES = {
+    "labels.csv",
+    "metrics.json",
+    "calibration-overall.png",
+    "calibration-by-center.pdf",
+}
 
 
 def sha(data):
@@ -192,6 +197,49 @@ def numeric_drift(frame, references):
     return report
 
 
+def linkage_report(development, external, patients):
+    if development is None and external is None:
+        return {"status": "not_verified", "reason": "No shared-key rosters supplied."}, {}
+    if development is None or external is None:
+        raise ValueError("Provide both development and external shared-key rosters.")
+
+    def read(path, columns):
+        contents = Path(path).read_bytes()
+        rows = csv.reader(io.StringIO(contents.decode("utf-8-sig"), newline=""))
+        if next(rows, None) != columns:
+            raise ValueError(f"Expected shared-key header: {','.join(columns)}.")
+        values = list(rows)
+        if not values or any(
+            len(row) != len(columns) or any(not v.strip() or v.strip() != v for v in row)
+            for row in values
+        ):
+            raise ValueError("Shared-key rosters require complete single-valued identifiers.")
+        result = pd.DataFrame(values, columns=columns)
+        if any(result[c].duplicated().any() for c in columns):
+            raise ValueError("Duplicate identity or shared key in linkage roster.")
+        return result, sha(contents)
+
+    train, train_sha = read(development, ["study_key"])
+    site, site_sha = read(external, ["ID", "study_key"])
+    if set(site.ID) != set(patients):
+        raise ValueError("External linkage IDs must exactly cover the incoming patients.")
+    overlap = set(train.study_key) & set(site.study_key)
+    if overlap:
+        raise ValueError(
+            f"Shared-key overlap with the development roster: {len(overlap)} patients."
+        )
+    return (
+        dict(
+            status="no_overlap_in_supplied_rosters",
+            development_keys=len(train),
+            external_keys=len(site),
+            overlap=0,
+            scope="Sites must confirm roster completeness and validity of the shared keys.",
+        ),
+        dict(development=train_sha, external=site_sha),
+    )
+
+
 def predict(args):
     path = args.model.resolve()
     model_bytes = path.read_bytes()
@@ -241,6 +289,9 @@ def predict(args):
         data[name] = canonical
         drift[name] = numeric_drift(frame, references[name])
         flow[name] = dict(rows=len(frame), patients=int(frame.patient_id.nunique()))
+    linkage, linkage_sha = linkage_report(
+        getattr(args, "development_linkage", None), getattr(args, "external_linkage", None), centers
+    )
     result = model.predict_study(data if fusion else data["pipeline"])
     tc = result.input_protocol_report
     patients = result if result.prediction_unit == "patient" else result.aggregate_patients()
@@ -276,9 +327,12 @@ def predict(args):
                 numeric_drift=drift,
                 probabilities_by_center=probabilities,
                 independence=independence,
+                shared_key_linkage=linkage,
             )
         ),
-        "source-manifest.json": encoded(dict(model_sha256=model_sha, input_sha256=before)),
+        "source-manifest.json": encoded(
+            dict(model_sha256=model_sha, input_sha256=before, linkage_sha256=linkage_sha)
+        ),
         "patient-flow.json": encoded(dict(components=flow, patient_predictions=len(scored))),
         "predictions.csv": csv_bytes(scored),
     }
@@ -424,13 +478,90 @@ def evaluate(args):
     )
     return publish(
         args.output,
-        {"labels.csv": raw, "metrics.json": encoded(metrics)},
+        {"labels.csv": raw, "metrics.json": encoded(metrics), **calibration_figures(metrics)},
         "evaluation-lock.json",
         dict(
             kind="patient_evaluation",
             schema_version=1,
             prediction_lock_sha256=args.expected_lock_sha256,
         ),
+    )
+
+
+def calibration_figures(metrics):
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.backends.backend_pdf import PdfPages
+    from matplotlib.figure import Figure
+
+    from ov_radiomics.plot_style import COLORS, style_axes
+
+    def figure(data, title):
+        fig = Figure(figsize=(5.4, 5.1), constrained_layout=True)
+        FigureCanvasAgg(fig)
+        ax = style_axes(fig.subplots())
+        ax.plot([0, 1], [0, 1], "--", color=COLORS["neutral"], lw=1)
+        for entry in data.get("calibration", []):
+            if not entry["n"]:
+                continue
+            x = entry["mean_predicted"]
+            y = entry["observed"]
+            lo, hi = entry["observed_wilson95"]
+            ax.errorbar(
+                x,
+                y,
+                yerr=[[max(0, y - lo)], [max(0, hi - y)]],
+                fmt="o",
+                capsize=4,
+                color=COLORS["primary"],
+            )
+            ax.annotate(
+                f"n={entry['n']}",
+                (x, y),
+                xytext=(5, 5),
+                textcoords="offset points",
+                fontsize=9,
+                color=COLORS["ink"],
+            )
+        if not data["scored"]:
+            ax.text(
+                0.5,
+                0.55,
+                "No observed outcomes",
+                ha="center",
+                transform=ax.transAxes,
+                color=COLORS["ink"],
+            )
+        fig.suptitle(title, wrap=True, color=COLORS["ink"])
+        ax.set(
+            xlim=(-0.03, 1.03),
+            ylim=(-0.03, 1.03),
+            xlabel="Mean predicted probability",
+            ylabel="Observed event fraction",
+            title=(
+                f"{data['scored']} scored / {data['predicted']} predicted · {data['events']} events"
+            ),
+        )
+        return fig
+
+    png = io.BytesIO()
+    figure(metrics["overall"], "Overall calibration · 95% Wilson intervals").savefig(
+        png, format="png", dpi=150
+    )
+    pdf = io.BytesIO()
+    with PdfPages(pdf, metadata={"CreationDate": None, "ModDate": None}) as pages:
+        for center, data in metrics["by_center"].items():
+            pages.savefig(figure(data, f"{center} · 95% Wilson intervals"))
+    return {"calibration-overall.png": png.getvalue(), "calibration-by-center.pdf": pdf.getvalue()}
+
+
+def templates(args):
+    root = Path(__file__).with_name("external-validation-templates")
+    files = {p.name: p.read_bytes() for p in sorted(root.iterdir()) if p.is_file()}
+    return publish(
+        args.output,
+        files,
+        "template-manifest.json",
+        dict(kind="synthetic_field_templates", schema_version=1),
     )
 
 
@@ -468,6 +599,16 @@ def main():
     p.add_argument("--study", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument(
+        "--development-linkage",
+        type=Path,
+        help="Authorized development roster with a study_key column.",
+    )
+    p.add_argument(
+        "--external-linkage",
+        type=Path,
+        help="Authorized incoming roster with ID,study_key columns in the same linkage namespace.",
+    )
+    p.add_argument(
         "--study-type",
         choices=["synthetic", "retrospective_temporal", "independent_site"],
         required=True,
@@ -482,8 +623,12 @@ def main():
     v.add_argument("--run", type=Path, required=True)
     v.add_argument("--evaluation", type=Path, required=True)
     v.add_argument("--expected-evaluation-sha256", required=True)
+    t = sub.add_parser("templates")
+    t.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    {"predict": predict, "evaluate": evaluate, "verify": verify}[args.action](args)
+    {"predict": predict, "evaluate": evaluate, "verify": verify, "templates": templates}[
+        args.action
+    ](args)
 
 
 if __name__ == "__main__":

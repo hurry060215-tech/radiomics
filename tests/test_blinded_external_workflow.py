@@ -46,6 +46,60 @@ def test_two_external_centers_retain_separate_patient_flows(tmp_path, native_bac
     assert metrics["by_center"]["simulated_C"]["missing_labels"] == 1
     assert metrics["by_center"]["simulated_C"]["status"] == "single_observed_class"
     assert metrics["by_center"]["simulated_C"]["auc"] is None
+    assert (ev.output / "calibration-overall.png").read_bytes().startswith(b"\x89PNG")
+    assert (ev.output / "calibration-by-center.pdf").read_bytes().startswith(b"%PDF")
+
+
+def test_shared_keys_duplicate_overlap_and_incomplete_rosters_stop_prediction(
+    tmp_path, native_backend
+):
+    api = workflow()
+    args, _ = train_and_setup(tmp_path, True)
+    args.development_linkage = tmp_path / "development.csv"
+    args.development_linkage.write_text("study_key\nsource-1\nsource-2\n")
+    args.external_linkage = None
+    with pytest.raises(ValueError, match="both"):
+        api.predict(args)
+    args.external_linkage = tmp_path / "incoming.csv"
+    keys = ["secret-key-1", "secret-key-2", "secret-key-3", "secret-key-4"]
+
+    def write(values):
+        args.external_linkage.write_text(
+            "ID,study_key\n" + "".join(f"{i:03},{v}\n" for i, v in enumerate(values, 1))
+        )
+
+    write(keys[:-1])
+    with pytest.raises(ValueError, match="exactly cover"):
+        api.predict(args)
+    write(keys[:3] + [keys[0]])
+    with pytest.raises(ValueError, match="Duplicate"):
+        api.predict(args)
+    write(keys[:3] + ["source-2"])
+    with pytest.raises(ValueError, match="overlap"):
+        api.predict(args)
+    assert not args.output.exists()
+    write(keys)
+    api.predict(args)
+    report = json.loads((args.output / "input-report.json").read_bytes())["shared_key_linkage"]
+    assert report["status"] == "no_overlap_in_supplied_rosters" and report["overlap"] == 0
+    assert report["external_keys"] == 4 and report["development_keys"] == 2
+    assert all(b"secret-key-" not in p.read_bytes() for p in args.output.iterdir())
+
+
+def test_templates_are_loadable_and_undefined_calibration_still_has_a_page(
+    tmp_path, native_backend
+):
+    api = workflow()
+    output = tmp_path / "downloaded-field-templates"
+    api.templates(SimpleNamespace(output=output))
+    loaded = rad.read_study(output / "study.json")
+    assert loaded.dataframe.shape[0] == 2
+    assert set(loaded.features) == {"volume_mm3", "age_years", "sex"}
+    assert loaded.to_dict()["data"]["outcome"]["task"] == "unlabeled"
+    data = dict(predicted=2, scored=0, events=0, status="no_observed_outcomes")
+    figures = api.calibration_figures(dict(overall=data, by_center={"unknown": data}))
+    assert figures["calibration-overall.png"].startswith(b"\x89PNG")
+    assert figures["calibration-by-center.pdf"].startswith(b"%PDF")
 
 
 def measurement():
@@ -133,6 +187,7 @@ def test_blinded_prediction_and_anchored_evaluation(tmp_path, portable, native_b
     anchor = api.predict(args)
     audit = json.loads((args.output / "input-report.json").read_text())
     assert audit["protocol"]["status"] == "compatible"
+    assert audit["shared_key_linkage"]["status"] == "not_verified"
     drift = audit["numeric_drift"]["pipeline"]["size"]
     assert drift["outside_training_range"] == 1 and drift["external_missing"] == 1
     assert drift["training_missing_rate"] == pytest.approx(1 / 24)
@@ -160,6 +215,12 @@ def test_blinded_prediction_and_anchored_evaluation(tmp_path, portable, native_b
         run=args.output, evaluation=eval_args.output, expected_evaluation_sha256=eval_anchor
     )
     api.verify(verify)
+    image = eval_args.output / "calibration-overall.png"
+    original_image = image.read_bytes()
+    image.write_bytes(original_image + b" ")
+    with pytest.raises(ValueError, match="calibration-overall.png"):
+        api.verify(verify)
+    image.write_bytes(original_image)
     for folder, filename in [(args.output, "predictions.csv"), (eval_args.output, "labels.csv")]:
         file = folder / filename
         old = file.read_bytes()
