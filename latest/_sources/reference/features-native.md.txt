@@ -144,7 +144,7 @@ iteration on rank-deficient directional matrices.
 Reference comparisons cover irregular anisotropic, disconnected sparse-gray
 and constant synthetic 3D ROIs, including shifted intensities and low-rank
 directional GLCMs. They check every
-name and scalar at `atol=1e-10, rtol=1e-8`. The [frozen values](https://github.com/hurry060215-tech/radiomics/blob/df2dbdba4d9b7e3ae087e7ccb151b067b9210b40/golden/original_v1/statistics-reference.json) come from
-[the independent generator](https://github.com/hurry060215-tech/radiomics/blob/df2dbdba4d9b7e3ae087e7ccb151b067b9210b40/tools/golden_original_v1.py) running public
+name and scalar at `atol=1e-10, rtol=1e-8`. The [frozen values](https://github.com/hurry060215-tech/radiomics/blob/c633724c59e1262fea7e62b3aae2d629726d5f62/golden/original_v1/statistics-reference.json) come from
+[the independent generator](https://github.com/hurry060215-tech/radiomics/blob/c633724c59e1262fea7e62b3aae2d629726d5f62/tools/golden_original_v1.py) running public
 PyRadiomics 3.0.1, NumPy 1.23.0 and SimpleITK 2.4.1. The separate IBSI
 digital-phantom track keeps its original scope.

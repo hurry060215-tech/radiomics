@@ -1,7 +1,7 @@
 {
   "schema": "radiomics.documentation.publication.v1",
-  "build_revision": "994f27542bcadc3887bf52811cd5bbc379ffca15",
-  "latest_revision": "994f27542bcadc3887bf52811cd5bbc379ffca15",
+  "build_revision": "c633724c59e1262fea7e62b3aae2d629726d5f62",
+  "latest_revision": "c633724c59e1262fea7e62b3aae2d629726d5f62",
   "releases": {
     "v0.1.0": "bb2d3fe4f31e938c8aef8eb64c44987f3ed24c6e"
   },
@@ -15,11 +15,11 @@
     ],
     "files": {
       ".buildinfo": {
-        "sha256": "f9e4f9b7b614bba80dae3d447acf9d4b2eae03c114a1952a70dbdd190ba19c83",
+        "sha256": "4ece6a77f3f82500c84b37fd5852c2300e0ebef86b64e01adb26b921f160ffc8",
         "bytes": 230
       },
       "_downloads/0c29e5de3257c17abceda3c965b9d4e5/03_multiclass_regression.ipynb": {
-        "sha256": "ff02e76db9f39625789c82ff6be3f0d7e2dea4d5e569284a8784d2b290c9d318",
+        "sha256": "885635918df851693825db959226514d6e9d23cfd1e167d0c436e5a301e4b8da",
         "bytes": 140181
       },
       "_downloads/1b15275b3f109a574a0d9e3a84396e30/07_public_ct.ipynb": {
@@ -27,7 +27,7 @@
         "bytes": 233857
       },
       "_downloads/2528c2dd6f2504536eb012e96639ab37/05_patch_patient.ipynb": {
-        "sha256": "b59ab5e217e8c51de8b3b50941864b9af1c2deae3162eb06db14206b3430c653",
+        "sha256": "2a5c9ceb9fa7fc407c41f338c8aecd06147cd0513eca157bc83802a235b6b7a5",
         "bytes": 111316
       },
       "_downloads/3df71def0a027753a1764eb4ec0b9bfe/ct_clinical_fusion.py": {
@@ -43,7 +43,7 @@
         "bytes": 5872
       },
       "_downloads/5a9b704c92210dcfd288e38b43d2a7a8/02_image_clinical_binary.ipynb": {
-        "sha256": "1b765917b3482338a8c078e7bc23d5362f24178d6a277d66753cbf3b0b78728b",
+        "sha256": "b22635a6c03f56924058c37d398b338cf3e144fa35b330b3e84287307df12bcc",
         "bytes": 100968
       },
       "_downloads/87de7cb5f25530a24660e23c2c446888/plot_local_validation.py": {
@@ -51,7 +51,7 @@
         "bytes": 10168
       },
       "_downloads/8d03d22d99d993f3a6b12774c8a0881d/01_extract.ipynb": {
-        "sha256": "21648f5ad56164cc957da3726238a64d4f4a2ff02b69de976e0e027a019f04e8",
+        "sha256": "288c203a7b6a6e262cd477013ee93990b505c6a069d8d45d676518ad12e30763",
         "bytes": 99741
       },
       "_downloads/924385b4708e7d6d86495b7675988b00/svs_patch_manifest.py": {
@@ -75,7 +75,7 @@
         "bytes": 6070
       },
       "_downloads/c1baa132fddccd30046fba2594802657/04_regions_delta_habitat.ipynb": {
-        "sha256": "d6406c96aba7e33e20175abc88f44c837c4af184324061ada6ea3e6dc4f87134",
+        "sha256": "7b0a86f119bbc9dedb94129d8db5c1ab846304b43be840d763087519ec4909a2",
         "bytes": 86062
       },
       "_downloads/c462d4ede3378913210b5dc9322402f1/paired_roi_ring.py": {
@@ -95,7 +95,7 @@
         "bytes": 11410
       },
       "_downloads/eafc33ab98a227502e6561fe4831a553/06_embedding_overlay.ipynb": {
-        "sha256": "e147e1ab3433c424ea10e7a2b45fb142e40d45e7d9ccc8a021f872dbb8e3447c",
+        "sha256": "1502ab1f707ac09bde9d84154daf2c73a1db2150a80d7dc52f6ac1390cd9f414",
         "bytes": 112828
       },
       "_downloads/f1d948739dfb6590f33785fed5373661/scope.md": {
@@ -214,6 +214,10 @@
         "sha256": "c222bacf2241b46bf0b3c132ffe1b7e709dc7e974efcbd68db7cdfef5ddb68f4",
         "bytes": 411
       },
+      "_sources/reference/api/generated/ov_radiomics.InferenceBundle.rst.txt": {
+        "sha256": "795e39dc562a30d0b85e74807251030dacead5d4d7fea8a31cad13f48f9f11c8",
+        "bytes": 529
+      },
       "_sources/reference/api/generated/ov_radiomics.LoadedStudy.rst.txt": {
         "sha256": "d15418242bf6faf53910697ff57b23a8080a98e4ec3ef08d1d8a95a2f3985e77",
         "bytes": 472
@@ -223,8 +227,8 @@
         "bytes": 403
       },
       "_sources/reference/api/generated/ov_radiomics.ModelBundle.rst.txt": {
-        "sha256": "bf003434722091af36fb7317c70ec17b3564c329be6d928e0b7ca276c415952e",
-        "bytes": 569
+        "sha256": "2a897f87273cc2b67a974677bcd3faffb97cfc3af622452acb934c08ba0bf199",
+        "bytes": 605
       },
       "_sources/reference/api/generated/ov_radiomics.PredictionTable.rst.txt": {
         "sha256": "d8c55d7c06b523fe21a94168d6a6ecd0f3610588a7994fd19f34d485f746e207",
@@ -262,6 +266,10 @@
         "sha256": "f481b46d7a708e3156f9902c63a261075ba13be0f03bd875e8d11a71a137e6ae",
         "bytes": 120
       },
+      "_sources/reference/api/generated/ov_radiomics.dicom.rst.txt": {
+        "sha256": "43a70b7d28e8422ff0b630c70cb2177656121954034086366f3e88a7ec6ae47f",
+        "bytes": 160
+      },
       "_sources/reference/api/generated/ov_radiomics.evaluate.rst.txt": {
         "sha256": "3172571e3ca32910e4a113240f54c3e9917869784402071bf8607ffc6c247dff",
         "bytes": 109
@@ -289,6 +297,10 @@
       "_sources/reference/api/generated/ov_radiomics.join_data.rst.txt": {
         "sha256": "e619071fd4fc020648cc2d4a14552f52c4a1163c5032b1cf467f3396fe5ef04b",
         "bytes": 114
+      },
+      "_sources/reference/api/generated/ov_radiomics.load_inference.rst.txt": {
+        "sha256": "d1330521097462ec50cd0cc65878bf3a4e6abf374226ab99f31630e07768fdcf",
+        "bytes": 129
       },
       "_sources/reference/api/generated/ov_radiomics.load_model.rst.txt": {
         "sha256": "d9e6ffd81eb9d91ea265b79064a9262f4bcf3b0306011626aa9db99df9e7f55f",
@@ -407,15 +419,15 @@
         "bytes": 466
       },
       "_sources/reference/api/ov_radiomics.rst.txt": {
-        "sha256": "48cf52118c865e37879adeeddf8ba1d87826d5b0b1bd5fb3fd1ad83f00490128",
-        "bytes": 1282
+        "sha256": "2d18bd18ac26a83e16fc74155129d03fa9634b6f0ff616d43d7d88a70aa99b5a",
+        "bytes": 1328
       },
       "_sources/reference/api.md.txt": {
-        "sha256": "47e28d189e88572af888084e062d4af8a9639ea6f4e2108a768a88ef7fd5f33a",
+        "sha256": "5b015125d508585023e6780ab4e373480e33e4580a41b3f0aa4905a6d4348f88",
         "bytes": 3984
       },
       "_sources/reference/array-construction-performance.md.txt": {
-        "sha256": "26f9bb0d451c3112478d74ea2eaa2d524404f93162170b55ec6b7eed6eb7b58f",
+        "sha256": "25bbb196f105e38a6f8365eb2adaf27fdd819a8fd514afb2f1e0c56d25e0155c",
         "bytes": 6102
       },
       "_sources/reference/baseline-native.md.txt": {
@@ -431,11 +443,11 @@
         "bytes": 7031
       },
       "_sources/reference/delivery-index.md.txt": {
-        "sha256": "48bb46fb8a074d25398c76c295420f2929a3c3a649b147dc229e0fc10b99656e",
+        "sha256": "50de5dd23f243b22f6a875ff42308a0a66ad56928fc26e1d3dab055f740df7b9",
         "bytes": 4139
       },
       "_sources/reference/deployment-benchmark-v2-results.md.txt": {
-        "sha256": "a17175993f7940ef5b015bbdd42dac9760b964c4d5d4cb444b734776f1a68b66",
+        "sha256": "4c8f95f935d3066d9b3dd7246ef2399d0e516277b308a5ff2d6815dbb47c6c27",
         "bytes": 5738
       },
       "_sources/reference/evaluation-native.md.txt": {
@@ -443,8 +455,8 @@
         "bytes": 7901
       },
       "_sources/reference/features-native.md.txt": {
-        "sha256": "e4c00256490bb178e91d3265c6e9a1536c7bb9ffcae858d1a4a41f22c9e2d918",
-        "bytes": 8127
+        "sha256": "27a8df172fb6f77d500ae5c456648af77eab31f62890658aadabd8c219e25e22",
+        "bytes": 9796
       },
       "_sources/reference/image-native.md.txt": {
         "sha256": "7ff60733f0a9d7afcea1cefa401aed66c5a9dd8cf520a027647834e69b9e19b9",
@@ -455,11 +467,11 @@
         "bytes": 11689
       },
       "_sources/reference/learning-native.md.txt": {
-        "sha256": "307cbc768bec1224be242cabff0e2b93a68ebb2208d2c7b2d8c38031e76a23c5",
-        "bytes": 7932
+        "sha256": "6e11b31b919bcabb96175dfe74b280470ff9d38059bd55b87abd06c8880ac684",
+        "bytes": 9233
       },
       "_sources/reference/learning-pathology-benchmark-v2-results.md.txt": {
-        "sha256": "95fb9be03bce3aff5eb179d8f2d80e20358e353d5b6f151886b04d12eb9e5043",
+        "sha256": "57ab7b648a52df7354e1ad87da1408b0f6d2f5031b9cd3fee814a598bf17e4e8",
         "bytes": 9088
       },
       "_sources/reference/models-native.md.txt": {
@@ -467,19 +479,19 @@
         "bytes": 9374
       },
       "_sources/reference/native-boundaries.md.txt": {
-        "sha256": "73a5f75c72b5aa7bd3a22d6b4ad38db0467cca7aaf7509b933ef424fb3174a5f",
+        "sha256": "5e4c11643d4ac1bbf6143cc9b4ebacfde8e6c28769dffeca87d60f48f29aeea0",
         "bytes": 6240
       },
       "_sources/reference/native-extraction.md.txt": {
-        "sha256": "f581dc3e27f1ed76907aa83d3dab6b90184cfa29ca75557bd56afa1231df2098",
+        "sha256": "0be5002a7e8812b3c07af7e39d2cd67e7e761673bc8deb4c9ab9d3681f61f5fc",
         "bytes": 4981
       },
       "_sources/reference/native-performance-diagnosis.md.txt": {
-        "sha256": "8ed7f7ce6ed61ab2d1441083b552551c9dc3a765f33e5cdd9b0fb091f2e59894",
+        "sha256": "2711aba7881d452a6bfcbdfbc7c9be9b7d8ed2e35ea820d04daad8aa595fdf75",
         "bytes": 19533
       },
       "_sources/reference/pat1-glrlm-line-traversal.md.txt": {
-        "sha256": "f4ed517c60b9e58d998001ec6b8f26dde718bf4d71a0089481f29a2786f6cfb8",
+        "sha256": "01167b1a222617bc896083ff52036f835c043e386cd0e9e2d833272af8953705",
         "bytes": 8353
       },
       "_sources/reference/pathology-aggregate.md.txt": {
@@ -499,23 +511,23 @@
         "bytes": 7553
       },
       "_sources/reference/public-evidence.md.txt": {
-        "sha256": "8f641c262fb218ae6b24ad81877afffa5f9c3f741dccbf745a762423b811cbd7",
+        "sha256": "2081b000ff384518e40599c4b1aaacb84d2e2cc79b4d6bef8d5d18c5b7715fba",
         "bytes": 3229
       },
       "_sources/reference/python-native.md.txt": {
-        "sha256": "36e08e1083e1709d874fbd69cc8dfda28d8b36b6896b51895d664ed3e0111e56",
+        "sha256": "f9aa29659e18bfb991b2cd7f277f82d5bfaa46c13ae43171534dea93c55fb2e7",
         "bytes": 10599
       },
       "_sources/reference/radiomics-benchmark-db1d48b2.md.txt": {
-        "sha256": "a5b9e8bec7aa25a2c7aa5c598a6058f51e56ab0ab5a2b9bc0dee68ffdbe17617",
+        "sha256": "98572ed41b32029a9541cfc3bde4cafcc3ad1ac42db4f20012464905761a0e4a",
         "bytes": 3951
       },
       "_sources/reference/radiomics-benchmark-e058439d.md.txt": {
-        "sha256": "6c03dd2ddea88a9ae56714403aa9425c40bdc485b2058495a36fdaa2be88df21",
+        "sha256": "ce7674ed8fc4c03e8a94c4152cdb6300171d5b8dc6c27bb86e01d61380d9eafc",
         "bytes": 3346
       },
       "_sources/reference/radiomics-benchmark-v2-results.md.txt": {
-        "sha256": "88ecb9dd6e0dd025a9de1f88c57732079c77d8c00c028d61e8d9cf9995b66af8",
+        "sha256": "e2413b6e4ecceba5d8338d918f3b44f002b878bf37180bbd0f5ad4832cc5ec59",
         "bytes": 11974
       },
       "_sources/reference/release.md.txt": {
@@ -527,7 +539,7 @@
         "bytes": 2821
       },
       "_sources/reference/research-native.md.txt": {
-        "sha256": "06b06104fad8968257b6cda2c056cd05aca8455c8fded39b49af0f75e50408dc",
+        "sha256": "38adc40004efcb491f9eccafd317783d972a79f95ceffc855ebc42bd460b0aea",
         "bytes": 6588
       },
       "_sources/reference/rust-backend-decision.md.txt": {
@@ -535,7 +547,7 @@
         "bytes": 7359
       },
       "_sources/reference/sample-constructor-optimization.md.txt": {
-        "sha256": "03617d1a36db77b6eab74f8c4a4228fc54079e6a9580a722f9fe3f7e8bece314",
+        "sha256": "9ca61f3a03620e8e6bd5a0c2e126ca7c4d2e6dfcbf2a6a9b0021207efc1bd4a1",
         "bytes": 4749
       },
       "_sources/reference/scalar-accuracy-audit.md.txt": {
@@ -543,16 +555,20 @@
         "bytes": 12263
       },
       "_sources/reference/support-matrix.md.txt": {
-        "sha256": "08cafdccb4f2807043466a4f09dd4b694458f4ddbc4409882654614e6b61a7ef",
-        "bytes": 7965
+        "sha256": "c28fbc469f29dc216d5857b4caeeecf041534e9feb932aad57573579319063a3",
+        "bytes": 8226
       },
       "_sources/reference/table-io-native.md.txt": {
         "sha256": "b5b41e14cc5a602fc80e261701dbd8a62dc3ff58ac1e5d87299e361e9ea709b1",
         "bytes": 8068
       },
       "_sources/reference/technical-report.md.txt": {
-        "sha256": "0572a261c2c050b5cb2aa7126deaa72bc598065fdd07373fc5ce9cb0c70a0d69",
+        "sha256": "aeca4474c456623403818d723c08f23b8d2c29c1ceed164540d77bbad54dac11",
         "bytes": 36499
+      },
+      "_sources/reference/user-guide/dicom-rtstruct.md.txt": {
+        "sha256": "5d3115aeb7c6c4ce9ac36f4211734942239f0eb202aa918aacb9910168ff6822",
+        "bytes": 5703
       },
       "_sources/reference/user-guide/file-workflows.md.txt": {
         "sha256": "3c6992fab97c6e3bfa2d06a7f8bb4b8351007890dd92183c772f35bb4ed42469",
@@ -603,27 +619,27 @@
         "bytes": 1451
       },
       "_sources/tutorials/01_extract.ipynb.txt": {
-        "sha256": "21648f5ad56164cc957da3726238a64d4f4a2ff02b69de976e0e027a019f04e8",
+        "sha256": "288c203a7b6a6e262cd477013ee93990b505c6a069d8d45d676518ad12e30763",
         "bytes": 99741
       },
       "_sources/tutorials/02_image_clinical_binary.ipynb.txt": {
-        "sha256": "1b765917b3482338a8c078e7bc23d5362f24178d6a277d66753cbf3b0b78728b",
+        "sha256": "b22635a6c03f56924058c37d398b338cf3e144fa35b330b3e84287307df12bcc",
         "bytes": 100968
       },
       "_sources/tutorials/03_multiclass_regression.ipynb.txt": {
-        "sha256": "ff02e76db9f39625789c82ff6be3f0d7e2dea4d5e569284a8784d2b290c9d318",
+        "sha256": "885635918df851693825db959226514d6e9d23cfd1e167d0c436e5a301e4b8da",
         "bytes": 140181
       },
       "_sources/tutorials/04_regions_delta_habitat.ipynb.txt": {
-        "sha256": "d6406c96aba7e33e20175abc88f44c837c4af184324061ada6ea3e6dc4f87134",
+        "sha256": "7b0a86f119bbc9dedb94129d8db5c1ab846304b43be840d763087519ec4909a2",
         "bytes": 86062
       },
       "_sources/tutorials/05_patch_patient.ipynb.txt": {
-        "sha256": "b59ab5e217e8c51de8b3b50941864b9af1c2deae3162eb06db14206b3430c653",
+        "sha256": "2a5c9ceb9fa7fc407c41f338c8aecd06147cd0513eca157bc83802a235b6b7a5",
         "bytes": 111316
       },
       "_sources/tutorials/06_embedding_overlay.ipynb.txt": {
-        "sha256": "e147e1ab3433c424ea10e7a2b45fb142e40d45e7d9ccc8a021f872dbb8e3447c",
+        "sha256": "1502ab1f707ac09bde9d84154daf2c73a1db2150a80d7dc52f6ac1390cd9f414",
         "bytes": 112828
       },
       "_sources/tutorials/07_public_ct.ipynb.txt": {
@@ -667,8 +683,8 @@
         "bytes": 1674
       },
       "_sources/user-guide/index.md.txt": {
-        "sha256": "871b122abd52c6faba0c02a3486b6395bba160fe105ea56d222e7a88bda0a175",
-        "bytes": 1828
+        "sha256": "71dfa26fd0e1617b41dd9cb15f45eb3ef23cc77dfdab378eff71b9807955f8af",
+        "bytes": 1895
       },
       "_sources/validation.md.txt": {
         "sha256": "e8ffaa215f2a8aae7ad175f309f04c659c3c17a4541514fbe52f21be0f5bccb2",
@@ -839,559 +855,575 @@
         "bytes": 11989
       },
       "contributing.html": {
-        "sha256": "e246956024c57609d7d793bcecb19a1c1e422d863df0164567ddd0d8eca0278f",
+        "sha256": "a4c2062afff3314a79234643c65104b5dbf411bb6f502d297d77918959c8c9cd",
         "bytes": 21107
       },
       "datasets.html": {
-        "sha256": "0e2cfb1324155f012565101d38d93e377f9edd41d59d770ffe130b34de678522",
+        "sha256": "08d84f01b7ec5a85afc86818192203a3802b7f9102d6bf8887c6d74d5bb41327",
         "bytes": 24241
       },
       "development/benchmarks.html": {
-        "sha256": "48c9b99c0d4ee3b6f482d8eb1f0c614fbdb2f353edaa207fecb292bb423fc15f",
+        "sha256": "c5fdb97c8cac8724be65436932b3811eb794483be0d823f7cb62a2ade5d53ae1",
         "bytes": 20856
       },
       "development/index.html": {
-        "sha256": "bd864a941de5cd8aadc1e717fd9432ca6eb5696783ea3e5a995da5c34346fb97",
-        "bytes": 23714
+        "sha256": "25e0133b56f7ad0b516c6cf8a24961c7e4904fbe9a0dae946a51193c416c9cbd",
+        "bytes": 23866
       },
       "development/methods.html": {
-        "sha256": "3a3ef027e6db0323b1c61f54b1889923fce655d4b662730294c375322b4a46f7",
+        "sha256": "61542857c9a046ab4cca753260930341b0317211ac4d9a0450b81eeb4440da53",
         "bytes": 22268
       },
       "en/ecosystem.html": {
-        "sha256": "e692374f58799a941119e0648bad65b92ed8de84b9c2f9a00392671ffebb4ba0",
+        "sha256": "3d1be259f4aa4c9100019f16f4009d4df575e2ce45cae04f827dba866380573c",
         "bytes": 31565
       },
       "en/index.html": {
-        "sha256": "fb68a0bf7a068a85b1ada1ec551657ee16b2f793ac6364a64cf32f50991b94f4",
+        "sha256": "d3b5bd2e182c527a3e219e46649a0180b7e1af89d6371ef4013d73db40f1d1a2",
         "bytes": 18908
       },
       "en/installation.html": {
-        "sha256": "4151045f93135fcedc681a85d0d9a55b568433e8a968b74baf56855d983dc97f",
+        "sha256": "2e4c1c2a8d0a51970b8bca57016c63db91b2243c0d1705d28ee20b67f4693b7b",
         "bytes": 25311
       },
       "en/quickstart.html": {
-        "sha256": "a867c66bddc643920fe47ff394ef05c4826f1269bab352fc69619b339862eb52",
+        "sha256": "b38503eca2b89a4ef969057daac7cc576c8a76cb7f00ed684fc6a0a22b897ba3",
         "bytes": 25889
       },
       "en/tutorials/index.html": {
-        "sha256": "57788127c07eefccf2fb616639099e152f3852a340531366bb19080aca4e5c6f",
+        "sha256": "b30ba0c30f12edb6f0305a9d2abf659a23fc9adb2572ed72025ca7146aa98ac1",
         "bytes": 20504
       },
       "genindex.html": {
-        "sha256": "db52f743929694733c1319cb67c6005c95301f40cafbc7101be498142317c9c2",
-        "bytes": 39145
+        "sha256": "6501d1ff042d235182ffc331cb152431533444f8d2918dafe97d665458890118",
+        "bytes": 39950
       },
       "guide/ecosystem.html": {
-        "sha256": "47dc2a4641e904e78dc36a3582396231dcae8066faf940da3ade2d4349ccb493",
+        "sha256": "9438839532ef1e3af2fd815830279b667657fdcf0979c5bb10cc141cc251b7a3",
         "bytes": 31792
       },
       "installation.html": {
-        "sha256": "94c05371bbb99976df34c10017a200720011190ce33f6b845ea0a4cc09e7564a",
+        "sha256": "a31c520711b7e9982b69a01a3e5cb0c53f84aeb40f23af97402475208c0bb34b",
         "bytes": 25879
       },
       "objects.inv": {
-        "sha256": "77367175a163c3b6c38f7482951d031aba3168133f8140ea5b473b53e0a99fde",
-        "bytes": 4740
+        "sha256": "3775d0d38934752f85ef8f632654474e077273d137477680249d763f75c661d8",
+        "bytes": 4880
       },
       "py-modindex.html": {
-        "sha256": "ec01830a2934e563385c6ba9c8e0734834a76a5d675b0f61987415c008ee0564",
-        "bytes": 25097
+        "sha256": "71289dfa509ba4c738c6d73c4111d4570f65559249ff9dcfce5b61a40e7ccadc",
+        "bytes": 25343
       },
       "quickstart.html": {
-        "sha256": "29d6e83505ff862da2032f0f0147187c3516d88a8b54fc1e23b59aed95ff2643",
+        "sha256": "f284336e648a5bcf80228d66b280c8a94a2e6c7472d3cf7cebb3623697db3a5b",
         "bytes": 28348
       },
       "reference/api/generated/ov_radiomics.ExtractionResult.html": {
-        "sha256": "089d1c3c30b3d797f88cb5deb0c9ba3e817c58853d7806995dfdc0a3da19de69",
-        "bytes": 31507
+        "sha256": "c154f3de6e9a7894a4e0393aee2968ac1cbac5ef7f35a115a38ff966fc6887d0",
+        "bytes": 31881
       },
       "reference/api/generated/ov_radiomics.FeatureSelector.html": {
-        "sha256": "6b54e7320945f29339337afec0e3ad0bd6527158fa7138f78c4083f0614ae2dd",
-        "bytes": 29223
+        "sha256": "0d9dc31772fafe3ee5c620f1e6809353167956d9ebcb0c5ffc096b64f1ca6619",
+        "bytes": 29597
       },
       "reference/api/generated/ov_radiomics.FeatureTable.html": {
-        "sha256": "c2ad4696abfafff51edad596c01268ce6b5096367f332d1880b81aaa0bdc799b",
-        "bytes": 30038
+        "sha256": "aab58fa9a52a550c94765a3371a62d43482c0c8d3cfb77cd005c359ef8b486c3",
+        "bytes": 30412
       },
       "reference/api/generated/ov_radiomics.ImageSample.html": {
-        "sha256": "338e7e54ef8714b377e944d89fdb4a16562882f14ea792b077009ff226c274f2",
-        "bytes": 30472
+        "sha256": "2dddf88ca27c3a825d22df7ddb2e9cac562396e70414fb6e98d1b7b5972a27c5",
+        "bytes": 30846
       },
       "reference/api/generated/ov_radiomics.ImageVolume.html": {
-        "sha256": "f928c718f00d0a88abde0948919fd68647a69457e4721b2bcb212a8c1605200d",
-        "bytes": 29491
+        "sha256": "2a148416975c77d9e9eba3d5d42fd78991e84cf556bd4d59bf06d8c2b1dfb610",
+        "bytes": 29865
+      },
+      "reference/api/generated/ov_radiomics.InferenceBundle.html": {
+        "sha256": "d93afee167886c2929cf9f4bffcb52b25aa847fca07d94d03bd2ff48dcaecd28",
+        "bytes": 30417
       },
       "reference/api/generated/ov_radiomics.LoadedStudy.html": {
-        "sha256": "c309e3a9b75394d2f298c5bc7564bca0710f80ce7e832e1d36cd1a10b50c0e9d",
-        "bytes": 29869
+        "sha256": "1f54d6e7c62777e45ff3703c617769e21b78b46a9678e6abb3146084fb5087fe",
+        "bytes": 30243
       },
       "reference/api/generated/ov_radiomics.MaskVolume.html": {
-        "sha256": "eeb36fcfcd69595542109266816bd3421f1d2bec311b8c0d488f7c769fdadcf8",
-        "bytes": 29404
+        "sha256": "b480208d9fcd09585329f38b41114d84e7143301a40adbb31a9ae609e67530f7",
+        "bytes": 29778
       },
       "reference/api/generated/ov_radiomics.ModelBundle.html": {
-        "sha256": "4167779328078626eaac56dfb37743817d3f83292c1dc1159b5cf4c58523b2c5",
-        "bytes": 30670
+        "sha256": "83f3cb0e22ed50a131afa5b1e05a7910d24948b5290d2c1f556e63dae8459ab6",
+        "bytes": 31295
       },
       "reference/api/generated/ov_radiomics.PredictionTable.html": {
-        "sha256": "91ff49084ebcee7eb02ff10626404612cae2fb41019dd3f475f36ecd53e1ceeb",
-        "bytes": 29589
+        "sha256": "7266b0c0f0a8e66ab641521b071866f7d44a5dc23a7f26b46b050510c85b307c",
+        "bytes": 29963
       },
       "reference/api/generated/ov_radiomics.SplitPlan.html": {
-        "sha256": "1c13f2e83aa154f6f12a03cacc9534d104bc9a295f59bf5da28f4744a6367111",
-        "bytes": 31720
+        "sha256": "44663dae8f62e8f3246a201045e73d4f1556b4224401a178f65ee5629f14743c",
+        "bytes": 32094
       },
       "reference/api/generated/ov_radiomics.TileTable.html": {
-        "sha256": "9d1dbe842e78bb31c2afdbac6bc03ab6f2ee21ca61ac9a9e8f9fe0a62ebcf719",
-        "bytes": 30531
+        "sha256": "e407e3221badae05184f1565411eeed17bc16bb03a3047f27c0bf5ef03f0463e",
+        "bytes": 30905
       },
       "reference/api/generated/ov_radiomics.backend_info.html": {
-        "sha256": "d336d3d45f20685480da91eadc0ccb244aec95977150e3e8261e05eb0aea425c",
-        "bytes": 27526
+        "sha256": "3cc5b040df7163eb650cde4e19b77449dbb6e8fc5f54216ea18f3112037f0182",
+        "bytes": 27900
       },
       "reference/api/generated/ov_radiomics.baseline_table.html": {
-        "sha256": "ba0ffd23862c90cc3b106094618f4fa9f372dc938c631eff67f8b1298eb9157f",
-        "bytes": 27838
+        "sha256": "a2e6024014cfe3aefa9a87adf1bd35ea11b129c77695ef0b3c26c608d77a317a",
+        "bytes": 28212
       },
       "reference/api/generated/ov_radiomics.binary_metrics.html": {
-        "sha256": "9c039dae5424c544b583f0a50f405e41dfa97818e16311e251e401f7b9d33002",
-        "bytes": 28906
+        "sha256": "dc2718cbf8a88097d9ad4068089a8cf0736410351aff0a40b7b6716ecc7cd6eb",
+        "bytes": 29280
       },
       "reference/api/generated/ov_radiomics.check_images.html": {
-        "sha256": "b5db31e6a51b6b8701cd9623096f4e6aa0ac65d9645c2ffd8ae66e3684979bf6",
-        "bytes": 27886
-      },
-      "reference/api/generated/ov_radiomics.decision_curve.html": {
-        "sha256": "6e9527de7674838356fe7a4c0e5700c01858329f091e403cc37f27e28aa92cba",
-        "bytes": 28124
-      },
-      "reference/api/generated/ov_radiomics.delong_test.html": {
-        "sha256": "6b127e54a2917dc7754b09ab04aed172e4158910d368813f02f764bdef7c2cce",
-        "bytes": 27981
-      },
-      "reference/api/generated/ov_radiomics.evaluate.html": {
-        "sha256": "33f39260055204aeaa3c5495b4ae2d94c79437520c6d219705565e6429ebb305",
-        "bytes": 27822
-      },
-      "reference/api/generated/ov_radiomics.extract.html": {
-        "sha256": "eeacfe634dce235b82812306ecf21c6927bbe9ca336d71d156405368fcf629ea",
-        "bytes": 30198
-      },
-      "reference/api/generated/ov_radiomics.fit_fusion.html": {
-        "sha256": "e164bbb0f07feb0a302eaf02387ce6f6ad2a2e7cc8cb624171db0ffa8e5cd940",
-        "bytes": 27849
-      },
-      "reference/api/generated/ov_radiomics.fusion_data.html": {
-        "sha256": "b6c1a063e413610adc8279d21902d1fb0a11c7fe04356a0d985122630e5e49d3",
-        "bytes": 27834
-      },
-      "reference/api/generated/ov_radiomics.hosmer_lemeshow.html": {
-        "sha256": "c135947ac42895135dfe823ab896e29ddf484ca4ff7334807c9f5c5fd14cd07c",
-        "bytes": 28119
-      },
-      "reference/api/generated/ov_radiomics.icc.html": {
-        "sha256": "eae79655db4b17c808c0babd1819afc8b38ea3a15b4ca5b7be418346f620211c",
-        "bytes": 27712
-      },
-      "reference/api/generated/ov_radiomics.join_data.html": {
-        "sha256": "f91d308c134a1d26435375d2ddf0b22bdfe8746ad9d75cad94e4e14a4e4cab41",
-        "bytes": 27738
-      },
-      "reference/api/generated/ov_radiomics.load_model.html": {
-        "sha256": "34c887a247e27eea5fc2ef89fc4d3183d5ef946648b413402660d2671804b869",
-        "bytes": 27379
-      },
-      "reference/api/generated/ov_radiomics.make_classifier.html": {
-        "sha256": "007fc0f912ad610d9b01f74675b43587983bb4ecd8eb8e9cf0c6b51da1584cb5",
-        "bytes": 27893
-      },
-      "reference/api/generated/ov_radiomics.match_images.html": {
-        "sha256": "3076a2e846f36125dc05ce4517cbcde38522e52dbc52b6595cd694d0ed7aff2e",
-        "bytes": 27878
-      },
-      "reference/api/generated/ov_radiomics.multivariable_logistic.html": {
-        "sha256": "1efdd2621735444398a6817e564d41ceeafe3fc4a29ee141ee5f67a56ef60c60",
-        "bytes": 27902
-      },
-      "reference/api/generated/ov_radiomics.plot_calibration.html": {
-        "sha256": "668c8b7cbef30fc1c0b389813f3347f1924a6e48f9e45604aa47ad30e43ca64e",
-        "bytes": 28725
-      },
-      "reference/api/generated/ov_radiomics.plot_confusion_matrix.html": {
-        "sha256": "aeba23e666a9da0b422af378250be2f941debb9e984821f8da3887bf673f9c70",
-        "bytes": 28625
-      },
-      "reference/api/generated/ov_radiomics.plot_correlation.html": {
-        "sha256": "7a180c76c321b1acfa7bf1121c503b7d3eacebf3aba9eb4a5014e3561c364d76",
-        "bytes": 28234
-      },
-      "reference/api/generated/ov_radiomics.plot_cv_results.html": {
-        "sha256": "e43075ac26fd2d8b3171c8e588ae56afdd14c38a59cbd8a77f3e2d53a7c75b20",
-        "bytes": 28521
-      },
-      "reference/api/generated/ov_radiomics.plot_dca.html": {
-        "sha256": "6510dd8e10d995f58b350d96d6e13773b52a7fb89992e060decb07cd2aec2f11",
-        "bytes": 28254
-      },
-      "reference/api/generated/ov_radiomics.plot_embedding.html": {
-        "sha256": "81d1f034f7d7513e50c82eb1f0cbb5d8c8b641063b6b1543a9f6c3c4b3454177",
-        "bytes": 28695
-      },
-      "reference/api/generated/ov_radiomics.plot_feature_pvalues.html": {
-        "sha256": "ad9dee770ccbe7e03bdcfe07606c6e3aa9975b40e6dae15f40978b3c5f362684",
-        "bytes": 28230
-      },
-      "reference/api/generated/ov_radiomics.plot_feature_summary.html": {
-        "sha256": "3606e30e7510c3a7332fabfd117d9c6118170b5ba58ad87777df26b572b0dc72",
-        "bytes": 28419
-      },
-      "reference/api/generated/ov_radiomics.plot_feature_weights.html": {
-        "sha256": "aa82a8ad6d9fc9f2f0fce77d3fe2b06ddc73f04801da34112e9e729c28bee980",
-        "bytes": 28171
-      },
-      "reference/api/generated/ov_radiomics.plot_lasso_cv.html": {
-        "sha256": "db74ac89d4aa8c523e2ced3d310e8f6f5c6ca0ac83cfd957b95eec7493721116",
-        "bytes": 28140
-      },
-      "reference/api/generated/ov_radiomics.plot_lasso_path.html": {
-        "sha256": "a88a53f727503ed305dc39ffba63c908569c7eb8fea603c6af6435fbdbda2bfa",
-        "bytes": 28148
-      },
-      "reference/api/generated/ov_radiomics.plot_learning_curve.html": {
-        "sha256": "7b959891e1e36d817cacafa18f28b91f5ed1461252e2145a548a9312bdf48b49",
-        "bytes": 28956
-      },
-      "reference/api/generated/ov_radiomics.plot_metrics.html": {
-        "sha256": "4cffe0fe2381a54751d291c07dbdede500a1313ce36540ce6c3e550ca51d7474",
-        "bytes": 28457
-      },
-      "reference/api/generated/ov_radiomics.plot_nomogram.html": {
-        "sha256": "62c9091290791a46e1ff1e95dd9138c462b233176ac6c95ff8fcb32b306f7515",
-        "bytes": 28356
-      },
-      "reference/api/generated/ov_radiomics.plot_prediction_scores.html": {
-        "sha256": "8ddeacac353a7750151ed1a00f511bf1531857429663e1b76756725fe1170c4c",
-        "bytes": 28517
-      },
-      "reference/api/generated/ov_radiomics.plot_roc.html": {
-        "sha256": "b479bdef219467aa3802ed675f3ed58375b4a0f8df64b1ace4729fa6b281837b",
-        "bytes": 28460
-      },
-      "reference/api/generated/ov_radiomics.plot_style.html": {
-        "sha256": "30ff46828570b803333f1d02b148d105c54acfac2c155e53ae3c15b728346d1b",
-        "bytes": 27025
-      },
-      "reference/api/generated/ov_radiomics.read_cohort.html": {
-        "sha256": "ca9091ace66027e678e8188a3cd88c4a9a31a37a0025ebe6d5661b71c2b72635",
-        "bytes": 27628
-      },
-      "reference/api/generated/ov_radiomics.read_feature_table.html": {
-        "sha256": "71c77d0641339b14085a8346dd19e7d02898995b04dd25c0425b29cd24d03986",
-        "bytes": 27743
-      },
-      "reference/api/generated/ov_radiomics.read_study.html": {
-        "sha256": "a61556cacceeecb68c3923aeff824735434f9d5e701a89ce40031b45b4d0205b",
-        "bytes": 28133
-      },
-      "reference/api/generated/ov_radiomics.split_data.html": {
-        "sha256": "b84ed6577e4a89e7762c9f944b9c87e154b7d4c60c0a1d7ed92cf89f6b1e82ec",
-        "bytes": 27816
-      },
-      "reference/api/generated/ov_radiomics.train_models.html": {
-        "sha256": "09ddd4f529e4e8f40a6d21cdddd074e931c90fce7008436606dccd021d43d9ca",
-        "bytes": 27999
-      },
-      "reference/api/generated/ov_radiomics.univariate_logistic.html": {
-        "sha256": "91212cc1ea2bbd284676b849c9a8cf623e3b32535ac6aad27503636800907442",
-        "bytes": 27922
-      },
-      "reference/api/ov_radiomics.FusionResult.html": {
-        "sha256": "d1d778b46fc957f8c9e43360975f94c8209625dd355e6bb533196e0c31534a72",
-        "bytes": 28198
-      },
-      "reference/api/ov_radiomics.TrainingResult.html": {
-        "sha256": "469ae56f00ea68fd06fa81af8cff62c0faa72f679fb6d1158d597542e0ab3e38",
+        "sha256": "ecd96eec767072144c162e110d2b185d539d25c0bfbcbfeb672a60c1125a7bc2",
         "bytes": 28260
       },
+      "reference/api/generated/ov_radiomics.decision_curve.html": {
+        "sha256": "0d40f6db550384875765a1d8bda187717b4ee292dcbcac733e733fd91966a2b6",
+        "bytes": 28498
+      },
+      "reference/api/generated/ov_radiomics.delong_test.html": {
+        "sha256": "220911983565ab61bdf079e10a58c8a9e39407470508272af6856239cb2bbfb2",
+        "bytes": 28355
+      },
+      "reference/api/generated/ov_radiomics.dicom.html": {
+        "sha256": "e63bd0bc3c71d520f25d9369ae61f4dceb768627384dc525a2e0e9bb046867e0",
+        "bytes": 27464
+      },
+      "reference/api/generated/ov_radiomics.evaluate.html": {
+        "sha256": "113ebf5b33bde3896c5526779ff2e2ea0b7140eb51caa47032590203a9c74bd6",
+        "bytes": 28196
+      },
+      "reference/api/generated/ov_radiomics.extract.html": {
+        "sha256": "e0519375c5e6c370177fa1f6574b5d89bc13390b63c7678bc877acfcc1136fc3",
+        "bytes": 30572
+      },
+      "reference/api/generated/ov_radiomics.fit_fusion.html": {
+        "sha256": "77b5cec76ae6e94bc90581648e58dd7015efb534a38237f9ad15cfd480716de1",
+        "bytes": 28223
+      },
+      "reference/api/generated/ov_radiomics.fusion_data.html": {
+        "sha256": "ccefb511a3b3aec98a2e1f80a5932a2731b466e37d3101c8bf1ee02be1ca6f0f",
+        "bytes": 28208
+      },
+      "reference/api/generated/ov_radiomics.hosmer_lemeshow.html": {
+        "sha256": "ff857440de1d8e216e87a5d4b7830fecec323962ed629c9b8dc16668922f6211",
+        "bytes": 28493
+      },
+      "reference/api/generated/ov_radiomics.icc.html": {
+        "sha256": "a66747723fad7023fdaff6acbb623dddc92ed00f3371df570f2fdd346c852c62",
+        "bytes": 28086
+      },
+      "reference/api/generated/ov_radiomics.join_data.html": {
+        "sha256": "90f362f1327742ca517b855c986d9a63e8856a3ee9a25d52661d481a852953c4",
+        "bytes": 28112
+      },
+      "reference/api/generated/ov_radiomics.load_inference.html": {
+        "sha256": "63749bbc8fd296af7efe63d7595b4d017449f513458f3bd8b7ae3d949f71fb37",
+        "bytes": 27899
+      },
+      "reference/api/generated/ov_radiomics.load_model.html": {
+        "sha256": "71967126f18c9f3b3462e6f9edc226941f20e0612beba321c0fa48dbf44aa5d8",
+        "bytes": 27753
+      },
+      "reference/api/generated/ov_radiomics.make_classifier.html": {
+        "sha256": "b8131568071fa10449647a203d882252c8aec31bbce874dfd1c470b3ad5f17e4",
+        "bytes": 28267
+      },
+      "reference/api/generated/ov_radiomics.match_images.html": {
+        "sha256": "59b4406eb8b5e0c272232110cf9c9aaff2f3d53b16394ea12c0d5205edcb47bd",
+        "bytes": 28268
+      },
+      "reference/api/generated/ov_radiomics.multivariable_logistic.html": {
+        "sha256": "59233036121399bfc9c87722571cff5f3f5735be106bea76ccbdddd788b641f3",
+        "bytes": 28276
+      },
+      "reference/api/generated/ov_radiomics.plot_calibration.html": {
+        "sha256": "ec3e1ce0efb04007ce3a712ac141214f7d6faa7e195906a0930e5853aad07509",
+        "bytes": 29099
+      },
+      "reference/api/generated/ov_radiomics.plot_confusion_matrix.html": {
+        "sha256": "7dbbacab1dbb9da54207e3d7f071858df870d75edfa27954b587eb272891e2eb",
+        "bytes": 28999
+      },
+      "reference/api/generated/ov_radiomics.plot_correlation.html": {
+        "sha256": "b5c919361378898b21707d2b7140dbc4c5cf4e9a4a9637076962ec2ace48a24d",
+        "bytes": 28608
+      },
+      "reference/api/generated/ov_radiomics.plot_cv_results.html": {
+        "sha256": "f83cddf35d7cdb38b89a52586b10cbd2deba7787a568c581ecad59b2f31a2ff9",
+        "bytes": 28895
+      },
+      "reference/api/generated/ov_radiomics.plot_dca.html": {
+        "sha256": "b103e0bcdd56f3173d01176c36d0c202913b6b61e3ea75c44b01f35114c7be22",
+        "bytes": 28628
+      },
+      "reference/api/generated/ov_radiomics.plot_embedding.html": {
+        "sha256": "a8ec6f9d43d3827f16fc0e9e86a8f5a980a3052e42cd37228bc77efe5a86b567",
+        "bytes": 29069
+      },
+      "reference/api/generated/ov_radiomics.plot_feature_pvalues.html": {
+        "sha256": "7f771fe28a4870c32ab1966aa950157e020f7d29e1480ac98995ae811d65dac9",
+        "bytes": 28604
+      },
+      "reference/api/generated/ov_radiomics.plot_feature_summary.html": {
+        "sha256": "b1f479992b049e6f63a728a7b1b2a6010ff6b2b2f9958bd020e1b484850fb871",
+        "bytes": 28793
+      },
+      "reference/api/generated/ov_radiomics.plot_feature_weights.html": {
+        "sha256": "f75f4e9a6ba14b6079581db93762dd37a7dfeadd1f412bd3338178884540e152",
+        "bytes": 28545
+      },
+      "reference/api/generated/ov_radiomics.plot_lasso_cv.html": {
+        "sha256": "ade3eb9936b06b5bb8b9523c1d28c1bf05303793023984a5d7b851c5ca319f01",
+        "bytes": 28514
+      },
+      "reference/api/generated/ov_radiomics.plot_lasso_path.html": {
+        "sha256": "7f3dd86f7d810d4d39967ca83074628905acdc760c6285798e57364d5326089c",
+        "bytes": 28522
+      },
+      "reference/api/generated/ov_radiomics.plot_learning_curve.html": {
+        "sha256": "a26da391682cb353085d6a013551c669bb635e95b71271c93e4f911ed475e7bd",
+        "bytes": 29330
+      },
+      "reference/api/generated/ov_radiomics.plot_metrics.html": {
+        "sha256": "c83d5899972d6087364c12570fc65d0a197d2db92f4a48907a4b91119fd9f8f7",
+        "bytes": 28831
+      },
+      "reference/api/generated/ov_radiomics.plot_nomogram.html": {
+        "sha256": "8fc8072f8dc7080dae781a1d50d67f730a7054ebfe6718b8a380d14f9f098b45",
+        "bytes": 28730
+      },
+      "reference/api/generated/ov_radiomics.plot_prediction_scores.html": {
+        "sha256": "558d25e0ccd0752dfb89373a49440e45d1183ff7693e19bf9fc094a289a66d3d",
+        "bytes": 28891
+      },
+      "reference/api/generated/ov_radiomics.plot_roc.html": {
+        "sha256": "6eec25261a514db04c2d2253a37e8748c663b229e48040073c3808da6e8371da",
+        "bytes": 28834
+      },
+      "reference/api/generated/ov_radiomics.plot_style.html": {
+        "sha256": "5134b2a3df1f1b531621321d57fdc3869b6720a0954180592937bfa092a0fe92",
+        "bytes": 27371
+      },
+      "reference/api/generated/ov_radiomics.read_cohort.html": {
+        "sha256": "5f36d43e3a2af91c73cfe63ee2042f5f1ce1e454f2b21cca7d31e0361aaafbaf",
+        "bytes": 28002
+      },
+      "reference/api/generated/ov_radiomics.read_feature_table.html": {
+        "sha256": "a167aa77ecca0c7e00d0f93ca1439ada85e83ec7e0e8186a332353515dd7d13f",
+        "bytes": 28117
+      },
+      "reference/api/generated/ov_radiomics.read_study.html": {
+        "sha256": "c81c9a31791859ebf491e9d30f542ffbf7a010f0c770a2eb3b7cb8208557d9a4",
+        "bytes": 28507
+      },
+      "reference/api/generated/ov_radiomics.split_data.html": {
+        "sha256": "1d22654a9856fbfd61a9d8aac1de1adefef1821c5b2d7c5d0039911352a87d46",
+        "bytes": 28190
+      },
+      "reference/api/generated/ov_radiomics.train_models.html": {
+        "sha256": "2ef9f12fa48211d6549e8adb6a5db3409f35c7e8ffd5b426ccdfda686e792303",
+        "bytes": 28373
+      },
+      "reference/api/generated/ov_radiomics.univariate_logistic.html": {
+        "sha256": "c10a946859ee9847780a933dff40260579c616d864114ba1bc72bd6991c23267",
+        "bytes": 28296
+      },
+      "reference/api/ov_radiomics.FusionResult.html": {
+        "sha256": "a6e805f6d53371118e570a5cb321b974974b698a4d6406800f2c265294ec74f0",
+        "bytes": 28602
+      },
+      "reference/api/ov_radiomics.TrainingResult.html": {
+        "sha256": "d88bfee08c648ba50c5b718cb2dcefd9a9c9d4be92b927aabdad2c2d39f285e5",
+        "bytes": 28664
+      },
       "reference/api/ov_radiomics.html": {
-        "sha256": "4f52b93a97cde2617c394a7cf5bb80fb4dd59f54bd7ecf3ed25d55d419b85656",
-        "bytes": 44901
+        "sha256": "ba5d283e00ab5cee594bc6e40c620938d00acd9067c01290ac3d6986374c6970",
+        "bytes": 46450
       },
       "reference/api.html": {
-        "sha256": "36901a4db8af1f187f21424e7f152b04d0de4312e59de14ddcd46b3cf092a06d",
-        "bytes": 34498
+        "sha256": "7d98ca41b4dd5770926bb3f4f21d0fbed8945b44ed2f54ec852075d239dda494",
+        "bytes": 34914
       },
       "reference/array-construction-performance.html": {
-        "sha256": "7b4942d44907d1a1984780028bd7b2e8fb9e1c8347fb6c91e451d999665ca4da",
+        "sha256": "d41ae0b2005bd8b7567fdaa78341a91e5476d66f0983dab8fc3815e300a76bb0",
         "bytes": 29648
       },
       "reference/baseline-native.html": {
-        "sha256": "21d6e838235a1258e6207dff58775e1b1f78ca908726c9fb1820047682d0791d",
-        "bytes": 31296
+        "sha256": "d291c5623d7b64ef6d4c8fa7fd542fb45f00be3227221a8aa5ab14a6d99cb8fc",
+        "bytes": 31712
       },
       "reference/cli-workflows-native.html": {
-        "sha256": "d86c293966f70579b4d985159202064b2ac96c9552500d4d0db9a7ce52addb2b",
-        "bytes": 37824
+        "sha256": "a22116ccafd2cbc88299c3fadd5556a4d72500e19009e00bef5733ef45f42c21",
+        "bytes": 38240
       },
       "reference/clinical-native.html": {
-        "sha256": "fa1165f1705184999fe388bbf0d6fc68202705ce335f08e0b8aa56839e90cebf",
-        "bytes": 39074
+        "sha256": "562be8121004c05fc2d654219d4896aff12bffed6e9cae5a92468137f2bfcb20",
+        "bytes": 39490
       },
       "reference/delivery-index.html": {
-        "sha256": "736b950d1bb0d8e1af0e89d24d89739b8a6e33579f462070eefc81b19743ae2b",
+        "sha256": "9d22f8e752363352bf0b18e12dfd220f83d28652a6198fd501480999aa0b0e45",
         "bytes": 20989
       },
       "reference/deployment-benchmark-v2-results.html": {
-        "sha256": "2b01eb39bcfd2826aed938c71a502795371692fc6da7cd7b45ea74e33517c739",
+        "sha256": "ffc93bef2da253abc893c5cf117afad7415ada81ba4ec7d0b3c7a3accff9227a",
         "bytes": 29786
       },
       "reference/evaluation-native.html": {
-        "sha256": "984f132564d0c1a745945a60712a040946dfd5db842fceff0b535da77e608395",
-        "bytes": 37753
+        "sha256": "dc91e5eb75ade0f3c4c670548c9eb796a8963be8bf433cb98a83d2c1c7abf26f",
+        "bytes": 38169
       },
       "reference/features-native.html": {
-        "sha256": "e5018476b005ba00383ea68751714f4c3e6d069a351d95e2391e15615d5356a8",
-        "bytes": 39941
+        "sha256": "5b98699b6a57d389531ff959005a4e7be85a7c5a49d526c04b17738203e35541",
+        "bytes": 42806
       },
       "reference/image-native.html": {
-        "sha256": "919802eb2b0fcf424ed6b40368ec35d97bf2c71bff160abee1a80a12f5096d24",
-        "bytes": 44259
+        "sha256": "d81b60a1f2be0256b099b185ec4e219fc7586a4da20b21c763b4971d31f15091",
+        "bytes": 44675
       },
       "reference/interop.html": {
-        "sha256": "60ecb58d9173dbc5b2be13af37e384d94eaeac52abe84f897b002cff85adbe4e",
-        "bytes": 47271
+        "sha256": "bfa6973b18ace2a3cb51a071126113c0cdfd399612eeaf2eaa5fcd6aba8336e7",
+        "bytes": 47687
       },
       "reference/learning-native.html": {
-        "sha256": "b8323a3fbdf2e272e6fd012f20a995a70bdfce31dcc7a0b9e5241dcd85609d02",
-        "bytes": 38228
+        "sha256": "e3173935e08ed1fede2da94006bf0205c59cb26d9698da2e63b542eded4361a8",
+        "bytes": 42360
       },
       "reference/learning-pathology-benchmark-v2-results.html": {
-        "sha256": "58da4bbbae05d5e30fa0bc38a3d46908efcff07a2fbcf441c627a92130b8e7ab",
+        "sha256": "32a237a508b499633d4dffb2fafaa34ece6b0f2567817ad54117966d5d5e2700",
         "bytes": 36756
       },
       "reference/models-native.html": {
-        "sha256": "92483eb45fc7cfeda49bb3c0643b4f53b5b9a2652d465508f2acabc55ecf59de",
-        "bytes": 45430
+        "sha256": "b8b9d5350d1606e4cf9d42bfb0eb3813facae1da4b7701c5a9f474c7a6ec3e44",
+        "bytes": 45846
       },
       "reference/native-boundaries.html": {
-        "sha256": "2bd2b2b69bb8de88e10adae77ef966f19b5b0e039ca4780765cf670c7ef449cb",
+        "sha256": "6a54fae6ea6aeeb81363fdf10a6df3a3474ea8534984954392ab27344c2d06a0",
         "bytes": 29668
       },
       "reference/native-extraction.html": {
-        "sha256": "793edd340912f8d2ef6be934b6b4fa38bee596ae0a216a92cea4131c7d463d91",
-        "bytes": 36723
+        "sha256": "01e4f31210c5228551197d58d659a7acdf21352f90ea8db1b0eea4189acc9a26",
+        "bytes": 37139
       },
       "reference/native-performance-diagnosis.html": {
-        "sha256": "fce4e4a10cdd45ab7acc2508263eb4e21577d3bc0e50c84c5913aa97fcdcf229",
+        "sha256": "4302ef5bfac8f1ecca40eaf6742d87058b00cb628084878e3633211efc6a895a",
         "bytes": 54353
       },
       "reference/pat1-glrlm-line-traversal.html": {
-        "sha256": "c59ba8c4370784a34f7ffe2cc3b4834989a28ba790d957ebe497ac67c513dad9",
+        "sha256": "5e97c49536efca538ba25cf435d72847f623b5dd999ff0c613a68634eac3e19e",
         "bytes": 33795
       },
       "reference/pathology-aggregate.html": {
-        "sha256": "85c9b4456c19be3aff5d1dc2cf71e516980117763527dd0ad9c841c6392ffe5a",
-        "bytes": 42477
+        "sha256": "f3a40cff7dae74dfa502810695b8643c8eeb6491837139024aa5525b98a83599",
+        "bytes": 42893
       },
       "reference/pathology-cli-native.html": {
-        "sha256": "d8b9f621b482a0beb05b49915373c4bb6f8c59c2485627ce9148e20003c2ce06",
-        "bytes": 58613
+        "sha256": "55d829212e7ebd4f1e43f6bc123f8af99b5b58386a92b45c2b9075d528c34a48",
+        "bytes": 59029
       },
       "reference/pathology-pixels.html": {
-        "sha256": "59947ff9c489f5e0e24870e2b73a05c36a166bf546d496a649061515c9cca801",
-        "bytes": 44024
+        "sha256": "e52a81c1b1553bf583fdb93b000fe104e01ddc177543b3f882b9ecfcda24ae97",
+        "bytes": 44440
       },
       "reference/preprocessing-native.html": {
-        "sha256": "24496fc2d2d2b7a6f758a9b3afff05e4a47139aef10bc38accba59b3b05e3502",
-        "bytes": 39829
+        "sha256": "ecae9617e17f7790d1ec640b8568455402231885ba3937273582fc8d44aa3a3a",
+        "bytes": 40245
       },
       "reference/public-evidence.html": {
-        "sha256": "8c36cd9c40adede71235662e5e6a57929463f4c8c2810903f7e0bf28a75decf1",
+        "sha256": "2ed1945898fe636dc1e9cd9e2f30c7f23efad4764d73ee17d01d0a04e2ba6eab",
         "bytes": 19269
       },
       "reference/python-native.html": {
-        "sha256": "752951cd640dc3332d075c75c4b32215d049586240f43d676ebda04715a6c62c",
-        "bytes": 47711
+        "sha256": "af52484f022ee8a960ce8679402f2e31cfc008319b5a37172a4ce7a25eda8554",
+        "bytes": 48127
       },
       "reference/radiomics-benchmark-db1d48b2.html": {
-        "sha256": "0018a976010ebf057e74924be170c6d25c491a68056042d26d777cf1d8176f58",
+        "sha256": "208f2440de7ed7ba85c033214a2661eb4aec2fe8f1e57d69632d92237d8c895f",
         "bytes": 24157
       },
       "reference/radiomics-benchmark-e058439d.html": {
-        "sha256": "d6d56c43e657d8ad344df0b027e4b24b092ea1ebeaa32df1f6f3f0322d5b948d",
+        "sha256": "80e783bd4ad7b83f4617a529050f754d80a197f23023fa2c3cf2da6df5380c96",
         "bytes": 23816
       },
       "reference/radiomics-benchmark-v2-results.html": {
-        "sha256": "6b0b87b9a927a70ffaea2a39b05b8ddb56e9f635c5c2debe5f4b39398911e6a8",
+        "sha256": "5af36a4a4f3c01364d2c90f7c5c2473f7399594289169e94703cc63bd0b093dc",
         "bytes": 38069
       },
       "reference/release.html": {
-        "sha256": "ede2880c2b6c88a3364acdb4122493b97761c4189b1e62c58ffcb6c3eeb6a035",
+        "sha256": "2e788c0791807a18ca8c21c7a27917bfd96cc80b5dc47ca69a78c178588fadae",
         "bytes": 25191
       },
       "reference/reliability-native.html": {
-        "sha256": "2b46384d28f8e69ae2a563f77eaa556aaa2984f28e8035bbf589d6630ef8bb4f",
-        "bytes": 30007
+        "sha256": "041b806d6a0ead822e0f76cbb91d95988f3910dc4e89f6dea4280187b691271a",
+        "bytes": 30423
       },
       "reference/research-native.html": {
-        "sha256": "a22e3ca1db94a009bdcff9254937f23a08a0a55102c415253c37455d4f719ed3",
-        "bytes": 36450
+        "sha256": "4a130322984f6c1183264b966edaaf59ca3cfb77212bee16e0b888ee08c4f5e2",
+        "bytes": 36866
       },
       "reference/rust-backend-decision.html": {
-        "sha256": "848b84fc511764bc0adbdb83e734e810c7e15b5368f444ba1a99142e3babf408",
+        "sha256": "8636f3dbabe0ccea9b1a925939a3d5894819012e265ae96c96335d1352200a22",
         "bytes": 29816
       },
       "reference/sample-constructor-optimization.html": {
-        "sha256": "0340bd82023104f6e72c72a7e84c1a2b5f7682c52d4aaa74e8395a60638670a4",
+        "sha256": "84bda81929b4aa9d99c29c2f8ac820a238197dde0db112d292af3f7d159abd1a",
         "bytes": 26282
       },
       "reference/scalar-accuracy-audit.html": {
-        "sha256": "99528263948ffc2e9e047c1a792664da7cb0cc1446b5b55f281c8743e516f0c6",
+        "sha256": "fbb0d18b99d358f37ef696816e5a01596efdf176def3f9debc90b2b3aabf4de7",
         "bytes": 40292
       },
       "reference/support-matrix.html": {
-        "sha256": "2abe1c0a06b9f6a3b40ae907a7e9b216bd988da83e3e361292c33352d32f8e21",
-        "bytes": 29880
+        "sha256": "308533e9679e122ac754d16575eb0787926c74519c3fdbe8c5764bd0026461a2",
+        "bytes": 30509
       },
       "reference/table-io-native.html": {
-        "sha256": "02263d7db07115571f2159abd56fda49e1308c7365ac8675387e259cbca17925",
-        "bytes": 39418
+        "sha256": "56c91e295f1a0a13971fcd428d01507ea10b4ce55792a8dbcdafb22eb544e4de",
+        "bytes": 39834
       },
       "reference/technical-report.html": {
-        "sha256": "6461dd04601c2006033d75d58a868820051321ffe26979d83ec27301a0141aaa",
+        "sha256": "115b8d034046d8c3a7913ec48156a9dcd40d37292d724bd3fdb6cd6cfa4bfe28",
         "bytes": 89643
       },
+      "reference/user-guide/dicom-rtstruct.html": {
+        "sha256": "2fb38301db35b84b73147948f0dc53941568f12e1ad9c5c06853a1d73c43cd95",
+        "bytes": 27010
+      },
       "reference/user-guide/file-workflows.html": {
-        "sha256": "4e7df8835625cb15a11dea3aa114706f57a88fc828e582a83e89518b0723583e",
-        "bytes": 33413
+        "sha256": "c415c904955b737b43e6e9ce327783d11a8279b7db6f568076ca2bcfb59d6f63",
+        "bytes": 33536
       },
       "reference/user-guide/imaging-workflows.html": {
-        "sha256": "8c2645e74489e92e2a29e2b4943ed1c0ef51889519d58e5d404811d8e6ec03b5",
-        "bytes": 40141
+        "sha256": "17a0ca7c4e57357d2ca3f9495162d398ed12d1bb7547ef5e87a38246a3750663",
+        "bytes": 40256
       },
       "reference/user-guide/index.html": {
-        "sha256": "14a605c81099b6027fa143789fc8d8909278709b1ee6231eb4d5eece42a7cce0",
+        "sha256": "8826412249ea100233f7b7ed633617757512ea630270a564e2a9ed419299b102",
         "bytes": 20078
       },
       "reference/user-guide/input-contracts.html": {
-        "sha256": "b8f2febca3a7d6a63b22ca6be11ed949ce5e54208edc9d2146fbd98e03d29d80",
-        "bytes": 30287
+        "sha256": "01691079e8ed8852d9e530275c6b11149cce026ff0575dee8928004af272310e",
+        "bytes": 30412
       },
       "reference/user-guide/local-samples.html": {
-        "sha256": "e971683bf1b5ede0882c9e471aff31296b71d3de2a225ec848c04e1af32396e4",
-        "bytes": 29511
+        "sha256": "6cf077a9c6770e7f9a7671d05dcebaceb51f2b2de13780ebc283786d1b83f437",
+        "bytes": 29626
       },
       "reference/user-guide/pathology.html": {
-        "sha256": "418caf261d56e45372fd94245f78a1bdbb00164cd2b889b0851cad6e0c847f7d",
-        "bytes": 42327
+        "sha256": "b1a7673347e68fb3d5e5b8f6a68ff9fa4e42513a90b3c39d058f4f18cacf12b2",
+        "bytes": 42442
       },
       "reference/user-guide/public-tabular.html": {
-        "sha256": "701623ddbc0e4e66a1652e3880d39da95f64b71fabaa3e47723bb1470742db77",
-        "bytes": 30235
+        "sha256": "f23bfd546c9a885b00bd071cc275bab7fb08f2fcd4304688ffd0a3ab1c134e08",
+        "bytes": 30350
       },
       "reference/user-guide/results-and-errors.html": {
-        "sha256": "9f84de485a7d9f53d78d1c6c4b6e1211c41be80076d3b5d1a7db285cf1d0773d",
-        "bytes": 28337
+        "sha256": "c2bb291ceaf9135cd51c90fa3f0a1bfef361705138397ab31ab4a7741db1cc57",
+        "bytes": 28452
       },
       "reference/user-guide/training.html": {
-        "sha256": "efef53bbd53177ab0c407a5d0ce7f8531615b81a90fe201fd9599f430c5d69d1",
-        "bytes": 46932
+        "sha256": "e91f8e663f48db6c4a3e8039f5da6ba61ea27039d38b13f80488916bbee3070c",
+        "bytes": 47047
       },
       "reference/user-guide/validation.html": {
-        "sha256": "1ac72285ed33c8345c2960e1829edcabdc747ad398892672b56ce4e01d9f3c9c",
-        "bytes": 22669
+        "sha256": "2bb6afb3e2c6d3653f571bb11ac84a68f8516da13db650026df056a537802df5",
+        "bytes": 22784
       },
       "reference/user-guide/visual-style.html": {
-        "sha256": "ab39e2a510968b458688efa1d82de8fd2fc157facf6d9bd6a8f87176cde6f79a",
-        "bytes": 25083
+        "sha256": "4eb0ffe9b08366bb0f236de707533e70447795b6002ec4b0e9c1e02cee085ede",
+        "bytes": 25198
       },
       "reference.html": {
-        "sha256": "7804deeb2870986e08776c9b9bc3f0e5962a31282ef50ebc80c97ab343b46708",
-        "bytes": 31029
+        "sha256": "5fcdac2531aa2a3a67783c672fc1c1e5284cdfd59021e858bb37e3687a2c7d0f",
+        "bytes": 31475
       },
       "research-atlas.zh-CN.html": {
         "sha256": "727456b75a6b404ecec83e9ea51b14ad5b7cd13c86875620bc7b7bb0dd8f2800",
         "bytes": 22793
       },
       "search.html": {
-        "sha256": "eead7a6366e7f2028fcd3ac7de82892f1d581770f5d52ff8f503ac44f000aeb8",
+        "sha256": "71ffcd2707b89f80da952fd94be7a069a607b45e6ab88a14905dd32f8406bac7",
         "bytes": 25302
       },
       "searchindex.js": {
-        "sha256": "d4e92fd3d5f4752a5ae58030e6a68059b6ad6a8435c845917e77217c108bf7e1",
-        "bytes": 336975
+        "sha256": "3fda9c5f104bca77a80077c0a1a422338ac2bb2162b00560eee0a2d49b651405",
+        "bytes": 344564
       },
       "tutorials/01_extract.html": {
-        "sha256": "cbf2d3325d76c9f675ff5ec2d1bdd1936389efb453503966cb2d74a0e4eeb8f3",
+        "sha256": "f5c52dabbc2645479781db6854fd5f4e55b71f08c85a16dd49d94a1a33959c7f",
         "bytes": 60056
       },
       "tutorials/02_image_clinical_binary.html": {
-        "sha256": "5d65eb795f2739cd4c4a8582327dd006b41327ebba3a8661b036f404796fbfdd",
+        "sha256": "20cbe5de4030f7105892199891fbdb7abfa7cbb05466f491469bf54aa12e80ed",
         "bytes": 62805
       },
       "tutorials/03_multiclass_regression.html": {
-        "sha256": "51f78a7aa3510de1ffa6291812b97f561b5fb7c9d9783ad133f59fabc42e32e5",
+        "sha256": "44867867f723680ec4ece10655758f336689349d493e534b02693ccd7db2b8ef",
         "bytes": 73233
       },
       "tutorials/04_regions_delta_habitat.html": {
-        "sha256": "bc791ca9d4aeb453b0bda0502d4c3b75ab30d75f84c3799b236f78c3bc95eebb",
+        "sha256": "d0b6be11cb1a080b717704c93cb8a8db87879282c60d9531b1868b8607fd5f88",
         "bytes": 74762
       },
       "tutorials/05_patch_patient.html": {
-        "sha256": "5895d5c41d5af543c919e725cc6594d67920032d356bd49ce9c268dd6520e6e6",
+        "sha256": "f1d86be533f2468c7cba1a25ab750be9f62dbd0803750c74ea5029e2041414f5",
         "bytes": 77660
       },
       "tutorials/06_embedding_overlay.html": {
-        "sha256": "881d6886eb9e27b41d34679ba3db90595828473faa719cc39fafe32c710b3dd7",
+        "sha256": "1e83fd8c1dc89263ad51ba10f69973b98e1e70439a47143192b9a9f128b54cd4",
         "bytes": 74245
       },
       "tutorials/07_public_ct.html": {
-        "sha256": "26fbffb592830592523f6555d3acb2c9556680426c9bbb3fb925aa80b440913e",
+        "sha256": "b0d63924448568ffac01bf3e624d0c2906d4a4e795a6198847ed65ac1933de09",
         "bytes": 61521
       },
       "tutorials/08_public_tabular.html": {
-        "sha256": "fc63fde3851950ab8bf72bc74cfda1c36ab4cace080cbe003045411045f33054",
+        "sha256": "c810446652d5ab0c03d888830d620a1566af688c5db74eaede03457627d34453",
         "bytes": 84506
       },
       "tutorials/09_local_image_features.html": {
-        "sha256": "d51beb24bb7a8228a469fb92d4c65ccc48169855862092de4bf05882436faf8d",
+        "sha256": "49a82b37270df63784802a923117b7eee555fcd78b7a0b7646e626c9ce862e81",
         "bytes": 88732
       },
       "tutorials/10_local_modeling.html": {
-        "sha256": "25495c48fbdc61fcae4539e60795681b964c330a5ddf31ea483cefdee2348842",
+        "sha256": "996185260cf90d788d42c95124fe2d5dba0faca0edf36b62e526e88f5e79e4da",
         "bytes": 71274
       },
       "tutorials/index.html": {
-        "sha256": "35900819cd54861ca70917d933fde88ec784a27bf25599023cf79c5317ba3899",
+        "sha256": "ae5dbc53fb610423496e59c418ef564d5ba2fd6a2e0387ce87a920f8ff53064e",
         "bytes": 27944
       },
       "tutorials/local-data.html": {
-        "sha256": "06783d5674833c4933904f8f22d7703f190e92fa036a753befa1e0293b952238",
+        "sha256": "7714760c41ad3c9a6ba0324458b067078f46e9b5f6cbfe8f0d03eb05b32d29e6",
         "bytes": 19807
       },
       "tutorials/modeling.html": {
-        "sha256": "1c60e06ebd2d07ab7c5ccad3d0387f3c52691820363d01521bf9988b3641229f",
+        "sha256": "6d58b77f7cec7d8d4cddae723324596fc0a7caae32863957eecbe1836f1c0527",
         "bytes": 20686
       },
       "tutorials/pathology.html": {
-        "sha256": "d1557d93c9335649f76df3fac1282453f274d91bc622ea231625863259f47077",
+        "sha256": "9662670633cfbcdbb81bd083c7c471153cc4e48726dc3124153e9ca5f20c8a5f",
         "bytes": 20494
       },
       "tutorials/radiomics.html": {
-        "sha256": "a4bc3fa74bd334a43b6bb11c148509e0e1e44853f692fa368e30e1d0aad93df8",
+        "sha256": "3f41b9a65c3d691cfc52dc5854915ece58da24e89d24938965f5e27a0846f706",
         "bytes": 20835
       },
       "tutorials/real-data.html": {
-        "sha256": "a0b38445cd7d7654d1f7774a100c095cd2e6da00c7a75a43dd6cd930b6f54c70",
+        "sha256": "cf7c01756c2ab1eef1d46ac86171d46c49ad78010999b05dc41a2e402bec79cf",
         "bytes": 21648
       },
       "user-guide/index.html": {
-        "sha256": "0e25906d103af9c0876e1fd0a0b34af6c6691baeabaa31f86124290019ea2cc0",
-        "bytes": 20885
+        "sha256": "158c2744adc4dbd59b4bc8416a0ac1441914c0b0eb090d637db11479ccbd582b",
+        "bytes": 21163
       },
       "validation.html": {
-        "sha256": "cd5d344bbf892a1410f6b2f8184fee793a814b4f17a9066d6d6e18b3ce03dbad",
+        "sha256": "3f3903d10840eac949e5c801b81d22d94c47358bda110b623f1cbb086546c5d8",
         "bytes": 22136
       }
     }

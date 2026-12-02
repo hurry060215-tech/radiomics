@@ -15,6 +15,7 @@
    
       ~ModelBundle.__init__
       ~ModelBundle.check_input_protocol
+      ~ModelBundle.export_inference
       ~ModelBundle.load
       ~ModelBundle.predict
       ~ModelBundle.predict_proba

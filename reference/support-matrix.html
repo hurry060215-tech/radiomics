@@ -525,7 +525,7 @@ lazy sklearn/SciPy/statsmodels/PyRadiomics/joblib imports. Their availability do
 not count as native implementation. Base native tests omit these packages.</p>
 <p>Actual pinned AnnData/WSIData dense, in-memory metadata/H5AD adaptation was
 tested with real containers, geometry, table IDs, historical snapshots and MPP.
-See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/994f27542bcadc3887bf52811cd5bbc379ffca15/docs/optional-interop-acceptance.md">the precise environment and limitations</a>.
+See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/c633724c59e1262fea7e62b3aae2d629726d5f62/docs/optional-interop-acceptance.md">the precise environment and limitations</a>.
 This is not complete WSIData dependency, backed/sparse, decoder or training
 coverage. Ordinary arrays and the basic pathology path work without these packages.</p>
 <p>Externally prepared masks, registered images, filtered features and embeddings
@@ -568,16 +568,20 @@ passed the1.10 runtime/1.20 RSS engineering targets; near-equal regression warm
 runtime is not advertised as acceleration. Windows launcher supervision limits
 are explicit in the reports and do not imply strict process containment.</p>
 </section>
+<section id="optional-file-conversion">
+<h2>Optional file conversion<a class="headerlink" href="#optional-file-conversion" title="Link to this heading">#</a></h2>
+<p>The <a class="reference internal" href="user-guide/dicom-rtstruct.html"><span class="std std-doc">optional Python DICOM adapter</span></a> supports classic uncompressed single-frame CT/MR and a selected closed RTSTRUCT ROI. Enhanced multi-frame, cross-frame registration and treatment planning remain outside its scope.</p>
+</section>
 <section id="deferred-without-placeholder-implementations">
 <h2>Deferred, without placeholder implementations<a class="headerlink" href="#deferred-without-placeholder-implementations" title="Link to this heading">#</a></h2>
-<p>DICOM/RTSTRUCT; registration optimizers/N4; general WSI/KFB/vendor decoding;
+<p>Registration optimizers/N4; general WSI/KFB/vendor decoding;
 complex stain separation; mesh surface/sphericity; LoG/Wavelet/LBP and local
 sliding textures; 2.5D; SLIC/GPU habitats; nonstandard topology/fractal/ITH;
 ComBat; complex survival/NRI/IDI; deep training/automatic segmentation/MIL;
 GUI and automatic paper generation remain outside this round.</p>
 <p>Formal PyPI/crates.io publication, version changes and ov source integration
 require separate authorization. The six executable tutorials are documented in
-<a class="reference internal" href="python-native.html"><span class="std std-doc">native Python workflows</span></a>; the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/994f27542bcadc3887bf52811cd5bbc379ffca15/docs/completion-audit.md">completion audit</a>
+<a class="reference internal" href="python-native.html"><span class="std std-doc">native Python workflows</span></a>; the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/c633724c59e1262fea7e62b3aae2d629726d5f62/docs/completion-audit.md">completion audit</a>
 tracks remaining delivery gates rather than redefining completion around this matrix.</p>
 </section>
 </section>
@@ -631,6 +635,7 @@ tracks remaining delivery gates rather than redefining completion around this ma
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optional-external-adapters">Optional external adapters</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#standards-and-performance">Standards and performance</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optional-file-conversion">Optional file conversion</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deferred-without-placeholder-implementations">Deferred, without placeholder implementations</a></li>
 </ul>
   </nav></div>
@@ -679,8 +684,8 @@ tracks remaining delivery gates rather than redefining completion around this ma
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="994f27542bcadc3887bf52811cd5bbc379ffca15">
-  Build <code>994f275</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="c633724c59e1262fea7e62b3aae2d629726d5f62">
+  Build <code>c633724</code>
 </p></div>
       
     </div>

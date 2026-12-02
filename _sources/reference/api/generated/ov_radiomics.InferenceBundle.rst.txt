@@ -1,0 +1,33 @@
+﻿ov\_radiomics.InferenceBundle
+=============================
+
+.. currentmodule:: ov_radiomics
+
+.. autoclass:: InferenceBundle
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~InferenceBundle.__init__
+      ~InferenceBundle.check_input_protocol
+      ~InferenceBundle.predict
+      ~InferenceBundle.predict_study
+      ~InferenceBundle.to_dict
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~InferenceBundle.is_fusion
+      ~InferenceBundle.manifest
+   
+   

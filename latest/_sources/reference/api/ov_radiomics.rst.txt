@@ -12,6 +12,9 @@ This reference is generated from ``ov_radiomics.__all__``. It does not discover 
    backend_info
    SplitPlan
    plot_style
+   dicom
+   InferenceBundle
+   load_inference
    match_images
    check_images
    extract
