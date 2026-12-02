@@ -1,5 +1,49 @@
 # Patient-grouped native learning
 
+## Measurement protocols at prediction
+
+Native study specifications can carry an optional name-keyed input protocol. The same object is
+accepted by Python `train_models(..., backend="rust", input_protocol=...)`, `bundle.predict`,
+and `bundle.predict_proba`. A loaded study carries the protocol in its DataFrame attributes.
+For example, declare a volume measurement as follows.
+
+```json
+{"schema_version":1,"features":{"volume":{"definition":"voxel-counting volume","unit":"mm3","roi":{"label":1},"discretization":"not_applicable","normalization":"none","implementation":"study-protocol-v1"}}}
+```
+
+The model keeps declarations for its required input columns and numerical ranges and missing
+counts from its training rows. Reordering columns or declarations preserves alignment.
+`bundle.check_input_protocol(protocol)` returns `compatible`, `conflict`, or `unknown`, with
+expected and supplied values for each conflicting or missing field. A known conflict stops
+prediction. Missing evidence remains visible and permits historical models and external tables
+to be scored. Identified Python predictions expose `input_protocol_report`; CLI `predict`
+writes `input_protocol_report.json` for the pipeline or its named fusion components.
+For a native feature table the reader imports available definition, unit, and measurement
+parameters. Supply unrecorded facts explicitly; a conflicting declaration is rejected.
+
+## Sending a fitted classifier to another site
+
+Keep the full `.rad` at the source site. Export a separate `radiomics.external-inference`
+schema-one file and apply it to unlabeled, independently identified patients.
+
+```python
+import ov_radiomics as rad
+
+model = rad.load_model("hospital-a.rad")
+model.export_inference("hospital-a.rad-inference")
+deploy = rad.load_inference("hospital-a.rad-inference")
+external = rad.read_study("hospital-b.json", task=deploy.manifest["task"])
+prediction = deploy.predict_study(external.to_dict()["data"])
+```
+
+The CLI equivalents are `radiomics export-inference --model hospital-a.rad --output hospital-a.rad-inference`
+and `radiomics predict --model hospital-a.rad-inference --data hospital-b.json --output predictions`.
+For fusion, pass the same named component study map used by the full model. Both formats reuse
+the same transform, logistic, aggregation and fusion kernels. This export accepts fitted
+Logistic components, including categorical transforms and selected features. A package cannot
+check whether an externally named patient actually occurred in training; that check belongs to
+the originating institution. See [data handling](../SECURITY.md) before sharing.
+
 `learning::train` and `learning::predict` use the same Rust preprocessing,
 selection, model and metric implementations. Python and CLI call this shared
 workflow; executable user entry points are described in the [file guide](user-guide/file-workflows.md).

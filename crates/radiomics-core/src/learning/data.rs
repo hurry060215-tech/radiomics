@@ -19,6 +19,8 @@ pub enum Outcome {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StudyData {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub input_protocol: Option<super::InputProtocol>,
     pub samples: Vec<SampleMetadata>,
     pub cohorts: Vec<String>,
     pub features: TabularData,
@@ -31,6 +33,10 @@ impl StudyData {
         self.validate()?;
         let mut hash = Sha256::new();
         hash.update(b"radiomics-study-content-v1\0");
+        if let Some(protocol) = &self.input_protocol {
+            hash.update(b"input-protocol-v1\0");
+            hash.update(serde_json::to_vec(protocol)?);
+        }
         hash.update(serde_json::to_vec(&(
             &self.samples,
             &self.cohorts,
@@ -57,6 +63,9 @@ impl StudyData {
     }
     pub fn validate(&self) -> RadResult<()> {
         self.features.validate()?;
+        if let Some(p) = &self.input_protocol {
+            p.validate()?;
+        }
         if self.samples.len() != self.features.rows
             || self.cohorts.len() != self.samples.len()
             || self.cohorts.iter().any(|s| s.trim().is_empty())
@@ -180,6 +189,7 @@ impl StudyData {
             );
         }
         let result = Self {
+            input_protocol: self.input_protocol.clone(),
             samples: indices.iter().map(|&i| self.samples[i].clone()).collect(),
             cohorts: indices.iter().map(|&i| self.cohorts[i].clone()).collect(),
             features: TabularData {

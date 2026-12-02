@@ -60,8 +60,12 @@ conform in the declared configurations; raw Kurtosis differs from excess kurtosi
 and remains explicitly nonconformant. Public CT numerical compatibility does not
 claim IBSI CT configuration conformance. There is no blanket IBSI certification.
 
-The complete [Radiomics benchmark](radiomics-benchmark-v2-results.md) preserves
-854 observations and explicit CT/prepared-array performance misses. The separate
+The [final frozen Radiomics benchmark](radiomics-benchmark-e058439d.md) covers 60
+configurations and 854 observations. All 10 declared speed targets passed. On
+the fixed public PAT1 CT on Windows x86-64, the median single-thread speed ratios
+were **1.991×** for prepared arrays and **1.563×** from source NIfTI through export
+relative to PyRadiomics 3.0.1. The [historical snapshot](radiomics-benchmark-v2-results.md)
+records 0.400× and 1.225× for those two paths. The separate
 [L5 report](deployment-benchmark-v2-results.md) measures only its declared startup
 endpoints, one offline payload install and logical footprint. Complete dependency
 installation cost and allocator counts remain unmeasured. The separate
@@ -71,9 +75,13 @@ passed the1.10 runtime/1.20 RSS engineering targets; near-equal regression warm
 runtime is not advertised as acceleration. Windows launcher supervision limits
 are explicit in the reports and do not imply strict process containment.
 
+## Optional file conversion
+
+The [optional Python DICOM adapter](user-guide/dicom-rtstruct.md) supports classic uncompressed single-frame CT/MR and a selected closed RTSTRUCT ROI. Enhanced multi-frame, cross-frame registration and treatment planning remain outside its scope.
+
 ## Deferred, without placeholder implementations
 
-DICOM/RTSTRUCT; registration optimizers/N4; general WSI/KFB/vendor decoding;
+Registration optimizers/N4; general WSI/KFB/vendor decoding;
 complex stain separation; mesh surface/sphericity; LoG/Wavelet/LBP and local
 sliding textures; 2.5D; SLIC/GPU habitats; nonstandard topology/fractal/ITH;
 ComBat; complex survival/NRI/IDI; deep training/automatic segmentation/MIL;

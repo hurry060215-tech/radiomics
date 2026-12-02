@@ -4,6 +4,7 @@ use crate::errors::{ErrorCode, RadResult, RadiomicsError};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 mod selector;
+pub(crate) use selector::take_columns;
 pub use selector::{
     fit_selector, CorrelationDrop, FittedSelector, SelectorConfig, UnivariateMethod,
     UnivariateResult, VarianceSource,
@@ -325,91 +326,102 @@ impl FittedPreprocessor {
     }
     pub fn transform(&self, data: &TabularData) -> RadResult<NumericBuffer> {
         self.validate()?;
-        data.validate()?;
-        let numeric: Vec<_> = self
-            .numeric
-            .iter()
-            .map(|c| {
-                data.numeric_names
-                    .iter()
-                    .position(|name| name == &c.name)
-                    .ok_or_else(|| {
-                        RadiomicsError::new(
-                            ErrorCode::Alignment,
-                            format!(
-                                "Missing numeric feature '{}' or incorrect column type.",
-                                c.name
-                            ),
-                        )
-                    })
-            })
-            .collect::<RadResult<_>>()?;
-        let categorical: Vec<_> = self
-            .categorical
-            .iter()
-            .map(|c| {
-                data.categorical_names
-                    .iter()
-                    .position(|name| name == &c.name)
-                    .ok_or_else(|| {
-                        RadiomicsError::new(
-                            ErrorCode::Alignment,
-                            format!(
-                                "Missing categorical feature '{}' or incorrect column type.",
-                                c.name
-                            ),
-                        )
-                    })
-            })
-            .collect::<RadResult<_>>()?;
-        let count = data
-            .rows
-            .checked_mul(self.output_names.len())
-            .ok_or_else(|| invalid("Transformed feature dimensions overflow usize."))?;
-        let mut values = Vec::new();
-        values
-            .try_reserve_exact(count)
-            .map_err(|_| invalid("Transformed feature buffer cannot be allocated."))?;
-        for i in 0..data.rows {
-            for (state, &column) in self.numeric.iter().zip(&numeric) {
-                let j = i * data.numeric.cols + column;
-                let v = if data.numeric.missing[j] {
-                    state.median
-                } else {
-                    data.numeric.values[j]
-                };
-                let transformed = (v - state.center) / state.scale;
-                if !transformed.is_finite() {
-                    return Err(invalid(format!(
-                        "Transformed feature '{}' overflowed; check input scale.",
-                        state.name
-                    )));
-                }
-                values.push(transformed);
-            }
-            for (state, &column) in self.categorical.iter().zip(&categorical) {
-                let value = data.categorical_values[i * data.categorical_names.len() + column]
-                    .as_ref()
-                    .unwrap_or(&state.mode);
-                let selected = state.categories.binary_search(value).map_err(|_| {
+        transform_columns(
+            data,
+            self.numeric
+                .iter()
+                .map(|c| (c.name.as_str(), c.median, c.center, c.scale)),
+            self.categorical
+                .iter()
+                .map(|c| (c.name.as_str(), c.mode.as_str(), c.categories.as_slice())),
+            self.output_names.len(),
+        )
+    }
+}
+
+pub(crate) fn transform_columns<'a>(
+    data: &TabularData,
+    numeric: impl Iterator<Item = (&'a str, f64, f64, f64)>,
+    categorical: impl Iterator<Item = (&'a str, &'a str, &'a [String])>,
+    output_columns: usize,
+) -> RadResult<NumericBuffer> {
+    data.validate()?;
+    let numeric = numeric
+        .map(|(name, median, center, scale)| {
+            let i = data
+                .numeric_names
+                .iter()
+                .position(|c| c == name)
+                .ok_or_else(|| {
                     RadiomicsError::new(
                         ErrorCode::Alignment,
-                        format!(
-                            "Unknown category '{value}' for fitted feature '{}'.",
-                            state.name
-                        ),
+                        format!("Missing numeric feature '{name}' or incorrect column type."),
                     )
                 })?;
-                values.extend((0..state.categories.len()).map(|j| f64::from(j == selected)));
-            }
-        }
-        Ok(NumericBuffer {
-            rows: data.rows,
-            cols: self.output_names.len(),
-            missing: vec![false; values.len()],
-            values,
+            Ok((i, name, median, center, scale))
         })
+        .collect::<RadResult<Vec<_>>>()?;
+    let categorical = categorical
+        .map(|(name, mode, categories)| {
+            let i = data
+                .categorical_names
+                .iter()
+                .position(|c| c == name)
+                .ok_or_else(|| {
+                    RadiomicsError::new(
+                        ErrorCode::Alignment,
+                        format!("Missing categorical feature '{name}' or incorrect column type."),
+                    )
+                })?;
+            Ok((i, name, mode, categories))
+        })
+        .collect::<RadResult<Vec<_>>>()?;
+    let count = data
+        .rows
+        .checked_mul(output_columns)
+        .ok_or_else(|| invalid("Transformed feature dimensions overflow usize."))?;
+    let mut values = Vec::new();
+    values
+        .try_reserve_exact(count)
+        .map_err(|_| invalid("Transformed feature buffer cannot be allocated."))?;
+    for i in 0..data.rows {
+        for &(column, name, median, center, scale) in &numeric {
+            let j = i * data.numeric.cols + column;
+            let v = if data.numeric.missing[j] {
+                median
+            } else {
+                data.numeric.values[j]
+            };
+            let transformed = (v - center) / scale;
+            if !transformed.is_finite() {
+                return Err(invalid(format!(
+                    "Transformed feature '{}' overflowed; check input scale.",
+                    name
+                )));
+            }
+            values.push(transformed);
+        }
+        for &(column, name, mode, categories) in &categorical {
+            let value = data.categorical_values[i * data.categorical_names.len() + column]
+                .as_deref()
+                .unwrap_or(mode);
+            let selected = categories
+                .binary_search_by(|v| v.as_str().cmp(value))
+                .map_err(|_| {
+                    RadiomicsError::new(
+                        ErrorCode::Alignment,
+                        format!("Unknown category '{value}' for fitted feature '{}'.", name),
+                    )
+                })?;
+            values.extend((0..categories.len()).map(|j| f64::from(j == selected)));
+        }
     }
+    Ok(NumericBuffer {
+        rows: data.rows,
+        cols: output_columns,
+        missing: vec![false; values.len()],
+        values,
+    })
 }
 
 #[cfg(test)]

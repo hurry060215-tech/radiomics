@@ -80,6 +80,61 @@ fn frozen(name: &str) -> Value {
 }
 
 #[test]
+fn external_export_and_predict_use_the_same_probabilities_without_training_data() {
+    let work = Workspace::new();
+    fixture(&work, "binary", false);
+    work.success(&[
+        "train",
+        "--data",
+        "binary-data.json",
+        "--config",
+        "binary-config.json",
+        "--split-plan",
+        "binary-plan.json",
+        "--output",
+        "audit",
+    ]);
+    work.success(&[
+        "export-inference",
+        "--model",
+        "audit/model-000.rad",
+        "--output",
+        "site.rad-inference",
+    ]);
+    fs::write(work.path("external.csv"),"sample_id,patient_id,cohort,signal_a,signal_b,noise_a,noise_b\ne1,external-p1,center_B,0.2,0.4,0.1,0.3\ne2,external-p2,center_B,0.5,0.3,0,1\n").unwrap();
+    work.json("external.json",&json!({"schema_version":1,"table":"external.csv","numeric_features":["signal_a","signal_b","noise_a","noise_b"]}));
+    for (model, output) in [
+        ("audit/model-000.rad", "full"),
+        ("site.rad-inference", "portable"),
+    ] {
+        work.success(&[
+            "predict",
+            "--model",
+            model,
+            "--data",
+            "external.json",
+            "--output",
+            output,
+        ]);
+    }
+    let full = json_file(&work.path("full/predictions.json"));
+    let portable = json_file(&work.path("portable/predictions.json"));
+    for (a, b) in full["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .zip(portable["rows"].as_array().unwrap())
+    {
+        assert_eq!(a["patient_id"], b["patient_id"]);
+        assert_eq!(a["probabilities"], b["probabilities"]);
+    }
+    assert_eq!(
+        json_file(&work.path("portable/input_protocol_report.json"))["pipeline"]["status"],
+        "unknown"
+    );
+}
+
+#[test]
 fn native_cli_fusion_preserves_shared_plan_scope_and_predicts_named_unlabeled_sources() {
     let work = Workspace::new();
     for name in ["binary", "multiclass"] {
@@ -515,6 +570,18 @@ fn fixture(work: &Workspace, name: &str, changed_test: bool) {
     writer.flush().unwrap();
     let mut spec =
         json!({"schema_version":1,"table":format!("{name}.csv"),"outcome_column":"outcome"});
+    // The Parquet fixture embeds these public feature definitions. Give the plain CSV
+    // the same evidence when comparing byte-for-byte trained artifacts across formats.
+    let definitions: BTreeMap<_, _> = features
+        .iter()
+        .map(|f| {
+            (
+                f,
+                json!({"definition":"Original frozen synthetic model input"}),
+            )
+        })
+        .collect();
+    spec["input_protocol"] = json!({"schema_version":1,"features":definitions});
     work.json(&format!("{name}-data.json"), &spec);
     spec["outcome_column"] = Value::Null;
     spec["numeric_features"] = json!(features);
@@ -690,6 +757,11 @@ fn native_cli_three_tasks_train_predict_save_load_csv_parquet_and_no_python_path
         );
         let parquet = format!("{name}-parquet-data.json");
         let parquet_predictions = format!("{name}-prediction-parquet");
+        assert_eq!(
+            json_file(&work.path(&format!("{no_labels}/input_protocol_report.json")))["pipeline"]
+                ["status"],
+            "unknown"
+        );
         work.success(&[
             "predict",
             "--model",

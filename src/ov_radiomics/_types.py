@@ -511,16 +511,54 @@ class ModelBundle:
             "save_" + self._kind, model=self.to_dict(), path=str(path), overwrite=overwrite
         )
 
+    def check_input_protocol(self, protocol=None):
+        """Compare named measurement protocols; fusion takes a map keyed by component name."""
+        from ._native_common import request
+
+        if self._kind == "fusion":
+            protocols = {} if protocol is None else protocol
+            return {
+                component["name"]: request(
+                    "check_input_protocol",
+                    manifest=component["model"]["manifest"],
+                    protocol=protocols.get(component["name"]),
+                )
+                for component in self._payload["fitted"]["components"]
+            }
+        return request("check_input_protocol", manifest=self.manifest, protocol=protocol)
+
+    def export_inference(self, path):
+        """Export a supported fitted logistic/fusion package to a new inference-only file."""
+        from ._native_common import request
+
+        return request("export_inference", model=self.to_dict(), path=str(path))
+
     def predict_study(self, study):
         """Predict a canonical StudyData (or named fusion studies) without outcomes."""
         from ._native_common import request
 
         key = "studies" if self._kind == "fusion" else "study"
-        return PredictionTable(
+        result = PredictionTable(
             request("predict_" + self._kind, model=self.to_dict(), **{key: study})
         )
+        protocol = (
+            {name: item.get("input_protocol") for name, item in study.items()}
+            if self._kind == "fusion"
+            else study.get("input_protocol")
+        )
+        result.input_protocol_report = self.check_input_protocol(protocol)
+        return result
 
-    def predict(self, data, *, id_col="ID", patient_id=None, split="group", cohort="external"):
+    def predict(
+        self,
+        data,
+        *,
+        id_col="ID",
+        patient_id=None,
+        split="group",
+        cohort="external",
+        input_protocol=None,
+    ):
         """Predict an identified DataFrame with no outcome column or refitting."""
         from ._native_common import study
 
@@ -555,10 +593,11 @@ class ModelBundle:
             id_col=id_col,
             patient_id=patient_id,
             default_cohort=cohort,
+            input_protocol=input_protocol,
         )
         return self.predict_study(converted)
 
-    def predict_proba(self, data):
+    def predict_proba(self, data, *, input_protocol=None):
         from ._native_common import buffer_array, request, tabular
 
         if self._kind != "pipeline":
@@ -573,6 +612,9 @@ class ModelBundle:
             "predict_matrix",
             model=self.to_dict(),
             features=tabular(data, numeric + categorical, categorical),
+            input_protocol=input_protocol
+            if input_protocol is not None
+            else getattr(data, "attrs", {}).get("input_protocol"),
         )
         if result["task"] != "classification":
             raise ValueError("This model predicts regression values, not probabilities.")

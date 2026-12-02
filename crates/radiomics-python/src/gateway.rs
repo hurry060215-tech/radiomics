@@ -84,6 +84,25 @@ enum Request {
         model: Box<core::bundle::ModelBundle<FittedPipeline>>,
         study: StudyData,
     },
+    CheckInputProtocol {
+        manifest: core::bundle::ModelManifest,
+        protocol: Option<core::learning::InputProtocol>,
+    },
+    ExportInference {
+        model: serde_json::Value,
+        path: String,
+    },
+    ValidateInference {
+        package: Box<inference::InferencePackage>,
+    },
+    PredictInference {
+        package: Box<inference::InferencePackage>,
+        studies: BTreeMap<String, StudyData>,
+    },
+    InferenceProtocol {
+        package: Box<inference::InferencePackage>,
+        protocols: BTreeMap<String, Option<InputProtocol>>,
+    },
     ValidatePipeline {
         model: Box<core::bundle::ModelBundle<FittedPipeline>>,
     },
@@ -95,6 +114,7 @@ enum Request {
     PredictMatrix {
         model: Box<core::bundle::ModelBundle<FittedPipeline>>,
         features: TabularData,
+        input_protocol: Option<core::learning::InputProtocol>,
     },
     FitFusion {
         inputs: Vec<NamedTraining>,
@@ -382,9 +402,31 @@ pub fn execute(payload: &str) -> RadResult<String> {
             config,
             n_jobs,
         } => encoded(&core::learning::train(&study, &plan, &config, n_jobs)?),
+        Request::ExportInference { model, path } => {
+            let package = inference::InferencePackage::from_full_value(model)?;
+            package.save(std::path::Path::new(&path))?;
+            encoded(&path)
+        }
+        Request::ValidateInference { package } => {
+            package.validate()?;
+            encoded(&package)
+        }
+        Request::PredictInference { package, studies } => encoded(&package.predict(&studies)?),
+        Request::InferenceProtocol { package, protocols } => {
+            package.validate()?;
+            let reports = package
+                .pipelines()
+                .into_iter()
+                .map(|(n, p)| Ok((n, p.report(protocols.get(n).and_then(Option::as_ref))?)))
+                .collect::<core::errors::RadResult<BTreeMap<_, _>>>()?;
+            encoded(&reports)
+        }
         Request::PredictPipeline { model, study } => {
             encoded(&core::learning::predict(&model, &study)?)
         }
+        Request::CheckInputProtocol { manifest, protocol } => encoded(
+            &core::learning::check_input_protocol(&manifest, protocol.as_ref())?,
+        ),
         Request::ValidatePipeline { model } => {
             model.validate()?;
             encoded(&model)
@@ -397,8 +439,14 @@ pub fn execute(payload: &str) -> RadResult<String> {
             model.save(&path, overwrite)?;
             encoded(&path)
         }
-        Request::PredictMatrix { model, features } => {
+        Request::PredictMatrix {
+            model,
+            features,
+            input_protocol,
+        } => {
             model.validate()?;
+            core::learning::check_input_protocol(&model.manifest, input_protocol.as_ref())?
+                .require_no_conflicts()?;
             encoded(&model.fitted.predict(&features)?)
         }
         Request::FitFusion { inputs, config } => {

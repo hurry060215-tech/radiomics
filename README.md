@@ -17,7 +17,7 @@
 
 Binary classification, multiclass classification and regression share the same core. Python converts arrays/tables and draws figures; the CLI does not invoke Python. OmicVerse and other projects can use ordinary imports without owning or being required by this package.
 
-The default profile returns **55 statistical/texture features plus 11 `shape_basic` descriptors**. For 3D images, `profile="python_original_v1"` returns **107 Original features** (93 intensity/texture and 14 mesh/PCA shape); `python_original93_v1` selects the intensity/texture set alone. See the [support matrix](docs/support-matrix.md) for exact boundaries. This is not a DICOM/RTSTRUCT reader, general WSI decoder, segmentation engine or deep-model trainer.
+The default profile returns **55 statistical/texture features plus 11 basic shape descriptors**. For 3D images, `profile="python_original_v1"` returns **107 Original features** (93 statistics and textures and 14 shape features). Use `python_original93_v1` for the statistics and textures. The optional Python adapter imports a validated single-frame CT or MR DICOM series and one selected RTSTRUCT ROI as NIfTI. See the [DICOM guide](docs/user-guide/dicom-rtstruct.md) and [support matrix](docs/support-matrix.md).
 
 ## Install
 
@@ -88,7 +88,7 @@ Training, selection and clinical APIs retain optional legacy defaults: request *
 
 Only the Mean accumulator uses Neumaier compensation. For the documented high-dynamic-range cancellation input, the user-approved native Mean is **0.5**, matching independent `math.fsum`, while the unchanged frozen PyRadiomics observation is **0.0**. Variance, Skewness and Kurtosis central-moment sums retain their existing naive accumulation, as do directional sum/count reductions. This Mean repair does not make the whole first-order family or directional aggregation mathematically exact; see the [scalar accuracy audit](docs/scalar-accuracy-audit.md).
 
-- **Radiomics:** 854 archived observations. Five speed targets missed; real-CT feature extraction measured approximately **0.400×** reference speed, while complete CT input→CSV measured **1.225×**. Small synthetic speedups are not generalized to clinical workloads.
+- **Radiomics:** The final frozen benchmark completed 60 configurations and 854 observations. All 10 configured speed targets passed. On one Windows x86-64 machine and the fixed public PAT1 CT, median single-thread speed versus PyRadiomics 3.0.1 was **1.991×** for prepared arrays and **1.563×** for NIfTI input through export. [Final benchmark](docs/radiomics-benchmark-e058439d.md) · [Historical snapshot with 0.400× and 1.225×](docs/radiomics-benchmark-v2-results.md).
 - **ML/Statistics and Pathology:** 224 separate archived observations with matching outputs; results are limited to their declared workloads and frozen references.
 - **IBSI digital track:** 54/55 scoped definitions conformant, with raw Kurtosis explicitly nonconformant. This is not blanket IBSI certification or clinical validation.
 - **Deployment:** Windows/Linux native-only wheel checks and a no-Python/no-network CLI container. [Evidence index](docs/delivery-index.md) keeps each result tied to its tested revision.

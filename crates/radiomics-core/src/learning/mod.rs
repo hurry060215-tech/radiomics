@@ -1,6 +1,8 @@
 //! Patient-scoped native learning workflows and portable fitted pipelines.
 mod data;
 mod fusion;
+pub mod inference;
+mod input_protocol;
 mod io_spec;
 mod pipeline;
 mod population;
@@ -10,6 +12,10 @@ pub use fusion::{
     aggregate_patient_predictions, fit_fusion, predict_fusion, predict_fusion_tables,
     FittedComponent, FittedFusion, FusionConfig, FusionInput, FusionMethod, FusionOofSource,
     FusionResult,
+};
+pub use input_protocol::{
+    check_input_protocol, compare_protocols, manifest_protocol, merge_protocols, numeric_reference,
+    FeatureProtocol, InputProtocol, ProtocolReport,
 };
 pub use io_spec::{ClinicalJoinKey, FeatureTableManifest, JoinPolicy, StudyTableSpec};
 pub use pipeline::{FittedPipeline, PipelineSpec};

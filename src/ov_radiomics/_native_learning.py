@@ -104,15 +104,15 @@ class NativeTrainingResult:
     def to_dict(self):
         return deepcopy(self._payload)
 
-    def predict_proba(self, data, model="LR"):
-        probabilities = self.models[model].predict_proba(data)
+    def predict_proba(self, data, model="LR", *, input_protocol=None):
+        probabilities = self.models[model].predict_proba(data, input_protocol=input_protocol)
         return (
             pd.Series(probabilities[:, 1], index=data.index, name=model)
             if self.task == "binary"
             else pd.DataFrame(probabilities, index=data.index, columns=self.classes)
         )
 
-    def predict(self, data, model=None, *, cohort="external"):
+    def predict(self, data, model=None, *, cohort="external", input_protocol=None):
         model = model or self.best_model
         bundle = self.models[model]
         fitted = bundle.to_dict()["fitted"]["preprocessing"]
@@ -129,6 +129,7 @@ class NativeTrainingResult:
             id_col=self.config.get("id_col", "ID"),
             patient_id=self.config.get("patient_id"),
             default_cohort=cohort,
+            input_protocol=input_protocol,
         )
         return bundle.predict_study(converted)
 
@@ -190,6 +191,7 @@ def train_models(
     scoring_unit="patient",
     threshold=0.5,
     native_config=None,
+    input_protocol=None,
 ):
     if smote:
         raise ValueError(
@@ -250,6 +252,7 @@ def train_models(
         split=split,
         id_col=id_col,
         patient_id=patient_id,
+        input_protocol=input_protocol,
     )
     if continuous is not None and (
         set(continuous) & set(categorical or [])

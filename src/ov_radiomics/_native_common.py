@@ -273,8 +273,11 @@ def study(
     patient_id=None,
     fit_unit="sample",
     default_cohort=None,
+    input_protocol=None,
 ):
     frame = data.copy(deep=False)
+    if input_protocol is None:
+        input_protocol = frame.attrs.get("input_protocol")
     if target is not None and target not in frame:
         raise ValueError("The explicitly named outcome column is missing: " + str(target))
     if id_col not in frame or frame[id_col].isna().any() or frame[id_col].duplicated().any():
@@ -325,6 +328,7 @@ def study(
             cohorts=[str(c) for c in cohorts],
             features=tabular(frame, features, categorical),
             outcome=outcome,
+            **({"input_protocol": input_protocol} if input_protocol is not None else {}),
         ),
         group,
     )

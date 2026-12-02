@@ -121,7 +121,7 @@ fn resolve(task: Task, method: UnivariateMethod) -> RadResult<UnivariateMethod> 
 fn column(x: &NumericBuffer, index: usize) -> Vec<f64> {
     (0..x.rows).map(|i| x.values[i * x.cols + index]).collect()
 }
-fn take_columns(x: &NumericBuffer, columns: &[usize]) -> NumericBuffer {
+pub(crate) fn take_columns(x: &NumericBuffer, columns: &[usize]) -> NumericBuffer {
     let values: Vec<_> = (0..x.rows)
         .flat_map(|i| columns.iter().map(move |&j| x.values[i * x.cols + j]))
         .collect();
