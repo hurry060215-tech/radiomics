@@ -50,6 +50,8 @@ fn optional_columns() -> BTreeMap<String, String> {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StudyTableSpec {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub input_protocol: Option<super::InputProtocol>,
     pub schema_version: u32,
     /// CSV or flat Parquet; paths are relative to the specification file.
     pub table: PathBuf,
@@ -93,6 +95,9 @@ pub struct StudyTableSpec {
 }
 impl StudyTableSpec {
     pub fn validate(&self) -> RadResult<()> {
+        if let Some(p) = &self.input_protocol {
+            p.validate()?;
+        }
         if self.schema_version != 1 {
             return Err(RadiomicsError::new(
                 ErrorCode::Schema,

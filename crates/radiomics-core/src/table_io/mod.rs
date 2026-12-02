@@ -871,6 +871,12 @@ pub fn read_study(spec: &StudyTableSpec, task: Task, base: &Path) -> RadResult<L
         inputs.push(content);
     }
     let data = StudyData {
+        input_protocol: crate::learning::merge_protocols(
+            feature_manifest
+                .as_ref()
+                .map(crate::learning::InputProtocol::from_feature_manifest),
+            spec.input_protocol.as_ref(),
+        )?,
         samples,
         cohorts,
         features: TabularData {

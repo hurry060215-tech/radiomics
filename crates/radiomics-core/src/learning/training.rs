@@ -656,7 +656,7 @@ fn train_model(
         &config.classes,
         config.fit_unit,
     )?;
-    let manifest = ModelManifest {
+    let mut manifest = ModelManifest {
         format: "radiomics.rad.json".into(),
         schema_version: MODEL_SCHEMA_VERSION,
         package_version: env!("CARGO_PKG_VERSION").into(),
@@ -689,6 +689,16 @@ fn train_model(
             ),
         ]),
     };
+    if let Some(protocol) = &training.input_protocol {
+        manifest.training_configuration.insert(
+            "input_protocol".into(),
+            serde_json::to_value(protocol.selected(&manifest.feature_names))?,
+        );
+    }
+    manifest.training_configuration.insert(
+        "numeric_training_reference".into(),
+        serde_json::to_value(super::numeric_reference(&training.features))?,
+    );
     let bundle = ModelBundle { manifest, fitted };
     bundle.validate()?;
     let prediction = bundle.fitted.predict(&data.features)?;
@@ -986,6 +996,8 @@ pub fn predict(
     data: &StudyData,
 ) -> RadResult<PredictionTable> {
     bundle.validate()?;
+    super::check_input_protocol(&bundle.manifest, data.input_protocol.as_ref())?
+        .require_no_conflicts()?;
     let data = data.canonical()?;
     data.validate_unit(bundle.fitted.fit_unit)?;
     let plan: SplitPlan =

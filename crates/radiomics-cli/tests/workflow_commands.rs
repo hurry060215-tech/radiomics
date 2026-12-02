@@ -515,6 +515,18 @@ fn fixture(work: &Workspace, name: &str, changed_test: bool) {
     writer.flush().unwrap();
     let mut spec =
         json!({"schema_version":1,"table":format!("{name}.csv"),"outcome_column":"outcome"});
+    // The Parquet fixture embeds these public feature definitions. Give the plain CSV
+    // the same evidence when comparing byte-for-byte trained artifacts across formats.
+    let definitions: BTreeMap<_, _> = features
+        .iter()
+        .map(|f| {
+            (
+                f,
+                json!({"definition":"Original frozen synthetic model input"}),
+            )
+        })
+        .collect();
+    spec["input_protocol"] = json!({"schema_version":1,"features":definitions});
     work.json(&format!("{name}-data.json"), &spec);
     spec["outcome_column"] = Value::Null;
     spec["numeric_features"] = json!(features);
@@ -690,6 +702,11 @@ fn native_cli_three_tasks_train_predict_save_load_csv_parquet_and_no_python_path
         );
         let parquet = format!("{name}-parquet-data.json");
         let parquet_predictions = format!("{name}-prediction-parquet");
+        assert_eq!(
+            json_file(&work.path(&format!("{no_labels}/input_protocol_report.json")))["pipeline"]
+                ["status"],
+            "unknown"
+        );
         work.success(&[
             "predict",
             "--model",

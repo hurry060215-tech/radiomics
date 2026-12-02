@@ -29,6 +29,7 @@ fn data(task: &str) -> StudyData {
         })
         .collect();
     StudyData {
+        input_protocol: None,
         samples: records
             .iter()
             .map(|r| SampleMetadata {

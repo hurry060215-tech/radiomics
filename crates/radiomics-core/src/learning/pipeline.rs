@@ -138,6 +138,7 @@ impl FittedPipeline {
 }
 impl FittedState for FittedPipeline {
     fn validate(&self, manifest: &ModelManifest) -> RadResult<()> {
+        super::manifest_protocol(manifest)?;
         self.validate_state()?;
         if manifest
             .training_configuration
