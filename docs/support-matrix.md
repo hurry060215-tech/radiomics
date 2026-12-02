@@ -75,9 +75,13 @@ passed the1.10 runtime/1.20 RSS engineering targets; near-equal regression warm
 runtime is not advertised as acceleration. Windows launcher supervision limits
 are explicit in the reports and do not imply strict process containment.
 
+## Optional file conversion
+
+The [optional Python DICOM adapter](user-guide/dicom-rtstruct.md) supports classic uncompressed single-frame CT/MR and a selected closed RTSTRUCT ROI. Enhanced multi-frame, cross-frame registration and treatment planning remain outside its scope.
+
 ## Deferred, without placeholder implementations
 
-DICOM/RTSTRUCT; registration optimizers/N4; general WSI/KFB/vendor decoding;
+Registration optimizers/N4; general WSI/KFB/vendor decoding;
 complex stain separation; mesh surface/sphericity; LoG/Wavelet/LBP and local
 sliding textures; 2.5D; SLIC/GPU habitats; nonstandard topology/fractal/ITH;
 ComBat; complex survival/NRI/IDI; deep training/automatic segmentation/MIL;
