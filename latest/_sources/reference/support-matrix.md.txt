@@ -32,7 +32,7 @@ not count as native implementation. Base native tests omit these packages.
 
 Actual pinned AnnData/WSIData dense, in-memory metadata/H5AD adaptation was
 tested with real containers, geometry, table IDs, historical snapshots and MPP.
-See [the precise environment and limitations](https://github.com/hurry060215-tech/radiomics/blob/b2274096ad936fbc6575a1a9cddfbc4fcdecc427/docs/optional-interop-acceptance.md).
+See [the precise environment and limitations](https://github.com/hurry060215-tech/radiomics/blob/30f60ec627cb5ca3ab2cbea3d9a726ffde6945cb/docs/optional-interop-acceptance.md).
 This is not complete WSIData dependency, backed/sparse, decoder or training
 coverage. Ordinary arrays and the basic pathology path work without these packages.
 
@@ -101,5 +101,5 @@ automatic paper generation remains outside this round.
 
 Formal PyPI/crates.io publication, version changes and ov source integration
 require separate authorization. The six executable tutorials are documented in
-[native Python workflows](python-native.md); the [completion audit](https://github.com/hurry060215-tech/radiomics/blob/b2274096ad936fbc6575a1a9cddfbc4fcdecc427/docs/completion-audit.md)
+[native Python workflows](python-native.md); the [completion audit](https://github.com/hurry060215-tech/radiomics/blob/30f60ec627cb5ca3ab2cbea3d9a726ffde6945cb/docs/completion-audit.md)
 tracks remaining delivery gates rather than redefining completion around this matrix.

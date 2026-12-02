@@ -14,7 +14,7 @@
 <meta content="Radiomics brand artwork with an illustrated synthetic ROI" property="og:image:alt" />
 <meta content="summary_large_image" name="twitter:card" />
 
-    <title>Radiomics documentation &#8212; Radiomics · 教程与文档</title>
+    <title>Radiomics research guide &#8212; Radiomics · 教程与文档</title>
   
   
   
@@ -424,7 +424,7 @@
         <i class="fa-solid fa-home"></i>
       </a>
     </li>
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Radiomics documentation</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Radiomics research guide</span></li>
   </ul>
 </nav>
 </div>
@@ -441,25 +441,32 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="radiomics-documentation">
-<h1>Radiomics documentation<a class="headerlink" href="#radiomics-documentation" title="Link to this heading">#</a></h1>
-<p><a href="../research-atlas.zh-CN.html">Browse the illustrated research atlas (Chinese) →</a></p>
-<p>ov-radiomics is an independent research package with a Rust numerical core,
-a Python interface and a separate command-line executable. It supports explicit
-subsets of radiomics, clinical modeling and ordinary-image pathology workflows.
-It does not establish clinical validity or replace study design and validation.</p>
-<p>Start with <a class="reference internal" href="installation.html"><span class="std std-doc">installation</span></a>, then run the
-<a class="reference internal" href="quickstart.html"><span class="std std-doc">quickstart</span></a>. The <a class="reference internal" href="tutorials/index.html"><span class="std std-doc">tutorial directory</span></a> explains
-the inputs and limits of each route. Read the
-<a class="reference internal" href="../reference/support-matrix.html"><span class="std std-doc">support matrix</span></a> before choosing a backend.
-For the fixed public PAT1 CT, median single-thread speed versus PyRadiomics
-3.0.1 was <strong>1.991×</strong> for prepared arrays and <strong>1.563×</strong> from NIfTI through export.
-See the <a class="reference internal" href="../reference/radiomics-benchmark-e058439d.html"><span class="std std-doc">final frozen benchmark</span></a>
-for the machine, parameters and per-case results.</p>
-<p>The maintained guides and notebook narratives are primarily in Simplified
-Chinese. This English entry point covers installation, first execution,
-navigation and ecosystem responsibilities; it does not claim a complete
-translation of every reference page.</p>
+  <section id="radiomics-research-guide">
+<h1>Radiomics research guide<a class="headerlink" href="#radiomics-research-guide" title="Link to this heading">#</a></h1>
+<p>Extract features from CT or MR images and ROI masks, combine them with clinical data to train a model, and evaluate predictions in an independent cohort.</p>
+<p>Follow the <a class="reference internal" href="installation.html"><span class="std std-doc">installation guide</span></a> and run your <a class="reference internal" href="quickstart.html"><span class="std std-doc">first Python extraction</span></a>. Windows users can also run the <a class="reference internal" href="../reference/user-guide/local-wizard.html"><span class="std std-doc">desktop wizard (Chinese)</span></a>.</p>
+<section id="work-with-your-own-data">
+<h2>Work with your own data<a class="headerlink" href="#work-with-your-own-data" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>What you have</p></th>
+<th class="head"><p>Next step</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Images and ROI masks</p></td>
+<td><p><a class="reference internal" href="../tutorials/09_local_image_features.html"><span class="std std-doc">Check NIfTI pairs and extract features</span></a>, or <a class="reference internal" href="../reference/user-guide/dicom-rtstruct.html"><span class="std std-doc">import DICOM and RTSTRUCT</span></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>A feature table and outcomes</p></td>
+<td><p><a class="reference internal" href="../tutorials/10_local_modeling.html"><span class="std std-doc">Split by patient, train a model and evaluate predictions</span></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p>An inference package from another hospital</p></td>
+<td><p>Use the <a class="reference internal" href="../reference/user-guide/local-wizard.html"><span class="std std-doc">desktop wizard</span></a> to lock predictions and evaluate them when outcomes arrive.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Browse the <a class="reference internal" href="tutorials/index.html"><span class="std std-doc">tutorial directory</span></a> for additional workflows, the <a class="reference internal" href="../reference.html"><span class="std std-doc">API</span></a> for functions, or the <a class="reference internal" href="../validation.html"><span class="std std-doc">validation guide</span></a> for feature coverage and benchmarks. Most detailed tutorials are in Chinese.</p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a><ul>
@@ -480,6 +487,7 @@ translation of every reference page.</p>
 <li class="toctree-l1"><a class="reference internal" href="ecosystem.html">Ecosystem and responsibilities</a></li>
 </ul>
 </div>
+</section>
 </section>
 
 
@@ -520,6 +528,18 @@ translation of every reference page.</p>
                 <dialog id="pst-secondary-sidebar-modal"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#work-with-your-own-data">Work with your own data</a></li>
+</ul>
+  </nav></div>
 
   <div class="sidebar-secondary-item">
   <div role="note" aria-label="source link">
@@ -565,8 +585,8 @@ translation of every reference page.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="b2274096ad936fbc6575a1a9cddfbc4fcdecc427">
-  Build <code>b227409</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="30f60ec627cb5ca3ab2cbea3d9a726ffde6945cb">
+  Build <code>30f60ec</code>
 </p></div>
       
     </div>
