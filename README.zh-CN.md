@@ -31,8 +31,8 @@ python examples/native/01_extract.py --output artifacts/first-extraction
 不依赖sklearn、SciPy、statsmodels、PyRadiomics、SimpleITK、ov或GPU。wheel不会附带
 独立CLI，需要下载对应Actions产物或单独Cargo构建。
 
-核心能力覆盖：标量2D/3D NIfTI、ROI和原生预处理；明确列出的55项Original统计/纹理
-及11项基础形态；患者分组的二分类、多分类、回归；原生筛选、模型、统计、评价；
+核心能力覆盖：标量2D/3D NIfTI、ROI和原生预处理；默认55项Original统计/纹理及11项基础形态；
+显式 `python_original_v1` 的3D原生107项（93项一阶/纹理和14项网格/PCA形态）；患者分组的二分类、多分类、回归；原生筛选、模型、统计、评价；
 版本化`.rad`保存与无标签外部预测；普通病理图像QC、特征、已有mask统计、严格ID对齐、
 切片/患者聚合与真实tile分数覆盖图。具体边界以支持矩阵为准。
 

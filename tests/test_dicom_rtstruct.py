@@ -350,3 +350,148 @@ def test_series_selection_must_be_unambiguous(tmp_path):
     assert (
         run(source, tmp_path / "explicit", series_uid=original.SeriesInstanceUID)["roi_voxels"] > 0
     )
+
+
+def test_full_original_external_validation_from_dicom(tmp_path, monkeypatch, native_backend):
+    """Exercise both hospitals with the same physical extraction protocol."""
+    import pandas as pd
+
+    import ov_radiomics as rad
+
+    monkeypatch.syspath_prepend(str(ROOT / "examples" / "real"))
+    import external_validation
+
+    protocol = {
+        "profile": "python_original_v1",
+        "discretization": {"method": "fixed_count", "count": 12},
+        "aggregation": "direction_mean",
+        "gldm_alpha": 0,
+        "voxel_array_shift": 0.0,
+    }
+    predictors = ["original_firstorder_Mean", "original_shape_VoxelVolume"]
+    measurements = {
+        "schema_version": 1,
+        "features": {
+            name: {
+                "definition": name,
+                "unit": unit,
+                "roi": "synthetic target",
+                "discretization": "not_applicable",
+                "normalization": "none",
+                "implementation": protocol["profile"],
+            }
+            for name, unit in zip(predictors, ("HU", "mm3"))
+        },
+    }
+
+    def extract(station, base_seed, count):
+        station.mkdir()
+        rows = []
+        for index in range(count):
+            name = f"{station.name}-{index:02d}"
+            source = station / (name + "-source")
+            output = station / name
+            fixture.write_fixture(source, base_seed + index, "CT")
+            convert_rtstruct(
+                source / "images",
+                source / "rtstruct.dcm",
+                output,
+                sample_id=name,
+                patient_id=name,
+                roi_number=1,
+            )
+            image = rad.image.read_nifti(output / "image.nii.gz")
+            mask = rad.mask.read_nifti(output / "mask.nii.gz")
+            sample = rad.ImageSample(dict(sample_id=name, patient_id=name), image, mask)
+            frame = sample.extract(protocol).features
+            assert frame.shape == (1, 108)  # ID and the 107 Original features
+            rows.append(frame[["ID", *predictors]])
+        table = pd.concat(rows, ignore_index=True)
+        table["patient_id"] = table.ID
+        return table
+
+    a, b = tmp_path / "A", tmp_path / "B"
+    train, external = extract(a, 20, 12), extract(b, 50, 4)
+    train["group"] = "train"
+    train["target"] = ["1" if i % 2 == 0 else "0" for i in range(len(train))]
+    result = rad.train_models(
+        train,
+        "target",
+        predictors,
+        backend="rust",
+        models=["LR"],
+        classes=["0", "1"],
+        cv=3,
+        inner_cv=2,
+        input_protocol=measurements,
+    )
+    original = result.models["LR"]
+    artifact = b / "inference.rad-inference"
+    original.export_inference(artifact)
+    external["group"] = "external_B"
+    external.to_csv(b / "data.csv", index=False)
+    study = b / "study.json"
+    study.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "table": "data.csv",
+                "id_column": "ID",
+                "patient_column": "patient_id",
+                "cohort_column": "group",
+                "outcome_column": None,
+                "numeric_features": predictors,
+                "categorical_features": [],
+                "input_protocol": measurements,
+            }
+        ),
+        encoding="utf8",
+    )
+    fitted = rad.load_inference(artifact)
+    expected = original.predict(external, input_protocol=measurements).dataframe
+    got = fitted.predict(external, input_protocol=measurements).dataframe
+    np.testing.assert_array_equal(expected.probability, got.probability)
+    locking = subprocess.run(
+        [
+            sys.executable,
+            external_validation.__file__,
+            "predict",
+            "--model",
+            str(artifact),
+            "--study",
+            str(study),
+            "--study-type",
+            "synthetic",
+            "--output",
+            str(b / "locked"),
+        ],
+        cwd=b,
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    anchor = json.loads(locking.stdout.strip().splitlines()[-1])["sha256"]
+    labels = b / "labels.csv"
+    pd.DataFrame({"ID": external.ID, "target": ["1", "0", "1", "0"]}).iloc[::-1].to_csv(
+        labels, index=False
+    )
+    subprocess.run(
+        [
+            sys.executable,
+            external_validation.__file__,
+            "evaluate",
+            "--run",
+            str(b / "locked"),
+            "--expected-lock-sha256",
+            anchor,
+            "--labels",
+            str(labels),
+            "--output",
+            str(b / "evaluated"),
+        ],
+        cwd=b,
+        check=True,
+    )
+    metrics = json.loads((b / "evaluated" / "metrics.json").read_bytes())
+    assert metrics["overall"]["scored"] == 4
+    assert metrics["by_center"]["external_B"]["events"] == 2

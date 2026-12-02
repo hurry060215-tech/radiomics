@@ -17,7 +17,7 @@
 
 Binary classification, multiclass classification and regression share the same core. Python converts arrays/tables and draws figures; the CLI does not invoke Python. OmicVerse and other projects can use ordinary imports without owning or being required by this package.
 
-The current Original subset contains **55 named statistical/texture features plus 11 `shape_basic` descriptors**. A separate optional Python adapter converts one validated classic CT/MR DICOM series and one selected RTSTRUCT ROI to NIfTI. See the [DICOM guide](docs/user-guide/dicom-rtstruct.md) and [support matrix](docs/support-matrix.md) for exact boundaries. General WSI decoding, segmentation and deep-model training remain external workflows.
+The default profile returns **55 statistical/texture features plus 11 basic shape descriptors**. For 3D images, `profile="python_original_v1"` returns **107 Original features** (93 statistics and textures and 14 shape features). Use `python_original93_v1` for the statistics and textures. The optional Python adapter imports a validated single-frame CT or MR DICOM series and one selected RTSTRUCT ROI as NIfTI. See the [DICOM guide](docs/user-guide/dicom-rtstruct.md) and [support matrix](docs/support-matrix.md).
 
 ## Install
 

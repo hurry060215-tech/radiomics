@@ -14,7 +14,11 @@ use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+mod mesh;
+mod mesh_table;
 mod original;
+/// Notice shipped with the half-case triangle topology and standalone CLI.
+pub const MESH_TABLE_LICENSE: &str = include_str!("features/MESH_TABLE_LICENSE.txt");
 
 fn invalid(message: &str) -> RadiomicsError {
     RadiomicsError::new(ErrorCode::InvalidInput, message)
@@ -26,6 +30,7 @@ pub enum FeatureFamily {
     #[serde(rename = "firstorder")]
     FirstOrder,
     ShapeBasic,
+    Shape,
     Glcm,
     Glrlm,
     Glszm,
@@ -50,16 +55,41 @@ const STATISTICS_FAMILIES: [FeatureFamily; 6] = [
     FeatureFamily::Ngtdm,
 ];
 pub fn default_families(config: &ExtractionConfig) -> &'static [FeatureFamily] {
-    if config.profile == "python_original93_v1" {
-        &STATISTICS_FAMILIES
-    } else {
-        &ALL_FAMILIES
+    const ORIGINAL: [FeatureFamily; 7] = [
+        FeatureFamily::FirstOrder,
+        FeatureFamily::Shape,
+        FeatureFamily::Glcm,
+        FeatureFamily::Glrlm,
+        FeatureFamily::Glszm,
+        FeatureFamily::Gldm,
+        FeatureFamily::Ngtdm,
+    ];
+    match config.profile.as_str() {
+        "python_original93_v1" => &STATISTICS_FAMILIES,
+        "python_original_v1" => &ORIGINAL,
+        _ => &ALL_FAMILIES,
     }
 }
 pub fn validate_families(families: &[FeatureFamily]) -> RadResult<()> {
     if families.is_empty() || families.iter().collect::<BTreeSet<_>>().len() != families.len() {
         return Err(invalid(
             "Select a nonempty unique list of supported Original feature families.",
+        ));
+    }
+    Ok(())
+}
+
+pub fn validate_profile_families(
+    config: &ExtractionConfig,
+    families: &[FeatureFamily],
+) -> RadResult<()> {
+    validate_families(families)?;
+    if families
+        .iter()
+        .any(|f| !default_families(config).contains(f))
+    {
+        return Err(invalid(
+            "Requested feature family is outside the selected extraction profile.",
         ));
     }
     Ok(())
@@ -1318,13 +1348,11 @@ fn extract_families_view_impl(
     parallel: bool,
 ) -> RadResult<BTreeMap<String, f64>> {
     config.validate()?;
-    validate_families(families)?;
-    let extended = config.profile == "python_original93_v1";
-    if extended && families.contains(&FeatureFamily::ShapeBasic) {
-        return Err(invalid(
-            "shape_basic is outside the selected Original statistics profile.",
-        ));
-    }
+    validate_profile_families(config, families)?;
+    let extended = matches!(
+        config.profile.as_str(),
+        "python_original93_v1" | "python_original_v1"
+    );
     let selected: BTreeSet<_> = families.iter().copied().collect();
     validate_pair(image, morphology_mask, roi_label)?;
     let mask = intensity_mask.unwrap_or(morphology_mask);
@@ -1343,7 +1371,17 @@ fn extract_families_view_impl(
     if selected.contains(&FeatureFamily::ShapeBasic) {
         output.extend(shape_basic(morphology_mask, roi_label));
     }
-    if selected.len() == 1 && selected.contains(&FeatureFamily::ShapeBasic) {
+    if selected.contains(&FeatureFamily::Shape) {
+        insert_family(
+            &mut output,
+            "shape",
+            mesh::shape(morphology_mask, roi_label)?,
+        );
+    }
+    if selected
+        .iter()
+        .all(|f| matches!(f, FeatureFamily::ShapeBasic | FeatureFamily::Shape))
+    {
         return Ok(output);
     }
     let discrete = discretize_view(image, mask, roi_label, &config.discretization)?;
@@ -1370,7 +1408,7 @@ fn extract_families_view_impl(
     if selected.iter().all(|family| {
         matches!(
             family,
-            FeatureFamily::FirstOrder | FeatureFamily::ShapeBasic
+            FeatureFamily::FirstOrder | FeatureFamily::ShapeBasic | FeatureFamily::Shape
         )
     }) {
         return Ok(output);
