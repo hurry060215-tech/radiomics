@@ -62,9 +62,15 @@ impl InputProtocol {
             .iter()
             .map(|f| {
                 let extractor = workflow.and_then(|v| v.get("extraction"));
-                let texture = f.name.starts_with("original_")
-                    && !f.name.starts_with("original_shape_basic_")
-                    && !f.name.starts_with("original_firstorder_");
+                let texture = [
+                    "original_glcm_",
+                    "original_glrlm_",
+                    "original_glszm_",
+                    "original_gldm_",
+                    "original_ngtdm_",
+                ]
+                .iter()
+                .any(|prefix| f.name.starts_with(prefix));
                 let uses_bins = texture
                     || matches!(
                         f.name.as_str(),
@@ -78,7 +84,9 @@ impl InputProtocol {
                     Some("gldm_alpha")
                 } else if matches!(
                     f.name.as_str(),
-                    "original_firstorder_Energy" | "original_firstorder_RootMeanSquared"
+                    "original_firstorder_Energy"
+                        | "original_firstorder_TotalEnergy"
+                        | "original_firstorder_RootMeanSquared"
                 ) {
                     Some("voxel_array_shift")
                 } else {
