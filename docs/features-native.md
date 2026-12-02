@@ -133,10 +133,13 @@ Use declared physical units for first-order TotalEnergy, which multiplies
 shifted Energy by the product of the active-axis spacings in millimeters.
 
 The additional descriptors use the same ROI, actual gray levels and directional
-aggregation rules as the existing count matrices. MCC uses the second-largest
-eigenvalue of Haralick's Q per GLCM direction; flat one-level matrices return 1.
+aggregation rules as the existing count matrices. MCC uses the second singular value of the symmetrically normalized co-occurrence
+matrix per direction, computed by a bounded symmetric eigensolver. Zero marginals
+contribute zeros; a one-level ROI returns 1. This avoids an unbounded QR
+iteration on rank-deficient directional matrices.
 Reference comparisons cover irregular anisotropic, disconnected sparse-gray
-and constant synthetic 3D ROIs, including shifted intensities. They check every
+and constant synthetic 3D ROIs, including shifted intensities and low-rank
+directional GLCMs. They check every
 name and scalar at `atol=1e-10, rtol=1e-8`. The [frozen values](../golden/original_v1/statistics-reference.json) come from
 [the independent generator](../tools/golden_original_v1.py) running public
 PyRadiomics 3.0.1, NumPy 1.23.0 and SimpleITK 2.4.1. The separate IBSI

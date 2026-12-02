@@ -45,6 +45,15 @@ def inputs():
         0,
     )
 
+    # This directional occupancy pattern includes zero marginals and repeated
+    # eigenvalues in its rank-deficient GLCMs.
+    rng = np.random.default_rng(22)
+    shape = (4, 6, 6)
+    image = rng.integers(0, 27, size=shape).astype(float)
+    mask = rng.random(shape) > 0.42
+    mask[0, 0, 0] = False
+    yield "low_rank_directional", image, mask, (0.75, 1.07, 2.056), 1, 0
+
 
 def statistical_inputs():
     yield from inputs()
@@ -72,7 +81,9 @@ def generate(shape_only=False):
         raise RuntimeError("Use the public PyRadiomics 3.0.1 reference environment.")
     observations = []
     families = ("shape",) if shape_only else FAMILIES
-    for name, image, mask, spacing, width, shift in shape_inputs() if shape_only else statistical_inputs():
+    for name, image, mask, spacing, width, shift in (
+        shape_inputs() if shape_only else statistical_inputs()
+    ):
         image = image.astype(np.float64)
         mask = mask.astype(np.uint8)
         si, sm = sitk.GetImageFromArray(image), sitk.GetImageFromArray(mask)
@@ -157,4 +168,3 @@ if __name__ == "__main__":
     with args.output.open("x", encoding="utf8", newline="\n") as out:
         json.dump(generate(shape_only=args.shape_only), out, indent=2, allow_nan=False)
         out.write("\n")
-

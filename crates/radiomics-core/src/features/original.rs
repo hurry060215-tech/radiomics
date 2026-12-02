@@ -1,5 +1,5 @@
 //! Additional Original descriptors, computed from the same ROI and count matrices.
-use super::{entropy, quantile, CountMatrix};
+use super::{entropy, invalid, quantile, CountMatrix, RadResult};
 use nalgebra::DMatrix;
 use std::collections::BTreeMap;
 
@@ -22,24 +22,38 @@ pub(super) fn first_order(
     ]
 }
 
-// Haralick's second eigenvalue of Q. Occupied gray levels are represented in
-// their original order, including levels isolated in a particular direction.
-fn maximal_correlation(p: &DMatrix<f64>, marginal: &[f64]) -> f64 {
+// For symmetric GLCM, Haralick's noise-free Q is similar to H Hᵀ,
+// H_ij = P_ij / sqrt(px_i py_j). The second singular value of H is therefore
+// the required square root, without forming a poorly conditioned Q. Split the
+// small reference denominator regularizer between both normalized factors.
+fn maximal_correlation(p: &DMatrix<f64>, marginal: &[f64]) -> RadResult<f64> {
     if marginal.len() == 1 {
-        return 1.;
+        return Ok(1.);
     }
-    let weighted = DMatrix::from_fn(p.nrows(), p.ncols(), |i, k| {
-        p[(i, k)] / (marginal[i] * marginal[k] + f64::EPSILON)
+    let normalized = DMatrix::from_fn(p.nrows(), p.ncols(), |i, j| {
+        p[(i, j)] / (marginal[i] * marginal[j] + f64::EPSILON).sqrt()
     });
-    let q = weighted * p.transpose();
-    let mut roots = q.complex_eigenvalues().as_slice().to_vec();
-    roots.sort_by(|a, b| a.re.total_cmp(&b.re).then_with(|| a.im.total_cmp(&b.im)));
-    let second = roots[roots.len() - 2];
-    // Real part of the complex principal square root, including tiny roundoff.
-    ((second.norm() + second.re) * 0.5).sqrt()
+    // H is real symmetric, so its singular values are the absolute eigenvalues.
+    // Zero rows for directionally isolated gray levels contribute zero singular values.
+    let spectrum = nalgebra::linalg::SymmetricEigen::try_new(
+        normalized,
+        f64::EPSILON,
+        64usize.saturating_mul(marginal.len()),
+    )
+    .ok_or_else(|| invalid("MCC symmetric eigenvalue solver did not converge."))?;
+    let (mut first, mut second) = (0.0f64, 0.0f64);
+    for magnitude in spectrum.eigenvalues.iter().map(|v| v.abs()) {
+        if magnitude >= first {
+            second = first;
+            first = magnitude;
+        } else {
+            second = second.max(magnitude);
+        }
+    }
+    Ok(second)
 }
 
-pub(super) fn glcm(matrix: &CountMatrix) -> Vec<(&'static str, f64)> {
+pub(super) fn glcm(matrix: &CountMatrix) -> RadResult<Vec<(&'static str, f64)>> {
     const NAMES: [&str; 14] = [
         "Autocorrelation",
         "ClusterProminence",
@@ -58,7 +72,7 @@ pub(super) fn glcm(matrix: &CountMatrix) -> Vec<(&'static str, f64)> {
     ];
     let total = matrix.total();
     if total == 0.0 {
-        return NAMES.into_iter().map(|name| (name, f64::NAN)).collect();
+        return Ok(NAMES.into_iter().map(|name| (name, f64::NAN)).collect());
     }
     let levels = &matrix.row_values;
     let ng = f64::from(*levels.last().unwrap());
@@ -133,11 +147,11 @@ pub(super) fn glcm(matrix: &CountMatrix) -> Vec<(&'static str, f64)> {
         imc1,
         imc2,
         inverse_variance,
-        maximal_correlation(&p, &marginal),
+        maximal_correlation(&p, &marginal)?,
         sum_mean,
         entropy(sums.values().copied()),
     ];
-    NAMES.into_iter().zip(values).collect()
+    Ok(NAMES.into_iter().zip(values).collect())
 }
 
 pub(super) fn size_features(matrix: &CountMatrix, family: &str) -> Vec<(&'static str, f64)> {
