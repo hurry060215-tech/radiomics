@@ -453,15 +453,31 @@
                   
   <section id="id1">
 <h1>本地中文研究向导<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
-<p>在已安装本项目的 Python 环境中，从完整源码或解压的安装源码包运行：</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/wizard/app.py
-</pre></div>
-</div>
-<p>Windows 也可以双击源码根目录的 <code class="docutils literal notranslate"><span class="pre">Radiomics.cmd</span></code>。启动器优先使用同目录的 <code class="docutils literal notranslate"><span class="pre">.venv</span></code>。桌面界面使用 Python 的 Tk。可以用 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">tkinter</span></code> 检查当前解释器能否打开窗口。<a class="reference internal" href="../../installation.html"><span class="std std-doc">安装与首次运行</span></a></p>
-<p>Windows x64 用户也可以从<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/actions/workflows/release.yml">候选构建</a>下载 <code class="docutils literal notranslate"><span class="pre">radiomics-wizard-windows-x86_64</span></code>，解压后双击 <code class="docutils literal notranslate"><span class="pre">Radiomics.cmd</span></code>。电脑需要 Python 3.9–3.12 和 Tk。启动器验证随包 wheel 的 SHA-256，并将依赖安装到解压目录下的专属环境。首次安装需联网，后续分析在本机运行。</p>
+<p>从完整仓库或解压后的 sdist 运行 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">examples/wizard/app.py</span></code>。源码方式可在项目根目录安装 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;.[desktop,dicom,filters]&quot;</span></code>，Python 需支持 Tk。Windows 双击根目录的 <code class="docutils literal notranslate"><span class="pre">Radiomics.cmd</span></code>，启动器优先使用同目录的 <code class="docutils literal notranslate"><span class="pre">.venv</span></code>。<a class="reference internal" href="../../installation.html"><span class="std std-doc">安装与首次运行</span></a></p>
+<p>Windows x64 用户也可以从<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/actions/workflows/release.yml">候选构建</a>下载 <code class="docutils literal notranslate"><span class="pre">radiomics-wizard-windows-x86_64</span></code>，解压后双击 <code class="docutils literal notranslate"><span class="pre">Radiomics.cmd</span></code>。电脑需要 Python 3.9–3.12 和 Tk。启动器验证随包 wheel 的 SHA-256，把依赖安装到套件的专属环境。首次安装需联网，后续分析在本机运行。</p>
 <section id="id2">
-<h2>第一次运行<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
-<p>在「运行示例」选择保存位置。向导使用合成影像和 ROI，提取 107 项三维 Original 特征，然后运行影像、临床及联合模型。完成后点「查看本次结果」打开本地报告。也可以在终端执行相同演示：</p>
+<h2>运行示例<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>在「我的研究」直接运行模拟数据，也可以先点「新建项目」。一个项目目录包含 <code class="docutils literal notranslate"><span class="pre">radiomics-project.json</span></code> 及多个独立任务。重启后用「打开项目」恢复历史记录。单次分析目录可在「研究成果」中单独打开。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>示例</p></th>
+<th class="head"><p>生成的结果</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>影像与临床联合建模</p></td>
+<td><p>64 对模拟影像与 ROI、107 项 Original 特征、影像和临床模型及折外概率融合报告</p></td>
+</tr>
+<tr class="row-odd"><td><p>多中心二分类</p></td>
+<td><p>312 条模拟记录的病例流、基线表、模型比较、校准、临床效用及解释</p></td>
+</tr>
+<tr class="row-even"><td><p>随访与生存分析</p></td>
+<td><p>240 条模拟记录的 KM 曲线、Cox 风险比、C 指数及时间依赖 ROC</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>点「查看本次结果」打开结果目录中的索引。影像示例也可在终端运行：</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/wizard/app.py<span class="w"> </span>--demo-output<span class="w"> </span>results/first-demo
 </pre></div>
 </div>
@@ -469,11 +485,16 @@
 <section id="id3">
 <h2>使用自己的资料<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>分析自己的队列</strong>：准备配对的 NIfTI 影像、ROI 及含 ID、分组、结局和临床变量的资料表。在界面核对文件配对和标签覆盖范围，再开始计算。<a class="reference internal" href="input-contracts.html"><span class="std std-doc">输入契约</span></a></p></li>
-<li><p><strong>分析自己的队列 → 瘤内与瘤周</strong>：选择 cohort 文件和环的内外半径，使用毫米单位。查看配对区域特征表、失败记录和触及视野边缘的标记。<a class="reference internal" href="imaging-workflows.html"><span class="std std-doc">区域分析</span></a></p></li>
-<li><p><strong>验证外院模型</strong>：先对无标签资料运行预测，将预测锁 SHA-256 独立保存。取得结局后使用原预测、独立保存的摘要和标签表运行评价。<a class="reference internal" href="training.html"><span class="std std-doc">跨医院操作</span></a></p></li>
+<li><p><strong>数据管理</strong>。在「表格与随访」读取 CSV 或 Excel，核对编号并按需连接临床和随访表。一对一匹配失败会生成未匹配清单。DICOM 入口支持<a class="reference internal" href="dicom-rtstruct.html"><span class="std std-doc">经典 CT/MR 和单序列 RTSTRUCT</span></a>。</p></li>
+<li><p><strong>影像分析</strong>。选择配对文件夹或清单，检查 ROI、物理间距与灰度分箱，再选择<a class="reference internal" href="filters.html"><span class="std std-doc">特征方案</span></a>。支持瘤内、瘤周和严格配对的<a class="reference internal" href="imaging-workflows.html"><span class="std std-doc">多期变化</span></a>。仅在确认头文件舍入的情况下设置正容差。</p></li>
+<li><p><strong>统计与建模</strong>。加载 UTF-8 CSV 并确认患者、结局和分组列，选择变量后运行<a class="reference internal" href="study.html"><span class="std std-doc">二分类</span></a>或<a class="reference internal" href="survival.html"><span class="std std-doc">生存分析</span></a>。ICC 页面可用两份读者表或相同影像上的两份勾画。</p></li>
+<li><p><strong>模型验证</strong>。导出支持的 <code class="docutils literal notranslate"><span class="pre">.rad</span></code> 模型为推理包，另行保管预测锁 SHA-256。取得结局后使用原预测、独立保存的摘要和标签表运行<a class="reference internal" href="training.html"><span class="std std-doc">外院评价</span></a>。</p></li>
+<li><p><strong>研究成果</strong>。选择一次任务查看各步记录数、排除原因、命令参数、日志及 Python 复现代码。可把转换清单送到提取页，或把已核对的表格送到建模页。项目中的每次运行保存为项目下的新目录。</p></li>
 </ul>
-<p>每次分析使用新的结果目录。顶层 <code class="docutils literal notranslate"><span class="pre">results.html</span></code> 链接图表、结果表、模型及运行记录；<code class="docutils literal notranslate"><span class="pre">workflow.json</span></code> 保存实际命令与位置参数，<code class="docutils literal notranslate"><span class="pre">run.log</span></code> 保存命令输出，<code class="docutils literal notranslate"><span class="pre">receipt.json</span></code> 记录各步骤退出码。用原 Python 环境重放到另一个新目录：</p>
+</section>
+<section id="id4">
+<h2>复现分析<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">results.html</span></code> 链接图表、结果表、模型及运行记录，<code class="docutils literal notranslate"><span class="pre">workflow.json</span></code> 保存实际命令与位置参数，<code class="docutils literal notranslate"><span class="pre">run.log</span></code> 保存命令输出，<code class="docutils literal notranslate"><span class="pre">receipt.json</span></code> 记录各步骤退出码和病例流。用原 Python 环境重放到新的输出目录：</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>results/first-demo/replay.py<span class="w"> </span>results/repeated-demo
 </pre></div>
 </div>
@@ -528,8 +549,9 @@
   </div>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">第一次运行</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">运行示例</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">使用自己的资料</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">复现分析</a></li>
 </ul>
   </nav></div>
 
@@ -577,8 +599,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="f25656f45b1b300684bc320e7783df4d02423bd1">
-  Build <code>f25656f</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="75920125e87756f349aeb91c3056a8e38171497c">
+  Build <code>7592012</code>
 </p></div>
       
     </div>

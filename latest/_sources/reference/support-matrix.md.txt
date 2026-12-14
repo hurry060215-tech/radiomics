@@ -35,7 +35,7 @@ not count as native implementation. Base native tests omit these packages.
 
 Actual pinned AnnData/WSIData dense, in-memory metadata/H5AD adaptation was
 tested with real containers, geometry, table IDs, historical snapshots and MPP.
-See [the precise environment and limitations](https://github.com/hurry060215-tech/radiomics/blob/f25656f45b1b300684bc320e7783df4d02423bd1/docs/optional-interop-acceptance.md).
+See [the precise environment and limitations](https://github.com/hurry060215-tech/radiomics/blob/75920125e87756f349aeb91c3056a8e38171497c/docs/optional-interop-acceptance.md).
 This is not complete WSIData dependency, backed/sparse, decoder or training
 coverage. Ordinary arrays and the basic pathology path work without these packages.
 
@@ -91,8 +91,9 @@ The [optional Python DICOM adapter](user-guide/dicom-rtstruct.md) supports class
 From a checkout or unpacked source distribution, run `python examples/wizard/app.py`
 using the installed package and a Python interpreter with Tk. The Chinese wizard
 runs file-driven workflows locally, retains their commands and parameters, and
-links their outputs. Its entry points cover a synthetic first run, a user cohort,
-paired regions and external validation.
+links their outputs. Projects group the file-driven workflows for cohorts, filtered
+profiles, single-series DICOM import, paired regions, Delta, ICC, model comparison,
+survival and blinded validation. See the [local guide](user-guide/local-wizard.md).
 
 ## Deferred, without placeholder implementations
 
@@ -104,5 +105,5 @@ automatic paper generation remains outside this round.
 
 Formal PyPI/crates.io publication and version changes
 require separate authorization. The six executable tutorials are documented in
-[native Python workflows](python-native.md); the [completion audit](https://github.com/hurry060215-tech/radiomics/blob/f25656f45b1b300684bc320e7783df4d02423bd1/docs/completion-audit.md)
+[native Python workflows](python-native.md); the [completion audit](https://github.com/hurry060215-tech/radiomics/blob/75920125e87756f349aeb91c3056a8e38171497c/docs/completion-audit.md)
 tracks remaining delivery gates rather than redefining completion around this matrix.
