@@ -226,7 +226,8 @@ def plot_lasso_path(selector, ax=None, figsize=(7, 5), title="LASSO coefficient 
     path = selector.lasso_path_
     for i, coefficients in enumerate(np.atleast_2d(path["coefficients"])):
         ax.semilogx(path["alphas"], coefficients, color=CATEGORICAL[i % len(CATEGORICAL)])
-    ax.axvline(selector.lasso_model_.alpha, color=COLORS["neutral"], linestyle="--")
+    alpha = selector.alpha_ if hasattr(selector, "alpha_") else selector.lasso_model_.alpha
+    ax.axvline(alpha, color=COLORS["neutral"], linestyle="--")
     ax.set(xlabel="Alpha", ylabel="Coefficient")
     return ax
 

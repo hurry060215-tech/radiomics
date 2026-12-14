@@ -424,10 +424,17 @@ pub(super) fn predict(
 ) -> RadResult<ModelPrediction> {
     let outputs = classes.len().max(1);
     let mut values = vec![0.0; x.rows * outputs];
+    // Sum bounded class probabilities before division, so unanimous trees
+    // yield exactly 1. Scale unbounded regression responses before summing.
+    let divisor = if classes.is_empty() {
+        trees.len() as f64
+    } else {
+        1.0
+    };
     for (i, row) in x.values.chunks(x.cols).enumerate() {
         for tree in trees {
             for (j, &v) in tree.leaf(row).iter().enumerate() {
-                values[i * outputs + j] += v / trees.len() as f64;
+                values[i * outputs + j] += v / divisor;
             }
         }
     }
@@ -437,6 +444,9 @@ pub(super) fn predict(
     if classes.is_empty() {
         Ok(ModelPrediction::Regression { values })
     } else {
+        for value in &mut values {
+            *value /= trees.len() as f64;
+        }
         Ok(ModelPrediction::Classification {
             classes: classes.to_vec(),
             probabilities: buffer(x.rows, classes.len(), values),

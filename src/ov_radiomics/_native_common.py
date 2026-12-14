@@ -184,6 +184,9 @@ def string_value(value):
 
 def tabular(data, features=None, categorical=None):
     frame = data.copy(deep=False) if isinstance(data, pd.DataFrame) else pd.DataFrame(data)
+    # The caller carries the measurement protocol separately. Pandas propagates
+    # attrs on slicing, which would copy a whole wide manifest for each Series.
+    frame.attrs.clear()
     names = [str(c) for c in frame.columns]
     if len(names) != len(set(names)):
         raise ValueError("Feature names must be unique.")
@@ -202,7 +205,7 @@ def tabular(data, features=None, categorical=None):
         raise ValueError("Prediction/training data are missing named feature columns.")
     numeric = [c for c in features if c not in categorical]
     if numeric:
-        if any(pd.api.types.is_complex_dtype(frame[column].dtype) for column in numeric):
+        if any(pd.api.types.is_complex_dtype(dtype) for dtype in frame.dtypes.loc[numeric]):
             raise ValueError("Complex numerical feature columns are unsupported.")
         try:
             values = frame[numeric].to_numpy(dtype=np.float64, na_value=np.nan)

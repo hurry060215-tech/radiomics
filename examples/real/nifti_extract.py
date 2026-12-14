@@ -1,6 +1,7 @@
 """Real NIfTI+ROI cohort -> Rust features and actual input ROI previews. No outcomes invented."""
 
 import argparse
+import json
 from pathlib import Path
 
 import numpy as np
@@ -55,6 +56,7 @@ def preview(image_path, mask_path, labels, path, title, window=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cohort", type=Path, required=True)
+    parser.add_argument("--preparation", type=json.loads, default=[], help="Native steps as JSON")
     bins = parser.add_mutually_exclusive_group(required=True)
     bins.add_argument("--bin-width", type=float)
     bins.add_argument("--bin-count", type=int)
@@ -108,7 +110,7 @@ def main():
             voxel_array_shift=0.0,
         ),
         labels=args.labels,
-        preparation=[],
+        preparation=args.preparation,
         families=["firstorder", "shape_basic"] if args.features == "basic" else None,
     )
     output = output_directory(args.output)
@@ -182,8 +184,8 @@ def main():
                 "Not read, generated or inferred. Supply real clinical/outcome tables separately."
             ),
             plot=(
-                "Actual input image/mask; display window changes no extraction values. No"
-                " resampling/normalization/clipping in this entry point."
+                "Original image/mask before any extraction preparation. Display window "
+                "changes no extraction values. See effective_config for preparation."
             ),
         ),
     )

@@ -5,7 +5,7 @@ from types import ModuleType
 from typing import Literal, Optional, overload
 
 NATIVE_SCHEMA_VERSION = 1
-NATIVE_API_REVISION = 2
+NATIVE_API_REVISION = 3
 REBUILD_MESSAGE = (
     "The installed native extension does not match this source tree. "
     "Rebuild with: python -m maturin develop --release"

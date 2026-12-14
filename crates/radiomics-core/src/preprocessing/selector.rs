@@ -21,6 +21,8 @@ pub struct SelectorConfig {
     pub p_threshold: f64,
     pub adjust_bh: bool,
     pub sparse: Option<SparseSpec>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ranking: Option<RankingConfig>,
     pub coefficient_threshold: f64,
 }
 impl Default for SelectorConfig {
@@ -32,6 +34,7 @@ impl Default for SelectorConfig {
             p_threshold: 0.05,
             adjust_bh: false,
             sparse: None,
+            ranking: None,
             coefficient_threshold: 1e-6,
         }
     }
@@ -55,6 +58,14 @@ impl SelectorConfig {
         }
         if let Some(s) = &self.sparse {
             s.validate()?;
+        }
+        if self
+            .ranking
+            .is_some_and(|r| r.top_k == 0 || self.sparse.is_some())
+        {
+            return Err(invalid(
+                "Ranking needs positive top_k and cannot be combined with a sparse penalty.",
+            ));
         }
         Ok(())
     }
@@ -98,6 +109,8 @@ pub struct FittedSelector {
     pub correlation_drops: Vec<CorrelationDrop>,
     pub selected: Vec<usize>,
     pub sparse: Option<SparseFit>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ranking: Vec<RankedFeature>,
 }
 fn resolve(task: Task, method: UnivariateMethod) -> RadResult<UnivariateMethod> {
     let method = match (task, method) {
@@ -118,7 +131,7 @@ fn resolve(task: Task, method: UnivariateMethod) -> RadResult<UnivariateMethod> 
     }
     Ok(method)
 }
-fn column(x: &NumericBuffer, index: usize) -> Vec<f64> {
+pub(super) fn column(x: &NumericBuffer, index: usize) -> Vec<f64> {
     (0..x.rows).map(|i| x.values[i * x.cols + index]).collect()
 }
 pub(crate) fn take_columns(x: &NumericBuffer, columns: &[usize]) -> NumericBuffer {
@@ -249,11 +262,14 @@ pub fn fit_selector(
     }
     let mut after_correlation = Vec::new();
     let mut correlation_drops = Vec::new();
+    // Cache centered retained columns once; screening needs r, not its null CDF.
+    let mut retained_columns = Vec::new();
     for &j in &after_univariate {
         let mut redundant = false;
         if let Some(threshold) = config.corr_threshold {
-            for &k in &after_correlation {
-                let r = crate::statistics::pearson(&column(x, j), &column(x, k))?.statistic;
+            let candidate = crate::statistics::CenteredColumn::new(column(x, j))?;
+            for (&k, retained) in after_correlation.iter().zip(&retained_columns) {
+                let r = candidate.correlation(retained)?;
                 if r.abs() > threshold {
                     correlation_drops.push(CorrelationDrop {
                         removed_index: j,
@@ -263,6 +279,9 @@ pub fn fit_selector(
                     redundant = true;
                     break;
                 }
+            }
+            if !redundant {
+                retained_columns.push(candidate);
             }
         }
         if !redundant {
@@ -278,7 +297,16 @@ pub fn fit_selector(
     } else {
         None
     };
-    let selected = if let Some(sparse) = &sparse {
+    let mut ranking = Vec::new();
+    let selected = if let Some(spec) = config.ranking {
+        ranking = rank_features(&take_columns(x, &after_correlation), target, spec)?;
+        for item in &mut ranking {
+            item.feature_index = after_correlation[item.feature_index];
+        }
+        let mut indices: Vec<_> = ranking.iter().map(|r| r.feature_index).collect();
+        indices.sort_unstable();
+        indices
+    } else if let Some(sparse) = &sparse {
         after_correlation
             .iter()
             .enumerate()
@@ -317,6 +345,7 @@ pub fn fit_selector(
         correlation_drops,
         selected,
         sparse,
+        ranking,
     };
     fitted.validate()?;
     Ok(fitted)
@@ -436,6 +465,25 @@ impl FittedSelector {
                 != self.after_correlation
         {
             return Err(invalid("Correlation retained/excluded sets disagree."));
+        }
+        if let Some(config) = self.config.ranking {
+            let mut indices: Vec<_> = self.ranking.iter().map(|r| r.feature_index).collect();
+            indices.sort_unstable();
+            if self.sparse.is_some()
+                || indices != self.selected
+                || indices.len() != config.top_k.min(self.after_correlation.len())
+                || self.ranking.iter().any(|r| !r.score.is_finite())
+            {
+                return Err(invalid(
+                    "Feature ranking disagrees with the fitted selector.",
+                ));
+            }
+            return Ok(());
+        }
+        if !self.ranking.is_empty() {
+            return Err(invalid(
+                "Found ranking scores without a ranking configuration.",
+            ));
         }
         match (&self.config.sparse, &self.sparse) {
             (None, None) => {

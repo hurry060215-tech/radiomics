@@ -9,6 +9,9 @@ clinical validation or permission to publish a new package version.
 | Image input | Scalar 2D/3D NIfTI, `.nii/.nii.gz`, full affine and units | Geometry/round-trip/invalid-input tests; public CT compatibility. Unsliced 4D, complex and multichannel NIfTI are errors. |
 | Preparation / ROI | Explicit crop, spacing/reference resampling, clipping/scaling, label/components/dilation, anisotropic mm rings | Shared Rust operations; mask nearest-neighbor only; physical distance rejects unknown units/shear. |
 | Image features | Default `python_golden_v1`: 55 named intensity/texture features + 11 basic shape. Opt-in `python_original93_v1`: 93 intensity/texture. In 3D, `python_original_v1`: 93 + 14 mesh/PCA shape = 107 | [Feature contracts and numerical validation](features-native.md); mesh measurements require known units and orthogonal axes. |
+| Filtered profiles | Rust NIfTI loading, intensity transforms, gradient and measurement kernels | [Python profiles](user-guide/filters.md) use optional Wavelet, LoG and LBP adapters. Standard 1,130 and all 1,967 in the documented 3D configurations. |
+| Cohort analysis | Native patient folds, mRMR, RFE, grouped sparse paths, calibrated evaluation and classification | [Study report](user-guide/study.md) with effect sizes, training-only odds ratios, SHAP on Logistic log odds, center sensitivity and matched held-out comparison. |
+| Right-censored endpoints | KM, log-rank, Cox fit and prediction, Harrell C and IPCW ROC | [Survival guide](user-guide/survival.md). Single endpoint per analysis, fixed numeric covariates, Breslow ties. |
 | Table I/O | CSV/Parquet with explicit ID/outcome/feature roles, strict joins, missing markers and manifests | Rust parser; Python `read_study` / `FeatureTable.read` views do not require pyarrow. |
 | Preprocessing / selection | Median/mode, one-hot, Standard/MinMax/Robust, variance, Pearson redundancy, task-specific univariate/BH/sparse selection | Train-only fitted state; all-missing/unknown category/zero-feature errors. |
 | Models | Binary/multinomial LR, OLS/Ridge regression, KNN, classification GaussianNB, CART RandomForest | Three-task frozen predictions/objectives/convergence; forest exact small trees and separate behavioral thresholds. |
@@ -18,7 +21,7 @@ clinical validation or permission to publish a new package version.
 | Pathology pixels | RGB8 PNG/JPEG, supported single-page TIFF, streamed patches, raw QC, fixed color histograms/circular Hue, gray textures, provided-mask objects | No implicit RGB/bit-depth conversion; padding excluded; instance counts remain patch local. |
 | Pathology hierarchy/maps | Tile-ID alignment, tile→slide→patient summaries, explicit weights, real tile scores, overlap means/counts and block outputs | Empty/excluded parents preserved; patient probabilities cannot be broadcast into local maps. |
 | Native interfaces | Shared Rust core, PyO3 conversion boundary and Python-free CLI | Explicit Rust/auto never fall back to reference algorithms. Portable supervised `.rad` models; typed habitat JSON. |
-| Research result plots | Binary native Logistic-fusion nomogram, including loaded bundles; supplied three-task CV-score tables | No refitting; CV metric/axis follows the recorded score. Native selector path/Rad-score views and patient-grouped learning curves are not implicitly provided. |
+| Research result plots | Binary native Logistic-fusion nomogram, including loaded bundles; supplied three-task CV-score tables | No refitting; CV metric/axis follows the recorded score. Fitted native paths and Rad-scores are available via explicit `fit_path`. Grouped learning curves are separate. |
 
 ## Optional external adapters
 
@@ -90,12 +93,12 @@ paired regions and external validation.
 ## Deferred, without placeholder implementations
 
 Registration optimizers/N4; general WSI/KFB/vendor decoding;
-complex stain separation; LoG/Wavelet/LBP and local
+complex stain separation; local
 sliding textures; 2.5D; SLIC/GPU habitats; nonstandard topology/fractal/ITH;
-ComBat; complex survival/NRI/IDI; deep training/automatic segmentation/MIL;
+ComBat; competing risks, time-varying covariates and NRI/IDI; deep training/automatic segmentation/MIL;
 automatic paper generation remains outside this round.
 
-Formal PyPI/crates.io publication, version changes and ov source integration
+Formal PyPI/crates.io publication and version changes
 require separate authorization. The six executable tutorials are documented in
 [native Python workflows](python-native.md); the [completion audit](completion-audit.md)
 tracks remaining delivery gates rather than redefining completion around this matrix.

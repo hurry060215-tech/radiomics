@@ -33,6 +33,39 @@ struct SelectorState {
 #[derive(Deserialize)]
 #[serde(tag = "operation", rename_all = "snake_case", deny_unknown_fields)]
 enum Request {
+    FeatureProtocolFromManifest {
+        manifest: FeatureTableManifest,
+    },
+    TrainingFolds {
+        patients: Vec<String>,
+        target: ModelTarget,
+        k: usize,
+        seed: u64,
+    },
+    FitPredict {
+        data: NumericBuffer,
+        evaluation: NumericBuffer,
+        target: ModelTarget,
+        spec: core::models::ModelSpec,
+        include_fit: bool,
+    },
+    ChiSquareSf {
+        x: f64,
+        df: f64,
+    },
+    LassoPath {
+        data: NumericBuffer,
+        target: ModelTarget,
+        alphas: Vec<f64>,
+    },
+    RankFeatures {
+        data: NumericBuffer,
+        target: ModelTarget,
+        config: RankingConfig,
+    },
+    Survival {
+        input: core::survival::SurvivalRequest,
+    },
     ResearchConcat {
         sources: Vec<core::research::NamedFeatureTable>,
         config: core::research::ConcatConfig,
@@ -623,6 +656,58 @@ pub fn execute(payload: &str) -> RadResult<String> {
             cohorts.as_deref(),
             &config,
         )?),
+        Request::FeatureProtocolFromManifest { manifest } => {
+            manifest.validate()?;
+            encoded(&InputProtocol::from_feature_manifest(&manifest))
+        }
+        Request::TrainingFolds {
+            patients,
+            target,
+            k,
+            seed,
+        } => encoded(&core::split::training_folds(&patients, &target, k, seed)?),
+        Request::FitPredict {
+            data,
+            evaluation,
+            target,
+            spec,
+            include_fit,
+        } => {
+            let fit = core::models::fit(&spec, &data, &target)?;
+            let prediction = fit.predict(&evaluation)?;
+            encoded(&(prediction, include_fit.then_some(fit)))
+        }
+        Request::ChiSquareSf { x, df } => {
+            encoded(&core::statistics::Distribution::ChiSquare { df }.sf(x)?)
+        }
+        Request::LassoPath {
+            data,
+            target,
+            alphas,
+        } => {
+            let fits = alphas
+                .into_iter()
+                .map(|alpha| {
+                    core::models::fit_sparse(
+                        &core::models::SparseSpec {
+                            method: core::models::SparseMethod::SquaredLasso,
+                            alpha,
+                            tolerance: 1e-8,
+                            max_iterations: 10000,
+                        },
+                        &data,
+                        &target,
+                    )
+                })
+                .collect::<RadResult<Vec<_>>>()?;
+            encoded(&fits)
+        }
+        Request::RankFeatures {
+            data,
+            target,
+            config,
+        } => encoded(&rank_features(&data, &target, config)?),
+        Request::Survival { input } => encoded(&core::survival::analyze(&input)?),
         Request::Icc {
             data,
             kind,

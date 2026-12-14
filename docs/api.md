@@ -8,6 +8,12 @@ invokes a reference estimator or silently changes an unsupported algorithm.
 
 ## Current native interfaces
 
+Start with [Radiomics and offline datasets](user-guide/python-cohort.md). The
+installed Python package also exposes [filtered extraction](user-guide/filters.md),
+[binary comparisons](user-guide/study.md) and [survival](user-guide/survival.md).
+These workflows use native computation by default. `ov-radiomics --help` lists
+the Python console entry points. The standalone Rust executable is `radiomics`.
+
 For a custom Matplotlib figure, import `ov_radiomics.plot_style`. Its `style_axes(ax)`
 styles a single supplied axis. Use `CATEGORICAL` for groups, `SEQUENTIAL` for magnitudes,
 and `DIVERGING` with a neutral midpoint for signed measurements. The `COLORS` dictionary

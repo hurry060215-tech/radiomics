@@ -27,6 +27,14 @@ struct Cli {
 enum Command {
     /// Display the notice for the third-party marching-cubes topology.
     Licenses,
+    /// Analyze right-censored records or apply a fitted Cox model (JSON request).
+    Survival {
+        #[arg(long)]
+        input: PathBuf,
+        /// Write a new JSON file, or print the result to stdout.
+        #[arg(long)]
+        output: Option<PathBuf>,
+    },
     /// Process ordinary patches, existing embeddings, masks and true tile maps.
     Pathology(workflow_commands::PathologyCommand),
     /// Fit grouped native pipelines from keyed CSV/Parquet study inputs.
@@ -51,7 +59,7 @@ enum Command {
         #[arg(long)]
         overwrite: bool,
     },
-    /// Prepare images and extract the explicit python_golden_v1 Original feature subset.
+    /// Prepare images and extract the requested Original feature profile.
     Extract {
         #[arg(long)]
         cohort: PathBuf,
@@ -72,6 +80,19 @@ enum Command {
 
 fn run(cli: Cli) -> RadResult<u8> {
     match cli.command {
+        Command::Survival { input, output } => {
+            let request = serde_json::from_slice(&fs::read(input)?)?;
+            let result = ov_radiomics_core::survival::analyze(&request)?;
+            let bytes = serde_json::to_vec_pretty(&result)?;
+            if let Some(path) = output {
+                let mut file = OpenOptions::new().write(true).create_new(true).open(path)?;
+                file.write_all(&bytes)?;
+                file.sync_all()?;
+            } else {
+                std::io::stdout().write_all(&bytes)?;
+            }
+            Ok(0)
+        }
         Command::Licenses => {
             print!("{}", ov_radiomics_core::features::MESH_TABLE_LICENSE);
             Ok(0)

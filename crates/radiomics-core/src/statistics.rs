@@ -568,24 +568,49 @@ pub fn kruskal_wallis(groups: &[Vec<f64>]) -> RadResult<TestResult> {
 }
 
 /// Two-sided Pearson correlation test; Beta distribution on [-1,1], n=2 special case.
+pub(crate) struct CenteredColumn {
+    values: Vec<f64>,
+    scale: f64,
+}
+
+impl CenteredColumn {
+    pub(crate) fn new(mut values: Vec<f64>) -> RadResult<Self> {
+        finite(&values, 2)?;
+        let (mean, variance) = population_mean_variance(&values)?;
+        if variance == 0. {
+            return Err(invalid("Correlation is undefined for a constant vector."));
+        }
+        for value in &mut values {
+            *value -= mean;
+        }
+        Ok(Self {
+            values,
+            scale: variance.sqrt(),
+        })
+    }
+
+    pub(crate) fn correlation(&self, other: &Self) -> RadResult<f64> {
+        if self.values.len() != other.values.len() {
+            return Err(invalid("Correlation inputs have different lengths."));
+        }
+        let covariance = self
+            .values
+            .iter()
+            .zip(&other.values)
+            .map(|(a, b)| a * b)
+            .sum::<f64>()
+            / self.values.len() as f64;
+        let value = covariance / (self.scale * other.scale);
+        if !value.is_finite() {
+            return Err(invalid("Correlation computation overflowed."));
+        }
+        Ok(value.clamp(-1., 1.))
+    }
+}
+
 pub fn pearson(x: &[f64], y: &[f64]) -> RadResult<TestResult> {
-    finite(x, 2)?;
-    finite(y, 2)?;
-    if x.len() != y.len() {
-        return Err(invalid("Correlation inputs have different lengths."));
-    }
-    let (mx, vx) = population_mean_variance(x)?;
-    let (my, vy) = population_mean_variance(y)?;
-    if vx == 0. || vy == 0. {
-        return Err(invalid("Correlation is undefined for a constant vector."));
-    }
-    let covariance = x
-        .iter()
-        .zip(y)
-        .map(|(a, b)| (a - mx) * (b - my))
-        .sum::<f64>()
-        / x.len() as f64;
-    let statistic = (covariance / (vx.sqrt() * vy.sqrt())).clamp(-1., 1.);
+    let statistic =
+        CenteredColumn::new(x.to_vec())?.correlation(&CenteredColumn::new(y.to_vec())?)?;
     let p_value = if x.len() == 2 {
         1.
     } else {

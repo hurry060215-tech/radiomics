@@ -95,6 +95,46 @@ fn check_classes(
     Ok(())
 }
 
+/// One level of the same patient partitioning used by nested training.
+/// All supplied observations must belong to the development set.
+pub fn training_folds(
+    patients: &[String],
+    target: &crate::models::ModelTarget,
+    k: usize,
+    seed: u64,
+) -> RadResult<Vec<FoldPartition>> {
+    use crate::models::ModelTarget;
+    target.validate(patients.len())?;
+    if patients.iter().any(|p| p.trim().is_empty()) {
+        return Err(error(
+            ErrorCode::InvalidInput,
+            "Patient IDs must be nonempty.",
+        ));
+    }
+    let population = patients.iter().cloned().collect();
+    let mut labels = BTreeMap::<String, BTreeSet<String>>::new();
+    let classes = match target {
+        ModelTarget::Classification {
+            labels: observed,
+            classes,
+        } => {
+            for (patient, &index) in patients.iter().zip(observed) {
+                let entries = labels.entry(patient.clone()).or_default();
+                entries.insert(classes[index].clone());
+                if entries.len() > 1 {
+                    return Err(error(
+                        ErrorCode::Alignment,
+                        "Inconsistent patient outcomes.",
+                    ));
+                }
+            }
+            classes.as_slice()
+        }
+        ModelTarget::Regression { .. } => &[],
+    };
+    folds(&population, &labels, classes, k, seed, "outer")
+}
+
 fn folds(
     population: &BTreeSet<String>,
     labels: &BTreeMap<String, BTreeSet<String>>,

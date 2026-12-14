@@ -20,7 +20,9 @@ Follow the [installation guide](installation.md) and run your [first Python extr
 | What you have | Next step |
 |---|---|
 | Images and ROI masks | [Check NIfTI pairs and extract features](../tutorials/09_local_image_features.ipynb), or [import DICOM and RTSTRUCT](../reference/user-guide/dicom-rtstruct.md). |
-| A feature table and outcomes | [Split by patient, train a model and evaluate predictions](../tutorials/10_local_modeling.ipynb). |
+| Multiscale analysis | [Choose a filtered feature profile](../reference/user-guide/filters.md). |
+| A feature table and outcomes | [Compare binary models](../reference/user-guide/study.md) or [train a multiclass or regression model](../reference/user-guide/training.md). |
+| Right-censored follow-up | [Fit and evaluate a Cox model](../reference/user-guide/survival.md). |
 | An inference package from another hospital | Use the [desktop wizard](../reference/user-guide/local-wizard.md) to lock predictions and evaluate them when outcomes arrive. |
 
 Browse the [tutorial directory](tutorials/index.md) for additional workflows, the [API](../reference.md) for functions, or the [validation guide](../validation.md) for feature coverage and benchmarks. Most detailed tutorials are in Chinese.

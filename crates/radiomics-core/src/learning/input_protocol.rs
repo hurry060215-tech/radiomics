@@ -56,47 +56,54 @@ impl InputProtocol {
     pub fn from_feature_manifest(manifest: &FeatureTableManifest) -> Self {
         let params = &manifest.effective_parameters;
         let workflow = params.get("workflow");
+        let extractor = workflow.and_then(|v| v.get("extraction"));
+        let filters = workflow.and_then(|v| v.get("filters"));
+        // Only the filtered workflow records the effective (post-override) label.
+        // Earlier manifests only have batch defaults and cannot establish it.
+        let roi = filters
+            .and_then(|v| v.get("roi_label"))
+            .and_then(Value::as_u64)
+            .map(|label| json!({"label": label}));
         let implementation = params.get("implementation_sha256").and_then(Value::as_str);
         let features = manifest
             .features
             .iter()
             .map(|f| {
-                let extractor = workflow.and_then(|v| v.get("extraction"));
-                let texture = [
-                    "original_glcm_",
-                    "original_glrlm_",
-                    "original_glszm_",
-                    "original_gldm_",
-                    "original_ngtdm_",
-                ]
-                .iter()
-                .any(|prefix| f.name.starts_with(prefix));
-                let uses_bins = texture
-                    || matches!(
-                        f.name.as_str(),
-                        "original_firstorder_Entropy" | "original_firstorder_Uniformity"
-                    );
-                let parameter = if f.name.starts_with("original_glcm_")
-                    || f.name.starts_with("original_glrlm_")
-                {
+                let (channel, suffix) = f.name.split_once('_').unwrap_or_default();
+                let filter = filters.and_then(|v| v.get("channels")?.get(channel));
+                let metric = if channel == "original" || filter.is_some() {
+                    suffix
+                } else {
+                    ""
+                };
+                let texture = ["glcm_", "glrlm_", "glszm_", "gldm_", "ngtdm_"]
+                    .iter()
+                    .any(|prefix| metric.starts_with(prefix));
+                let uses_bins =
+                    texture || matches!(metric, "firstorder_Entropy" | "firstorder_Uniformity");
+                let parameter = if metric.starts_with("glcm_") || metric.starts_with("glrlm_") {
                     Some("aggregation")
-                } else if f.name.starts_with("original_gldm_") {
+                } else if metric.starts_with("gldm_") {
                     Some("gldm_alpha")
                 } else if matches!(
-                    f.name.as_str(),
-                    "original_firstorder_Energy"
-                        | "original_firstorder_TotalEnergy"
-                        | "original_firstorder_RootMeanSquared"
+                    metric,
+                    "firstorder_Energy" | "firstorder_TotalEnergy" | "firstorder_RootMeanSquared"
                 ) {
                     Some("voxel_array_shift")
                 } else {
                     None
                 };
+                let mut calculation = serde_json::Map::new();
+                if let Some((key, value)) = parameter.and_then(|k| Some((k, extractor?.get(k)?))) {
+                    calculation.insert(key.into(), value.clone());
+                }
+                if let Some(settings) = filter {
+                    calculation.insert("filter".into(), settings.clone());
+                }
                 let feature = FeatureProtocol {
                     definition: Some(f.definition.clone()),
                     unit: f.unit.clone(),
-                    // Historical batch manifests contain default labels; per-case overrides are unknown.
-                    roi: None,
+                    roi: roi.clone(),
                     discretization: extractor.and_then(|e| {
                         if uses_bins {
                             e.get("discretization").cloned()
@@ -106,7 +113,7 @@ impl InputProtocol {
                     }),
                     normalization: workflow.and_then(|v| v.get("preparation")).cloned(),
                     implementation: implementation.map(str::to_owned),
-                    calculation: parameter.and_then(|k| extractor?.get(k).map(|v| json!({(k):v}))),
+                    calculation: (!calculation.is_empty()).then_some(Value::Object(calculation)),
                 };
                 (f.name.clone(), feature)
             })

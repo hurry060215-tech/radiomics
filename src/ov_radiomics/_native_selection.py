@@ -5,7 +5,8 @@ from copy import deepcopy
 import numpy as np
 import pandas as pd
 
-from ._native_common import buffer_array, model_target, request, tabular
+from ._native_common import buffer_array, model_target, numeric_buffer, request, tabular
+from .split import training_folds
 
 
 class NativeFeatureSelector:
@@ -36,6 +37,8 @@ class NativeFeatureSelector:
         variance_threshold=0.0,
         all_missing="error",
         backend="rust",
+        ranking=None,
+        top_k=None,
     ):
         for key, value in locals().copy().items():
             if key != "self":
@@ -61,6 +64,8 @@ class NativeFeatureSelector:
             "variance_threshold",
             "all_missing",
             "backend",
+            "ranking",
+            "top_k",
         )
         return {name: getattr(self, name) for name in names}
 
@@ -96,6 +101,11 @@ class NativeFeatureSelector:
         sparse = self.sparse_method
         if sparse is None and self.lasso:
             sparse = "ovr_l1_logistic" if task == "multiclass" else "squared_lasso"
+        if self.ranking is not None or self.top_k is not None:
+            if sparse is not None:
+                raise ValueError("Use lasso=False when ranking by mRMR or RFE.")
+            if self.ranking not in ("mrmr", "rfe") or type(self.top_k) is not int or self.top_k < 1:
+                raise ValueError("Choose ranking='mrmr' or 'rfe' with a positive integer top_k.")
         sparse = {"lasso": "squared_lasso", "l1_logistic": "binary_l1_logistic"}.get(sparse, sparse)
         if task == "multiclass" and sparse == "squared_lasso":
             raise ValueError(
@@ -126,6 +136,7 @@ class NativeFeatureSelector:
                     p_threshold=self.p_threshold,
                     adjust_bh=self.p_adjust is not None,
                     sparse=state,
+                    ranking=(dict(method=self.ranking, top_k=self.top_k) if self.ranking else None),
                     coefficient_threshold=self.coef_threshold,
                 )
             )
@@ -173,6 +184,33 @@ class NativeFeatureSelector:
             ]
         )
         self.alpha_ = None if selector["sparse"] is None else selector["sparse"]["spec"]["alpha"]
+        self.ranking_ = pd.DataFrame(
+            [
+                dict(feature=self.feature_names_in_[item["feature_index"]], score=item["score"])
+                for item in selector.get("ranking", [])
+            ],
+            columns=["feature", "score"],
+        )
+        self.lasso_path_ = None
+        self.lasso_cv_results_ = pd.DataFrame()
+        self.coefficients_ = self.intercept_ = None
+        if selector["sparse"] is not None:
+            fitted = selector["sparse"]
+            names = [self.feature_names_in_[i] for i in selector["after_correlation"]]
+            weights = buffer_array(fitted["coefficients"])
+            if len(weights) == 1:
+                self.coefficients_ = pd.Series(weights[0], index=names, name="coefficient")
+                self.intercept_ = fitted["intercepts"][0]
+            else:
+                self.coefficients_ = pd.DataFrame(weights.T, index=names, columns=self.classes_)
+                self.intercept_ = pd.Series(fitted["intercepts"], index=self.classes_)
+
+    def linear_score(self, X):
+        """Intercept plus retained scaled contributions. For OvR, one score per class."""
+        if getattr(self, "coefficients_", None) is None:
+            raise ValueError("No fitted sparse model.")
+        transformed = self.transform(X)
+        return transformed.dot(self.coefficients_.loc[self.selected_features_]) + self.intercept_
 
     def transform(self, X):
         if not hasattr(self, "_state"):
@@ -185,6 +223,76 @@ class NativeFeatureSelector:
 
     def fit_transform(self, X, y, **kwargs):
         return self.fit(X, y, **kwargs).transform(X)
+
+    def fit_path(self, X, y, *, patients, alphas):
+        """Fit a squared-loss LASSO path on development rows only.
+
+        Each fold independently learns imputation, scaling and screening. Use
+        train_models for nested performance estimation of the complete model.
+        """
+        if (
+            self.task not in ("binary", "regression")
+            or self.sparse_method not in (None, "lasso", "squared_lasso")
+            or self.ranking is not None
+            or not self.lasso
+        ):
+            raise ValueError("A coefficient path requires binary or regression squared LASSO.")
+        frame = X if isinstance(X, pd.DataFrame) else pd.DataFrame(X)
+        for vector in (y, patients):
+            if isinstance(vector, pd.Series) and not frame.index.equals(vector.index):
+                raise ValueError("Feature, patient and outcome indices must be aligned.")
+        if len(frame) != len(y) or len(y) != len(patients):
+            raise ValueError("Expected one target and patient identifier per row.")
+        grid = np.asarray(alphas, dtype=float)
+        if (
+            grid.ndim != 1
+            or len(grid) < 2
+            or not np.isfinite(grid).all()
+            or np.any(grid <= 0)
+            or len(np.unique(grid)) != len(grid)
+        ):
+            raise ValueError("Provide at least two distinct positive finite alpha values.")
+        grid = np.sort(grid)[::-1]
+        target, _ = model_target(y, self.task)
+        response = np.asarray(target.get("labels", target.get("values")))
+        folds = training_folds(patients, y, cv=self.cv, seed=self.random_state, task=self.task)
+        params = dict(self.get_params(), alphas=None, lasso=False, sparse_method=None)
+
+        def path(positions):
+            screen = NativeFeatureSelector(**params)
+            transformed = screen.fit_transform(frame.iloc[positions], response[positions])
+            fits = request(
+                "lasso_path",
+                data=numeric_buffer(transformed),
+                target=model_target(response[positions], self.task)[0],
+                alphas=grid,
+            )
+            weights = np.array([fit["coefficients"]["values"] for fit in fits]).T
+            intercepts = np.array([fit["intercepts"][0] for fit in fits])
+            return screen, weights, intercepts
+
+        losses = []
+        for train, valid in folds:
+            screen, weights, intercepts = path(train)
+            scores = screen.transform(frame.iloc[valid]).to_numpy() @ weights + intercepts
+            losses.append(np.mean((scores - response[valid, None]) ** 2, axis=0))
+        mean = np.mean(losses, axis=0)
+        if not np.isfinite(mean).all():
+            raise ValueError("Non-finite CV loss. Check feature and target scales.")
+        chosen = float(grid[mean.argmin()])
+        screen, weights, _ = path(np.arange(len(frame)))
+        fitted = NativeFeatureSelector(**dict(self.get_params(), alpha=chosen, alphas=None))
+        fitted.fit(frame, y)
+        self._adopt(fitted._state)
+        self.classes_ = fitted.classes_
+        self.lasso_path_ = dict(
+            alphas=grid, coefficients=weights, features=screen.selected_features_
+        )
+        self.lasso_cv_results_ = pd.DataFrame(
+            dict(alpha=grid, mean_mse=mean, std_mse=np.std(losses, axis=0))
+        )
+        self.fold_indices_ = folds
+        return self
 
     def get_feature_names_out(self, input_features=None):
         return np.asarray(self.selected_features_, dtype=object)

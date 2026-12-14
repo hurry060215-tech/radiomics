@@ -3,7 +3,9 @@ use crate::contracts::{unique_nonempty, NumericBuffer, TabularData};
 use crate::errors::{ErrorCode, RadResult, RadiomicsError};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+mod ranking;
 mod selector;
+pub use ranking::{rank_features, RankedFeature, RankingConfig, RankingMethod};
 pub(crate) use selector::take_columns;
 pub use selector::{
     fit_selector, CorrelationDrop, FittedSelector, SelectorConfig, UnivariateMethod,

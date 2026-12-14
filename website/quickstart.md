@@ -1,6 +1,23 @@
 # 快速开始与学习路线
 
-先完成[安装](installation.md)。数组示例只需安装 wheel，文件示例和 Notebook 使用完整仓库。
+先完成[安装](installation.md)。以下内置示例和[教程 11](tutorials/11_python_study.ipynb)只需当前 wheel，脚本示例使用完整仓库。
+
+## 直接用 Python 包
+
+在安装好的环境中，使用内置的三维模拟影像和独立的模拟研究表。以下步骤可离线运行。
+
+```python
+import ov_radiomics as rad
+
+scan = rad.Radiomics.from_images(rad.datasets.phantom())
+print(len(scan.features))  # 107
+
+result = rad.study.analyze_study(None, demo=True)
+print(result.metrics[["stage", "model", "auc", "brier"]])
+result.save("binary-demo")
+```
+
+打开 `binary-demo/index.html`。下一步可用[自己的影像与临床资料](reference/user-guide/python-cohort.md)、[滤波特征](reference/user-guide/filters.md)或[生存分析](reference/user-guide/survival.md)。
 
 (wheel-example)=
 ## 在任意目录提取六个体素的均值

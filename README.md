@@ -2,22 +2,35 @@
 
 ![Radiomics](website/_static/brand/readme-cover.png)
 
-**Extract features from CT or MR images and ROI masks, train models with clinical data, and evaluate them on an independent cohort.** Use the Chinese desktop wizard, Python or the command line.
+**ov-radiomics** is an independent Python package with a Rust core for CT and MR feature extraction, clinical modeling, independent validation and survival analysis.
 
 [中文](README.zh-CN.md) · [Installation](https://hurry060215-tech.github.io/radiomics/latest/en/installation.html) · [Tutorials](https://hurry060215-tech.github.io/radiomics/latest/en/tutorials/index.html) · [API](https://hurry060215-tech.github.io/radiomics/latest/reference/api.html)
 
 ## Run your first example
 
-On Windows, follow the [desktop wizard guide (Chinese)](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/local-wizard.html) to download and unpack the candidate kit. Double-click `Radiomics.cmd` and choose **运行示例** (Run example). The kit requires 64-bit Python 3.9–3.12 with Tk. Explore ROI overlays, a 107-feature table and a model comparison report for 64 simulated cases.
+Install the wheel for your platform using the installation guide. These two offline examples use a 3D phantom and a separate synthetic cohort.
 
-For Python, follow the installation guide and run the [first extraction example](https://hurry060215-tech.github.io/radiomics/latest/en/quickstart.html).
+```python
+import ov_radiomics as rad
+
+scan = rad.Radiomics.from_images(rad.datasets.phantom())
+print(len(scan.features))  # 107
+
+result = rad.study.analyze_study(None, demo=True)
+print(result.metrics[["stage", "model", "auc", "brier"]])
+result.save("binary-demo")
+```
+
+Open `binary-demo/index.html` for the report. [Python workflows](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/python-cohort.html) · [Windows wizard (Chinese)](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/local-wizard.html)
 
 ## Work with your own data
 
 | What you have | Where to start |
 |---|---|
 | Images and ROI masks | [Extract features from NIfTI](https://hurry060215-tech.github.io/radiomics/latest/tutorials/09_local_image_features.html) or [import DICOM and RTSTRUCT](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/dicom-rtstruct.html) |
-| A feature table and outcomes | [Split by patient, train and evaluate a model](https://hurry060215-tech.github.io/radiomics/latest/tutorials/10_local_modeling.html) |
+| Multiscale images | [Wavelet, LoG and LBP features](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/filters.html) |
+| A feature table and outcomes | [Feature selection, model comparison and site-level evaluation](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/study.html) |
+| Follow-up times and events | [KM, Cox and time-dependent ROC](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/survival.html) |
 | A model from another hospital | [Load the inference package, lock predictions and join follow-up outcomes](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/local-wizard.html) |
 
 [Supported features](https://hurry060215-tech.github.io/radiomics/latest/reference/support-matrix.html) · [PAT1 benchmarks and conditions (1.991× / 1.563×)](https://hurry060215-tech.github.io/radiomics/latest/reference/radiomics-benchmark-e058439d.html) · [Contributing](CONTRIBUTING.md) · [License](LICENSE)

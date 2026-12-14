@@ -25,6 +25,18 @@ class InferenceBundle:
     def is_fusion(self):
         return self._payload["model"]["kind"] == "fusion"
 
+    @property
+    def required_features(self):
+        """Raw numeric and categorical columns to supply, grouped by component for fusion."""
+
+        def columns(pipeline):
+            return [row["name"] for key in ("numeric", "categorical") for row in pipeline[key]]
+
+        model = self._payload["model"]
+        if self.is_fusion:
+            return {c["name"]: columns(c["pipeline"]) for c in model["components"]}
+        return columns(model["pipeline"])
+
     def check_input_protocol(self, protocol=None):
         protocols = (protocol or {}) if self.is_fusion else {"pipeline": protocol}
         out = request("inference_protocol", package=self._payload, protocols=protocols)

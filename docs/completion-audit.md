@@ -191,7 +191,10 @@ integration remain separately unauthorized, not work this audit asks to perform.
    documentation changes can cite demonstrated code equivalence rather than
    inventing another algorithm gate.
 
-## Explicitly deferred items are not missing obligations this round
+## Historical deferrals at the audited revision
+
+For later releases, consult the [current support matrix](support-matrix.md) for
+the implemented DICOM, shape, filter, survival and desktop workflows.
 
 DICOM sequence/RTSTRUCT, registration optimizers, N4, general WSI/KFB/vendor
 decoding, complex stain separation, mesh surface/sphericity, LoG/Wavelet/LBP,

@@ -25,7 +25,12 @@ Repository = "https://github.com/hurry060215-tech/radiomics"
 Issues = "https://github.com/hurry060215-tech/radiomics/issues"
 Documentation = "https://hurry060215-tech.github.io/radiomics/"
 
+[project.scripts]
+ov-radiomics = "ov_radiomics.__main__:main"
+
 [project.optional-dependencies]
+filters = ["SimpleITK>=2.2", "PyWavelets>=1.3", "scikit-image>=0.20", "scipy>=1.9", "trimesh>=3.15"]
+desktop = ["openpyxl>=3.1"]
 dicom = ["pydicom>=2.4,<4", "nibabel>=5,<6"]
 reference = ["scipy>=1.9", "scikit-learn>=1.0", "statsmodels>=0.13", "joblib>=1.1", "seaborn>=0.11"]
 plots = ["seaborn>=0.11"]
@@ -57,6 +62,7 @@ include = [
     {path = "golden/python_golden_v1/**/*", format = "sdist"},
     {path = "golden/ibsi_digital_v1/**/*", format = "sdist"},
     {path = "golden/original_v1/**/*", format = "sdist"},
+    {path = "golden/filters_v1/**/*", format = "sdist"},
     {path = "benchmarks/v2/**/*", format = "sdist"},
     {path = "benchmarks/results/**/*", format = "sdist"},
 ]
