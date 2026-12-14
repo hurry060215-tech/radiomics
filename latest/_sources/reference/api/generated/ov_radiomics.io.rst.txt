@@ -10,6 +10,7 @@
    
       convert_rtstruct
       convert_seg
+      read_nifti_geometry
       read_image
       read_mask
       read_sample

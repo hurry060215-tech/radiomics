@@ -484,6 +484,12 @@
 <span class="nb">print</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">title</span><span class="p">,</span> <span class="s2">"· synthetic"</span> <span class="k">if</span> <span class="n">study</span><span class="o">.</span><span class="n">synthetic</span> <span class="k">else</span> <span class="s2">"· local data"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"split"</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
 <span class="n">display</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">7</span><span class="p">])</span>
+<span class="n">audit</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">audit</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">study</span><span class="o">.</span><span class="n">audit</span><span class="o">.</span><span class="n">empty</span> <span class="k">else</span> <span class="n">rad</span><span class="o">.</span><span class="n">multimodal</span><span class="o">.</span><span class="n">audit</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">images</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">audit</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"sequence"</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">])</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"records"</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">())</span>
+<span class="n">repeated</span> <span class="o">=</span> <span class="n">audit</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">audit</span><span class="o">.</span><span class="n">identical_image_to</span><span class="o">.</span><span class="n">ne</span><span class="p">(</span><span class="s2">""</span><span class="p">),</span> <span class="p">[</span><span class="s2">"patient_id"</span><span class="p">,</span> <span class="s2">"sequence"</span><span class="p">,</span> <span class="s2">"identical_image_to"</span><span class="p">]]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Repeated scans to review"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">repeated</span><span class="p">))</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">repeated</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">repeated</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
 </pre></div>
 </div>
 </div>
@@ -546,7 +552,55 @@ val      16
     </tr>
   </tbody>
 </table>
-</div></div></div>
+</div></div><div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th></th>
+      <th>records</th>
+    </tr>
+    <tr>
+      <th>sequence</th>
+      <th>status</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>arterial</th>
+      <th>measured</th>
+      <td>64</td>
+    </tr>
+    <tr>
+      <th>delayed</th>
+      <th>measured</th>
+      <td>64</td>
+    </tr>
+    <tr>
+      <th>venous</th>
+      <th>measured</th>
+      <td>64</td>
+    </tr>
+  </tbody>
+</table>
+</div></div><div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Repeated scans to review 0
+</pre></div>
+</div>
+</div>
 </div>
 <section id="id2">
 <h3>换成自己的数据<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
@@ -563,6 +617,7 @@ val      16
 <section id="id3">
 <h2>2　测量与质量检查<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
 <p>模拟图像已对齐，采用 <code class="docutils literal notranslate"><span class="pre">identity</span></code> 并指定首个动脉期作为参考。用 Dice 及每人的序列数核对三期配对。分别计算每期 107 项，模型使用相同的五个预定量并保留期相前缀。</p>
+<p><code class="docutils literal notranslate"><span class="pre">identical_image_to</span></code> 标出标准化前体素值完全相同的序列。若发现重复，应先复核检查来源。单独共用同一个掩膜不代表影像也重复。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">measured</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">measure</span><span class="p">(</span><span class="n">study</span><span class="p">,</span> <span class="n">registration</span><span class="o">=</span><span class="s2">"identity"</span><span class="p">,</span> <span class="n">bin_count</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
@@ -1003,8 +1058,8 @@ Maximum absolute difference 0.0
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="15e29b1c4996587e1d2cf214a72d28d286ebc599">
-  Build <code>15e29b1</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="5de1f3f8211b547448f17d2e9491300c3fea87a6">
+  Build <code>5de1f3f</code>
 </p></div>
       
     </div>

@@ -583,25 +583,28 @@
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">convert_seg</span></code>(series_dir, seg, output, *, ...)</p></td>
 <td><p>Map one same-grid binary or explicitly thresholded fractional SEG segment to CT/MR.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_image</span></code>(path)</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_nifti_geometry</span></code>(path)</p></td>
+<td><p>Read the native RAS grid, declared unit and diagnostics without decoding voxels.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_image</span></code>(path)</p></td>
 <td><p>Read NIfTI natively, or a scalar NRRD/MetaImage with physical units in mm.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_mask</span></code>(path)</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_mask</span></code>(path)</p></td>
 <td><p>Read integer ROI labels without interpolation or rounding.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_sample</span></code>(image_path, mask_path, *, ...)</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_sample</span></code>(image_path, mask_path, *, ...)</p></td>
 <td><p>Require explicit record and patient identities, including for a single scan.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_volume</span></code>(volume, path)</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_volume</span></code>(volume, path)</p></td>
 <td><p>Write a new volume.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_cohort</span></code>(path)</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_cohort</span></code>(path)</p></td>
 <td><p>Read native cohort CSV: sample_id/patient_id/image/mask are required.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_feature_table</span></code>(path, *[, manifest])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_feature_table</span></code>(path, *[, manifest])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_study</span></code>(spec, *[, task, base])</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_study</span></code>(spec, *[, task, base])</p></td>
 <td><p>Read a schema-one StudyTableSpec, including explicit clinical/metadata joins.</p></td>
 </tr>
 </tbody>
@@ -692,8 +695,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="15e29b1c4996587e1d2cf214a72d28d286ebc599">
-  Build <code>15e29b1</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="5de1f3f8211b547448f17d2e9491300c3fea87a6">
+  Build <code>5de1f3f</code>
 </p></div>
       
     </div>

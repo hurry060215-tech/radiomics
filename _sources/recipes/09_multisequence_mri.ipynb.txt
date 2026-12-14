@@ -24,10 +24,10 @@
    "id": "topic-09-01",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T08:21:23.342929Z",
-     "iopub.status.busy": "2026-12-14T08:21:23.342754Z",
-     "iopub.status.idle": "2026-12-14T08:21:24.027088Z",
-     "shell.execute_reply": "2026-12-14T08:21:24.026059Z"
+     "iopub.execute_input": "2026-12-14T08:37:09.320373Z",
+     "iopub.status.busy": "2026-12-14T08:37:09.320239Z",
+     "iopub.status.idle": "2026-12-14T08:37:09.793007Z",
+     "shell.execute_reply": "2026-12-14T08:37:09.792304Z"
     }
    },
    "outputs": [
@@ -107,6 +107,74 @@
      },
      "metadata": {},
      "output_type": "display_data"
+    },
+    {
+     "data": {
+      "text/html": [
+       "<div>\n",
+       "<style scoped>\n",
+       "    .dataframe tbody tr th:only-of-type {\n",
+       "        vertical-align: middle;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe tbody tr th {\n",
+       "        vertical-align: top;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe thead th {\n",
+       "        text-align: right;\n",
+       "    }\n",
+       "</style>\n",
+       "<table border=\"1\" class=\"dataframe\">\n",
+       "  <thead>\n",
+       "    <tr style=\"text-align: right;\">\n",
+       "      <th></th>\n",
+       "      <th></th>\n",
+       "      <th>records</th>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>sequence</th>\n",
+       "      <th>status</th>\n",
+       "      <th></th>\n",
+       "    </tr>\n",
+       "  </thead>\n",
+       "  <tbody>\n",
+       "    <tr>\n",
+       "      <th>ADC</th>\n",
+       "      <th>measured</th>\n",
+       "      <td>64</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>T1</th>\n",
+       "      <th>measured</th>\n",
+       "      <td>64</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>T2</th>\n",
+       "      <th>measured</th>\n",
+       "      <td>64</td>\n",
+       "    </tr>\n",
+       "  </tbody>\n",
+       "</table>\n",
+       "</div>"
+      ],
+      "text/plain": [
+       "                   records\n",
+       "sequence status           \n",
+       "ADC      measured       64\n",
+       "T1       measured       64\n",
+       "T2       measured       64"
+      ]
+     },
+     "metadata": {},
+     "output_type": "display_data"
+    },
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Repeated scans to review 0\n"
+     ]
     }
    ],
    "source": [
@@ -119,7 +187,13 @@
     "assert study.data.patient_id.is_unique\n",
     "print(study.title, \"· synthetic\" if study.synthetic else \"· local data\")\n",
     "print(study.data.groupby(\"split\").size().to_string())\n",
-    "display(study.data.iloc[:3, :7])"
+    "display(study.data.iloc[:3, :7])\n",
+    "audit = study.audit if not study.audit.empty else rad.multimodal.audit(study.images)\n",
+    "display(audit.groupby([\"sequence\", \"status\"]).size().rename(\"records\").to_frame())\n",
+    "repeated = audit.loc[audit.identical_image_to.ne(\"\"), [\"patient_id\", \"sequence\", \"identical_image_to\"]]\n",
+    "print(\"Repeated scans to review\", len(repeated))\n",
+    "if not repeated.empty:\n",
+    "    display(repeated.head())"
    ]
   },
   {
@@ -147,7 +221,9 @@
    "source": [
     "## 2　测量与质量检查\n",
     "\n",
-    "同一患者的 T1、T2 在各自的 ROI 内作 z 标准化，ADC 保留原始数值。示例网格已对齐，以 T1 为参考，关闭可选的 N4。对照各序列均值分布和掩膜重叠程度。"
+    "同一患者的 T1、T2 在各自的 ROI 内作 z 标准化，ADC 保留原始数值。示例网格已对齐，以 T1 为参考，关闭可选的 N4。对照各序列均值分布和掩膜重叠程度。\n",
+    "\n",
+    "`identical_image_to` 标出标准化前体素值完全相同的序列。若发现重复，应先复核检查来源。单独共用同一个掩膜不代表影像也重复。"
    ]
   },
   {
@@ -156,10 +232,10 @@
    "id": "topic-09-04",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T08:21:24.028729Z",
-     "iopub.status.busy": "2026-12-14T08:21:24.028513Z",
-     "iopub.status.idle": "2026-12-14T08:21:31.142195Z",
-     "shell.execute_reply": "2026-12-14T08:21:31.141256Z"
+     "iopub.execute_input": "2026-12-14T08:37:09.794435Z",
+     "iopub.status.busy": "2026-12-14T08:37:09.794242Z",
+     "iopub.status.idle": "2026-12-14T08:37:14.741865Z",
+     "shell.execute_reply": "2026-12-14T08:37:14.741339Z"
     }
    },
    "outputs": [
@@ -342,10 +418,10 @@
    "id": "topic-09-06",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T08:21:31.144047Z",
-     "iopub.status.busy": "2026-12-14T08:21:31.143872Z",
-     "iopub.status.idle": "2026-12-14T08:21:31.973098Z",
-     "shell.execute_reply": "2026-12-14T08:21:31.972122Z"
+     "iopub.execute_input": "2026-12-14T08:37:14.742901Z",
+     "iopub.status.busy": "2026-12-14T08:37:14.742775Z",
+     "iopub.status.idle": "2026-12-14T08:37:15.244498Z",
+     "shell.execute_reply": "2026-12-14T08:37:15.243891Z"
     }
    },
    "outputs": [
@@ -512,7 +588,7 @@
        "      <td>0.666</td>\n",
        "      <td>0.453</td>\n",
        "      <td>0.327</td>\n",
-       "      <td>0.577</td>\n",
+       "      <td>0.576</td>\n",
        "      <td>0.409</td>\n",
        "    </tr>\n",
        "  </tbody>\n",
@@ -524,7 +600,7 @@
        "patient_id                                            \n",
        "SIM-049     0.114       0.407  0.301      0.103  0.318\n",
        "SIM-050     0.377       0.430  0.402      0.379  0.399\n",
-       "SIM-051     0.666       0.453  0.327      0.577  0.409"
+       "SIM-051     0.666       0.453  0.327      0.576  0.409"
       ]
      },
      "metadata": {},
@@ -549,10 +625,10 @@
    "id": "topic-09-07",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T08:21:31.974768Z",
-     "iopub.status.busy": "2026-12-14T08:21:31.974600Z",
-     "iopub.status.idle": "2026-12-14T08:21:31.981386Z",
-     "shell.execute_reply": "2026-12-14T08:21:31.980506Z"
+     "iopub.execute_input": "2026-12-14T08:37:15.245814Z",
+     "iopub.status.busy": "2026-12-14T08:37:15.245698Z",
+     "iopub.status.idle": "2026-12-14T08:37:15.250669Z",
+     "shell.execute_reply": "2026-12-14T08:37:15.250046Z"
     }
    },
    "outputs": [
@@ -605,10 +681,10 @@
    "id": "topic-09-10",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-14T08:21:31.982880Z",
-     "iopub.status.busy": "2026-12-14T08:21:31.982701Z",
-     "iopub.status.idle": "2026-12-14T08:21:31.999080Z",
-     "shell.execute_reply": "2026-12-14T08:21:31.998156Z"
+     "iopub.execute_input": "2026-12-14T08:37:15.251743Z",
+     "iopub.status.busy": "2026-12-14T08:37:15.251623Z",
+     "iopub.status.idle": "2026-12-14T08:37:15.261501Z",
+     "shell.execute_reply": "2026-12-14T08:37:15.261060Z"
     }
    },
    "outputs": [

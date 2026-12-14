@@ -478,7 +478,24 @@
 <h1>多序列影像、配准与分批提取<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
 <p>在基础 wheel 上安装可选的 <code class="docutils literal notranslate"><span class="pre">registration</span></code> 依赖即可处理 NRRD、MHA、MHD、N4、刚性、仿射和 B 样条配准。DICOM 输入还需要 <code class="docutils literal notranslate"><span class="pre">dicom</span></code> 依赖。从源码安装这两组功能可运行 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;.[registration,dicom]&quot;</span></code>。</p>
 <section id="id2">
-<h2>检查影像与标签<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<h2>先排查单位和重复序列<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ov_radiomics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rad</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">rad</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_nifti_geometry</span><span class="p">(</span><span class="s2">"P01/T1.nii.gz"</span><span class="p">))</span>
+<span class="n">manifests</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"T1"</span><span class="p">:</span> <span class="s2">"T1.csv"</span><span class="p">,</span> <span class="s2">"T2"</span><span class="p">:</span> <span class="s2">"T2.csv"</span><span class="p">,</span> <span class="s2">"ADC"</span><span class="p">:</span> <span class="s2">"ADC.csv"</span><span class="p">}</span>
+<span class="n">headers</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">multimodal</span><span class="o">.</span><span class="n">audit</span><span class="p">(</span><span class="n">manifests</span><span class="p">,</span> <span class="n">headers_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">headers</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"sequence"</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">])</span><span class="o">.</span><span class="n">size</span><span class="p">())</span>
+<span class="n">checks</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">multimodal</span><span class="o">.</span><span class="n">audit</span><span class="p">(</span><span class="n">manifests</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">checks</span><span class="p">[[</span><span class="s2">"patient_id"</span><span class="p">,</span> <span class="s2">"sequence"</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">,</span> <span class="s2">"content_checked"</span><span class="p">,</span>
+              <span class="s2">"identical_image_to"</span><span class="p">,</span> <span class="s2">"identical_roi_to"</span><span class="p">,</span> <span class="s2">"shared_across_patients"</span><span class="p">]])</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">headers_only=True</span></code> 仅检查 NIfTI 头，列出单位、尺寸和影像与掩膜的网格是否完全相同。它不会检查体素是否完整。<code class="docutils literal notranslate"><span class="pre">status=unknown_unit</span></code> 时从采集记录核实单位，不会自动填入毫米。<code class="docutils literal notranslate"><span class="pre">different_grids</span></code> 需要回看方向、原点和间距。未读取或未成功解码像素时，<code class="docutils literal notranslate"><span class="pre">content_checked</span></code> 为假，不能据此判断是否存在重复影像。</p>
+<p>默认检查逐对读取输入，按原始形状及解码后的数值计算摘要，分别比较影像和指定标签的前景。<code class="docutils literal notranslate"><span class="pre">identical_image_to</span></code> 指向同一患者之前出现的相同序列，<code class="docutils literal notranslate"><span class="pre">identical_grid</span></code> 另列二者网格是否相同。不同图像使用同一 ROI 时，只出现 <code class="docutils literal notranslate"><span class="pre">identical_roi_to</span></code>。同一份影像落在不同编号下会标出 <code class="docutils literal notranslate"><span class="pre">shared_across_patients</span></code>，应在患者分组前复核。不同文件的压缩方式或头信息可以不同。该检查无法排除重采样、裁剪、强度变换或换号后出现的近似重复。</p>
+<p><code class="docutils literal notranslate"><span class="pre">missing_sequences</span></code> 列出每个已出现的患者缺少哪些序列。<code class="docutils literal notranslate"><span class="pre">read_error</span></code> 行保留错误，<code class="docutils literal notranslate"><span class="pre">empty_roi</span></code> 表明目标标签没有体素。调用 <code class="docutils literal notranslate"><span class="pre">rad.recipes.prepare</span></code> 前可用本检查筛查大批文件。正式测量沿用原有的网格、标签和单位规则。</p>
+</section>
+<section id="id3">
+<h2>检查影像与标签<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ov_radiomics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rad</span>
 
 <span class="n">sample</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">read_sample</span><span class="p">(</span>
@@ -513,8 +530,8 @@
 <p>使用 <code class="docutils literal notranslate"><span class="pre">rigid</span></code>、<code class="docutils literal notranslate"><span class="pre">affine</span></code> 或先刚性后 <code class="docutils literal notranslate"><span class="pre">bspline</span></code>。多序列默认使用互信息，同对比度图像可显式选 <code class="docutils literal notranslate"><span class="pre">metric=&quot;correlation&quot;</span></code> 或 <code class="docutils literal notranslate"><span class="pre">&quot;mean_squares&quot;</span></code>。配准变换将固定网格物理点映射至移动图像采样位置。影像使用线性插值，标签使用最近邻。用 <code class="docutils literal notranslate"><span class="pre">reg.propagate(other.mask)</span></code> 将同一移动网格上的其他掩膜带到参考网格。若所有序列要使用参考图的同一份勾画，可显式指定 <code class="docutils literal notranslate"><span class="pre">use_reference_mask=True</span></code>。</p>
 <p>检查配准前后重叠比例、图像互信息、相关性、前景 Dice 和 <code class="docutils literal notranslate"><span class="pre">overlay.png</span></code>。B 样条另给出非正雅可比行列式的体素比例。优化终止原因和图像指标不能保证病灶解剖对应，需要查阅同一患者的采集与取材记录。确认输入已在同一网格时才使用 <code class="docutils literal notranslate"><span class="pre">method=&quot;identity&quot;</span></code>。</p>
 </section>
-<section id="id3">
-<h2>多时间点和多模型对比<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<section id="id4">
+<h2>多时间点和多模型对比<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">ov_radiomics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rad</span>
 
@@ -540,8 +557,8 @@
 </div>
 <p>输入按样本组织并提供患者键。各视图采用同一份患者划分，逐视图和特征拼接模型使用原生 Logistic，概率融合以训练折外概率拟合。选择 <code class="docutils literal notranslate"><span class="pre">individual</span></code>、<code class="docutils literal notranslate"><span class="pre">joint</span></code> 或 <code class="docutils literal notranslate"><span class="pre">all</span></code> 控制组合数量。预先指定感兴趣的组合，避免按留出结果反复选模。</p>
 </section>
-<section id="id4">
-<h2>逐批提取和续算<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<section id="id5">
+<h2>逐批提取和续算<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ov-radiomics<span class="w"> </span>extract<span class="w"> </span>--cohort<span class="w"> </span>cohort.csv<span class="w"> </span>--profile<span class="w"> </span>original<span class="w"> </span>--bin-width<span class="w"> </span><span class="m">25</span><span class="w"> </span>--chunk-size<span class="w"> </span><span class="m">16</span><span class="w"> </span>--cache<span class="w"> </span>cache<span class="w"> </span>--output<span class="w"> </span>run-a
 </pre></div>
 </div>
@@ -596,10 +613,11 @@
   </div>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">检查影像与标签</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">先排查单位和重复序列</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">检查影像与标签</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mri">MRI 偏置场与跨序列配准</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">多时间点和多模型对比</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">逐批提取和续算</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">多时间点和多模型对比</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">逐批提取和续算</a></li>
 </ul>
   </nav></div>
 
@@ -647,8 +665,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="15e29b1c4996587e1d2cf214a72d28d286ebc599">
-  Build <code>15e29b1</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="5de1f3f8211b547448f17d2e9491300c3fea87a6">
+  Build <code>5de1f3f</code>
 </p></div>
       
     </div>

@@ -242,7 +242,7 @@ print(incidence[["time", "at_risk", "cumulative_incidence"]])
 
 ## 独立数值对照
 
-在相同的 160 条模拟开发记录上，使用 R `glmnet` 5.0（Breslow 并列处理）对照 5 个惩罚强度和两种 L1 比例，原始量纲系数最大绝对差约 3.2 × 10⁻⁸。R `survival` 的 `cox.zph(transform="identity")` 给出的整体卡方为 3.177963。在验证组，scikit-survival 0.25.0 对照的 36 个月截断 Uno C 为 0.606450，12、24、36 个月网格 IBS 为 0.212235。详见[扩展生存测试](https://github.com/hurry060215-tech/radiomics/blob/15e29b1c4996587e1d2cf214a72d28d286ebc599/tests/test_survival_comparison.py)和[原生核对](https://github.com/hurry060215-tech/radiomics/blob/15e29b1c4996587e1d2cf214a72d28d286ebc599/crates/radiomics-core/src/survival/tests.rs)。
+在相同的 160 条模拟开发记录上，使用 R `glmnet` 5.0（Breslow 并列处理）对照 5 个惩罚强度和两种 L1 比例，原始量纲系数最大绝对差约 3.2 × 10⁻⁸。R `survival` 的 `cox.zph(transform="identity")` 给出的整体卡方为 3.177963。在验证组，scikit-survival 0.25.0 对照的 36 个月截断 Uno C 为 0.606450，12、24、36 个月网格 IBS 为 0.212235。详见[扩展生存测试](https://github.com/hurry060215-tech/radiomics/blob/5de1f3f8211b547448f17d2e9491300c3fea87a6/tests/test_survival_comparison.py)和[原生核对](https://github.com/hurry060215-tech/radiomics/blob/5de1f3f8211b547448f17d2e9491300c3fea87a6/crates/radiomics-core/src/survival/tests.rs)。
 
 [惩罚 Cox 的参考接口](https://scikit-survival.readthedocs.io/en/stable/api/generated/sksurv.linear_model.CoxnetSurvivalAnalysis.html) · [IPCW 一致性指数](https://scikit-survival.readthedocs.io/en/stable/api/generated/sksurv.metrics.concordance_index_ipcw.html) · [Brier 分数定义](https://scikit-survival.readthedocs.io/en/stable/api/generated/sksurv.metrics.brier_score.html) · [竞争风险累积发生率](https://scikit-survival.readthedocs.io/en/stable/api/generated/sksurv.nonparametric.cumulative_incidence_competing_risks.html)
 

@@ -511,7 +511,14 @@ A001,001,arterial/001.nii.gz,masks/A001.nii.gz,1
 A002,002,arterial/002.nii.gz,masks/A002.nii.gz,2
 </pre></div>
 </div>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">study</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">headers</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">multimodal</span><span class="o">.</span><span class="n">audit</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"arterial"</span><span class="p">:</span> <span class="s2">"multiphase/arterial.csv"</span><span class="p">,</span> <span class="s2">"venous"</span><span class="p">:</span> <span class="s2">"multiphase/venous.csv"</span><span class="p">,</span>
+     <span class="s2">"delayed"</span><span class="p">:</span> <span class="s2">"multiphase/delayed.csv"</span><span class="p">},</span>
+    <span class="n">headers_only</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">headers</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"sequence"</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">])</span><span class="o">.</span><span class="n">size</span><span class="p">())</span>
+
+<span class="n">study</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span>
     <span class="mi">8</span><span class="p">,</span>
     <span class="n">data</span><span class="o">=</span><span class="s2">"multiphase/patients.csv"</span><span class="p">,</span>
     <span class="n">images</span><span class="o">=</span><span class="p">{</span>
@@ -527,6 +534,7 @@ A002,002,arterial/002.nii.gz,masks/A002.nii.gz,2
 <span class="n">result</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">measurements</span><span class="p">,</span> <span class="s2">"ct-three-phases"</span><span class="p">)</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">study.audit</span></code> 和结果中的 <code class="docutils literal notranslate"><span class="pre">image_audit</span></code> 在标准化及配准前检查重复影像。遇到不同序列内容相同或跨患者编号重复，报告首页会提醒复核，原始行仍保留。共用 ROI 单独记录。详细用法见<a class="reference internal" href="physical-imaging.html"><span class="std std-doc">序列质控</span></a>。</p>
 <p><code class="docutils literal notranslate"><span class="pre">identity</span></code> 仅用于已经配准并核对过网格的输入。真实影像需要配准时，先按<a class="reference internal" href="physical-imaging.html"><span class="std std-doc">物理影像指南</span></a>选择参考、方法、偏置校正与质控标准。图像模板将整批检查保留在内存。大体积队列可先按同一指南分批提取和续算，再用 <a class="reference internal" href="python-cohort.html"><span class="std std-doc">Radiomics 研究对象</span></a>或<a class="reference internal" href="ml.html"><span class="std std-doc">分组模型比较</span></a>分析特征表。</p>
 </section>
 <section id="id3">
@@ -729,8 +737,8 @@ A002,002,arterial/002.nii.gz,masks/A002.nii.gz,2
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="15e29b1c4996587e1d2cf214a72d28d286ebc599">
-  Build <code>15e29b1</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="5de1f3f8211b547448f17d2e9491300c3fea87a6">
+  Build <code>5de1f3f</code>
 </p></div>
       
     </div>

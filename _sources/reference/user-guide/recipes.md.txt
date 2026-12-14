@@ -49,6 +49,13 @@ A002,002,arterial/002.nii.gz,masks/A002.nii.gz,2
 ```
 
 ```python
+headers = rad.multimodal.audit(
+    {"arterial": "multiphase/arterial.csv", "venous": "multiphase/venous.csv",
+     "delayed": "multiphase/delayed.csv"},
+    headers_only=True,
+)
+print(headers.groupby(["sequence", "status"]).size())
+
 study = rad.recipes.prepare(
     8,
     data="multiphase/patients.csv",
@@ -64,6 +71,8 @@ print(measurements.tables["alignment"])
 # Review alignment before fitting the model.
 result = rad.recipes.run(measurements, "ct-three-phases")
 ```
+
+`study.audit` 和结果中的 `image_audit` 在标准化及配准前检查重复影像。遇到不同序列内容相同或跨患者编号重复，报告首页会提醒复核，原始行仍保留。共用 ROI 单独记录。详细用法见[序列质控](physical-imaging.md)。
 
 `identity` 仅用于已经配准并核对过网格的输入。真实影像需要配准时，先按[物理影像指南](physical-imaging.md)选择参考、方法、偏置校正与质控标准。图像模板将整批检查保留在内存。大体积队列可先按同一指南分批提取和续算，再用 [Radiomics 研究对象](python-cohort.md)或[分组模型比较](ml.md)分析特征表。
 
