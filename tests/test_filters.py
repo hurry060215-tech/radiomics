@@ -36,6 +36,41 @@ def require_standard():
     pytest.importorskip("SimpleITK")
 
 
+@pytest.mark.parametrize("seed", [0, 1, 2])
+@pytest.mark.filterwarnings("ignore::DeprecationWarning:radiomics.imageoperations")
+def test_lbp_harmonics_preserve_percentile_ties_against_independent_images(seed):
+    """Discrete CT-like intensities put many voxels exactly on the trim boundaries."""
+    sitk = pytest.importorskip("SimpleITK")
+    pytest.importorskip("trimesh")
+    special = pytest.importorskip("scipy.special")
+    operations = pytest.importorskip("radiomics.imageoperations")
+    if not hasattr(special, "sph_harm"):
+        pytest.skip("PyRadiomics 3.0.1 requires the legacy SciPy harmonic entry point.")
+    values = np.random.default_rng(seed).integers(-5, 27, size=(11, 13, 15)).astype(float)
+    labels = np.zeros(values.shape, dtype=np.uint8)
+    labels[1:-1, 1:-1, 1:-1] = 1
+    image = rad.image.from_array(values, affine=np.eye(4), spatial_unit="mm")
+    mask = rad.mask.from_array(labels, geometry=image.geometry)
+    sample = rad.ImageSample(dict(sample_id="LBP", patient_id="phantom"), image, mask)
+    measured = filters.extract(sample, profile="lbp3d", bin_width=1).features.iloc[0]
+    reference = operations.getLBP3DImage(
+        sitk.GetImageFromArray(values), sitk.GetImageFromArray(labels), label=1
+    )
+    observed = []
+    for volume, name, _ in reference:
+        if name not in ("lbp-3D-m1", "lbp-3D-m2"):
+            continue
+        observed.append(name)
+        x = sitk.GetArrayFromImage(volume)[labels == 1]
+        low, high = np.percentile(x, [10, 90])
+        trimmed = x[(x >= low) & (x <= high)]
+        expected = np.abs(trimmed - trimmed.mean()).mean()
+        assert measured[name + "_firstorder_RobustMeanAbsoluteDeviation"] == pytest.approx(
+            expected, rel=1e-8, abs=1e-10
+        )
+    assert observed == ["lbp-3D-m1", "lbp-3D-m2"]
+
+
 @pytest.mark.parametrize("profile,count", [("pointwise", 479), ("transforms", 572)])
 def test_native_transforms_match_reference_without_optional_image_packages(profile, count):
     case = REFERENCE["cases"][0]

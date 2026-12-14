@@ -160,7 +160,7 @@ def _harmonics(vertices):
             return special.sph_harm_y(n, m, np.abs(azimuth), polar)
         return special.sph_harm(m, n, polar, azimuth)
 
-    return [np.column_stack([harmonic(n, m) for m in range(-n, n + 1)]) for n in (0, 1)]
+    return np.column_stack([harmonic(1, m) for m in (-1, 0, 1)])
 
 
 def _lbp3d(values, selected):
@@ -169,7 +169,11 @@ def _lbp3d(values, selected):
     from trimesh.creation import icosphere
 
     vertices = np.asarray(icosphere(subdivisions=1, radius=1).vertices)
-    bases = _harmonics(vertices)
+    basis = _harmonics(vertices)
+    # Y00 is constant. Equal neighbor counts must give exactly equal values:
+    # position-dependent rounding can otherwise move one voxel across a
+    # percentile cutoff when computing robust mean absolute deviation.
+    scale = np.sqrt(len(vertices)) / (4 * np.pi)
     points = np.argwhere(selected)
     components = np.empty((3, len(points)), dtype=float)
     # Apply the spline prefilter once, then bound the per-voxel interpolation
@@ -184,10 +188,14 @@ def _lbp3d(values, selected):
         )
         components[2, span] = kurtosis(samples, axis=1)
         binary = samples >= values[tuple(centers.T)][:, None]
-        for i, basis in enumerate(bases):
-            projected = (binary[..., None] * basis).sum(axis=1)
-            responses = (projected[:, None, :] * basis).sum(axis=2)
-            components[i, span] = np.sqrt(np.square(responses).sum(axis=1)).real
+        components[0, span] = binary.sum(axis=1) * scale
+        projected = (binary[..., None] * basis).sum(axis=1)
+        responses = (projected[:, None, :] * basis).sum(axis=2)
+        # Preserve vertex order as in the strided two-channel reference.
+        # Pairwise summation can split ties at a trimmed percentile boundary.
+        squared = np.square(responses)
+        np.add.accumulate(squared, axis=1, out=squared)
+        components[1, span] = np.sqrt(squared[:, -1]).real
     if not np.isfinite(components).all():
         raise ValueError("LBP3D has undefined spherical moments in the selected ROI.")
     for component in components:
