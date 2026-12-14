@@ -18,7 +18,7 @@ print(scan.data[["ID", "original_shape_MeshVolume"]])
 print(scan.extraction.diagnostics)
 scan.extraction.feature_table.save("phantom.csv")
 again = rad.Radiomics.from_features("phantom.csv")
-assert again.data.attrs == scan.data.attrs
+assert again.input_protocol == scan.input_protocol
 ```
 
 `from_images` 默认使用 32 个灰度箱。实际研究根据预先确定的方案设置 `bin_width` 或 `bin_count`。使用 `profile="transforms"` 在基础包中得到 572 列。安装 `filters` 扩展后，`profile="standard"` 默认给出 1,130 列，`profile="all"` 默认给出 1,967 列。多层小波、LoG 尺度、物理间距和输入范围见[滤波指南](filters.md)。

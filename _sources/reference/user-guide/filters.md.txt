@@ -116,7 +116,7 @@ PyWavelets 生成小波，SimpleITK 生成 LoG。二维局部二值模式（LBP�
 
 ## 独立参考验算
 
-[参考生成器](https://github.com/hurry060215-tech/radiomics/blob/f25656f45b1b300684bc320e7783df4d02423bd1/tools/golden_filters_v1.py) 只调用 PyRadiomics 3.0.1 和图像依赖。[两套固定合成体模](https://github.com/hurry060215-tech/radiomics/blob/f25656f45b1b300684bc320e7783df4d02423bd1/golden/filters_v1/reference.json) 覆盖奇偶边长、各向异性、不同 ROI 标签、分箱和强度平移。[逐列测试](https://github.com/hurry060215-tech/radiomics/blob/f25656f45b1b300684bc320e7783df4d02423bd1/tests/test_filters.py) 检查名称与数值，采用 `abs(实测值 - 参考值) ≤ 1e-10 + 1e-8 × abs(参考值)`。同一体模中存在重叠通道，各行分别验收。下列最大误差来自 Windows x64、Python 3.12 下的实测。
+[参考生成器](https://github.com/hurry060215-tech/radiomics/blob/a0db5cbf44089799b9693bdf034b5ab981ef3538/tools/golden_filters_v1.py) 只调用 PyRadiomics 3.0.1 和图像依赖。[两套固定合成体模](https://github.com/hurry060215-tech/radiomics/blob/a0db5cbf44089799b9693bdf034b5ab981ef3538/golden/filters_v1/reference.json) 覆盖奇偶边长、各向异性、不同 ROI 标签、分箱和强度平移。[逐列测试](https://github.com/hurry060215-tech/radiomics/blob/a0db5cbf44089799b9693bdf034b5ab981ef3538/tests/test_filters.py) 检查名称与数值，采用 `abs(实测值 - 参考值) ≤ 1e-10 + 1e-8 × abs(参考值)`。同一体模中存在重叠通道，各行分别验收。下列最大误差来自 Windows x64、Python 3.12 下的实测。
 
 | 体模与配置 | 通过列数 | 最大绝对误差 |
 |---|---:|---:|

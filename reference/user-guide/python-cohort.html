@@ -465,7 +465,7 @@
 <span class="nb">print</span><span class="p">(</span><span class="n">scan</span><span class="o">.</span><span class="n">extraction</span><span class="o">.</span><span class="n">diagnostics</span><span class="p">)</span>
 <span class="n">scan</span><span class="o">.</span><span class="n">extraction</span><span class="o">.</span><span class="n">feature_table</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"phantom.csv"</span><span class="p">)</span>
 <span class="n">again</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">Radiomics</span><span class="o">.</span><span class="n">from_features</span><span class="p">(</span><span class="s2">"phantom.csv"</span><span class="p">)</span>
-<span class="k">assert</span> <span class="n">again</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">attrs</span> <span class="o">==</span> <span class="n">scan</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">attrs</span>
+<span class="k">assert</span> <span class="n">again</span><span class="o">.</span><span class="n">input_protocol</span> <span class="o">==</span> <span class="n">scan</span><span class="o">.</span><span class="n">input_protocol</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">from_images</span></code> 默认使用 32 个灰度箱。实际研究根据预先确定的方案设置 <code class="docutils literal notranslate"><span class="pre">bin_width</span></code> 或 <code class="docutils literal notranslate"><span class="pre">bin_count</span></code>。使用 <code class="docutils literal notranslate"><span class="pre">profile=&quot;transforms&quot;</span></code> 在基础包中得到 572 列。安装 <code class="docutils literal notranslate"><span class="pre">filters</span></code> 扩展后，<code class="docutils literal notranslate"><span class="pre">profile=&quot;standard&quot;</span></code> 默认给出 1,130 列，<code class="docutils literal notranslate"><span class="pre">profile=&quot;all&quot;</span></code> 默认给出 1,967 列。多层小波、LoG 尺度、物理间距和输入范围见<a class="reference internal" href="filters.html"><span class="std std-doc">滤波指南</span></a>。</p>
@@ -671,8 +671,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="f25656f45b1b300684bc320e7783df4d02423bd1">
-  Build <code>f25656f</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="a0db5cbf44089799b9693bdf034b5ab981ef3538">
+  Build <code>a0db5cb</code>
 </p></div>
       
     </div>
