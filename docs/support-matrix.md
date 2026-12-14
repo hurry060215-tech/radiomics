@@ -80,7 +80,9 @@ are explicit in the reports and do not imply strict process containment.
 
 ## Optional file conversion
 
-The [optional Python DICOM adapter](user-guide/dicom-rtstruct.md) supports classic uncompressed single-frame CT/MR and a selected closed RTSTRUCT ROI. Enhanced multi-frame, cross-frame registration and treatment planning remain outside its scope.
+The [DICOM adapter](user-guide/dicom-rtstruct.md) supports classic uncompressed single-frame CT/MR with a selected closed RTSTRUCT ROI or a same-grid uncompressed binary/fractional SEG segment. The [physical image workflow](user-guide/physical-imaging.md) covers NRRD and MetaImage, N4, rigid/affine/B-spline registration with propagated masks, multi-phase comparisons, streaming and resumption. Registration uses optional SimpleITK.
+
+[ComBat](user-guide/harmonization.md) fits center-specific location and scale on development rows, with empirical priors, reference sites, additive spline effects and explicit new-site calibration.
 
 ## Local research wizard
 
@@ -93,10 +95,10 @@ survival and blinded validation. See the [local guide](user-guide/local-wizard.m
 
 ## Deferred, without placeholder implementations
 
-Registration optimizers/N4; general WSI/KFB/vendor decoding;
+General WSI/KFB/vendor decoding;
 complex stain separation; local
 sliding textures; 2.5D; SLIC/GPU habitats; nonstandard topology/fractal/ITH;
-ComBat; competing risks, time-varying covariates and NRI/IDI; deep training/automatic segmentation/MIL;
+Competing risks, time-varying covariates and NRI/IDI; deep training/automatic segmentation/MIL;
 automatic paper generation remains outside this round.
 
 Formal PyPI/crates.io publication and version changes

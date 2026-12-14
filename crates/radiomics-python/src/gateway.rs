@@ -33,6 +33,36 @@ struct SelectorState {
 #[derive(Deserialize)]
 #[serde(tag = "operation", rename_all = "snake_case", deny_unknown_fields)]
 enum Request {
+    CombatFit {
+        data: NumericBuffer,
+        design: NumericBuffer,
+        batch: Vec<usize>,
+        config: core::harmonization::Config,
+    },
+    CombatTransform {
+        data: NumericBuffer,
+        design: NumericBuffer,
+        batch: Vec<usize>,
+        state: Box<core::harmonization::Harmonizer>,
+    },
+    CombatExtend {
+        data: NumericBuffer,
+        design: NumericBuffer,
+        batch: Vec<usize>,
+        state: Box<core::harmonization::Harmonizer>,
+    },
+    CombatValidate {
+        state: Box<core::harmonization::Harmonizer>,
+    },
+    CompareProtocols {
+        names: Vec<String>,
+        expected: Option<core::learning::InputProtocol>,
+        supplied: Option<core::learning::InputProtocol>,
+    },
+    PredictFitted {
+        model: Box<core::models::FittedModel>,
+        data: NumericBuffer,
+    },
     FeatureProtocolFromManifest {
         manifest: FeatureTableManifest,
     },
@@ -666,6 +696,38 @@ pub fn execute(payload: &str) -> RadResult<String> {
             k,
             seed,
         } => encoded(&core::split::training_folds(&patients, &target, k, seed)?),
+        Request::CompareProtocols {
+            names,
+            expected,
+            supplied,
+        } => encoded(&core::learning::compare_protocols(
+            &names,
+            expected.as_ref(),
+            supplied.as_ref(),
+        )?),
+        Request::CombatFit {
+            data,
+            design,
+            batch,
+            config,
+        } => encoded(&core::harmonization::fit(&data, &design, &batch, config)?),
+        Request::CombatTransform {
+            data,
+            design,
+            batch,
+            state,
+        } => encoded(&state.transform(&data, &design, &batch)?),
+        Request::CombatExtend {
+            data,
+            design,
+            batch,
+            state,
+        } => encoded(&state.extend(&data, &design, &batch)?),
+        Request::CombatValidate { state } => {
+            state.validate()?;
+            encoded(&true)
+        }
+        Request::PredictFitted { model, data } => encoded(&model.predict(&data)?),
         Request::FitPredict {
             data,
             evaluation,
