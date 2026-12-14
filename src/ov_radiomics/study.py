@@ -91,6 +91,7 @@ def demo_cohort(seed=42):
     data.loc[[15, 45, 102, 200], "age"] = np.nan
     data.loc[[29, 205], "stage"] = None
     data.loc[[11, 221], "outcome"] = None
+    data.attrs["ov_radiomics_synthetic"] = True
     return data
 
 
@@ -433,6 +434,8 @@ def analyze_study(
     categorical = _names(categorical, "categorical")
     options = dict(
         demo=demo,
+        synthetic=demo
+        or (isinstance(data, pd.DataFrame) and data.attrs.get("ov_radiomics_synthetic") is True),
         patient=patient,
         outcome=outcome,
         split=split,
