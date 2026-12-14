@@ -387,6 +387,12 @@
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.study.html">ov_radiomics.study</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.survival.html">ov_radiomics.survival</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.reliability.html">ov_radiomics.reliability</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.harmonization.html">ov_radiomics.harmonization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.features.html">ov_radiomics.features</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.io.html">ov_radiomics.io</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.pp.html">ov_radiomics.pp</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.multimodal.html">ov_radiomics.multimodal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.delta.html">ov_radiomics.delta</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
@@ -550,10 +556,13 @@
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">binary</span></code>([seed])</p></td>
 <td><p>Return a synthetic development cohort and three sites with two missing outcomes.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">phantom</span></code>([seed])</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">multicenter</span></code>([seed, per_center, dimensions])</p></td>
+<td><p>Synthetic sites with location/variance effects and balanced within-site holdout.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">phantom</span></code>([seed])</p></td>
 <td><p>Return a 3D CT-like synthetic sample with a known millimetre grid and label 1.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">survival</span></code>()</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">survival</span></code>()</p></td>
 <td><p>Return synthetic right-censored follow-up data with a predefined holdout.</p></td>
 </tr>
 </tbody>
@@ -644,8 +653,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="a0db5cbf44089799b9693bdf034b5ab981ef3538">
-  Build <code>a0db5cb</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="5d411962ef11b1d8e90df64858b4723df8b8942a">
+  Build <code>5d41196</code>
 </p></div>
       
     </div>

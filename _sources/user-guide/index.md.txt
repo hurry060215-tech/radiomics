@@ -16,13 +16,15 @@
 
 Python 研究对象与完整示例 <../reference/user-guide/python-cohort>
 滤波与多尺度特征 <../reference/user-guide/filters>
+多序列、配准与续算 <../reference/user-guide/physical-imaging>
+多中心 ComBat 校正 <../reference/user-guide/harmonization>
 二分类研究与分中心评价 <../reference/user-guide/study>
 生存分析与预测 <../reference/user-guide/survival>
 影像与临床研究流程 <../reference/user-guide/imaging-workflows>
 研究图的配色与导出 <../reference/user-guide/visual-style>
 本地中文研究向导 <../reference/user-guide/local-wizard>
 输入契约与身份 <../reference/user-guide/input-contracts>
-DICOM 与 RTSTRUCT 导入 <../reference/user-guide/dicom-rtstruct>
+DICOM、RTSTRUCT 与 SEG 导入 <../reference/user-guide/dicom-rtstruct>
 影像与临床文件工作流 <../reference/user-guide/file-workflows>
 三任务训练与外部预测 <../reference/user-guide/training>
 普通病理与外部 embedding <../reference/user-guide/pathology>

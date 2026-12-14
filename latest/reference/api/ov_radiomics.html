@@ -387,6 +387,12 @@
 <li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.study.html">ov_radiomics.study</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.survival.html">ov_radiomics.survival</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.reliability.html">ov_radiomics.reliability</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.harmonization.html">ov_radiomics.harmonization</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.features.html">ov_radiomics.features</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.io.html">ov_radiomics.io</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.pp.html">ov_radiomics.pp</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.multimodal.html">ov_radiomics.multimodal</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.delta.html">ov_radiomics.delta</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
@@ -556,7 +562,7 @@
 <td><p>Publication plot colors and axes-local styling for user-authored figures.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.dicom.html#module-ov_radiomics.dicom" title="ov_radiomics.dicom"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dicom</span></code></a></p></td>
-<td><p>Import one regular, single-frame CT/MR series and one selected RTSTRUCT ROI.</p></td>
+<td><p>Import one regular, single-frame CT/MR series and one selected RTSTRUCT or SEG ROI.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.datasets.html#module-ov_radiomics.datasets" title="ov_radiomics.datasets"><code class="xref py py-obj docutils literal notranslate"><span class="pre">datasets</span></code></a></p></td>
 <td><p>Small deterministic examples.</p></td>
@@ -572,6 +578,24 @@
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.reliability.html#module-ov_radiomics.reliability" title="ov_radiomics.reliability"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reliability</span></code></a></p></td>
 <td><p>Feature stability across paired readers, using the native balanced ICC model.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.harmonization.html#module-ov_radiomics.harmonization" title="ov_radiomics.harmonization"><code class="xref py py-obj docutils literal notranslate"><span class="pre">harmonization</span></code></a></p></td>
+<td><p>Train-only ComBat with explicit frozen center parameters and optional additive effects.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.features.html#module-ov_radiomics.features" title="ov_radiomics.features"><code class="xref py py-obj docutils literal notranslate"><span class="pre">features</span></code></a></p></td>
+<td><p>Bounded-memory extraction with native-compatible tables and per-record resumption.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.io.html#module-ov_radiomics.io" title="ov_radiomics.io"><code class="xref py py-obj docutils literal notranslate"><span class="pre">io</span></code></a></p></td>
+<td><p>Volume exchange with an explicit RAS millimetre grid and z,y,x arrays.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.pp.html#module-ov_radiomics.pp" title="ov_radiomics.pp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pp</span></code></a></p></td>
+<td><p>Physical-space image preparation and reproducible registration using SimpleITK.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.multimodal.html#module-ov_radiomics.multimodal" title="ov_radiomics.multimodal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">multimodal</span></code></a></p></td>
+<td><p>Within-patient registration, keyed multi-sequence extraction and paired model comparisons.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.delta.html#module-ov_radiomics.delta" title="ov_radiomics.delta"><code class="xref py py-obj docutils literal notranslate"><span class="pre">delta</span></code></a></p></td>
+<td><p>Explicit longitudinal pairing across ordered visits with native Delta computations.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.Radiomics.html#ov_radiomics.Radiomics" title="ov_radiomics.Radiomics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Radiomics</span></code></a></p></td>
 <td><p>Connect measured features, clinical records and patient-grouped model fitting.</p></td>
@@ -838,8 +862,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="a0db5cbf44089799b9693bdf034b5ab981ef3538">
-  Build <code>a0db5cb</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="5d411962ef11b1d8e90df64858b4723df8b8942a">
+  Build <code>5d41196</code>
 </p></div>
       
     </div>

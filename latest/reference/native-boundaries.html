@@ -517,7 +517,7 @@ not retrain, select a better split or change the saved decision threshold.</p>
 <h2>5. Batch extraction, reliability and center validation<a class="headerlink" href="#batch-extraction-reliability-and-center-validation" title="Link to this heading">#</a></h2>
 <p>Batch extraction supports its declared outer parallelism, errors and caching.
 Explicit center holdout and evaluation by center are separate supported tasks.
-They do not implement ComBat batch correction, which remains deferred.</p>
+The separate <a class="reference internal" href="user-guide/harmonization.html"><span class="std std-doc">ComBat workflow</span></a> fits correction parameters in Rust.</p>
 <p>The native <code class="docutils literal notranslate"><span class="pre">icc</span></code> API accepts a complete balanced subject-by-reader matrix,
 <code class="docutils literal notranslate"><span class="pre">ICC(2,1)</span></code> or <code class="docutils literal notranslate"><span class="pre">ICC(3,1)</span></code>, and a confidence level, and returns an interval.
 The caller must first align that matrix using actual subject and reader IDs.
@@ -550,8 +550,8 @@ reports and renders plots. The Rust executable accepts survival JSON directly.</
 </section>
 <section id="reading-historical-and-optional-interfaces">
 <h2>Reading historical and optional interfaces<a class="headerlink" href="#reading-historical-and-optional-interfaces" title="Link to this heading">#</a></h2>
-<p>The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/a0db5cbf44089799b9693bdf034b5ab981ef3538/docs/scope.md">initial scope</a> records historical optional-Python functionality.
-The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/a0db5cbf44089799b9693bdf034b5ab981ef3538/docs/legacy-python.md">legacy API</a> describes its own estimator objects and
+<p>The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/5d411962ef11b1d8e90df64858b4723df8b8942a/docs/scope.md">initial scope</a> records historical optional-Python functionality.
+The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/5d411962ef11b1d8e90df64858b4723df8b8942a/docs/legacy-python.md">legacy API</a> describes its own estimator objects and
 persistence rather than the native model-bundle contract.
 Native calibration curves and bins do not establish a fitted Platt or isotonic
 recalibrator. SHAP, exploratory dimensionality reduction and other optional
@@ -666,8 +666,8 @@ or object types without direct acceptance evidence.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="a0db5cbf44089799b9693bdf034b5ab981ef3538">
-  Build <code>a0db5cb</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="5d411962ef11b1d8e90df64858b4723df8b8942a">
+  Build <code>5d41196</code>
 </p></div>
       
     </div>

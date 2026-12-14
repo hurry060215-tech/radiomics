@@ -65,7 +65,7 @@ not retrain, select a better split or change the saved decision threshold.
 
 Batch extraction supports its declared outer parallelism, errors and caching.
 Explicit center holdout and evaluation by center are separate supported tasks.
-They do not implement ComBat batch correction, which remains deferred.
+The separate [ComBat workflow](user-guide/harmonization.md) fits correction parameters in Rust.
 
 The native `icc` API accepts a complete balanced subject-by-reader matrix,
 `ICC(2,1)` or `ICC(3,1)`, and a confidence level, and returns an interval.
@@ -101,8 +101,8 @@ reports and renders plots. The Rust executable accepts survival JSON directly.
 
 ## Reading historical and optional interfaces
 
-The [initial scope](https://github.com/hurry060215-tech/radiomics/blob/2d74215f2659fae5a04399210dc5a7d6421e114c/docs/scope.md) records historical optional-Python functionality.
-The [legacy API](https://github.com/hurry060215-tech/radiomics/blob/2d74215f2659fae5a04399210dc5a7d6421e114c/docs/legacy-python.md) describes its own estimator objects and
+The [initial scope](https://github.com/hurry060215-tech/radiomics/blob/5d411962ef11b1d8e90df64858b4723df8b8942a/docs/scope.md) records historical optional-Python functionality.
+The [legacy API](https://github.com/hurry060215-tech/radiomics/blob/5d411962ef11b1d8e90df64858b4723df8b8942a/docs/legacy-python.md) describes its own estimator objects and
 persistence rather than the native model-bundle contract.
 Native calibration curves and bins do not establish a fitted Platt or isotonic
 recalibrator. SHAP, exploratory dimensionality reduction and other optional
