@@ -31,11 +31,38 @@ _SHAPE_UNITS = {
 
 
 def _sha256(path):
+    path = Path(path)
     digest = hashlib.sha256()
     with Path(path).open("rb") as stream:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
+    if path.suffix.lower() in (".mhd", ".nrrd"):
+        with path.open("rb") as stream:
+            for line in stream:
+                if not line.strip():
+                    break
+                field, sep, value = line.partition(b"=" if path.suffix.lower() == ".mhd" else b":")
+                if sep and field.strip().lower() in (b"elementdatafile", b"data file", b"datafile"):
+                    name = value.strip().decode("utf8")
+                    if name.upper() == "LOCAL":
+                        break
+                    if name.upper().startswith("LIST") or "%" in name:
+                        raise ValueError("Detached image stacks require a single raw payload.")
+                    with (path.parent / name).open("rb") as raw:
+                        for block in iter(lambda: raw.read(1024 * 1024), b""):
+                            digest.update(block)
+                    break
     return digest.hexdigest()
+
+
+def _load_pair(metadata, paths, max_header_drift_mm):
+    if all(str(p).lower().endswith((".nii", ".nii.gz")) for p in paths.values()):
+        return ImageSample._from_nifti(metadata, paths["image"], paths["mask"], max_header_drift_mm)
+    from .io import read_image, read_mask
+
+    volume = read_image(paths["image"])
+    labels, drift, corrected = align_mask(volume, read_mask(paths["mask"]), max_header_drift_mm)
+    return ImageSample(metadata, volume, labels), drift, corrected
 
 
 def _check_tolerance(limit):
@@ -251,6 +278,7 @@ def extract(
     max_header_drift_mm=0.0,
     n_jobs=1,
     on_error="raise",
+    cache=None,
 ):
     """Extract filtered 3D features from an ImageSample, cohort frame or cohort CSV.
 
@@ -299,6 +327,21 @@ def extract(
         ),
     )
     entries = _inputs(samples, label)
+    if any(
+        not str(p).lower().endswith((".nii", ".nii.gz"))
+        for e in entries
+        for p in e.get("paths", {}).values()
+    ):
+        from .io import _sitk
+
+        workflow["filters"]["software"]["SimpleITK"] = _sitk().Version_VersionString()
+    storage = None
+    if cache is not None:
+        from ._measurement_cache import MeasurementCache
+
+        if isinstance(samples, ImageSample):
+            raise ValueError("A content cache requires file-backed images and masks.")
+        storage = MeasurementCache(cache, workflow)
 
     def run(entry):
         metadata = entry["metadata"]
@@ -306,10 +349,22 @@ def extract(
         try:
             paths = entry.get("paths", {})
             hashes = {key: _sha256(path) for key, path in paths.items()}
+            if storage is not None:
+                key = storage.key(metadata, entry["label"], hashes)
+                cached = storage.load(key)
+                detail["cache_hit"] = cached is not None
+                if cached is not None:
+                    if any(_sha256(p) != hashes[k] for k, p in paths.items()):
+                        raise ValueError("Input changed during cache lookup.")
+                    return cached, dict(
+                        detail,
+                        ok=True,
+                        error="",
+                        header_drift_mm=cached["header_drift_mm"],
+                        mask_resampled=cached["mask_resampled"],
+                    )
             if paths:
-                sample, drift, resampled = ImageSample._from_nifti(
-                    metadata, paths["image"], paths["mask"], max_header_drift_mm
-                )
+                sample, drift, resampled = _load_pair(metadata, paths, max_header_drift_mm)
             else:
                 sample = entry["sample"]
                 _, drift, resampled = align_mask(sample.image, sample.mask)
@@ -326,6 +381,8 @@ def extract(
                 geometry=geometry,
                 features=features,
             )
+            if storage is not None:
+                storage.store(key, record)
             return record, dict(detail, ok=True, error="")
         except (ValueError, RuntimeError, OSError, ArithmeticError) as exc:
             if on_error == "raise":
@@ -344,9 +401,7 @@ def extract(
 def _preview(entry, path, max_header_drift_mm):
     from matplotlib.figure import Figure
 
-    sample, _, _ = ImageSample._from_nifti(
-        entry["metadata"], entry["paths"]["image"], entry["paths"]["mask"], max_header_drift_mm
-    )
+    sample, _, _ = _load_pair(entry["metadata"], entry["paths"], max_header_drift_mm)
     values = sample.image.array
     selected = sample.mask.array == entry["label"]
     z = int(selected.sum(axis=(1, 2)).argmax())
@@ -388,6 +443,8 @@ def main(argv=None):
     parser.add_argument("--max-header-drift-mm", type=float, default=0.0)
     parser.add_argument("--n-jobs", type=int, default=1)
     parser.add_argument("--preview-samples", type=int, default=3)
+    parser.add_argument("--cache", type=Path)
+    parser.add_argument("--chunk-size", type=int, help="Stream measurements in bounded row blocks")
     args = parser.parse_args(argv)
     if args.preview_samples < 0:
         parser.error("--preview-samples must be nonnegative.")
@@ -396,8 +453,7 @@ def main(argv=None):
         parser.error("Output exists. Choose a new directory.")
     digest = _sha256(args.cohort)
     samples = image.read_cohort(args.cohort)
-    result = extract(
-        samples,
+    options = dict(
         profile=args.profile,
         bin_width=args.bin_width,
         bin_count=args.bin_count,
@@ -410,7 +466,21 @@ def main(argv=None):
         max_header_drift_mm=args.max_header_drift_mm,
         n_jobs=args.n_jobs,
         on_error="record",
+        cache=args.cache,
     )
+    if args.chunk_size is not None:
+        from .features import stream
+
+        summary = stream(
+            args.cohort,
+            output,
+            chunk_size=args.chunk_size,
+            preview_samples=args.preview_samples,
+            **options,
+        )
+        print(f"Included {summary['n_included']}/{summary['n_input']} samples.")
+        return 2 if summary["n_excluded"] else 0
+    result = extract(samples, **options)
     if digest != _sha256(args.cohort):
         raise ValueError("Cohort changed during extraction.")
     output.mkdir(parents=True, exist_ok=False)

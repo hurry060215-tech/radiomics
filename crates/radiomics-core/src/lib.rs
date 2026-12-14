@@ -13,6 +13,7 @@ pub mod errors;
 pub mod evaluation;
 pub mod features;
 pub mod habitat;
+pub mod harmonization;
 pub mod imaging;
 pub mod learning;
 pub mod models;

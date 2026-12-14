@@ -1,4 +1,4 @@
-# 从 CT/MR DICOM 与 RTSTRUCT 生成研究输入
+# 从 CT/MR DICOM 与 RTSTRUCT 或 SEG 生成研究输入
 
 通过可选 Python 适配器把一个常规单帧 CT 或 MR 序列及明确选中的一个 ROI 转为同网格的 NIfTI 文件。该入口用于研究数据准备。先核对序列、勾画和导出叠加图，再将结果送入影像特征提取。
 
@@ -16,6 +16,16 @@ python -m ov_radiomics.dicom --series-dir images --rtstruct contours.dcm --roi-n
 | `mask.nii.gz` | uint8 标签 1 对应选中 ROI。仅在有轮廓的切面栅格化，未画切面保持空白。 |
 | `cohort.csv` | 含明确的样本、患者、模态、ROI 标签，以及相对于清单的图像与 mask 路径。可直接交给 `examples/real/nifti_extract.py --cohort converted/cohort.csv` 并明确提供离散化参数和输出路径。 |
 | `overlay.png`、`qc.json` | 预览 ROI 面积最大的源索引切面。QC 保存矩阵尺寸、毫米间距、RAS affine、轮廓数、体素数、切面偏差以及输入摘要。叠加图由该输入影像生成，应与影像同样受控保存。 |
+
+## 导入同网格 DICOM SEG
+
+```sh
+ov-radiomics dicom --series-dir images --seg segmentation.dcm --segment-number 2 --sample-id S001 --patient-id P001 --output converted-segment
+```
+
+也可调用 `rad.dicom.convert_seg("images", "segmentation.dcm", "converted-segment", segment_number=2, sample_id="S001", patient_id="P001")`。选择一个原始序列上的未压缩 Segmentation Storage 对象。二值分割使用 1 位像素。分数分割须显式指定 `--threshold`（取值大于 0 且不超过 1），用像素值除以 MaximumFractionalValue 后按大于等于阈值判定。原始段号与阈值保留在 QC 中，输出目标掩膜统一标为 1。
+
+要求每帧提供段号、平面几何以及对应的单一源 SOP 引用，按引用放回切片，未编码的空切面填零。检查患者、研究、空间参考系、行列数、像素间距、方向和逐帧位置。重复切片、缺引用、不同分辨率和压缩传输均会报错。测试使用乱序斜轴、多个分割段、二值与分数像素以及错误引用。[DICOM 分割图像定义](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_c.8.20.2.html)
 
 ## 方向、引用与轮廓
 

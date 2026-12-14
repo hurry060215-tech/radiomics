@@ -93,7 +93,7 @@ mapping; changing external labels cannot change its fingerprint.
 | Plotting | Python | Native results/tables with units, provenance and valid coordinates |
 | Single-frame DICOM/RTSTRUCT and selected filters | Optional Python adapters | See the [support matrix](support-matrix.md) |
 | 3D mesh, physical gradient, pointwise transforms and right-censored survival | Native | See the [feature profiles](features-native.md) and [survival guide](user-guide/survival.md) |
-| Registration optimizer, N4, general WSI/KFB, local sliding textures, SLIC/GPU habitats, ComBat, competing risks and automatic segmentation | Deferred | Existing third-party outputs retain their own provenance |
+| General WSI/KFB and automatic segmentation | Deferred | Existing third-party outputs retain their own provenance |
 
 Defaults remain Original only, no implicit resampling, explicit bin width/count,
 distance one, symmetric GLCM, no distance weighting, direction averaging for

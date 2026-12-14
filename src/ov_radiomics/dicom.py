@@ -1,4 +1,4 @@
-"""Import one regular, single-frame CT/MR series and one selected RTSTRUCT ROI.
+"""Import one regular, single-frame CT/MR series and one selected RTSTRUCT or SEG ROI.
 
 Install the optional dicom extra; this adapter writes NIfTI files for the native
 extractor. Image indices are column, row, slice. Contours are sampled at voxel
@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-__all__ = ["convert_rtstruct"]
+__all__ = ["convert_rtstruct", "convert_seg"]
 
 GRID_MM = 0.01
 PLANE_MM = 0.05
@@ -383,10 +383,7 @@ def convert_rtstruct(
     series_uid=None,
 ):
     """Convert a referenced series and a named or numbered ROI to a new output directory."""
-    pydicom, nib = _deps()
-    from matplotlib.backends.backend_agg import FigureCanvasAgg
-    from matplotlib.figure import Figure
-
+    pydicom, _ = _deps()
     if not all(isinstance(x, str) and x.strip() for x in (sample_id, patient_id)):
         raise ValueError("Explicit nonempty study sample and patient identifiers are required.")
     output = Path(output)
@@ -436,6 +433,20 @@ def convert_rtstruct(
         ):
             raise ValueError("Contour references a SOP outside the declared contour image set.")
     mask, info = _raster(contours, items, affine, declared_sops)
+    info["rtstruct_file_sha256"] = hashlib.sha256(rt_bytes).hexdigest()
+    return _publish(
+        items, affine, residual, mask, int(roi.ROINumber), info, output, sample_id, patient_id
+    )
+
+
+def _publish(items, affine, residual, mask, number, info, output, sample_id, patient_id):
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+
+    pydicom, nib = _deps()
+    first = items[0][1]
+    selected = str(first.SeriesInstanceUID)
+    lookup = [str(ds.SOPInstanceUID) for _, ds in items]
     volume = np.empty(mask.shape, dtype=np.float64, order="F")
     source_hash = hashlib.sha256()
     for k, (path, header) in enumerate(items):
@@ -464,7 +475,7 @@ def convert_rtstruct(
     ras = np.diag([-1.0, -1.0, 1.0, 1.0]) @ affine
     qc = dict(
         modality=str(first.Modality),
-        roi_number=int(roi.ROINumber),
+        roi_number=number,
         shape_xyz=list(mask.shape),
         spacing_mm=np.linalg.norm(affine[:3, :3], axis=0).tolist(),
         affine_ras_mm=ras.tolist(),
@@ -473,7 +484,6 @@ def convert_rtstruct(
         **info,
     )
     qc["ordered_image_files_sha256"] = source_hash.hexdigest()
-    qc["rtstruct_file_sha256"] = hashlib.sha256(rt_bytes).hexdigest()
     qc["reader_versions"] = {"pydicom": pydicom.__version__, "nibabel": nib.__version__}
     qc["source_series_uid_sha256"] = hashlib.sha256(selected.encode()).hexdigest()
     qc["ordered_sop_uids_sha256"] = hashlib.sha256("\n".join(lookup).encode()).hexdigest()
@@ -507,7 +517,7 @@ def convert_rtstruct(
         ax.set(
             xlabel="Source column index",
             ylabel="Source row index",
-            title=f"{first.Modality} · ROI {roi.ROINumber} · slice {k}",
+            title=f"{first.Modality} · ROI {number} · slice {k}",
         )
         fig.savefig(stage / "overlay.png", dpi=150)
         qc["overlay_slice_index"] = k
@@ -522,19 +532,182 @@ def convert_rtstruct(
     return qc
 
 
+def _one(ds, key):
+    sequence = ds.get(key, [])
+    if len(sequence) != 1:
+        raise ValueError(f"Expected exactly one {key} item.")
+    return sequence[0]
+
+
+def _frame_geometry(group, shared, sequence, attribute, size):
+    owner = group if sequence in group else shared
+    if sequence in group and sequence in shared:
+        raise ValueError(f"Ambiguous shared and per-frame {sequence}.")
+    return _numbers(_one(owner, sequence).get(attribute), size, attribute)
+
+
+def convert_seg(
+    series_dir,
+    seg,
+    output,
+    *,
+    sample_id,
+    patient_id,
+    segment_number,
+    threshold=None,
+    series_uid=None,
+):
+    """Map one same-grid binary or explicitly thresholded fractional SEG segment to CT/MR."""
+    pydicom, _ = _deps()
+    if not all(isinstance(x, str) and x.strip() for x in (sample_id, patient_id)):
+        raise ValueError("Supply nonempty research IDs.")
+    output = Path(output)
+    if output.exists():
+        raise FileExistsError(output)
+    raw = Path(seg).read_bytes()
+    ds = pydicom.dcmread(io.BytesIO(raw))
+    _check_instance(ds)
+    if ds.get("Modality") != "SEG" or ds.SOPClassUID != "1.2.840.10008.5.1.4.1.1.66.4":
+        raise ValueError("Expected DICOM Segmentation Storage.")
+    if ds.file_meta.TransferSyntaxUID.is_compressed:
+        raise ValueError("Only uncompressed SEG is supported.")
+    kind = ds.get("SegmentationType")
+    if kind not in ("BINARY", "FRACTIONAL") or ds.get("PhotometricInterpretation") != "MONOCHROME2":
+        raise ValueError("Expected binary or fractional MONOCHROME2 segmentation.")
+    depth = 1 if kind == "BINARY" else 8
+    if (
+        ds.get("BitsAllocated"),
+        ds.get("BitsStored"),
+        ds.get("HighBit"),
+        ds.get("SamplesPerPixel"),
+        ds.get("PixelRepresentation"),
+    ) != (depth, depth, depth - 1, 1, 0):
+        raise ValueError("Invalid SEG pixel format.")
+    if kind == "FRACTIONAL":
+        maximum = int(ds.get("MaximumFractionalValue", 0))
+        if (
+            threshold is None
+            or not 0 < threshold <= 1
+            or not 1 <= maximum <= 255
+            or ds.get("SegmentationFractionalType") not in ("OCCUPANCY", "PROBABILITY")
+        ):
+            raise ValueError(
+                "Specify an explicit fractional threshold in (0, 1] and valid scaling."
+            )
+    elif threshold is not None:
+        raise ValueError("A binary segment does not accept a fractional threshold.")
+    numbers = [int(s.SegmentNumber) for s in ds.get("SegmentSequence", [])]
+    if segment_number not in numbers or len(set(numbers)) != len(numbers) or min(numbers) < 1:
+        raise ValueError(
+            "Segment numbers must be unique, positive and include the requested segment."
+        )
+    series = _one(ds, "ReferencedSeriesSequence")
+    uid = _identity(series, "SeriesInstanceUID")
+    candidates = _headers(Path(series_dir), pydicom)
+    if uid not in candidates or (series_uid is not None and uid != str(series_uid)):
+        raise ValueError("The referenced source series was not provided.")
+    items, affine, residual = _geometry(candidates[uid])
+    first = items[0][1]
+    for field in ("StudyInstanceUID", "FrameOfReferenceUID"):
+        if _identity(ds, field) != _identity(first, field):
+            raise ValueError("SEG and source disagree on " + field)
+    if ds.get("PatientID") and first.get("PatientID") and ds.PatientID != first.PatientID:
+        raise ValueError("SEG patient identity differs from source images.")
+    if (ds.Rows, ds.Columns) != (first.Rows, first.Columns):
+        raise ValueError("Only SEG on the original source grid is supported.")
+    lookup = {
+        str(header.SOPInstanceUID): (i, str(header.SOPClassUID))
+        for i, (_, header) in enumerate(items)
+    }
+    refs = series.get("ReferencedInstanceSequence", [])
+    if not refs:
+        raise ValueError("Missing referenced source instances.")
+    _verify_refs(refs, lookup)
+    declared = {str(r.ReferencedSOPInstanceUID) for r in refs}
+    shared = _one(ds, "SharedFunctionalGroupsSequence")
+    groups = ds.get("PerFrameFunctionalGroupsSequence", [])
+    count = int(ds.get("NumberOfFrames", 0))
+    if count < 1 or count != len(groups):
+        raise ValueError("Missing SEG per-frame identification.")
+    pixels = ds.pixel_array
+    if count == 1 and pixels.ndim == 2:
+        pixels = pixels[None, :, :]
+    if pixels.shape != (count, first.Rows, first.Columns):
+        raise ValueError("Invalid SEG frame dimensions.")
+    if kind == "FRACTIONAL":
+        if np.any(pixels > maximum):
+            raise ValueError("Fractional pixel exceeds declared maximum.")
+        pixels = pixels.astype(float) / maximum >= threshold
+    mask = np.zeros((int(first.Columns), int(first.Rows), len(items)), dtype=np.uint8)
+    seen = set()
+    for frame, group in enumerate(groups):
+        number = int(_one(group, "SegmentIdentificationSequence").ReferencedSegmentNumber)
+        if number not in numbers:
+            raise ValueError("Unknown segment identifier in SEG frame.")
+        source = _one(_one(group, "DerivationImageSequence"), "SourceImageSequence")
+        _verify_refs([source], lookup)
+        sop = str(source.ReferencedSOPInstanceUID)
+        if sop not in declared or source.get("SpatialLocationsPreserved") == "NO":
+            raise ValueError("Frame source is undeclared or spatial locations changed.")
+        k, _ = lookup[sop]
+        if (number, k) in seen:
+            raise ValueError("Duplicate segmentation frame for a segment and source slice.")
+        seen.add((number, k))
+        for sequence, key, n, atol in (
+            ("PlanePositionSequence", "ImagePositionPatient", 3, GRID_MM),
+            ("PlaneOrientationSequence", "ImageOrientationPatient", 6, 1e-6),
+            ("PixelMeasuresSequence", "PixelSpacing", 2, 1e-6),
+        ):
+            actual = _frame_geometry(group, shared, sequence, key, n)
+            if not np.allclose(actual, items[k][1].get(key), atol=atol, rtol=0):
+                raise ValueError("SEG geometry conflicts with the referenced slice: " + key)
+        if number == segment_number:
+            mask[:, :, k] = pixels[frame].T
+    if not mask.any():
+        raise ValueError("Selected SEG segment is empty.")
+    info = dict(
+        seg_file_sha256=hashlib.sha256(raw).hexdigest(),
+        segmentation_type=kind,
+        segment_number=segment_number,
+        threshold=threshold,
+        frames=count,
+        omitted_empty_slices=len(items) - sum(n == segment_number for n, _ in seen),
+        volume_mm3=float(mask.sum() * abs(np.linalg.det(affine[:3, :3]))),
+    )
+    return _publish(
+        items, affine, residual, mask, segment_number, info, output, sample_id, patient_id
+    )
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--series-dir", type=Path, required=True)
-    parser.add_argument("--rtstruct", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--rtstruct", type=Path)
+    source.add_argument("--seg", type=Path)
+    parser.add_argument("--threshold", type=float)
     parser.add_argument("--sample-id", required=True)
     parser.add_argument("--patient-id", required=True)
     parser.add_argument("--series-uid")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--roi-number", type=int)
+    group.add_argument("--segment-number", type=int)
     group.add_argument("--roi-name")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
-    qc = convert_rtstruct(**vars(args))
+    options = vars(args)
+    if args.seg:
+        if args.segment_number is None:
+            parser.error("--seg requires --segment-number.")
+        for field in ("rtstruct", "roi_number", "roi_name"):
+            options.pop(field)
+        qc = convert_seg(**options)
+    else:
+        if args.segment_number is not None or args.threshold is not None:
+            parser.error("Segment options require --seg.")
+        for field in ("seg", "segment_number", "threshold"):
+            options.pop(field)
+        qc = convert_rtstruct(**options)
     print(f"Converted {qc['modality']} · {qc['shape_xyz']} · {qc['roi_voxels']} ROI voxels")
 
 

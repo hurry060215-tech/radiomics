@@ -33,3 +33,32 @@ def survival():
     from .survival import demo_cohort
 
     return demo_cohort()
+
+
+def multicenter(seed=42, *, per_center=48, dimensions=12):
+    """Synthetic sites with location/variance effects and balanced within-site holdout."""
+    import numpy as np
+    import pandas as pd
+
+    if per_center < 8 or dimensions < 2:
+        raise ValueError("Use at least eight records per center and two measurements.")
+    rng = np.random.default_rng(seed)
+    n = 3 * per_center
+    site = np.repeat(np.arange(3), per_center)
+    age = rng.uniform(32, 80, n)
+    sex = rng.integers(0, 2, n)
+    biology = rng.normal(size=(n, dimensions))
+    effects = (age[:, None] - 52) / 18 + sex[:, None] * 0.45
+    shifts = rng.normal(size=(3, dimensions)) * 1.2
+    observed = (
+        biology * np.exp(rng.normal(0, 0.25, size=shifts.shape))[site] + shifts[site] + effects
+    )
+    frame = pd.DataFrame(observed, columns=[f"rad_{j:03}" for j in range(dimensions)])
+    frame["center"] = np.asarray(["A", "B", "C"])[site]
+    frame["age"] = age
+    frame["sex"] = np.where(sex, "F", "M")
+    frame["patient_id"] = [f"SIM-{i:04d}" for i in range(n)]
+    frame["split"] = np.where(np.arange(n) % per_center < per_center * 0.75, "train", "val")
+    frame["outcome"] = (biology[:, 0] + biology[:, 1] + rng.normal(size=n) > 0).astype(int)
+    frame.attrs["ov_radiomics_synthetic"] = True
+    return frame

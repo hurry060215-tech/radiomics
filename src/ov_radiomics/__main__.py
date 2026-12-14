@@ -11,7 +11,7 @@ COMMANDS = {
     "study": ("study", "Compare binary models and export a research report"),
     "survival": ("survival", "Analyze right-censored survival data"),
     "icc": ("reliability", "Compare feature tables from paired readers"),
-    "dicom": ("dicom", "Convert a DICOM series and a selected RTSTRUCT ROI"),
+    "dicom": ("dicom", "Convert a DICOM series and selected RTSTRUCT or SEG ROI"),
 }
 
 

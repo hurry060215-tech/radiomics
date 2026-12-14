@@ -61,7 +61,7 @@ not retrain, select a better split or change the saved decision threshold.
 
 Batch extraction supports its declared outer parallelism, errors and caching.
 Explicit center holdout and evaluation by center are separate supported tasks.
-They do not implement ComBat batch correction, which remains deferred.
+The separate [ComBat workflow](user-guide/harmonization.md) fits correction parameters in Rust.
 
 The native `icc` API accepts a complete balanced subject-by-reader matrix,
 `ICC(2,1)` or `ICC(3,1)`, and a confidence level, and returns an interval.

@@ -29,6 +29,8 @@ Documentation = "https://hurry060215-tech.github.io/radiomics/"
 ov-radiomics = "ov_radiomics.__main__:main"
 
 [project.optional-dependencies]
+registration = ["SimpleITK>=2.2"]
+embedding = ["umap-learn>=0.5"]
 filters = ["SimpleITK>=2.2", "PyWavelets>=1.3", "scikit-image>=0.20", "scipy>=1.9", "trimesh>=3.15"]
 desktop = ["openpyxl>=3.1"]
 dicom = ["pydicom>=2.4,<4", "nibabel>=5,<6"]
