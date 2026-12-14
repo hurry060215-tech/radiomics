@@ -37,7 +37,7 @@ def test_native_rfe_matches_independent_refits(task):
     signal = x[:, 0] + 1.2 * x[:, 1] - 0.8 * x[:, 2] + 0.6 * x[:, 3] + rng.normal(size=len(x))
     if task == "regression":
         y = signal
-        model = sklearn.Ridge(alpha=1.0)
+        model = sklearn.Ridge(alpha=1.0, solver="svd")
     else:
         y = np.digitize(signal, [0] if task == "binary" else [-1.0, 1.0])
         model = sklearn.LogisticRegression(max_iter=5000, tol=1e-10)
