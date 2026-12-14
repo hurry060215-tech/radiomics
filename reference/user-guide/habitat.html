@@ -1,0 +1,665 @@
+
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>生境分区、区域特征和 ITH &#8212; Radiomics · 教程与文档</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=04cf0e65" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../_static/documentation_options.js?v=7d86a446"></script>
+    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/translations.js?v=beaddf03"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/user-guide/habitat';</script>
+    <link rel="canonical" href="https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/habitat.html" />
+    <link rel="icon" href="../../_static/favicon.ico"/>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="二分类研究与分中心评价" href="study.html" />
+    <link rel="prev" title="体素级局部特征与多尺度纹理" href="voxel.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../../_static/mark.png" class="logo__image only-light" alt=""/>
+    <img src="../../_static/mark.png" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">Radiomics</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../installation.html">
+    安装
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../user-guide/index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../guide/ecosystem.html">
+    生态分工
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../en/index.html">
+    English
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../reference.html">
+    API
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../development/index.html">
+    验证与开发
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="亮色"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="暗色"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/hurry060215-tech/radiomics" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../installation.html">
+    安装
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../user-guide/index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../guide/ecosystem.html">
+    生态分工
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../en/index.html">
+    English
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    验证与开发
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="亮色"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="暗色"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/hurry060215-tech/radiomics" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">按操作顺序阅读</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="python-cohort.html">Python 研究对象与完整示例</a></li>
+<li class="toctree-l1"><a class="reference internal" href="filters.html">滤波与多尺度特征</a></li>
+<li class="toctree-l1"><a class="reference internal" href="physical-imaging.html">多序列、配准与续算</a></li>
+<li class="toctree-l1"><a class="reference internal" href="harmonization.html">多中心 ComBat 校正</a></li>
+<li class="toctree-l1"><a class="reference internal" href="regions.html">多标签、瘤周与 2.5D</a></li>
+<li class="toctree-l1"><a class="reference internal" href="voxel.html">多尺度体素图</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">生境分区与 ITH</a></li>
+<li class="toctree-l1"><a class="reference internal" href="study.html">二分类研究与分中心评价</a></li>
+<li class="toctree-l1"><a class="reference internal" href="survival.html">生存分析与预测</a></li>
+<li class="toctree-l1"><a class="reference internal" href="imaging-workflows.html">影像与临床研究流程</a></li>
+<li class="toctree-l1"><a class="reference internal" href="visual-style.html">研究图的配色与导出</a></li>
+<li class="toctree-l1"><a class="reference internal" href="local-wizard.html">本地中文研究向导</a></li>
+<li class="toctree-l1"><a class="reference internal" href="input-contracts.html">输入契约与身份</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dicom-rtstruct.html">DICOM、RTSTRUCT 与 SEG 导入</a></li>
+<li class="toctree-l1"><a class="reference internal" href="file-workflows.html">影像与临床文件工作流</a></li>
+<li class="toctree-l1"><a class="reference internal" href="training.html">三任务训练与外部预测</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pathology.html">普通病理与外部 embedding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="results-and-errors.html">结果解读与排错</a></li>
+<li class="toctree-l1"><a class="reference internal" href="public-tabular.html">真实公开表格说明</a></li>
+<li class="toctree-l1"><a class="reference internal" href="local-samples.html">本地样例与输出边界</a></li>
+<li class="toctree-l1"><a class="reference internal" href="validation.html">教程实际验证范围</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../user-guide/index.html" class="nav-link">用户指南：使用自己的研究文件</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">生境分区、区域特征和 ITH</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="ith">
+<h1>生境分区、区域特征和 ITH<a class="headerlink" href="#ith" title="Link to this heading">#</a></h1>
+<p>将 ROI 内部的局部影像测量聚成若干类，可展示各类所占比例、空间连通性和独立区域的纹理。生境编号代表由指定特征和模型划出的数学分组。若需要将同一编号用于不同病例，必须先在训练影像拟合共享模型，再应用于其余影像。组织学含义还需配对资料验证。</p>
+<section id="id1">
+<h2>先检查一例<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ov_radiomics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rad</span>
+
+<span class="n">sample</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">phantom</span><span class="p">()</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">habitat</span><span class="o">.</span><span class="n">analyze</span><span class="p">(</span>
+    <span class="n">sample</span><span class="p">,</span>
+    <span class="n">method</span><span class="o">=</span><span class="s2">"kmeans"</span><span class="p">,</span>
+    <span class="n">n_clusters</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span>
+    <span class="n">candidates</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span>
+    <span class="n">features</span><span class="o">=</span><span class="p">(</span><span class="s2">"intensity"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"entropy"</span><span class="p">,</span> <span class="s2">"contrast"</span><span class="p">),</span>
+    <span class="n">radii</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+    <span class="n">bin_count</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span>
+    <span class="n">random_state</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">scores</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">summary</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">heterogeneity</span><span class="p">())</span>
+<span class="n">result</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"habitats.pdf"</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">"tight"</span><span class="p">)</span>
+<span class="n">measurements</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">extract_features</span><span class="p">(</span><span class="n">bin_count</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">measurements</span><span class="o">.</span><span class="n">wide</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">result</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"local-habitats"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>上例计算两种窗口尺度，共享一列中心强度，共得到七列<a class="reference internal" href="voxel.html"><span class="std std-doc">局部测量</span></a>。<code class="docutils literal notranslate"><span class="pre">result.labels</span></code> 与原图同形，背景为 0，ROI 内正标签从 1 开始。拟合后按中心的特征列顺序进行字典序排序。单例模型的编号仅适用于本次分区。</p>
+<p><code class="docutils literal notranslate"><span class="pre">result.summary</span></code> 按生境给出体素数、比例、物理面积或体积、连通域数、最大连通域和原图强度均值。未出现的生境行仍会保留，计数及体积为零，均值为缺失。<code class="docutils literal notranslate"><span class="pre">extract_features</span></code> 在每个区域使用原始影像计算特征，三维输入默认每区 107 项。宽表列如 <code class="docutils literal notranslate"><span class="pre">habitat-1::original_firstorder_Mean</span></code>。也可以指定 <a class="reference internal" href="regions.html"><span class="std std-doc">2D 或 2.5D 测量</span></a>。</p>
+</section>
+<section id="id2">
+<h2>共享中心与验证队列<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ov_radiomics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rad</span>
+
+<span class="n">training</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">phantom</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">40</span> <span class="o">+</span> <span class="n">i</span><span class="p">)</span>
+    <span class="n">training</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">rad</span><span class="o">.</span><span class="n">ImageSample</span><span class="p">(</span>
+        <span class="p">{</span><span class="s2">"sample_id"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"image-</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"patient_id"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"case-</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">},</span> <span class="n">x</span><span class="o">.</span><span class="n">image</span><span class="p">,</span> <span class="n">x</span><span class="o">.</span><span class="n">mask</span>
+    <span class="p">))</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">habitat</span><span class="o">.</span><span class="n">fit_cohort</span><span class="p">(</span>
+    <span class="n">training</span><span class="p">,</span> <span class="n">n_clusters</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">max_per_image</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span> <span class="n">max_samples</span><span class="o">=</span><span class="mi">700</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">12</span>
+<span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"shared-habitats.json"</span><span class="p">)</span>
+<span class="n">new_scan</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">phantom</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">45</span><span class="p">)</span>
+<span class="n">validation</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">habitat</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">new_scan</span><span class="p">,</span> <span class="s2">"shared-habitats.json"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">validation</span><span class="o">.</span><span class="n">summary</span><span class="p">[[</span><span class="s2">"habitat"</span><span class="p">,</span> <span class="s2">"voxels"</span><span class="p">,</span> <span class="s2">"fraction"</span><span class="p">]])</span>
+</pre></div>
+</div>
+<p>提供真实清单时，<code class="docutils literal notranslate"><span class="pre">rad.habitat.fit_cohort(&quot;cohort.csv&quot;,</span> <span class="pre">split=&quot;group&quot;,</span> <span class="pre">train_label=&quot;train&quot;)</span></code> 根据研究划分只读取训练行的扫描。患者或影像在开发和评价两侧重复时会报错。也可提供只含训练对象的 <code class="docutils literal notranslate"><span class="pre">ImageSample</span></code> 迭代器。每幅影像和全队列的取样上限通过 <code class="docutils literal notranslate"><span class="pre">max_per_image</span></code> 和 <code class="docutils literal notranslate"><span class="pre">max_samples</span></code> 约束。按种子和影像编号生成独立优先级，先做单影像抽样，再保留全局优先级最高的观察，避免将所有局部图同时加载。每例贡献的观察数受分区面积和上限共同影响。</p>
+<p><code class="docutils literal notranslate"><span class="pre">rad.habitat.batch(&quot;external.csv&quot;,</span> <span class="pre">model,</span> <span class="pre">cache=&quot;local-map-cache&quot;)</span></code> 逐例应用冻结的局部图设置、训练均值和标准差、中心及混合参数。模型文件使用带校验摘要的 JSON；不会存储训练体素矩阵。协议要求相同的 ROI 标签。用于交叉验证时，每个训练折要单独估计共享中心及聚类数，验证折仅执行 <code class="docutils literal notranslate"><span class="pre">apply</span></code>。跨序列或跨医院分析需事先核对空间标准、层厚、灰阶和病灶对应关系。</p>
+</section>
+<section id="id3">
+<h2>算法和聚类数<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>方法</p></th>
+<th class="head"><p>每个观察代表什么</p></th>
+<th class="head"><p>实现</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kmeans</span></code></p></td>
+<td><p>一个前景中心</p></td>
+<td><p>Rust 原生 KMeans，k-means++ 初始化，欧氏距离</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gmm</span></code></p></td>
+<td><p>一个前景中心</p></td>
+<td><p>对角协方差高斯混合模型，按最大后验归类，保留均值、方差和先验权重</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">slic</span></code></p></td>
+<td><p>一个空间连续的超体素</p></td>
+<td><p>在 ROI 内依照物理间距生成 SLIC，再按每段的局部特征均值运行 Rust KMeans，每个超体素等权</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>基础安装支持 <code class="docutils literal notranslate"><span class="pre">kmeans</span></code>，使用 GMM、SLIC 或 NIfTI 导出时在 wheel 路径末尾添加 <code class="docutils literal notranslate"><span class="pre">[habitat]</span></code>。例如源码方式可用 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;.[habitat]&quot;</span></code>。SLIC 的 <code class="docutils literal notranslate"><span class="pre">n_segments</span></code> 是目标超体素数量，<code class="docutils literal notranslate"><span class="pre">n_clusters</span></code> 是最终生境数量。<code class="docutils literal notranslate"><span class="pre">result.supervoxels</span></code> 可单独检查初始超体素。</p>
+<p><code class="docutils literal notranslate"><span class="pre">n_clusters=&quot;auto&quot;</span></code> 比较训练观察中的指定候选数。优先选择轮廓系数最大的方案；并列时依次选择较高的 Calinski–Harabasz、较低的 Davies–Bouldin、较小的聚类数。超过 <code class="docutils literal notranslate"><span class="pre">score_size</span></code> 时，轮廓系数使用保留每类代表的可重复抽样，默认上限 2,048。另两个指标基于完整拟合矩阵。各候选的失败原因和入选标记记录在 <code class="docutils literal notranslate"><span class="pre">scores</span></code>。固定 k 时，若有效观察不足、出现空类或迭代不收敛，计算会明确中止。</p>
+</section>
+<section id="id4">
+<h2>异质性指标<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p>本包采用以下连通性定义。对每个存在的正标签 i，统计连通域总数 nᵢ 和最大连通域体素数 Lᵢ，所有前景体素总数记为 N。</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ITH = 1 − Σᵢ (Lᵢ / nᵢ) / N
+</pre></div>
+</div>
+<p>二维默认四连通，三维默认六连通。二维允许改用八连通，三维允许十八或二十六连通。每个标签各自连成完整的一片时该值为 0。分区碎片越多，得分往往越高。可直接调用 <code class="docutils literal notranslate"><span class="pre">rad.habitat.ith_score(labels,</span> <span class="pre">connectivity=6)</span></code> 对既有三维标签图计算。还会提供 Shannon 熵（以 2 为底）、按实际出现的生境数归一化的熵和 Simpson 多样性。接触方式、噪声和体素尺度都可能影响估计值。</p>
+<p>拓扑定义参考 <a class="reference external" href="https://pubmed.ncbi.nlm.nih.gov/36001124/">Li 等，European Radiology</a> 与 <a class="reference external" href="https://lichao312214129.github.io/HABIT/reference/features/ith_score.html">公开连通域公式</a>。这里的输入是已确定的分区图，完整分析结果还取决于所选的局部特征和聚类算法。</p>
+</section>
+<section id="id5">
+<h2>导出及核查<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">result.save(&quot;new-result&quot;,</span> <span class="pre">features=True,</span> <span class="pre">nifti=True)</span></code> 将模型、标签、各区域的独立掩膜、分区对照表、叠加图和区域测量写入新目录。默认开启 NumPy 掩膜导出；<code class="docutils literal notranslate"><span class="pre">nifti=True</span></code> 会改用保留原仿射的 NIfTI 区域文件。PNG 和 PDF 叠加图只显示真实切面中的分区。</p>
+<p><a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/71fdcc7146f87daafd3eb4c29442931929f96333/tests/test_habitat_spatial.py">自动测试</a> 将三个聚类指标逐项对照 scikit-learn，将三维连通域计数对照 SciPy，并核查模型重载、扰动留出影像、输入行乱序和缺失生境。研究中还应复查各中心标签比例及预处理差异，检查使用同一共享模型后是否出现整片区域空缺。</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="voxel.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">体素级局部特征与多尺度纹理</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="study.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">二分类研究与分中心评价</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">先检查一例</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">共享中心与验证队列</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">算法和聚类数</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">异质性指标</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">导出及核查</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <h3>本页</h3>
+    <ul class="this-page-menu">
+      <li><a href="../../_sources/reference/user-guide/habitat.md.txt"
+            rel="nofollow">显示源代码</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 7.4.7创建。
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item"><p class="build-revision" data-build-revision="71fdcc7146f87daafd3eb4c29442931929f96333">
+  Build <code>71fdcc7</code>
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

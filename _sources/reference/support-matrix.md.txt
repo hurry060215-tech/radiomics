@@ -15,7 +15,9 @@ clinical validation or permission to publish a new package version.
 | Image features | Default `python_golden_v1`: 55 named intensity/texture features + 11 basic shape. Opt-in `python_original93_v1`: 93 intensity/texture. In 3D, `python_original_v1`: 93 + 14 mesh/PCA shape = 107 | [Feature contracts and numerical validation](features-native.md); mesh measurements require known units and orthogonal axes. |
 | Filtered profiles | Rust NIfTI loading, intensity transforms, gradient and measurement kernels | [Python profiles](user-guide/filters.md) use optional Wavelet, LoG and LBP adapters. Standard 1,130 and all 1,967 in the documented 3D configurations. |
 | Cohort analysis | Native patient folds, mRMR, RFE, grouped sparse paths, calibrated evaluation and classification | [Study report](user-guide/study.md) with effect sizes, training-only odds ratios, SHAP on Logistic log odds, center sensitivity and matched held-out comparison. |
-| Right-censored endpoints | KM, log-rank, Cox fit and prediction, Harrell C and IPCW ROC | [Survival guide](user-guide/survival.md). Single endpoint per analysis, fixed numeric covariates, Breslow ties. |
+| Right-censored endpoints | KM, log-rank, Cox, LASSO and Elastic Net paths, Harrell and Uno C, IPCW ROC, IBS, DCA, calibration and PH diagnostics | [Survival comparison](user-guide/survival.md) with per-fold screening, optional survival forests and boosting. Competing risks use Aalen–Johansen incidence. |
+| Planar and regional measurements | 102 planar measurements, 93 pooled 2.5D features, multi-label lesions and consecutive physical rings | [Definitions, dimensionality and slice axes](user-guide/regions.md) |
+| Local maps and habitats | Rust multi-radius voxel maps, connected components, KMeans and spatial heterogeneity | [Voxel maps](user-guide/voxel.md) with optional Torch CUDA. [Habitats](user-guide/habitat.md) support GMM and SLIC through optional dependencies. |
 | Table I/O | CSV/Parquet with explicit ID/outcome/feature roles, strict joins, missing markers and manifests | Rust parser; Python `read_study` / `FeatureTable.read` views do not require pyarrow. |
 | Preprocessing / selection | Median/mode, one-hot, Standard/MinMax/Robust, variance, Pearson redundancy, task-specific univariate/BH/sparse selection | Train-only fitted state; all-missing/unknown category/zero-feature errors. |
 | Models | Binary/multinomial LR, OLS/Ridge regression, KNN, classification GaussianNB, CART RandomForest | Three-task frozen predictions/objectives/convergence; forest exact small trees and separate behavioral thresholds. |
@@ -35,7 +37,7 @@ not count as native implementation. Base native tests omit these packages.
 
 Actual pinned AnnData/WSIData dense, in-memory metadata/H5AD adaptation was
 tested with real containers, geometry, table IDs, historical snapshots and MPP.
-See [the precise environment and limitations](https://github.com/hurry060215-tech/radiomics/blob/5d411962ef11b1d8e90df64858b4723df8b8942a/docs/optional-interop-acceptance.md).
+See [the precise environment and limitations](https://github.com/hurry060215-tech/radiomics/blob/71fdcc7146f87daafd3eb4c29442931929f96333/docs/optional-interop-acceptance.md).
 This is not complete WSIData dependency, backed/sparse, decoder or training
 coverage. Ordinary arrays and the basic pathology path work without these packages.
 
@@ -100,12 +102,11 @@ survival and blinded validation. See the [local guide](user-guide/local-wizard.m
 ## Deferred, without placeholder implementations
 
 General WSI/KFB/vendor decoding;
-complex stain separation; local
-sliding textures; 2.5D; SLIC/GPU habitats; nonstandard topology/fractal/ITH;
-Competing risks, time-varying covariates and NRI/IDI; deep training/automatic segmentation/MIL;
+complex stain separation; general fractal descriptors;
+Fine–Gray regression, time-varying covariates and NRI/IDI; deep training/automatic segmentation/MIL;
 automatic paper generation remains outside this round.
 
 Formal PyPI/crates.io publication and version changes
 require separate authorization. The six executable tutorials are documented in
-[native Python workflows](python-native.md); the [completion audit](https://github.com/hurry060215-tech/radiomics/blob/5d411962ef11b1d8e90df64858b4723df8b8942a/docs/completion-audit.md)
+[native Python workflows](python-native.md); the [completion audit](https://github.com/hurry060215-tech/radiomics/blob/71fdcc7146f87daafd3eb4c29442931929f96333/docs/completion-audit.md)
 tracks remaining delivery gates rather than redefining completion around this matrix.

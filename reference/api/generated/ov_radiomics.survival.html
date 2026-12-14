@@ -393,6 +393,9 @@
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.pp.html">ov_radiomics.pp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.multimodal.html">ov_radiomics.multimodal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.delta.html">ov_radiomics.delta</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.habitat.html">ov_radiomics.habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.voxel.html">ov_radiomics.voxel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.regions.html">ov_radiomics.regions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
@@ -553,28 +556,61 @@
 <p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">analyze_survival</span></code>(data, features, *[, ...])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">aalen_johansen</span></code>(time, event, *[, cause])</p></td>
+<td><p>Cumulative incidence of one cause.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">compare_survival</span></code>(data, feature_sets, *[, ...])</p></td>
+<td><p>Compare fixed feature sets and survival methods on exactly the same patient rows.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_penalized_cox</span></code>(data, time, event, *[, ...])</p></td>
+<td><p>Cross-validate and refit a native LASSO / elastic-net Cox model on development rows.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_survival_tree</span></code>(data, time, event, *[, ...])</p></td>
+<td><p>Fit a random survival forest or Cox gradient boosting with optional scikit-survival.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">integrated_brier_score</span></code>(train_time, ...)</p></td>
+<td><p>Trapezoidal IPCW integrated loss on the explicitly supplied increasing time grid.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_survival_models</span></code>(path)</p></td>
+<td><p>Load a numeric comparison bundle from models.json or its report directory.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">schoenfeld</span></code>(data, time, event, *[, model])</p></td>
+<td><p>Cox time-interaction score tests using the identity time transform and Breslow ties.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">survival_calibration</span></code>(time, event, survival, ...)</p></td>
+<td><p>Group predicted failure risk by quantile, preserving ties.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">survival_dca</span></code>(train_time, train_event, time, ...)</p></td>
+<td><p>IPCW net benefit of treating when 1-S(horizon) reaches a probability threshold.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">univariate_cox</span></code>(data, time, event, *[, backend])</p></td>
+<td><p>Fit each development predictor separately.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">uno_c_index</span></code>(train_time, train_event, time, ...)</p></td>
+<td><p>IPCW concordance with training reverse-KM weights and failures strictly before tau.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">analyze_survival</span></code>(data, features, *[, ...])</p></td>
 <td><p>Fit once on training rows and report apparent and validation results separately.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">concordance_index</span></code>(time, event, risk, *[, ...])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">concordance_index</span></code>(time, event, risk, *[, ...])</p></td>
 <td><p>Harrell C.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">demo_cohort</span></code>()</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">demo_cohort</span></code>()</p></td>
 <td><p>Generate two fixed, synthetic patient groups with right-censored follow-up.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_cox</span></code>(data, time, event, *[, backend])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_cox</span></code>(data, time, event, *[, backend])</p></td>
 <td><p>Fit unpenalized Cox PH to a numeric feature DataFrame and aligned outcome arrays.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">kaplan_meier</span></code>(time, event, *[, backend])</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">kaplan_meier</span></code>(time, event, *[, backend])</p></td>
 <td><p>KM with 95% log-log Greenwood intervals, including censor-only times.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">logrank</span></code>(time, event, group, *[, backend])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">logrank</span></code>(time, event, group, *[, backend])</p></td>
 <td><p>Two-sided, two-group log-rank test with a tie-adjusted null variance.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">run_study</span></code>(input_path, output[, features])</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">run_study</span></code>(input_path, output[, features])</p></td>
 <td><p>Run a UTF-8 CSV study.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">time_dependent_roc</span></code>(train_time, train_event, ...)</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">time_dependent_roc</span></code>(train_time, train_event, ...)</p></td>
 <td><p>Cumulative/dynamic ROC with reverse-KM censoring weights fitted on training data.</p></td>
 </tr>
 </tbody>
@@ -586,7 +622,22 @@
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">CoxModel</span></code>(effects, baseline, max_followup, ...)</p></td>
 <td><p>Breslow Cox fit.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">SurvivalResult</span></code>(model, summary, predictions, ...)</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">PenalizedCoxModel</span></code>(_fit, medians, alpha, l1_ratio)</p></td>
+<td><p>The selected penalized linear predictor and the training Breslow baseline.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ProportionalHazards</span></code>(residuals, scaled, tests)</p></td>
+<td><p>Raw and scaled event residuals indexed by event row, and score tests.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">SurvivalComparison</span></code>(bundle, summary, tables)</p></td>
+<td><p>Observed comparisons, development diagnostics and reusable model parameters.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">SurvivalModels</span></code>(models, horizons, id_col, ...)</p></td>
+<td><p>Prediction state only.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">SurvivalTreeModel</span></code>(kind, features, trees, ...)</p></td>
+<td><p>Serialized numeric decision trees with per-leaf KM steps or a Cox baseline.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">SurvivalResult</span></code>(model, summary, predictions, ...)</p></td>
 <td><p>A training fit and aligned patient, outcome and evaluation tables.</p></td>
 </tr>
 </tbody>
@@ -677,8 +728,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="5d411962ef11b1d8e90df64858b4723df8b8942a">
-  Build <code>5d41196</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="71fdcc7146f87daafd3eb4c29442931929f96333">
+  Build <code>71fdcc7</code>
 </p></div>
       
     </div>

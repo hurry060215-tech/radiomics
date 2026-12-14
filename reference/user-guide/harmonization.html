@@ -49,7 +49,7 @@
     <link rel="icon" href="../../_static/favicon.ico"/>
     <link rel="index" title="索引" href="../../genindex.html" />
     <link rel="search" title="搜索" href="../../search.html" />
-    <link rel="next" title="二分类研究与分中心评价" href="study.html" />
+    <link rel="next" title="多标签、分层瘤周和 2D / 2.5D 测量" href="regions.html" />
     <link rel="prev" title="多序列影像、配准与分批提取" href="physical-imaging.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="zh-CN"/>
@@ -379,6 +379,9 @@
 <li class="toctree-l1"><a class="reference internal" href="filters.html">滤波与多尺度特征</a></li>
 <li class="toctree-l1"><a class="reference internal" href="physical-imaging.html">多序列、配准与续算</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">多中心 ComBat 校正</a></li>
+<li class="toctree-l1"><a class="reference internal" href="regions.html">多标签、瘤周与 2.5D</a></li>
+<li class="toctree-l1"><a class="reference internal" href="voxel.html">多尺度体素图</a></li>
+<li class="toctree-l1"><a class="reference internal" href="habitat.html">生境分区与 ITH</a></li>
 <li class="toctree-l1"><a class="reference internal" href="study.html">二分类研究与分中心评价</a></li>
 <li class="toctree-l1"><a class="reference internal" href="survival.html">生存分析与预测</a></li>
 <li class="toctree-l1"><a class="reference internal" href="imaging-workflows.html">影像与临床研究流程</a></li>
@@ -502,7 +505,7 @@
 </section>
 <section id="id4">
 <h2>参考验算<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
-<p>冻结用例按三个站点的固定模拟矩阵核对有无参考中心及三种算法。另在 8 个种子、6 种设置共 48 个模拟设计上与 neuroCombat 0.2.12 对照，最大绝对差约 6.76 × 10⁻⁶。参考实现的连续变量精度与迭代终止条件不同。验证范围与误差见<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/5d411962ef11b1d8e90df64858b4723df8b8942a/tests/test_harmonization.py">回归测试</a>。算法参考 <a class="reference external" href="https://github.com/Jfortin1/neuroCombat">neuroCombat</a>。</p>
+<p>冻结用例按三个站点的固定模拟矩阵核对有无参考中心及三种算法。另在 8 个种子、6 种设置共 48 个模拟设计上与 neuroCombat 0.2.12 对照，最大绝对差约 6.76 × 10⁻⁶。参考实现的连续变量精度与迭代终止条件不同。验证范围与误差见<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/71fdcc7146f87daafd3eb4c29442931929f96333/tests/test_harmonization.py">回归测试</a>。算法参考 <a class="reference external" href="https://github.com/Jfortin1/neuroCombat">neuroCombat</a>。</p>
 </section>
 </section>
 
@@ -526,11 +529,11 @@
       </div>
     </a>
     <a class="right-next"
-       href="study.html"
+       href="regions.html"
        title="下一页">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">下一页</p>
-        <p class="prev-next-title">二分类研究与分中心评价</p>
+        <p class="prev-next-title">多标签、分层瘤周和 2D / 2.5D 测量</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -603,8 +606,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="5d411962ef11b1d8e90df64858b4723df8b8942a">
-  Build <code>5d41196</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="71fdcc7146f87daafd3eb4c29442931929f96333">
+  Build <code>71fdcc7</code>
 </p></div>
       
     </div>

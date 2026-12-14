@@ -491,8 +491,16 @@ clinical validation or permission to publish a new package version.</p>
 <td><p><a class="reference internal" href="user-guide/study.html"><span class="std std-doc">Study report</span></a> with effect sizes, training-only odds ratios, SHAP on Logistic log odds, center sensitivity and matched held-out comparison.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Right-censored endpoints</p></td>
-<td><p>KM, log-rank, Cox fit and prediction, Harrell C and IPCW ROC</p></td>
-<td><p><a class="reference internal" href="user-guide/survival.html"><span class="std std-doc">Survival guide</span></a>. Single endpoint per analysis, fixed numeric covariates, Breslow ties.</p></td>
+<td><p>KM, log-rank, Cox, LASSO and Elastic Net paths, Harrell and Uno C, IPCW ROC, IBS, DCA, calibration and PH diagnostics</p></td>
+<td><p><a class="reference internal" href="user-guide/survival.html"><span class="std std-doc">Survival comparison</span></a> with per-fold screening, optional survival forests and boosting. Competing risks use Aalen–Johansen incidence.</p></td>
+</tr>
+<tr class="row-even"><td><p>Planar and regional measurements</p></td>
+<td><p>102 planar measurements, 93 pooled 2.5D features, multi-label lesions and consecutive physical rings</p></td>
+<td><p><a class="reference internal" href="user-guide/regions.html"><span class="std std-doc">Definitions, dimensionality and slice axes</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Local maps and habitats</p></td>
+<td><p>Rust multi-radius voxel maps, connected components, KMeans and spatial heterogeneity</p></td>
+<td><p><a class="reference internal" href="user-guide/voxel.html"><span class="std std-doc">Voxel maps</span></a> with optional Torch CUDA. <a class="reference internal" href="user-guide/habitat.html"><span class="std std-doc">Habitats</span></a> support GMM and SLIC through optional dependencies.</p></td>
 </tr>
 <tr class="row-even"><td><p>Table I/O</p></td>
 <td><p>CSV/Parquet with explicit ID/outcome/feature roles, strict joins, missing markers and manifests</p></td>
@@ -544,7 +552,7 @@ lazy sklearn/SciPy/statsmodels/PyRadiomics/joblib imports. Their availability do
 not count as native implementation. Base native tests omit these packages.</p>
 <p>Actual pinned AnnData/WSIData dense, in-memory metadata/H5AD adaptation was
 tested with real containers, geometry, table IDs, historical snapshots and MPP.
-See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/5d411962ef11b1d8e90df64858b4723df8b8942a/docs/optional-interop-acceptance.md">the precise environment and limitations</a>.
+See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/71fdcc7146f87daafd3eb4c29442931929f96333/docs/optional-interop-acceptance.md">the precise environment and limitations</a>.
 This is not complete WSIData dependency, backed/sparse, decoder or training
 coverage. Ordinary arrays and the basic pathology path work without these packages.</p>
 <p>Externally prepared masks, registered images, filtered features and embeddings
@@ -604,13 +612,12 @@ survival and blinded validation. See the <a class="reference internal" href="use
 <section id="deferred-without-placeholder-implementations">
 <h2>Deferred, without placeholder implementations<a class="headerlink" href="#deferred-without-placeholder-implementations" title="Link to this heading">#</a></h2>
 <p>General WSI/KFB/vendor decoding;
-complex stain separation; local
-sliding textures; 2.5D; SLIC/GPU habitats; nonstandard topology/fractal/ITH;
-Competing risks, time-varying covariates and NRI/IDI; deep training/automatic segmentation/MIL;
+complex stain separation; general fractal descriptors;
+Fine–Gray regression, time-varying covariates and NRI/IDI; deep training/automatic segmentation/MIL;
 automatic paper generation remains outside this round.</p>
 <p>Formal PyPI/crates.io publication and version changes
 require separate authorization. The six executable tutorials are documented in
-<a class="reference internal" href="python-native.html"><span class="std std-doc">native Python workflows</span></a>; the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/5d411962ef11b1d8e90df64858b4723df8b8942a/docs/completion-audit.md">completion audit</a>
+<a class="reference internal" href="python-native.html"><span class="std std-doc">native Python workflows</span></a>; the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/71fdcc7146f87daafd3eb4c29442931929f96333/docs/completion-audit.md">completion audit</a>
 tracks remaining delivery gates rather than redefining completion around this matrix.</p>
 </section>
 </section>
@@ -714,8 +721,8 @@ tracks remaining delivery gates rather than redefining completion around this ma
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="5d411962ef11b1d8e90df64858b4723df8b8942a">
-  Build <code>5d41196</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="71fdcc7146f87daafd3eb4c29442931929f96333">
+  Build <code>71fdcc7</code>
 </p></div>
       
     </div>

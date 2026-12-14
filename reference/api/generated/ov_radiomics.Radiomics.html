@@ -50,7 +50,7 @@
     <link rel="index" title="索引" href="../../../genindex.html" />
     <link rel="search" title="搜索" href="../../../search.html" />
     <link rel="next" title="ov_radiomics.InferenceBundle" href="ov_radiomics.InferenceBundle.html" />
-    <link rel="prev" title="ov_radiomics.delta" href="ov_radiomics.delta.html" />
+    <link rel="prev" title="ov_radiomics.regions" href="ov_radiomics.regions.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="zh-CN"/>
   <meta name="docsearch:version" content="" />
@@ -393,6 +393,9 @@
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.pp.html">ov_radiomics.pp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.multimodal.html">ov_radiomics.multimodal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.delta.html">ov_radiomics.delta</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.habitat.html">ov_radiomics.habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.voxel.html">ov_radiomics.voxel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.regions.html">ov_radiomics.regions</a></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">ov_radiomics.Radiomics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
@@ -578,8 +581,8 @@ outcomes and additional identifiers cannot enter a model by position.</p>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">join</span></code>(other, *[, on, key, predictors])</p></td>
 <td><p>Attach a complete table keyed by sample or by patient, never dropping unmatched rows.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">survival</span></code>(*[, features])</p></td>
-<td><p>Fit a patient-level Cox model on prespecified numeric covariates.</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">survival</span></code>(*[, features, feature_sets, models])</p></td>
+<td><p>Fit Cox or compare specified survival methods under one patient split.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_anndata</span></code>()</p></td>
 <td><p>Create an optional in-memory AnnData view of numeric features with sample IDs as obs.</p></td>
@@ -617,12 +620,12 @@ outcomes and additional identifiers cannot enter a model by position.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="ov_radiomics.delta.html"
+       href="ov_radiomics.regions.html"
        title="上一页">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">上一页</p>
-        <p class="prev-next-title">ov_radiomics.delta</p>
+        <p class="prev-next-title">ov_radiomics.regions</p>
       </div>
     </a>
     <a class="right-next"
@@ -704,8 +707,8 @@ outcomes and additional identifiers cannot enter a model by position.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="5d411962ef11b1d8e90df64858b4723df8b8942a">
-  Build <code>5d41196</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="71fdcc7146f87daafd3eb4c29442931929f96333">
+  Build <code>71fdcc7</code>
 </p></div>
       
     </div>

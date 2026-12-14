@@ -8,6 +8,17 @@
 
    .. autosummary::
    
+      aalen_johansen
+      compare_survival
+      fit_penalized_cox
+      fit_survival_tree
+      integrated_brier_score
+      load_survival_models
+      schoenfeld
+      survival_calibration
+      survival_dca
+      univariate_cox
+      uno_c_index
       analyze_survival
       concordance_index
       demo_cohort
@@ -22,5 +33,10 @@
    .. autosummary::
    
       CoxModel
+      PenalizedCoxModel
+      ProportionalHazards
+      SurvivalComparison
+      SurvivalModels
+      SurvivalTreeModel
       SurvivalResult
    

@@ -379,6 +379,9 @@
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">滤波与多尺度特征</a></li>
 <li class="toctree-l1"><a class="reference internal" href="physical-imaging.html">多序列、配准与续算</a></li>
 <li class="toctree-l1"><a class="reference internal" href="harmonization.html">多中心 ComBat 校正</a></li>
+<li class="toctree-l1"><a class="reference internal" href="regions.html">多标签、瘤周与 2.5D</a></li>
+<li class="toctree-l1"><a class="reference internal" href="voxel.html">多尺度体素图</a></li>
+<li class="toctree-l1"><a class="reference internal" href="habitat.html">生境分区与 ITH</a></li>
 <li class="toctree-l1"><a class="reference internal" href="study.html">二分类研究与分中心评价</a></li>
 <li class="toctree-l1"><a class="reference internal" href="survival.html">生存分析与预测</a></li>
 <li class="toctree-l1"><a class="reference internal" href="imaging-workflows.html">影像与临床研究流程</a></li>
@@ -593,7 +596,7 @@ python<span class="w"> </span>-m<span class="w"> </span>ov_radiomics.filters<spa
 这样可以保留离散强度下的并列值，避免分位点附近的体素因浮点求和顺序
 改变而进出鲁棒平均绝对偏差的计算范围。回归测试另用三组离散体模对照
 PyRadiomics 生成的两幅球谐图像。</p>
-<p><a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/5d411962ef11b1d8e90df64858b4723df8b8942a/tools/golden_filters_v1.py">参考生成器</a> 只调用 PyRadiomics 3.0.1 和图像依赖。<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/5d411962ef11b1d8e90df64858b4723df8b8942a/golden/filters_v1/reference.json">两套固定合成体模</a> 覆盖奇偶边长、各向异性、不同 ROI 标签、分箱和强度平移。<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/5d411962ef11b1d8e90df64858b4723df8b8942a/tests/test_filters.py">逐列测试</a> 检查名称与数值，采用 <code class="docutils literal notranslate"><span class="pre">abs(实测值</span> <span class="pre">-</span> <span class="pre">参考值)</span> <span class="pre">≤</span> <span class="pre">1e-10</span> <span class="pre">+</span> <span class="pre">1e-8</span> <span class="pre">×</span> <span class="pre">abs(参考值)</span></code>。同一体模中存在重叠通道，各行分别验收。下列最大误差来自 Windows x64、Python 3.12 下的实测。</p>
+<p><a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/71fdcc7146f87daafd3eb4c29442931929f96333/tools/golden_filters_v1.py">参考生成器</a> 只调用 PyRadiomics 3.0.1 和图像依赖。<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/71fdcc7146f87daafd3eb4c29442931929f96333/golden/filters_v1/reference.json">两套固定合成体模</a> 覆盖奇偶边长、各向异性、不同 ROI 标签、分箱和强度平移。<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/71fdcc7146f87daafd3eb4c29442931929f96333/tests/test_filters.py">逐列测试</a> 检查名称与数值，采用 <code class="docutils literal notranslate"><span class="pre">abs(实测值</span> <span class="pre">-</span> <span class="pre">参考值)</span> <span class="pre">≤</span> <span class="pre">1e-10</span> <span class="pre">+</span> <span class="pre">1e-8</span> <span class="pre">×</span> <span class="pre">abs(参考值)</span></code>。同一体模中存在重叠通道，各行分别验收。下列最大误差来自 Windows x64、Python 3.12 下的实测。</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>体模与配置</p></th>
@@ -758,8 +761,8 @@ PyRadiomics 生成的两幅球谐图像。</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="5d411962ef11b1d8e90df64858b4723df8b8942a">
-  Build <code>5d41196</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="71fdcc7146f87daafd3eb4c29442931929f96333">
+  Build <code>71fdcc7</code>
 </p></div>
       
     </div>

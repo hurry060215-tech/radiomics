@@ -393,6 +393,9 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.pp.html">ov_radiomics.pp</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.multimodal.html">ov_radiomics.multimodal</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.delta.html">ov_radiomics.delta</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.habitat.html">ov_radiomics.habitat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.voxel.html">ov_radiomics.voxel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.regions.html">ov_radiomics.regions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
@@ -581,7 +584,7 @@ For fusion, pass the same named component study map used by the full model. Both
 the same transform, logistic, aggregation and fusion kernels. This export accepts fitted
 Logistic components, including categorical transforms and selected features. A package cannot
 check whether an externally named patient actually occurred in training; that check belongs to
-the originating institution. See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/5d411962ef11b1d8e90df64858b4723df8b8942a/SECURITY.md">data handling</a> before sharing.</p>
+the originating institution. See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/71fdcc7146f87daafd3eb4c29442931929f96333/SECURITY.md">data handling</a> before sharing.</p>
 <p><code class="docutils literal notranslate"><span class="pre">learning::train</span></code> and <code class="docutils literal notranslate"><span class="pre">learning::predict</span></code> use the same Rust preprocessing,
 selection, model and metric implementations. Python and CLI call this shared
 workflow; executable user entry points are described in the <a class="reference internal" href="user-guide/file-workflows.html"><span class="std std-doc">file guide</span></a>.
@@ -645,7 +648,7 @@ without outcomes. These are software acceptance data, not clinical performance.<
 <p>Outer CV scores used for model comparison have selection uncertainty. Training
 predictions are apparent. A final held-out cohort remains necessary for evaluation;
 this workflow does not turn OOF scores used to fit a fusion model into unbiased
-validation of that fusion model. See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/5d411962ef11b1d8e90df64858b4723df8b8942a/docs/benchmark-v2.md">Benchmark v2</a> for separate
+validation of that fusion model. See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/71fdcc7146f87daafd3eb4c29442931929f96333/docs/benchmark-v2.md">Benchmark v2</a> for separate
 correctness/deployment gates and performance reporting.</p>
 <p><code class="docutils literal notranslate"><span class="pre">learning::fit_fusion</span></code> supports explicit weighted probability averaging and a
 native Logistic/softmax meta model. Named components must share the full validated
@@ -762,8 +765,8 @@ disjoint as well as disjoint from fitted training patients.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="5d411962ef11b1d8e90df64858b4723df8b8942a">
-  Build <code>5d41196</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="71fdcc7146f87daafd3eb4c29442931929f96333">
+  Build <code>71fdcc7</code>
 </p></div>
       
     </div>
