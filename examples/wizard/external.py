@@ -126,6 +126,7 @@ class ExternalPage(ttk.Frame):
         self.output_parent = path_field(self, 0, "结果保存位置")
         note(self, 1, "选择已有的父目录。每次执行都会新建一个任务目录，存放运行记录和本次结果。")
         book = ttk.Notebook(self)
+        self.book = book
         book.grid(row=2, column=0, columnspan=3, sticky="ew")
         self.fields = {}
         for key, label, build in (
