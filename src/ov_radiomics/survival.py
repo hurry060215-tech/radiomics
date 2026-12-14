@@ -14,6 +14,24 @@ from typing import Optional
 import numpy as np
 import pandas as pd
 
+from ._survival_comparison import (
+    MODELS,
+    SurvivalComparison,
+    SurvivalModels,
+    compare_survival,
+    load_survival_models,
+)
+from ._survival_diagnostics import (
+    ProportionalHazards,
+    aalen_johansen,
+    integrated_brier_score,
+    schoenfeld,
+    survival_calibration,
+    survival_dca,
+    univariate_cox,
+    uno_c_index,
+)
+from ._survival_path import PenalizedCoxModel, fit_penalized_cox
 from ._survival_stats import (
     CoxModel,
     concordance_index,
@@ -22,9 +40,26 @@ from ._survival_stats import (
     logrank,
     time_dependent_roc,
 )
+from ._survival_trees import SurvivalTreeModel, fit_survival_tree
 
 __all__ = [
     "CoxModel",
+    "PenalizedCoxModel",
+    "ProportionalHazards",
+    "SurvivalComparison",
+    "SurvivalModels",
+    "SurvivalTreeModel",
+    "aalen_johansen",
+    "compare_survival",
+    "fit_penalized_cox",
+    "fit_survival_tree",
+    "integrated_brier_score",
+    "load_survival_models",
+    "schoenfeld",
+    "survival_calibration",
+    "survival_dca",
+    "univariate_cox",
+    "uno_c_index",
     "SurvivalResult",
     "analyze_survival",
     "concordance_index",
@@ -357,6 +392,32 @@ def _write(result, destination):
     return result.summary
 
 
+def _compare_cli(
+    source, output, *, models, imaging=None, clinical=None, features, backend, **options
+):
+    if backend == "python":
+        raise ValueError("Survival comparisons use Rust. Select --backend rust or auto.")
+    if bool(imaging) != bool(clinical) or (features and imaging):
+        raise ValueError("Use --features or both --imaging and --clinical.")
+    if imaging:
+        groups = {"imaging": imaging, "clinical": clinical, "combined": imaging + clinical}
+    elif features:
+        groups = {"study": features}
+    elif source is None:
+        groups = {"imaging": ["score"], "clinical": ["age"], "combined": ["score", "age"]}
+    else:
+        raise ValueError("Specify --features or --imaging and --clinical.")
+    demo = demo_cohort() if source is None else None
+    result = compare_survival(demo if source is None else source, groups, models=models, **options)
+    if demo is not None:
+        result._demo = demo.to_csv(index=False).encode("utf-8")
+        result.summary.update(
+            input_source="synthetic_demo", input_sha256=hashlib.sha256(result._demo).hexdigest()
+        )
+    result.save(output)
+    return result
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
@@ -375,12 +436,37 @@ def main(argv=None):
     parser.add_argument("--backend", choices=("auto", "rust", "python"), default="rust")
     parser.add_argument("--unit", default="months")
     parser.add_argument("--horizons", nargs="+", type=float, default=[12, 24, 36])
+    extra = parser.add_argument_group("Model comparison with a shared validation cohort")
+    extra.add_argument(
+        "--models", nargs="+", choices=MODELS, help="Enable survival model comparison"
+    )
+    extra.add_argument("--imaging", nargs="+")
+    extra.add_argument("--clinical", nargs="+")
+    extra.add_argument("--folds", type=int)
+    extra.add_argument("--seed", type=int)
+    extra.add_argument("--screen-k", type=int)
+    extra.add_argument("--l1-ratio", type=float)
+    extra.add_argument("--selection", choices=["min", "one_se"])
+    extra.add_argument("--alphas", type=float, nargs="+")
+    extra.add_argument("--fractions", type=float, nargs="+")
+    extra.add_argument("--tau", type=float)
+    extra.add_argument("--bins", type=int)
+    extra.add_argument("--trees", type=int)
+    extra.add_argument("--max-depth", type=int)
+    extra.add_argument("--min-samples-leaf", type=int)
     args = vars(parser.parse_args(argv))
     source = args.pop("input")
     args.pop("demo")
+    comparison = {action.dest: args.pop(action.dest) for action in extra._group_actions}
+    comparison = {k: v for k, v in comparison.items() if v is not None}
     try:
-        result = run_study(source, **args)
-    except (ValueError, OSError, csv.Error) as exc:
+        if "models" in comparison:
+            result = _compare_cli(source, **args, **comparison)
+        elif comparison:
+            parser.error("Comparison options require --models.")
+        else:
+            result = run_study(source, **args)
+    except (ValueError, OSError, csv.Error, ImportError) as exc:
         parser.error(str(exc))
     print(f"Included {result.summary['n_included']} of {result.summary['n_input']} patients.")
     print("Report:", args["output"] / "index.html")

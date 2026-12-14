@@ -16,6 +16,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 mod mesh;
 mod mesh_table;
+mod planar;
+pub use planar::extract_planar;
 mod original;
 /// Notice shipped with the half-case triangle topology and standalone CLI.
 pub const MESH_TABLE_LICENSE: &str = include_str!("features/MESH_TABLE_LICENSE.txt");
@@ -373,14 +375,14 @@ fn discretize_view(
     })
 }
 
-fn coordinates(index: usize, shape: [usize; 3]) -> [usize; 3] {
+pub(crate) fn coordinates(index: usize, shape: [usize; 3]) -> [usize; 3] {
     [
         index % shape[0],
         (index / shape[0]) % shape[1],
         index / (shape[0] * shape[1]),
     ]
 }
-fn shifted(point: [usize; 3], offset: [i32; 3], shape: [usize; 3]) -> Option<usize> {
+pub(crate) fn shifted(point: [usize; 3], offset: [i32; 3], shape: [usize; 3]) -> Option<usize> {
     let mut q = [0usize; 3];
     for d in 0..3 {
         let v = point[d] as i64 + i64::from(offset[d]);
@@ -463,7 +465,7 @@ fn directional_runs(image: &DiscretizedImage, dir: [i32; 3], gray_levels: &[u32]
     CountMatrix::from_entries(entries, gray_levels)
 }
 /// Half-neighborhood in PyRadiomics C angle order, converted from z,y,x to x,y,z.
-fn directions(shape: [usize; 3], full: bool) -> Vec<[i32; 3]> {
+pub(crate) fn directions(shape: [usize; 3], full: bool) -> Vec<[i32; 3]> {
     let mut output = Vec::new();
     for z in (-1i32..=1).rev() {
         for y in (-1i32..=1).rev() {
@@ -501,6 +503,16 @@ fn texture_matrices_selected(
     selected: &BTreeSet<FeatureFamily>,
     parallel: bool,
 ) -> RadResult<TextureMatrices> {
+    texture_matrices_in_plane(discrete, alpha, selected, parallel, false)
+}
+
+fn texture_matrices_in_plane(
+    discrete: &DiscretizedImage,
+    alpha: u32,
+    selected: &BTreeSet<FeatureFamily>,
+    parallel: bool,
+    in_plane: bool,
+) -> RadResult<TextureMatrices> {
     if discrete
         .shape
         .iter()
@@ -523,7 +535,12 @@ fn texture_matrices_selected(
             "Discretized image gray level metadata differ from buffer.",
         ));
     }
-    let shape = discrete.shape;
+    // In 2.5D only the neighborhood is planar. All slices use the same
+    // discretization and contribute to the same count matrices.
+    let mut shape = discrete.shape;
+    if in_plane {
+        shape[2] = 1;
+    }
     let half = directions(shape, false);
     let full = directions(shape, true);
     // Resolve gray labels once. Repeated BTreeMap lookups inside every pair
@@ -1318,6 +1335,7 @@ pub fn extract_families_view_with_threads(
             config,
             families,
             false,
+            false,
         );
     }
     let pool = rayon::ThreadPoolBuilder::new()
@@ -1333,6 +1351,7 @@ pub fn extract_families_view_with_threads(
             config,
             families,
             true,
+            false,
         )
     })
 }
@@ -1346,6 +1365,7 @@ fn extract_families_view_impl(
     config: &ExtractionConfig,
     families: &[FeatureFamily],
     parallel: bool,
+    in_plane: bool,
 ) -> RadResult<BTreeMap<String, f64>> {
     config.validate()?;
     validate_profile_families(config, families)?;
@@ -1413,7 +1433,11 @@ fn extract_families_view_impl(
     }) {
         return Ok(output);
     }
-    let matrices = texture_matrices_selected(&discrete, config.gldm_alpha, &selected, parallel)?;
+    let matrices = if in_plane {
+        texture_matrices_in_plane(&discrete, config.gldm_alpha, &selected, false, true)?
+    } else {
+        texture_matrices_selected(&discrete, config.gldm_alpha, &selected, parallel)?
+    };
     if selected.contains(&FeatureFamily::Glcm) {
         insert_directional(
             &mut output,

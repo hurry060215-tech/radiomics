@@ -154,3 +154,129 @@ fn malformed_inputs_stop_before_computation() {
     assert_eq!(response["method"], "kaplan_meier");
     assert_eq!(response["result"][0]["at_risk"], 3);
 }
+
+#[test]
+fn cox_path_uses_breslow_risk_sets_and_training_scaling() {
+    let data: Vec<_> = X
+        .iter()
+        .zip(Z)
+        .map(|(&x, z)| vec![x, z as f64, 3.])
+        .collect();
+    let features = vec!["x".into(), "z".into(), "constant".into()];
+    let config = CoxPathConfig {
+        grid: vec![1., 0.4, 0.1],
+        relative: true,
+        l1_ratio: 0.6,
+        screen_k: None,
+        tolerance: 1e-8,
+        max_iterations: 2000,
+    };
+    let fits = fit_cox_path(&TIME, &EVENT, &features, &data, &config).unwrap();
+    assert_eq!(fits.screened, vec![0, 1]);
+    assert!(fits.scores[2].is_none());
+    assert_eq!(fits.path[0].model.coefficients, vec![0.; 3]);
+    for fit in &fits.path {
+        let model = &fit.model;
+        let predictions = predict_penalized_cox(model, &features, &data, &[3., 10.]).unwrap();
+        assert!(predictions.iter().all(|v| v.survival[1].is_none()));
+        // Independently sum each complete risk set; compare the raw-score
+        // likelihood and standardized KKT residual at every path point.
+        let scores: Vec<_> = predictions.iter().map(|v| v.risk_score).collect();
+        let mut loss = 0.;
+        for (j, &scale) in fits.scales[..2].iter().enumerate() {
+            let mut score = 0.;
+            for i in 0..data.len() {
+                if EVENT[i] == 0 {
+                    continue;
+                }
+                let mut denominator = 0.;
+                let mut first = 0.;
+                for k in 0..data.len() {
+                    if TIME[k] >= TIME[i] {
+                        let w = scores[k].exp();
+                        denominator += w;
+                        first += w * data[k][j];
+                    }
+                }
+                score += (first / denominator - data[i][j]) / scale;
+                if j == 0 {
+                    loss += denominator.ln() - scores[i];
+                }
+            }
+            let beta = model.coefficients[j] * scale;
+            let smooth = score / data.len() as f64 + fit.alpha * (1. - config.l1_ratio) * beta;
+            let l1 = fit.alpha * config.l1_ratio;
+            if beta == 0. {
+                assert!(smooth.abs() <= l1 + config.tolerance);
+            } else {
+                assert!((smooth + l1 * beta.signum()).abs() <= config.tolerance);
+            }
+        }
+        close(fit.loss, loss / data.len() as f64);
+    }
+    let sparse = fit_cox_path(
+        &TIME,
+        &EVENT,
+        &features,
+        &data,
+        &CoxPathConfig {
+            screen_k: Some(1),
+            ..config.clone()
+        },
+    )
+    .unwrap();
+    assert_eq!(sparse.screened.len(), 1);
+    assert!(fit_cox_path(
+        &TIME,
+        &EVENT,
+        &features,
+        &data,
+        &CoxPathConfig {
+            grid: vec![1., 1.],
+            ..config
+        }
+    )
+    .is_err());
+    let mut invalid = fits.path[0].model.clone();
+    invalid.coefficients.pop();
+    assert!(predict_penalized_cox(&invalid, &features, &data, &[1.]).is_err());
+}
+
+#[test]
+fn competing_risks_and_weighted_utility_have_observable_counts() {
+    let t = [1., 2., 2., 4.];
+    let incidence = aalen_johansen(&t, &[2, 1, 0, 1], 1).unwrap();
+    close(incidence[1].cumulative_incidence, 0.25);
+    close(incidence[2].cumulative_incidence, 0.75);
+    assert_eq!((incidence[1].events, incidence[1].censored), (1, 1));
+    assert!(aalen_johansen(&t, &[0, 0, 0, 0], 0).is_err());
+    let train = [1., 2., 2., 3., 4.];
+    let train_event = [1, 1, 0, 1, 1];
+    let event = [1, 1, 0, 1];
+    let result = score_horizon(
+        &train,
+        &train_event,
+        &t,
+        &event,
+        &[0.2, 0.5, 0.1, 0.75],
+        2.,
+        &[0.5],
+    )
+    .unwrap();
+    let decision = &result.curve[0];
+    // G(2)=2/3. Observed cases have weights 1 and 1.5, the later control
+    // has weight 1.5. Early censoring contributes zero IPCW mass.
+    close(result.brier.unwrap(), (0.04 + 1.5 * (0.25 + 0.0625)) / 4.);
+    close(decision.net_benefit, 2.5 / 4.);
+    close(decision.treat_all, 1. / 4.);
+    assert_eq!(decision.predicted_high, 3);
+    let uno = uno_c_index(&train, &train_event, &t, &event, &[0.7, 0.8, 0.1, 0.2], 3.).unwrap();
+    assert_eq!(uno.comparable_pairs, 5);
+    close(uno.c_index.unwrap(), (2. + 2. * 2.25) / (3. + 2. * 2.25));
+    assert_eq!(
+        uno_c_index(&train, &train_event, &t, &event, &[0.; 4], 10.)
+            .unwrap()
+            .status,
+        MetricStatus::OutsideTrainingFollowup
+    );
+}

@@ -76,6 +76,9 @@ __all__ = [
     "pp",
     "multimodal",
     "delta",
+    "habitat",
+    "voxel",
+    "regions",
     *_LOOKUP,
 ]
 
@@ -98,6 +101,8 @@ def __getattr__(name: str) -> Any:
         "pp",
         "multimodal",
         "delta",
+        "voxel",
+        "regions",
         "image",
         "mask",
         "interop",

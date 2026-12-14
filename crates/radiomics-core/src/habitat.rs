@@ -1,5 +1,6 @@
 //! Basic deterministic Lloyd KMeans with shared fitted preprocessing and RNG.
 //! Cluster indices are local mathematical labels, not cross-patient tissue identities.
+pub mod local;
 use crate::contracts::{unique_nonempty, NumericBuffer, TabularData};
 use crate::errors::{ErrorCode, RadResult, RadiomicsError};
 use crate::preprocessing::{

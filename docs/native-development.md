@@ -98,7 +98,7 @@ mapping; changing external labels cannot change its fingerprint.
 Defaults remain Original only, no implicit resampling, explicit bin width/count,
 distance one, symmetric GLCM, no distance weighting, direction averaging for
 GLCM/GLRLM. Matrix merging is an explicitly different option. 2D and 3D are
-separate modes; no 2.5D. PyRadiomics kurtosis and discretization definitions are
+separate modes. A 2.5D mode pools in-plane matrices. PyRadiomics kurtosis and discretization definitions are
 not relabeled IBSI. Derived standard deviation, if added, is sqrt(Variance) with
 its own name. Deprecated GLDM metrics are excluded.
 

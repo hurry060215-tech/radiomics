@@ -91,9 +91,11 @@ optional Python libraries, as detailed in the [filter guide](user-guide/filters.
 The [binary study](user-guide/study.md) includes contrast-specific clinical
 tests, model comparison, center sensitivity and a Logistic nomogram. Exact
 additive SHAP values refer to the linear log odds with a training-mean background.
-The [survival workflow](user-guide/survival.md) covers right-censored single-event
-data with fixed covariates, including Cox, KM and IPCW ROC. Python orchestrates
-reports and renders plots. The Rust executable accepts survival JSON directly.
+The [survival workflow](user-guide/survival.md) covers fixed covariates,
+penalized Cox paths, IPCW evaluation, calibration and competing-event incidence.
+Python orchestrates reports and renders plots. The Rust executable accepts
+survival JSON directly. Survival forests and boosting use optional scikit-survival
+at fit time and store numeric prediction state.
 
 ## Reading historical and optional interfaces
 

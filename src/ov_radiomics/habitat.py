@@ -1,4 +1,4 @@
-"""Native Lloyd KMeans with typed train-fitted scaling and local cluster labels."""
+"""Local habitat analysis, shared image models and native Lloyd KMeans."""
 
 import json
 from copy import deepcopy
@@ -7,7 +7,30 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from ._habitat_spatial import (
+    HabitatResult,
+    SpatialModel,
+    analyze,
+    apply,
+    batch,
+    cluster_scores,
+    fit_cohort,
+    ith_score,
+)
 from ._native_common import buffer_array, numeric_buffer, request, string_value
+
+__all__ = [
+    "HabitatModel",
+    "HabitatResult",
+    "SpatialModel",
+    "analyze",
+    "apply",
+    "batch",
+    "cluster_scores",
+    "fit",
+    "fit_cohort",
+    "ith_score",
+]
 
 
 def _matrix(data, ids=None, feature_names=None):
