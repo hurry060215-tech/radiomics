@@ -4,7 +4,7 @@
 
 **ov-radiomics** 是独立的开源影像组学 Python 包。用 Rust 核心从 CT 或 MR 提取特征，结合临床资料建模，完成独立验证和生存分析。
 
-[English](README.md) · [安装](https://hurry060215-tech.github.io/radiomics/latest/installation.html) · [教程](https://hurry060215-tech.github.io/radiomics/latest/tutorials/index.html) · [API](https://hurry060215-tech.github.io/radiomics/latest/reference/api.html)
+[English](README.md) · [安装](https://hurry060215-tech.github.io/radiomics/latest/installation.html) · [教程](https://hurry060215-tech.github.io/radiomics/latest/tutorials/index.html) · [16 套研究课题](https://hurry060215-tech.github.io/radiomics/latest/recipes/index.html) · [API](https://hurry060215-tech.github.io/radiomics/latest/reference/api.html)
 
 ## 第一次运行
 
@@ -23,11 +23,13 @@ result.save("binary-demo")
 
 打开 `binary-demo/index.html` 查看报告。[完整 Python 示例](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/python-cohort.html) · [Windows 桌面向导](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/local-wizard.html)
 
+运行 `ov-radiomics recipe 1 --output ct-example`，打开 `ct-example/index.html` 查看从 CT 测量到模型复核的全过程。运行 `ov-radiomics recipe 1 --templates --output ct-input`，生成自己的研究需要填写的 CSV 表。
+
 ## 使用自己的数据
 
 | 手头的数据 | 从这里开始 |
 |---|---|
-| 影像和 ROI | [从 NIfTI 提取特征](https://hurry060215-tech.github.io/radiomics/latest/tutorials/09_local_image_features.html) · [导入 DICOM 和 RTSTRUCT](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/dicom-rtstruct.html) |
+| 影像和 ROI | [从 NIfTI 提取特征](https://hurry060215-tech.github.io/radiomics/latest/tutorials/09_local_image_features.html) · [导入 DICOM、RTSTRUCT 或 SEG](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/dicom-rtstruct.html) |
 | 多尺度影像 | [小波、LoG 和 LBP 特征](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/filters.html) |
 | 特征表和临床结局 | [特征筛选、模型比较与分中心评价](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/study.html) |
 | 随访时间和事件 | [KM、Cox 和时间依赖 ROC](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/survival.html) |

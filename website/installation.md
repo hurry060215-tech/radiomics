@@ -18,6 +18,21 @@
 
 基础安装可直接运行 `ov-radiomics study --demo --output demo-study` 与 `ov-radiomics survival --demo --output demo-survival`。使用小波、LoG 或 LBP 时，在 wheel 路径后添加 `[filters]`，例如 `python -m pip install "路径/实际文件名.whl[filters]"`。源码对应命令是 `python -m pip install ".[filters]"`。另有 `[dicom]` 用于 DICOM 与 RTSTRUCT，`[desktop]` 用于向导的 Excel 导入。
 
+## 按研究选择扩展
+
+先运行 `ov-radiomics recipe` 查看[16 套课题](recipes/index.md)。它们的默认演练可用基础 wheel 完成。`ov-radiomics validate --help` 列出外院预测和评价命令。
+
+| 用途 | 在 wheel 文件名之后添加 |
+|---|---|
+| NRRD、MHA/MHD、N4、刚性或形变配准 | `[registration]` |
+| DICOM、RTSTRUCT 与 SEG | `[dicom]` |
+| GMM、SLIC、生境 NIfTI 导出 | `[habitat]` |
+| 生存森林和梯度提升 | `[survival-ml]` |
+| 额外学习器、提升树、SMOTE、Optuna | 按需选择 `[ml,boost,smote,optimize]` |
+| TreeSHAP、UMAP、Word 和 Excel 结果 | 按需选择 `[explain,embedding,report]` |
+
+各扩展依赖对 Python 版本的支持范围可能不同。在运行环境中用 `rad.ml.models("binary")` 查看学习器状态。CUDA 体素图依赖本机可用的 PyTorch CUDA 构建，详见[体素图指南](reference/user-guide/voxel.md)。
+
 ## 从源码安装
 
 准备 Python3.9或更新版本、Rust1.85或更新版本。Windows 需要 Visual Studio Build Tools 的 C++ 构建工具和 Windows SDK；Linux 需要系统 C/C++ 链接工具。先检查 `rustc --version` 和 `cargo --version`。

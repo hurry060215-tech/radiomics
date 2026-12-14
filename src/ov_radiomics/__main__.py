@@ -7,6 +7,8 @@ from importlib import import_module
 from . import __version__
 
 COMMANDS = {
+    "recipe": ("recipes", "List or run an end-to-end study template"),
+    "validate": ("validation", "Freeze site predictions, join outcomes or verify archives"),
     "ml": ("ml", "Compare and tune estimators with patient-grouped folds"),
     "extract": ("filters", "Extract Original or filtered 3D radiomics features"),
     "study": ("study", "Compare binary models and export a research report"),

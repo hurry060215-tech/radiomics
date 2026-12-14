@@ -474,7 +474,7 @@ def shap(result, *, ax=None, top=20):
     if hasattr(result, "beeswarm"):
         return result.beeswarm(ax=ax)
     values = result.tables["shap"].filter(regex=r"^shap::").abs().mean().nlargest(top)
-    values.index = values.index.str.removeprefix("shap::")
+    values.index = values.index.map(lambda name: name.removeprefix("shap::"))
     ax = _axes(ax, (7.5, max(3, 0.35 * len(values) + 1.8)))
     ax.barh(values.index[::-1], values.iloc[::-1], color=_color(0))
     ax.set(xlabel="Mean |SHAP| on log odds", title="Holdout feature contributions")

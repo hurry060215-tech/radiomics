@@ -4,7 +4,7 @@
 
 **ov-radiomics** is an independent Python package with a Rust core for CT and MR feature extraction, clinical modeling, independent validation and survival analysis.
 
-[中文](README.zh-CN.md) · [Installation](https://hurry060215-tech.github.io/radiomics/latest/en/installation.html) · [Tutorials](https://hurry060215-tech.github.io/radiomics/latest/en/tutorials/index.html) · [API](https://hurry060215-tech.github.io/radiomics/latest/reference/api.html)
+[中文](README.zh-CN.md) · [Installation](https://hurry060215-tech.github.io/radiomics/latest/en/installation.html) · [Tutorials](https://hurry060215-tech.github.io/radiomics/latest/en/tutorials/index.html) · [16 study notebooks](https://hurry060215-tech.github.io/radiomics/latest/recipes/index.html) · [API](https://hurry060215-tech.github.io/radiomics/latest/reference/api.html)
 
 ## Run your first example
 
@@ -23,11 +23,13 @@ result.save("binary-demo")
 
 Open `binary-demo/index.html` for the report. [Python workflows](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/python-cohort.html) · [Windows wizard (Chinese)](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/local-wizard.html)
 
+For a complete CT example, run `ov-radiomics recipe 1 --output ct-example` and open `ct-example/index.html`. Use `ov-radiomics recipe 1 --templates --output ct-input` to generate input CSVs for your own study.
+
 ## Work with your own data
 
 | What you have | Where to start |
 |---|---|
-| Images and ROI masks | [Extract features from NIfTI](https://hurry060215-tech.github.io/radiomics/latest/tutorials/09_local_image_features.html) or [import DICOM and RTSTRUCT](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/dicom-rtstruct.html) |
+| Images and ROI masks | [Extract features from NIfTI](https://hurry060215-tech.github.io/radiomics/latest/tutorials/09_local_image_features.html) or [import DICOM, RTSTRUCT or SEG](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/dicom-rtstruct.html) |
 | Multiscale images | [Wavelet, LoG and LBP features](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/filters.html) |
 | A feature table and outcomes | [Feature selection, model comparison and site-level evaluation](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/study.html) |
 | Follow-up times and events | [KM, Cox and time-dependent ROC](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/survival.html) |

@@ -14,6 +14,17 @@ installed Python package also exposes [filtered extraction](user-guide/filters.m
 These workflows use native computation by default. `ov-radiomics --help` lists
 the Python console entry points. The standalone Rust executable is `radiomics`.
 
+## Research workflows
+
+| Public entry point | Task |
+|---|---|
+| [`rad.recipes` and `rad.validation`](user-guide/recipes.md) | Generate blank study inputs, run a study, reload predictors or lock external-site results |
+| [`rad.io`, `rad.pp`, `rad.features` and `rad.multimodal`](user-guide/physical-imaging.md) | Read scans, prepare an image, resume extraction, align sequences or compare views |
+| [`rad.regions`](user-guide/regions.md), [`rad.voxel`](user-guide/voxel.md) and [`rad.habitat`](user-guide/habitat.md) | Extract 2D, pooled 2.5D or 3D features, measure physical rings and fit shared subregions |
+| [`rad.harmonization`](user-guide/harmonization.md) and [`rad.delta`](user-guide/physical-imaging.md) | Apply a frozen batch correction or pair visits by lesion |
+| [`rad.ml`](user-guide/ml.md), [`rad.explain`](user-guide/explain.md) and [`rad.survival`](user-guide/survival.md) | Compare grouped models, attribute predictions or evaluate censored endpoints |
+| [`rad.evaluation`, `rad.pl` and `rad.report`](user-guide/plot-and-compare.md) | Estimate clinical increments, build manuscript figures and export fitted results |
+
 For a custom Matplotlib figure, import `ov_radiomics.plot_style`. Its `style_axes(ax)`
 styles a single supplied axis. Use `CATEGORICAL` for groups, `SEQUENTIAL` for magnitudes,
 and `DIVERGING` with a neutral midpoint for signed measurements. The `COLORS` dictionary

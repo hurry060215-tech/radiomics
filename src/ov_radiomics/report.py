@@ -289,8 +289,11 @@ def export(
                 [
                     f"<h2>{escape(name)}</h2>"
                     f'<a href="tables/{filename}">{len(data)} rows · CSV</a>',
+                    f" · Preview of 12 of {len(data.columns)} columns"
+                    if len(data.columns) > 12
+                    else "",
                     "<section>",
-                    data.head(16).to_html(
+                    data.iloc[:16, :12].to_html(
                         index=False,
                         escape=True,
                         border=0,

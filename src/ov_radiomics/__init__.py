@@ -84,6 +84,8 @@ __all__ = [
     "evaluation",
     "pl",
     "report",
+    "recipes",
+    "validation",
     *_LOOKUP,
 ]
 
@@ -113,6 +115,8 @@ def __getattr__(name: str) -> Any:
         "evaluation",
         "pl",
         "report",
+        "recipes",
+        "validation",
         "image",
         "mask",
         "interop",

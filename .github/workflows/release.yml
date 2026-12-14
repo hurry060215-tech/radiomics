@@ -76,6 +76,7 @@ jobs:
           uv pip install --python .release-smoke dist/*.whl
           uv run --no-project --python .release-smoke python -c "import ov_radiomics as r; assert r.__version__ == '$RELEASE_VERSION'; assert r.backend_info()['native_compatible']; assert r.binary_metrics([0,0,1,1],[.1,.4,.35,.8],backend='rust').auc == .75; print(r.backend_info())"
           uv run --no-project --python .release-smoke python -I website/_static/wheel_quickstart.py
+          MPLBACKEND=Agg uv run --no-project --python .release-smoke python -I tools/check_installed_recipes.py
 
   candidate:
     needs: [acceptance, wheel-smoke]
