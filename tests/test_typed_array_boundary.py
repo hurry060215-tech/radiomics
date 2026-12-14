@@ -172,34 +172,45 @@ def parameters(shape):
         config=config,roi_label=1,families=['firstorder'],intensity_mask=None))
 native.array_features_typed(np.ones((1,1,1)),np.ones((1,1,1),dtype=np.uint32),parameters((1,1,1)))
 results=[]
-for _ in range(3):
-    image=np.ones((80,80,80),dtype=np.float64)
+# A worker that only runs after the call cannot witness the lifetime boundary.
+# Count three observed overlaps, and bound scheduling misses on loaded runners.
+for attempt in range(9):
+    edge=80 if attempt==len(results) else 104
+    image=np.ones((edge,edge,edge),dtype=np.float64)
     mask=np.ones(image.shape,dtype=np.uint32)
     encoded=parameters(image.shape)
-    go,mutated=threading.Event(),threading.Event()
+    ready,go,mutated=threading.Event(),threading.Event(),threading.Event()
     def change():
+        ready.set()
         go.wait()
         image.fill(9.)
+        mask.fill(0)
         mutated.set()
     old_interval=sys.getswitchinterval()
     sys.setswitchinterval(1000.)
     writer=threading.Thread(target=change,daemon=True)
     try:
         writer.start()
+        assert ready.wait(timeout=5), "Writer did not reach the start barrier"
         # With the long Python switch interval, the waiting writer first runs
         # when the native method detaches, after its owned snapshots exist.
         go.set()
-        result=json.loads(native.array_features_typed(image,mask,encoded))
+        payload=native.array_features_typed(image,mask,encoded)
         changed_during_native=mutated.is_set()
     finally:
         go.set()
         writer.join(timeout=10)
         sys.setswitchinterval(old_interval)
     assert not writer.is_alive()
-    assert changed_during_native
-    assert np.all(image==9.)
+    # Check the numerical invariant on every invocation, even on a miss.
+    assert np.all(image==9.) and not mask.any()
+    result=json.loads(payload)
     assert result['original_firstorder_Mean']==1.,result
-    results.append(dict(changed_during_native=changed_during_native,mean=result['original_firstorder_Mean']))
+    if changed_during_native:
+        results.append(dict(changed_during_native=True,mean=result['original_firstorder_Mean']))
+        if len(results)==3:
+            break
+assert len(results)==3, f"Observed only {len(results)} completed mutations during 9 calls"
 print(json.dumps(results))
 """
     result = subprocess.run(
