@@ -101,8 +101,8 @@ reports and renders plots. The Rust executable accepts survival JSON directly.
 
 ## Reading historical and optional interfaces
 
-The [initial scope](https://github.com/hurry060215-tech/radiomics/blob/a0db5cbf44089799b9693bdf034b5ab981ef3538/docs/scope.md) records historical optional-Python functionality.
-The [legacy API](https://github.com/hurry060215-tech/radiomics/blob/a0db5cbf44089799b9693bdf034b5ab981ef3538/docs/legacy-python.md) describes its own estimator objects and
+The [initial scope](https://github.com/hurry060215-tech/radiomics/blob/2d74215f2659fae5a04399210dc5a7d6421e114c/docs/scope.md) records historical optional-Python functionality.
+The [legacy API](https://github.com/hurry060215-tech/radiomics/blob/2d74215f2659fae5a04399210dc5a7d6421e114c/docs/legacy-python.md) describes its own estimator objects and
 persistence rather than the native model-bundle contract.
 Native calibration curves and bins do not establish a fitted Platt or isotonic
 recalibrator. SHAP, exploratory dimensionality reduction and other optional
