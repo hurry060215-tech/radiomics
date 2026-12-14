@@ -437,7 +437,22 @@
                   
   <section id="id1">
 <h1>快速开始与学习路线<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
-<p>先完成<a class="reference internal" href="installation.html"><span class="std std-doc">安装</span></a>。数组示例只需安装 wheel，文件示例和 Notebook 使用完整仓库。</p>
+<p>先完成<a class="reference internal" href="installation.html"><span class="std std-doc">安装</span></a>。以下内置示例和<a class="reference internal" href="tutorials/11_python_study.html"><span class="std std-doc">教程 11</span></a>只需当前 wheel，脚本示例使用完整仓库。</p>
+<section id="python">
+<h2>直接用 Python 包<a class="headerlink" href="#python" title="Link to this heading">#</a></h2>
+<p>在安装好的环境中，使用内置的三维模拟影像和独立的模拟研究表。以下步骤可离线运行。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ov_radiomics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rad</span>
+
+<span class="n">scan</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">Radiomics</span><span class="o">.</span><span class="n">from_images</span><span class="p">(</span><span class="n">rad</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">phantom</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">scan</span><span class="o">.</span><span class="n">features</span><span class="p">))</span>  <span class="c1"># 107</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">study</span><span class="o">.</span><span class="n">analyze_study</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">demo</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">metrics</span><span class="p">[[</span><span class="s2">"stage"</span><span class="p">,</span> <span class="s2">"model"</span><span class="p">,</span> <span class="s2">"auc"</span><span class="p">,</span> <span class="s2">"brier"</span><span class="p">]])</span>
+<span class="n">result</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"binary-demo"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>打开 <code class="docutils literal notranslate"><span class="pre">binary-demo/index.html</span></code>。下一步可用<a class="reference internal" href="reference/user-guide/python-cohort.html"><span class="std std-doc">自己的影像与临床资料</span></a>、<a class="reference internal" href="reference/user-guide/filters.html"><span class="std std-doc">滤波特征</span></a>或<a class="reference internal" href="reference/user-guide/survival.html"><span class="std std-doc">生存分析</span></a>。</p>
+</section>
 <section id="wheel-example">
 <span id="id2"></span><h2>在任意目录提取六个体素的均值<a class="headerlink" href="#wheel-example" title="Link to this heading">#</a></h2>
 <p>在安装 wheel 的解释器中运行以下代码。六个体素的值依次为 1、1、2、2、3、3，ROI 覆盖全部体素，预期均值为 2.0。</p>
@@ -594,6 +609,7 @@ python<span class="w"> </span>examples/real/patch_features.py<span class="w"> </
   </div>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#python">直接用 Python 包</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wheel-example">在任意目录提取六个体素的均值</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">从完整仓库运行文件示例</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#notebook">用Notebook理解每一步</a></li>
@@ -645,8 +661,8 @@ python<span class="w"> </span>examples/real/patch_features.py<span class="w"> </
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="b2274096ad936fbc6575a1a9cddfbc4fcdecc427">
-  Build <code>b227409</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="f25656f45b1b300684bc320e7783df4d02423bd1">
+  Build <code>f25656f</code>
 </p></div>
       
     </div>

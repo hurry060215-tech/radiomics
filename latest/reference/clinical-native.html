@@ -379,8 +379,15 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/ov_radiomics.html">Public Python API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.backend_info.html">ov_radiomics.backend_info</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.training_folds.html">ov_radiomics.training_folds</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.dicom.html">ov_radiomics.dicom</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.datasets.html">ov_radiomics.datasets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.filters.html">ov_radiomics.filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.study.html">ov_radiomics.study</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.survival.html">ov_radiomics.survival</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.reliability.html">ov_radiomics.reliability</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.match_images.html">ov_radiomics.match_images</a></li>
@@ -389,6 +396,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.read_cohort.html">ov_radiomics.read_cohort</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.ExtractionResult.html">ov_radiomics.ExtractionResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.FeatureSelector.html">ov_radiomics.FeatureSelector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.rank_features.html">ov_radiomics.rank_features</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.read_study.html">ov_radiomics.read_study</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.read_feature_table.html">ov_radiomics.read_feature_table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.LoadedStudy.html">ov_radiomics.LoadedStudy</a></li>
@@ -569,17 +577,16 @@ of all signed margins. Its output is one of:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">Separated</span></code>: an independently recomputed nonnegative certificate has margin
 sum greater than <code class="docutils literal notranslate"><span class="pre">n_rows</span> <span class="pre">*</span> <span class="pre">n_augmented_columns</span> <span class="pre">*</span> <span class="pre">1e-9</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">NoSeparationDetected</span></code>: a verified zero certificate attains the solver’s
-reported exact zero optimum, within the declared numerical resolution.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">Indeterminate</span></code>: invalid/ambiguous certificates, a small positive objective,
-negative recomputed margins or solver failure.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">NoSeparationDetected</span></code> requires an exact zero optimum with a verified
+zero vector or a strictly positive dual overlap certificate.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Indeterminate</span></code> covers solver failure and unresolved certificates, including
+a feasible positive objective below the sign resolution.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">RankDeficient</span></code>: failed scaled augmented design rank before the LP.</p></li>
 </ul>
 <p>Bounds allow only the frozen <code class="docutils literal notranslate"><span class="pre">1e-9</span></code> certificate verification tolerance. Row
 feasibility is independently checked at
 <code class="docutils literal notranslate"><span class="pre">-1e-9</span> <span class="pre">*</span> <span class="pre">(1</span> <span class="pre">+</span> <span class="pre">sum(abs(scaled_row)))</span></code>; a negative margin within that tolerance
-still does <strong>not</strong> become an accepted separation certificate. A positive
-reported objective below the sign resolution remains indeterminate.</p>
+still fails as a separation certificate.</p>
 <p>For numerical stability the same LP is represented as
 <code class="docutils literal notranslate"><span class="pre">beta</span> <span class="pre">=</span> <span class="pre">beta_plus</span> <span class="pre">-</span> <span class="pre">beta_minus</span></code>, with both nonnegative parts bounded by one.
 This covers exactly <code class="docutils literal notranslate"><span class="pre">[-1,1]</span></code> and avoids lower-bound translation roundoff around
@@ -587,8 +594,23 @@ zero. If the solver reports an <strong>exact</strong> optimal objective of zero,
 independent all-zero certificate can be constructed and verified against the
 original constraints and optimum. The raw optimizer coefficients, margins and
 recomputed objective are retained alongside the chosen certificate and its
-source. No raw negative margin is clipped, and a reported positive objective
-is never relabeled as zero.</p>
+source.</p>
+<p>Sometimes the solver reports a nonzero optimum near zero and the recomputed
+margins include a negative value or sum to zero. If the bounds, feasibility
+and objective agreement checks pass and both objectives lie within the
+declared resolution, a second LP seeks positive row weights <code class="docutils literal notranslate"><span class="pre">w</span></code> such that
+<code class="docutils literal notranslate"><span class="pre">Aᵀw</span> <span class="pre">=</span> <span class="pre">0</span></code>, where <code class="docutils literal notranslate"><span class="pre">A</span></code> is the signed scaled design. It minimizes their sum
+subject to <code class="docutils literal notranslate"><span class="pre">w_i</span> <span class="pre">≥</span> <span class="pre">1</span></code>. For any unit separating direction <code class="docutils literal notranslate"><span class="pre">b</span></code>, nonnegative
+margins would require <code class="docutils literal notranslate"><span class="pre">‖Aᵀw‖₂</span> <span class="pre">≥</span> <span class="pre">wᵀAb</span> <span class="pre">≥</span> <span class="pre">min(w)</span> <span class="pre">‖Ab‖₁</span> <span class="pre">≥</span> <span class="pre">min(w)</span> <span class="pre">σ_min(A)</span></code>.
+The implementation requires the recomputed residual norm plus a rounding
+allowance to be <strong>below half</strong> this lower bound. It rejects this check near
+numerical rank loss. Any failure leaves the original ambiguity unresolved.</p>
+<p>The diagnostic records <code class="docutils literal notranslate"><span class="pre">certificate_source=&quot;verified_overlap_dual&quot;</span></code> with
+weights, residual bound and comparison bound in <code class="docutils literal notranslate"><span class="pre">overlap_certificate</span></code>.
+The separate zero vector gives <code class="docutils literal notranslate"><span class="pre">objective=0</span></code>, and <code class="docutils literal notranslate"><span class="pre">solver_objective</span></code> keeps
+the original reported value and sign. The raw margins and coefficients
+remain available to audit roundoff. Frozen complete and quasi-separated
+test cases must still reject unpenalized inference.</p>
 <p>An LP optimum is not a unique coefficient vector. In particular, an optimum
 containing zero margins does not identify the complete-versus-quasi separation
 subtype. Both kinds prevent an accepted finite unpenalized inference. Even
@@ -738,8 +760,8 @@ tolerances are updated to make the native implementation pass.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="b2274096ad936fbc6575a1a9cddfbc4fcdecc427">
-  Build <code>b227409</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="f25656f45b1b300684bc320e7783df4d02423bd1">
+  Build <code>f25656f</code>
 </p></div>
       
     </div>

@@ -50,7 +50,7 @@
     <link rel="index" title="索引" href="../../genindex.html" />
     <link rel="search" title="搜索" href="../../search.html" />
     <link rel="next" title="研究图配色与导出" href="visual-style.html" />
-    <link rel="prev" title="用户指南：使用自己的研究文件" href="../../user-guide/index.html" />
+    <link rel="prev" title="生存分析与预后分层" href="survival.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="zh-CN"/>
   <meta name="docsearch:version" content="" />
@@ -375,6 +375,10 @@
   <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">按操作顺序阅读</span></p>
 <ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="python-cohort.html">Python 研究对象与完整示例</a></li>
+<li class="toctree-l1"><a class="reference internal" href="filters.html">滤波与多尺度特征</a></li>
+<li class="toctree-l1"><a class="reference internal" href="study.html">二分类研究与分中心评价</a></li>
+<li class="toctree-l1"><a class="reference internal" href="survival.html">生存分析与预测</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">影像与临床研究流程</a></li>
 <li class="toctree-l1"><a class="reference internal" href="visual-style.html">研究图的配色与导出</a></li>
 <li class="toctree-l1"><a class="reference internal" href="local-wizard.html">本地中文研究向导</a></li>
@@ -540,9 +544,9 @@
 <td><p>把有明确样本或 tile ID 的固定 embedding、经审计的折外概率导入表格、聚合及建模流程。</p></td>
 <td><p>3D 网络训练、分割网络、弱监督 MIL、Grad-CAM 和时序 Transformer 需要外部实现。有监督编码器也须保持训练患者隔离。</p></td>
 </tr>
-<tr class="row-even"><td><p>有删失生存、自动勾画或多中心任务怎么办？</p></td>
-<td><p>本包可消费最终的 mask 或外部生成的表格特征；明确中心字段后可用 <code class="docutils literal notranslate"><span class="pre">SplitPlan.center_holdout</span></code>。</p></td>
-<td><p>Cox、时间依赖 AUC 和分割模型训练需另接合适工具；删失记录不能直接充作无事件。记录同一来源的 train/val 只支持同来源留出解释。</p></td>
+<tr class="row-even"><td><p>有删失生存或多中心资料怎么办？</p></td>
+<td><p>用<a class="reference internal" href="survival.html"><span class="std std-doc">生存分析</span></a>拟合 Cox 模型、计算时间依赖 AUC。可用 <code class="docutils literal notranslate"><span class="pre">SplitPlan.center_holdout</span></code> 按中心留出，再看<a class="reference internal" href="study.html"><span class="std std-doc">分中心评价</span></a>。</p></td>
+<td><p>采用明确的起点和事件定义。右删失与确认无事件的状态应区分。同一来源的 train/val 只支持同来源留出解释。</p></td>
 </tr>
 </tbody>
 </table>
@@ -595,12 +599,12 @@
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="../../user-guide/index.html"
+       href="survival.html"
        title="上一页">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">上一页</p>
-        <p class="prev-next-title">用户指南：使用自己的研究文件</p>
+        <p class="prev-next-title">生存分析与预后分层</p>
       </div>
     </a>
     <a class="right-next"
@@ -683,8 +687,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="b2274096ad936fbc6575a1a9cddfbc4fcdecc427">
-  Build <code>b227409</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="f25656f45b1b300684bc320e7783df4d02423bd1">
+  Build <code>f25656f</code>
 </p></div>
       
     </div>

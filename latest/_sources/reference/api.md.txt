@@ -12,6 +12,12 @@ invokes a reference estimator or silently changes an unsupported algorithm.
 
 ## Current native interfaces
 
+Start with [Radiomics and offline datasets](user-guide/python-cohort.md). The
+installed Python package also exposes [filtered extraction](user-guide/filters.md),
+[binary comparisons](user-guide/study.md) and [survival](user-guide/survival.md).
+These workflows use native computation by default. `ov-radiomics --help` lists
+the Python console entry points. The standalone Rust executable is `radiomics`.
+
 For a custom Matplotlib figure, import `ov_radiomics.plot_style`. Its `style_axes(ax)`
 styles a single supplied axis. Use `CATEGORICAL` for groups, `SEQUENTIAL` for magnitudes,
 and `DIVERGING` with a neutral midpoint for signed measurements. The `COLORS` dictionary
@@ -72,5 +78,5 @@ python -m sphinx -W --keep-going -b html website website/_build/html
 
 Native semantics, input roles, saved model contracts and known limitations remain
 in the linked native guides and [support matrix](support-matrix.md). The
-[legacy Python guide](https://github.com/hurry060215-tech/radiomics/blob/30f60ec627cb5ca3ab2cbea3d9a726ffde6945cb/docs/legacy-python.md) describes optional estimator objects and
+[legacy Python guide](https://github.com/hurry060215-tech/radiomics/blob/f25656f45b1b300684bc320e7783df4d02423bd1/docs/legacy-python.md) describes optional estimator objects and
 its independent-row workflow; historical interfaces are not native promises.

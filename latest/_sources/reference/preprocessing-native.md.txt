@@ -4,6 +4,31 @@ orphan: true
 
 # Native train-fitted table preprocessing
 
+## Feature ranking in grouped workflows
+
+Use `FeatureSelector(backend="rust", univariate=None, lasso=False,
+ranking="mrmr", top_k=8)` in `train_models(..., backend="rust")` to repeat
+ranking within every training fold. The selector JSON for the native CLI
+accepts an optional `"ranking": {"method": "rfe", "top_k": 8}`. Leave
+`sparse` null when ranking. Historical files without ranking are accepted.
+
+After variance, optional univariate and correlation filtering, mRMR greedily
+maximizes relevance minus mean redundancy using empirical mutual information
+in nats. Predictors with at most five levels retain those levels. Other
+predictors and continuous regression outcomes use five midrank bins. Class
+labels retain their full discrete levels. RFE uses a penalized Logistic model
+for classification and Ridge for regression. It removes 15% of the original
+width (rounded down, minimum one) per step, stopping at the requested number.
+Importance is the L2 norm over class coefficients or the absolute regression
+weight. The penalty is 1/n on the mean loss. Ties favor the earlier column.
+
+The retained model matrix keeps input column order. The separate `ranking_`
+table records the actual selection order and criterion values. For example
+code covering grouped LASSO paths and linear scores see the
+[study object guide](user-guide/python-cohort.md).
+
+## Training transformations
+
 `preprocessing::fit_preprocessor(&TabularData, &PreprocessConfig)` fits numerical
 median imputation, categorical mode imputation, full one-hot encoding and
 optional numeric scaling. It returns a typed, serializable

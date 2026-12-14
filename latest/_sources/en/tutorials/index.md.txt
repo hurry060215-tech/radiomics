@@ -21,6 +21,7 @@ require their separate execution instructions.
 | [08: Public tabular modeling](../../tutorials/08_public_tabular.ipynb) | UCI WDBC measurements and genuine diagnosis labels | Source-record IDs do not prove patient independence |
 | [09: Local image extraction](../../tutorials/09_local_image_features.ipynb) | Externally supplied images and masks | Code-only publication; keep private data outside Git |
 | [10: Local modeling](../../tutorials/10_local_modeling.ipynb) | External feature tables and genuine outcomes | Requires explicit cohorts and patient identity |
+| [11: Standalone Python workflows](../../tutorials/11_python_study.ipynb) | Offline 3D measurement, binary evaluation and survival with the base wheel | Three independent synthetic examples |
 
 Read [data provenance and licensing](../../datasets.md),
 [local-data instructions](../../tutorials/local-data.md), and

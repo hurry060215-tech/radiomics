@@ -49,17 +49,16 @@ of all signed margins. Its output is one of:
 
 - `Separated`: an independently recomputed nonnegative certificate has margin
   sum greater than `n_rows * n_augmented_columns * 1e-9`.
-- `NoSeparationDetected`: a verified zero certificate attains the solver's
-  reported exact zero optimum, within the declared numerical resolution.
-- `Indeterminate`: invalid/ambiguous certificates, a small positive objective,
-  negative recomputed margins or solver failure.
+- `NoSeparationDetected` requires an exact zero optimum with a verified
+  zero vector or a strictly positive dual overlap certificate.
+- `Indeterminate` covers solver failure and unresolved certificates, including
+  a feasible positive objective below the sign resolution.
 - `RankDeficient`: failed scaled augmented design rank before the LP.
 
 Bounds allow only the frozen `1e-9` certificate verification tolerance. Row
 feasibility is independently checked at
 `-1e-9 * (1 + sum(abs(scaled_row)))`; a negative margin within that tolerance
-still does **not** become an accepted separation certificate. A positive
-reported objective below the sign resolution remains indeterminate.
+still fails as a separation certificate.
 
 For numerical stability the same LP is represented as
 `beta = beta_plus - beta_minus`, with both nonnegative parts bounded by one.
@@ -68,8 +67,25 @@ zero. If the solver reports an **exact** optimal objective of zero, an
 independent all-zero certificate can be constructed and verified against the
 original constraints and optimum. The raw optimizer coefficients, margins and
 recomputed objective are retained alongside the chosen certificate and its
-source. No raw negative margin is clipped, and a reported positive objective
-is never relabeled as zero.
+source.
+
+Sometimes the solver reports a nonzero optimum near zero and the recomputed
+margins include a negative value or sum to zero. If the bounds, feasibility
+and objective agreement checks pass and both objectives lie within the
+declared resolution, a second LP seeks positive row weights `w` such that
+`Aᵀw = 0`, where `A` is the signed scaled design. It minimizes their sum
+subject to `w_i ≥ 1`. For any unit separating direction `b`, nonnegative
+margins would require `‖Aᵀw‖₂ ≥ wᵀAb ≥ min(w) ‖Ab‖₁ ≥ min(w) σ_min(A)`.
+The implementation requires the recomputed residual norm plus a rounding
+allowance to be **below half** this lower bound. It rejects this check near
+numerical rank loss. Any failure leaves the original ambiguity unresolved.
+
+The diagnostic records `certificate_source="verified_overlap_dual"` with
+weights, residual bound and comparison bound in `overlap_certificate`.
+The separate zero vector gives `objective=0`, and `solver_objective` keeps
+the original reported value and sign. The raw margins and coefficients
+remain available to audit roundoff. Frozen complete and quasi-separated
+test cases must still reject unpenalized inference.
 
 An LP optimum is not a unique coefficient vector. In particular, an optimum
 containing zero margins does not identify the complete-versus-quasi separation

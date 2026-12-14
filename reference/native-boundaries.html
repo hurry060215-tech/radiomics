@@ -481,18 +481,13 @@ nomogram support. Optional Python estimators retain their documented interface.<
 </section>
 <section id="sparse-selection-linear-scores-and-probabilities">
 <h2>2. Sparse selection, linear scores and probabilities<a class="headerlink" href="#sparse-selection-linear-scores-and-probabilities" title="Link to this heading">#</a></h2>
-<p>The Rust sparse-selection implementation and <code class="docutils literal notranslate"><span class="pre">SparseFit.linear_scores</span></code> exist.
-Native selection exposes selected features, univariate results and alpha.
-This does not provide the full legacy selector attribute interface:
-<code class="docutils literal notranslate"><span class="pre">linear_score()</span></code>, <code class="docutils literal notranslate"><span class="pre">coefficients_</span></code>, <code class="docutils literal notranslate"><span class="pre">lasso_path_</span></code> and <code class="docutils literal notranslate"><span class="pre">lasso_cv_results_</span></code>.</p>
-<p>Legacy <code class="docutils literal notranslate"><span class="pre">plot_lasso_path</span></code> and <code class="docutils literal notranslate"><span class="pre">plot_lasso_cv</span></code> depend on that legacy state.
-Passing a native selector directly does not establish compatibility.
-The optional Python linear score is a linear combination of selected, scaled
-features from its LASSO fit. It is neither a probability nor an arbitrary
-Logistic model’s logit.</p>
-<p>Any future native convenience adapter must preserve the fitted scaling,
-feature order and training state. Rendering a path must not silently refit on
-all available data or rename whole-pipeline task scores as legacy MSE curves.</p>
+<p>The native selector exposes <code class="docutils literal notranslate"><span class="pre">coefficients_</span></code>, <code class="docutils literal notranslate"><span class="pre">intercept_</span></code>, <code class="docutils literal notranslate"><span class="pre">linear_score</span></code> and
+the fitted feature order. Explicit <code class="docutils literal notranslate"><span class="pre">fit_path</span></code> uses patient-grouped preprocessing
+and a grid of squared-loss penalties. The plotting calls read its saved path and
+fold losses without refitting. These are linear scores. Probability prediction
+uses the separately fitted downstream classifier.</p>
+<p>mRMR and RFE are available through the native selector for binary, multiclass
+and regression tasks. See the <a class="reference internal" href="user-guide/python-cohort.html"><span class="std std-doc">Python study guide</span></a>.</p>
 </section>
 <section id="learning-curves-and-selection-curves">
 <h2>3. Learning curves and selection curves<a class="headerlink" href="#learning-curves-and-selection-curves" title="Link to this heading">#</a></h2>
@@ -528,9 +523,8 @@ They do not implement ComBat batch correction, which remains deferred.</p>
 The caller must first align that matrix using actual subject and reader IDs.
 The matrix-only Python entry point cannot verify identities that it never
 receives; complete dimensions do not prove unique subject/reader pairs.</p>
-<p>A unified long-table workflow that aligns multiple reader FeatureTables by
-identity, computes per-feature ICC and filters columns is not currently
-provided. Algorithm availability and that convenience workflow are distinct.
+<p>For indexed numeric tables, <code class="docutils literal notranslate"><span class="pre">reliability.feature_icc</span></code> checks subject keys, aligns
+readers by identity and applies a point or lower-limit cutoff to each feature.
 See the <a class="reference internal" href="reliability-native.html"><span class="std std-doc">reliability contract</span></a> for the supported math.</p>
 </section>
 <section id="image-preparation-and-the-declared-feature-subset">
@@ -539,18 +533,25 @@ See the <a class="reference internal" href="reliability-native.html"><span class
 reference-grid resampling, nearest-only mask resampling, intensity operations
 and ROI operations under their documented definitions.
 These operations do not silently apply an external wrapper’s hidden presets.</p>
-<p>Native extraction supports the declared 55 Original intensity/texture features
-and 11 basic-shape features. It does not implement every family exposed by an
-optional image backend. LoG, Wavelet, LBP, N4, registration and other complex
-image-processing additions remain outside the present native scope.</p>
-<p>Users can supply previously processed images, masks or feature tables, with
-their processing provenance. Reading such a table does not implement the
-filter or transformation that produced it.</p>
+<p>The legacy 55 intensity/texture and 11 basic-shape columns remain available.
+The 3D Original profile measures 107 features. Rust reads NIfTI directly,
+checks geometry, performs four pointwise transforms and physical gradient
+magnitude, and measures every channel. Wavelet, LoG and LBP channels use
+optional Python libraries, as detailed in the <a class="reference internal" href="user-guide/filters.html"><span class="std std-doc">filter guide</span></a>.</p>
+</section>
+<section id="research-studies">
+<h2>7. Research studies<a class="headerlink" href="#research-studies" title="Link to this heading">#</a></h2>
+<p>The <a class="reference internal" href="user-guide/study.html"><span class="std std-doc">binary study</span></a> includes contrast-specific clinical
+tests, model comparison, center sensitivity and a Logistic nomogram. Exact
+additive SHAP values refer to the linear log odds with a training-mean background.
+The <a class="reference internal" href="user-guide/survival.html"><span class="std std-doc">survival workflow</span></a> covers right-censored single-event
+data with fixed covariates, including Cox, KM and IPCW ROC. Python orchestrates
+reports and renders plots. The Rust executable accepts survival JSON directly.</p>
 </section>
 <section id="reading-historical-and-optional-interfaces">
 <h2>Reading historical and optional interfaces<a class="headerlink" href="#reading-historical-and-optional-interfaces" title="Link to this heading">#</a></h2>
-<p>The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/b2274096ad936fbc6575a1a9cddfbc4fcdecc427/docs/scope.md">initial scope</a> records historical optional-Python functionality.
-The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/b2274096ad936fbc6575a1a9cddfbc4fcdecc427/docs/legacy-python.md">legacy API</a> describes its own estimator objects and
+<p>The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/f25656f45b1b300684bc320e7783df4d02423bd1/docs/scope.md">initial scope</a> records historical optional-Python functionality.
+The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/f25656f45b1b300684bc320e7783df4d02423bd1/docs/legacy-python.md">legacy API</a> describes its own estimator objects and
 persistence rather than the native model-bundle contract.
 Native calibration curves and bins do not establish a fitted Platt or isotonic
 recalibrator. SHAP, exploratory dimensionality reduction and other optional
@@ -616,6 +617,7 @@ or object types without direct acceptance evidence.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#task-specific-metrics-and-plotting">4. Task-specific metrics and plotting</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#batch-extraction-reliability-and-center-validation">5. Batch extraction, reliability and center validation</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#image-preparation-and-the-declared-feature-subset">6. Image preparation and the declared feature subset</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#research-studies">7. Research studies</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#reading-historical-and-optional-interfaces">Reading historical and optional interfaces</a></li>
 </ul>
   </nav></div>
@@ -664,8 +666,8 @@ or object types without direct acceptance evidence.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="b2274096ad936fbc6575a1a9cddfbc4fcdecc427">
-  Build <code>b227409</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="f25656f45b1b300684bc320e7783df4d02423bd1">
+  Build <code>f25656f</code>
 </p></div>
       
     </div>

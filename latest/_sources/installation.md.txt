@@ -16,6 +16,8 @@
 
 在[候选工作流](https://github.com/hurry060215-tech/radiomics/actions/workflows/release.yml)中选择成功的 `artifacts` 运行，登录 GitHub 后下载 `accepted-distributions`。解压后先查看 `SOURCE_REVISION`，再将所用文件的 SHA-256 与 `SHA256SUMS` 对照。两种平台的 wheel 和同提交 sdist 在 `dist/`，独立程序在 `cli/windows-x86_64/` 或 `cli/linux-x86_64/`。安装当前平台的一个 wheel 即可。
 
+基础安装可直接运行 `ov-radiomics study --demo --output demo-study` 与 `ov-radiomics survival --demo --output demo-survival`。使用小波、LoG 或 LBP 时，在 wheel 路径后添加 `[filters]`，例如 `python -m pip install "路径/实际文件名.whl[filters]"`。源码对应命令是 `python -m pip install ".[filters]"`。另有 `[dicom]` 用于 DICOM 与 RTSTRUCT，`[desktop]` 用于向导的 Excel 导入。
+
 ## 从源码安装
 
 准备 Python3.9或更新版本、Rust1.85或更新版本。Windows 需要 Visual Studio Build Tools 的 C++ 构建工具和 Windows SDK；Linux 需要系统 C/C++ 链接工具。先检查 `rustc --version` 和 `cargo --version`。

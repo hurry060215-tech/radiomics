@@ -1,4 +1,4 @@
-"""Compare paired NIfTI delineations on the same images with native ICC(2,1).
+"""Compare paired NIfTI delineations on the same images with native single-rating ICC.
 
 Each input directory has images/ and masks/ with matching NIfTI filenames.
 An exact file ID denotes one study case. Verify patient and reader independence
@@ -14,6 +14,7 @@ from _common import grid_drift, sha256, write_json
 
 import ov_radiomics as rad
 from ov_radiomics.plot_style import COLORS, style_axes
+from ov_radiomics.reliability import KINDS, feature_icc
 
 REPRESENTATIVE = {
     "original_firstorder_Mean": "First order · Mean",
@@ -60,28 +61,10 @@ def measure(image, mask, pair, config, label, tolerance):
     )
 
 
-def feature_iccs(first, second):
+def feature_iccs(first, second, *, kind=KINDS[0], confidence=0.95, threshold=0.75):
     if not first.index.equals(second.index) or not first.columns.equals(second.columns):
         raise ValueError("Paired case and feature identities must agree.")
-    rows = []
-    for feature in first.columns:
-        values = np.column_stack((first[feature], second[feature]))
-        row = dict(
-            feature=feature, n_cases=len(values), estimate=np.nan, ci_low=np.nan, ci_high=np.nan
-        )
-        if not np.isfinite(values).all():
-            row["diagnostics"] = "nonfinite_rating_in_complete_pair_matrix"
-        else:
-            result = rad.icc(values, kind="ICC(2,1)", confidence=0.95)
-            low, high = map(float, result["confidence_interval"])
-            row.update(
-                estimate=float(result["estimate"]),
-                ci_low=low,
-                ci_high=high,
-                diagnostics=";".join(item["code"] for item in result["diagnostics"]),
-            )
-        rows.append(row)
-    return pd.DataFrame(rows)
+    return feature_icc([first, second], kind=kind, confidence=confidence, threshold=threshold)
 
 
 def plot_iccs(table, path, pairs, different):
@@ -117,7 +100,9 @@ def plot_iccs(table, path, pairs, different):
         yticklabels=list(REPRESENTATIVE.values()),
         ylim=(len(selected) - 0.4, -0.6),
         xlim=(lower - 0.04, 1.04),
-        xlabel="Absolute agreement · ICC(2,1)",
+        xlabel="Absolute agreement · ICC(2,1)"
+        if table.kind.iloc[0] == KINDS[0]
+        else "Consistency · ICC(3,1)",
     )
     title = "Repeated-input control" if different == 0 else "Repeated ROI measurements"
     ax.set_title(
@@ -130,7 +115,7 @@ def plot_iccs(table, path, pairs, different):
     subtitle = f"Selected ROIs differ in {different}/{pairs} cases. " + (
         "Identical inputs cannot estimate inter-reader variability."
         if different == 0
-        else "Points show estimates and bars show available 95% confidence intervals."
+        else f"Points and available {table.confidence.iloc[0]:.1%} confidence intervals."
     )
     ax.text(0, 1.025, subtitle, transform=ax.transAxes, fontsize=9, color=COLORS["neutral"])
     fig.savefig(path, dpi=180, bbox_inches="tight")
@@ -144,6 +129,9 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--label", type=int, default=1)
     parser.add_argument("--bins", type=int, default=32)
+    parser.add_argument("--kind", choices=KINDS, default=KINDS[0])
+    parser.add_argument("--confidence", type=float, default=0.95)
+    parser.add_argument("--threshold", type=float, default=0.75)
     parser.add_argument(
         "--header-drift-mm",
         type=float,
@@ -201,7 +189,9 @@ def main():
         )
         audit.append(record)
     frames = [pd.DataFrame(side) for side in sides]
-    table = feature_iccs(*frames)
+    table = feature_iccs(
+        *frames, kind=args.kind, confidence=args.confidence, threshold=args.threshold
+    )
     different = sum(row["roi_changed_voxels"] > 0 for row in audit)
     args.output.mkdir(parents=True, exist_ok=False)
     for i, frame in enumerate(frames):
@@ -223,8 +213,10 @@ def main():
             interpretation="identical selected inputs; repeatability control only"
             if different == 0
             else "paired delineations; reader independence requires separate documentation",
-            icc="ICC(2,1)",
-            confidence=0.95,
+            icc=args.kind,
+            confidence=args.confidence,
+            threshold=args.threshold,
+            selected=table.loc[table.selected, "feature"].tolist(),
             config=config,
             selected_label=args.label,
             max_allowed_header_drift_mm=args.header_drift_mm,

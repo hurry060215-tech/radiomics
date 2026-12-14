@@ -830,15 +830,18 @@ window.addEventListener("load", load);
 </tbody>
 </table>
 </div>
+<p>在安装了独立 wheel 的环境中可以直接使用 <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">ov_radiomics</span> <span class="pre">as</span> <span class="pre">rad</span></code>。
+使用已包含适配层的 OV 工作树时也可以使用 <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">omicverse</span> <span class="pre">import</span> <span class="pre">radiomics</span> <span class="pre">as</span> <span class="pre">rad</span></code>。
+两者共用 <code class="docutils literal notranslate"><span class="pre">rad.datasets.phantom()</span></code>、<code class="docutils literal notranslate"><span class="pre">rad.Radiomics.from_images(...)</span></code>、
+<code class="docutils literal notranslate"><span class="pre">rad.study</span></code> 和 <code class="docutils literal notranslate"><span class="pre">rad.survival</span></code>。<a class="reference internal" href="../tutorials/11_python_study.html"><span class="std std-doc">独立包研究示例</span></a></p>
 <pre  class="mermaid">
         flowchart TD
     A[ov.radiology：几何、测量、阅片] --&gt;|显式提供影像与 mask| C[独立 ov_radiomics 包]
     B[ov.radiomics：可选延迟适配] --&gt;|独立安装边界| C
     C --&gt; D[共享 Rust 核心]
     E[独立 radiomics CLI] --&gt; D
-    </pre><p>图中是职责与调用关系，不为组学接口新增 DICOM 转换器，也不把 CT 体素包装成
-AnnData 表达矩阵。外部已处理数组、mask 和 embedding 只按已有输入契约进入，
-保留真实 ID、几何和处理来源。</p>
+    </pre><p>独立包使用可选 DICOM 适配器导入受支持的影像与勾画。若需 AnnData 视图，
+<code class="docutils literal notranslate"><span class="pre">cohort.to_anndata()</span></code> 以样本为行、数值特征为列，保留样本编号和测量协议。</p>
 <p>适配层只在访问属性时加载独立包；<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">omicverse</span></code> 不应新增影像后端或原生扩展
 的即时导入。只有兼容 wheel 和相应 OmicVerse extra 实际发布后，才能把该入口写成
 公开安装承诺。独立包不会反向依赖 OmicVerse。</p>
@@ -949,8 +952,8 @@ AnnData 表达矩阵。外部已处理数组、mask 和 embedding 只按已有�
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="30f60ec627cb5ca3ab2cbea3d9a726ffde6945cb">
-  Build <code>30f60ec</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="f25656f45b1b300684bc320e7783df4d02423bd1">
+  Build <code>f25656f</code>
 </p></div>
       
     </div>

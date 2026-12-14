@@ -379,8 +379,15 @@
 <li class="toctree-l2 current active has-children"><a class="current reference internal" href="#">Public Python API</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.backend_info.html">ov_radiomics.backend_info</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.training_folds.html">ov_radiomics.training_folds</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.dicom.html">ov_radiomics.dicom</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.datasets.html">ov_radiomics.datasets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.filters.html">ov_radiomics.filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.study.html">ov_radiomics.study</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.survival.html">ov_radiomics.survival</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.reliability.html">ov_radiomics.reliability</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.match_images.html">ov_radiomics.match_images</a></li>
@@ -389,6 +396,7 @@
 <li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.read_cohort.html">ov_radiomics.read_cohort</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.ExtractionResult.html">ov_radiomics.ExtractionResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.FeatureSelector.html">ov_radiomics.FeatureSelector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.rank_features.html">ov_radiomics.rank_features</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.read_study.html">ov_radiomics.read_study</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.read_feature_table.html">ov_radiomics.read_feature_table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/ov_radiomics.LoadedStudy.html">ov_radiomics.LoadedStudy</a></li>
@@ -541,35 +549,59 @@
 <tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.SplitPlan.html#ov_radiomics.SplitPlan" title="ov_radiomics.SplitPlan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SplitPlan</span></code></a></p></td>
 <td><p>Patient cohorts, actual outer/inner patient sets, class order and seed.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.plot_style.html#module-ov_radiomics.plot_style" title="ov_radiomics.plot_style"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_style</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.training_folds.html#ov_radiomics.training_folds" title="ov_radiomics.training_folds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">training_folds</span></code></a></p></td>
+<td><p>Return row positions for one level of native patient-grouped training CV.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.plot_style.html#module-ov_radiomics.plot_style" title="ov_radiomics.plot_style"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_style</span></code></a></p></td>
 <td><p>Publication plot colors and axes-local styling for user-authored figures.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.dicom.html#module-ov_radiomics.dicom" title="ov_radiomics.dicom"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dicom</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.dicom.html#module-ov_radiomics.dicom" title="ov_radiomics.dicom"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dicom</span></code></a></p></td>
 <td><p>Import one regular, single-frame CT/MR series and one selected RTSTRUCT ROI.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.InferenceBundle.html#ov_radiomics.InferenceBundle" title="ov_radiomics.InferenceBundle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InferenceBundle</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.datasets.html#module-ov_radiomics.datasets" title="ov_radiomics.datasets"><code class="xref py py-obj docutils literal notranslate"><span class="pre">datasets</span></code></a></p></td>
+<td><p>Small deterministic examples.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.filters.html#module-ov_radiomics.filters" title="ov_radiomics.filters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">filters</span></code></a></p></td>
+<td><p>Extract 3D Original and filtered feature tables with the native texture engine.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.study.html#module-ov_radiomics.study" title="ov_radiomics.study"><code class="xref py py-obj docutils literal notranslate"><span class="pre">study</span></code></a></p></td>
+<td><p>Patient-level binary study analysis with a local report and reusable Logistic equation.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.survival.html#module-ov_radiomics.survival" title="ov_radiomics.survival"><code class="xref py py-obj docutils literal notranslate"><span class="pre">survival</span></code></a></p></td>
+<td><p>Train a patient-level Cox model and evaluate right-censored follow-up by split.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.reliability.html#module-ov_radiomics.reliability" title="ov_radiomics.reliability"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reliability</span></code></a></p></td>
+<td><p>Feature stability across paired readers, using the native balanced ICC model.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.Radiomics.html#ov_radiomics.Radiomics" title="ov_radiomics.Radiomics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Radiomics</span></code></a></p></td>
+<td><p>Connect measured features, clinical records and patient-grouped model fitting.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.InferenceBundle.html#ov_radiomics.InferenceBundle" title="ov_radiomics.InferenceBundle"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InferenceBundle</span></code></a></p></td>
 <td><p>Native inference-only package for logistic pipelines and named probability fusion.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.load_inference.html#ov_radiomics.load_inference" title="ov_radiomics.load_inference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_inference</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.load_inference.html#ov_radiomics.load_inference" title="ov_radiomics.load_inference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_inference</span></code></a></p></td>
 <td><p>Load a versioned external package with native schema and state validation.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.match_images.html#ov_radiomics.match_images" title="ov_radiomics.match_images"><code class="xref py py-obj docutils literal notranslate"><span class="pre">match_images</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.match_images.html#ov_radiomics.match_images" title="ov_radiomics.match_images"><code class="xref py py-obj docutils literal notranslate"><span class="pre">match_images</span></code></a></p></td>
 <td><p>Pair .nii/.nii.gz files by exact filename.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.check_images.html#ov_radiomics.check_images" title="ov_radiomics.check_images"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_images</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.check_images.html#ov_radiomics.check_images" title="ov_radiomics.check_images"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_images</span></code></a></p></td>
 <td><p>Read each pair and report geometry mismatch and absent ROI without modifying files.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.extract.html#ov_radiomics.extract" title="ov_radiomics.extract"><code class="xref py py-obj docutils literal notranslate"><span class="pre">extract</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.extract.html#ov_radiomics.extract" title="ov_radiomics.extract"><code class="xref py py-obj docutils literal notranslate"><span class="pre">extract</span></code></a></p></td>
 <td><p>Extract ROI features with a native JSON config or PyRadiomics parameters.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.read_cohort.html#ov_radiomics.read_cohort" title="ov_radiomics.read_cohort"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_cohort</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.read_cohort.html#ov_radiomics.read_cohort" title="ov_radiomics.read_cohort"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_cohort</span></code></a></p></td>
 <td><p>Read native cohort CSV: sample_id/patient_id/image/mask are required.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.ExtractionResult.html#ov_radiomics.ExtractionResult" title="ov_radiomics.ExtractionResult"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ExtractionResult</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.ExtractionResult.html#ov_radiomics.ExtractionResult" title="ov_radiomics.ExtractionResult"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ExtractionResult</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.FeatureSelector.html#ov_radiomics.FeatureSelector" title="ov_radiomics.FeatureSelector"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FeatureSelector</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.FeatureSelector.html#ov_radiomics.FeatureSelector" title="ov_radiomics.FeatureSelector"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FeatureSelector</span></code></a></p></td>
 <td><p>Build a train-fitted selector for the declared backend and task.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/ov_radiomics.rank_features.html#ov_radiomics.rank_features" title="ov_radiomics.rank_features"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rank_features</span></code></a></p></td>
+<td><p>Rank complete, preprocessed training columns by mRMR or recursive elimination.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/ov_radiomics.read_study.html#ov_radiomics.read_study" title="ov_radiomics.read_study"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_study</span></code></a></p></td>
 <td><p>Read a schema-one StudyTableSpec, including explicit clinical/metadata joins.</p></td>
@@ -806,8 +838,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="b2274096ad936fbc6575a1a9cddfbc4fcdecc427">
-  Build <code>b227409</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="f25656f45b1b300684bc320e7783df4d02423bd1">
+  Build <code>f25656f</code>
 </p></div>
       
     </div>

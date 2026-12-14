@@ -6,6 +6,11 @@ The distribution is **ov-radiomics**; import it as **ov_radiomics**. The current
 package version is 0.1.0. A repository build or Actions artifact is a candidate
 artifact, not evidence that the package has been published to a package index.
 
+The base wheel includes Original features, intensity transforms, gradients,
+binary analysis and survival. Append `[filters]` to the wheel path for Wavelet,
+LoG and LBP, `[dicom]` for DICOM/RTSTRUCT or `[desktop]` for Excel input in the
+wizard. Run `ov-radiomics --help` for the installed console commands.
+
 ## Supported first-release platforms
 
 The release matrix covers x86-64 Linux (manylinux wheels) and Windows with

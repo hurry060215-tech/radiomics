@@ -11,8 +11,15 @@ This reference is generated from ``ov_radiomics.__all__``. It does not discover 
 
    backend_info
    SplitPlan
+   training_folds
    plot_style
    dicom
+   datasets
+   filters
+   study
+   survival
+   reliability
+   Radiomics
    InferenceBundle
    load_inference
    match_images
@@ -21,6 +28,7 @@ This reference is generated from ``ov_radiomics.__all__``. It does not discover 
    read_cohort
    ExtractionResult
    FeatureSelector
+   rank_features
    read_study
    read_feature_table
    LoadedStudy

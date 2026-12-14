@@ -379,8 +379,15 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/ov_radiomics.html">Public Python API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.backend_info.html">ov_radiomics.backend_info</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.training_folds.html">ov_radiomics.training_folds</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.dicom.html">ov_radiomics.dicom</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.datasets.html">ov_radiomics.datasets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.filters.html">ov_radiomics.filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.study.html">ov_radiomics.study</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.survival.html">ov_radiomics.survival</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.reliability.html">ov_radiomics.reliability</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.match_images.html">ov_radiomics.match_images</a></li>
@@ -389,6 +396,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.read_cohort.html">ov_radiomics.read_cohort</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.ExtractionResult.html">ov_radiomics.ExtractionResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.FeatureSelector.html">ov_radiomics.FeatureSelector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.rank_features.html">ov_radiomics.rank_features</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.read_study.html">ov_radiomics.read_study</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.read_feature_table.html">ov_radiomics.read_feature_table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.LoadedStudy.html">ov_radiomics.LoadedStudy</a></li>
@@ -529,6 +537,28 @@
                   
   <section id="native-train-fitted-table-preprocessing">
 <h1>Native train-fitted table preprocessing<a class="headerlink" href="#native-train-fitted-table-preprocessing" title="Link to this heading">#</a></h1>
+<section id="feature-ranking-in-grouped-workflows">
+<h2>Feature ranking in grouped workflows<a class="headerlink" href="#feature-ranking-in-grouped-workflows" title="Link to this heading">#</a></h2>
+<p>Use <code class="docutils literal notranslate"><span class="pre">FeatureSelector(backend=&quot;rust&quot;,</span> <span class="pre">univariate=None,</span> <span class="pre">lasso=False,</span> <span class="pre">ranking=&quot;mrmr&quot;,</span> <span class="pre">top_k=8)</span></code> in <code class="docutils literal notranslate"><span class="pre">train_models(...,</span> <span class="pre">backend=&quot;rust&quot;)</span></code> to repeat
+ranking within every training fold. The selector JSON for the native CLI
+accepts an optional <code class="docutils literal notranslate"><span class="pre">&quot;ranking&quot;:</span> <span class="pre">{&quot;method&quot;:</span> <span class="pre">&quot;rfe&quot;,</span> <span class="pre">&quot;top_k&quot;:</span> <span class="pre">8}</span></code>. Leave
+<code class="docutils literal notranslate"><span class="pre">sparse</span></code> null when ranking. Historical files without ranking are accepted.</p>
+<p>After variance, optional univariate and correlation filtering, mRMR greedily
+maximizes relevance minus mean redundancy using empirical mutual information
+in nats. Predictors with at most five levels retain those levels. Other
+predictors and continuous regression outcomes use five midrank bins. Class
+labels retain their full discrete levels. RFE uses a penalized Logistic model
+for classification and Ridge for regression. It removes 15% of the original
+width (rounded down, minimum one) per step, stopping at the requested number.
+Importance is the L2 norm over class coefficients or the absolute regression
+weight. The penalty is 1/n on the mean loss. Ties favor the earlier column.</p>
+<p>The retained model matrix keeps input column order. The separate <code class="docutils literal notranslate"><span class="pre">ranking_</span></code>
+table records the actual selection order and criterion values. For example
+code covering grouped LASSO paths and linear scores see the
+<a class="reference internal" href="user-guide/python-cohort.html"><span class="std std-doc">study object guide</span></a>.</p>
+</section>
+<section id="training-transformations">
+<h2>Training transformations<a class="headerlink" href="#training-transformations" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">preprocessing::fit_preprocessor(&amp;TabularData,</span> <span class="pre">&amp;PreprocessConfig)</span></code> fits numerical
 median imputation, categorical mode imputation, full one-hot encoding and
 optional numeric scaling. It returns a typed, serializable
@@ -582,6 +612,7 @@ variances. Additional tests cover column reordering, immutable fitted state,
 unknown categories, all-missing policy, type mismatch and encoded-name
 collisions. Complete selection and nested-CV acceptance are separate from these
 preprocessing checks.</p>
+</section>
 <section id="native-selector">
 <h2>Native selector<a class="headerlink" href="#native-selector" title="Link to this heading">#</a></h2>
 <div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="kd">let</span><span class="w"> </span><span class="n">preprocessing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fit_preprocessor</span><span class="p">(</span><span class="o">&amp;</span><span class="n">training</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">preprocess_config</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
@@ -690,6 +721,8 @@ single selector fit.</p>
   </div>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#feature-ranking-in-grouped-workflows">Feature ranking in grouped workflows</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#training-transformations">Training transformations</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#native-selector">Native selector</a></li>
 </ul>
   </nav></div>
@@ -738,8 +771,8 @@ single selector fit.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="b2274096ad936fbc6575a1a9cddfbc4fcdecc427">
-  Build <code>b227409</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="f25656f45b1b300684bc320e7783df4d02423bd1">
+  Build <code>f25656f</code>
 </p></div>
       
     </div>

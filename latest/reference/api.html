@@ -379,8 +379,15 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="api/ov_radiomics.html">Public Python API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.backend_info.html">ov_radiomics.backend_info</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.training_folds.html">ov_radiomics.training_folds</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.dicom.html">ov_radiomics.dicom</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.datasets.html">ov_radiomics.datasets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.filters.html">ov_radiomics.filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.study.html">ov_radiomics.study</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.survival.html">ov_radiomics.survival</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.reliability.html">ov_radiomics.reliability</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.match_images.html">ov_radiomics.match_images</a></li>
@@ -389,6 +396,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.read_cohort.html">ov_radiomics.read_cohort</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.ExtractionResult.html">ov_radiomics.ExtractionResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.FeatureSelector.html">ov_radiomics.FeatureSelector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.rank_features.html">ov_radiomics.rank_features</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.read_study.html">ov_radiomics.read_study</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.read_feature_table.html">ov_radiomics.read_feature_table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.LoadedStudy.html">ov_radiomics.LoadedStudy</a></li>
@@ -536,6 +544,11 @@ for selection/training/clinical functions remain <code class="docutils literal n
 invokes a reference estimator or silently changes an unsupported algorithm.</p>
 <section id="current-native-interfaces">
 <h2>Current native interfaces<a class="headerlink" href="#current-native-interfaces" title="Link to this heading">#</a></h2>
+<p>Start with <a class="reference internal" href="user-guide/python-cohort.html"><span class="std std-doc">Radiomics and offline datasets</span></a>. The
+installed Python package also exposes <a class="reference internal" href="user-guide/filters.html"><span class="std std-doc">filtered extraction</span></a>,
+<a class="reference internal" href="user-guide/study.html"><span class="std std-doc">binary comparisons</span></a> and <a class="reference internal" href="user-guide/survival.html"><span class="std std-doc">survival</span></a>.
+These workflows use native computation by default. <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">--help</span></code> lists
+the Python console entry points. The standalone Rust executable is <code class="docutils literal notranslate"><span class="pre">radiomics</span></code>.</p>
 <p>For a custom Matplotlib figure, import <code class="docutils literal notranslate"><span class="pre">ov_radiomics.plot_style</span></code>. Its <code class="docutils literal notranslate"><span class="pre">style_axes(ax)</span></code>
 styles a single supplied axis. Use <code class="docutils literal notranslate"><span class="pre">CATEGORICAL</span></code> for groups, <code class="docutils literal notranslate"><span class="pre">SEQUENTIAL</span></code> for magnitudes,
 and <code class="docutils literal notranslate"><span class="pre">DIVERGING</span></code> with a neutral midpoint for signed measurements. The <code class="docutils literal notranslate"><span class="pre">COLORS</span></code> dictionary
@@ -590,7 +603,7 @@ python<span class="w"> </span>-m<span class="w"> </span>sphinx<span class="w"> <
 </div>
 <p>Native semantics, input roles, saved model contracts and known limitations remain
 in the linked native guides and <a class="reference internal" href="support-matrix.html"><span class="std std-doc">support matrix</span></a>. The
-<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/b2274096ad936fbc6575a1a9cddfbc4fcdecc427/docs/legacy-python.md">legacy Python guide</a> describes optional estimator objects and
+<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/f25656f45b1b300684bc320e7783df4d02423bd1/docs/legacy-python.md">legacy Python guide</a> describes optional estimator objects and
 its independent-row workflow; historical interfaces are not native promises.</p>
 </section>
 </section>
@@ -691,8 +704,8 @@ its independent-row workflow; historical interfaces are not native promises.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="b2274096ad936fbc6575a1a9cddfbc4fcdecc427">
-  Build <code>b227409</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="f25656f45b1b300684bc320e7783df4d02423bd1">
+  Build <code>f25656f</code>
 </p></div>
       
     </div>

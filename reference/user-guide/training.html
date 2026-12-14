@@ -375,6 +375,10 @@
   <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">按操作顺序阅读</span></p>
 <ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="python-cohort.html">Python 研究对象与完整示例</a></li>
+<li class="toctree-l1"><a class="reference internal" href="filters.html">滤波与多尺度特征</a></li>
+<li class="toctree-l1"><a class="reference internal" href="study.html">二分类研究与分中心评价</a></li>
+<li class="toctree-l1"><a class="reference internal" href="survival.html">生存分析与预测</a></li>
 <li class="toctree-l1"><a class="reference internal" href="imaging-workflows.html">影像与临床研究流程</a></li>
 <li class="toctree-l1"><a class="reference internal" href="visual-style.html">研究图的配色与导出</a></li>
 <li class="toctree-l1"><a class="reference internal" href="local-wizard.html">本地中文研究向导</a></li>
@@ -451,12 +455,17 @@
 <h1>三任务原生训练、患者分组与无标签预测<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
 <section id="id2">
 <h2>跨医院无标签预测与结局核验<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>在开发端调用 <code class="docutils literal notranslate"><span class="pre">fit.models[&quot;LR&quot;].export_inference(&quot;site.rad-inference&quot;)</span></code>。
+在接收端用 <code class="docutils literal notranslate"><span class="pre">model</span> <span class="pre">=</span> <span class="pre">rad.load_inference(&quot;site.rad-inference&quot;)</span></code> 读取，查看
+<code class="docutils literal notranslate"><span class="pre">model.required_features</span></code> 确定需准备的原始变量名。经过筛选的模型只导出最终预测用到的
+原始变量及其转换参数。只要有一个哑变量被保留，对应的分类列及其完整训练词表就会保留。
+融合包按组件返回所需列。旧推理包沿用其已保存的输入要求。</p>
 <p>先冻结训练模型的类别顺序、阈值和特征测量协议。接收端使用完整模型或单独导出的
 <code class="docutils literal notranslate"><span class="pre">.rad-inference</span></code>。本例面向二分类，每位患者只在一次评价中计数。StudyTableSpec
 应显式给出样本、患者、队列、数值及分类特征列，并设置 <code class="docutils literal notranslate"><span class="pre">&quot;outcome_column&quot;:</span> <span class="pre">null</span></code>。
 将中心写入 <code class="docutils literal notranslate"><span class="pre">center</span></code>，缺少中心字段时按已声明的外部队列汇总。融合模型沿用具名组件
 输入映射。示例中的 <code class="docutils literal notranslate"><span class="pre">independent_site</span></code> 是研究者声明的数据来源，独立性需要医院自行核实。</p>
-<p>可直接复制<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/b2274096ad936fbc6575a1a9cddfbc4fcdecc427/examples/real/external-validation-templates/README.md">字段模板</a>，或运行
+<p>可直接复制<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/f25656f45b1b300684bc320e7783df4d02423bd1/examples/real/external-validation-templates/README.md">字段模板</a>，或运行
 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">examples/real/external_validation.py</span> <span class="pre">templates</span> <span class="pre">--output</span> <span class="pre">site-template</span></code>。
 其中包括患者临床表、影像特征表、盲态研究 JSON、延后提供的结局表，以及两个可选
 研究键表，示例行均为虚构。换用真实模型时请同步替换特征、单位、分类和适用的测量定义。</p>
@@ -738,8 +747,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="b2274096ad936fbc6575a1a9cddfbc4fcdecc427">
-  Build <code>b227409</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="f25656f45b1b300684bc320e7783df4d02423bd1">
+  Build <code>f25656f</code>
 </p></div>
       
     </div>

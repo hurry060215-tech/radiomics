@@ -406,7 +406,7 @@
   <section id="id1">
 <h1>影像组学研究指南<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
 <p>用 CT 或 MR 影像和 ROI 提取特征，结合临床表训练模型，并在独立队列上评价预测结果。</p>
-<div class="portal-actions"><a class="portal-primary" href="reference/user-guide/local-wizard.html">用桌面向导运行示例</a><a href="quickstart.html">用 Python 提取第一个特征</a></div>
+<div class="portal-actions"><a class="portal-primary" href="quickstart.html">运行 Python 示例</a><a href="installation.html">安装</a><a href="reference/user-guide/local-wizard.html">桌面向导</a></div>
 <section id="id2">
 <h2>使用自己的数据<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -416,11 +416,17 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>影像和 ROI</p></td>
+<tr class="row-even"><td><p>一批影像和临床资料</p></td>
+<td><p><a class="reference internal" href="reference/user-guide/python-cohort.html"><span class="std std-doc">按编号连接数据并训练模型</span></a>，或<a class="reference internal" href="reference/user-guide/filters.html"><span class="std std-doc">提取小波、LoG 和多尺度特征</span></a>。</p></td>
+</tr>
+<tr class="row-odd"><td><p>影像和 ROI</p></td>
 <td><p><a class="reference internal" href="tutorials/09_local_image_features.html"><span class="std std-doc">检查 NIfTI 配对并导出特征表</span></a>，或先<a class="reference internal" href="reference/user-guide/dicom-rtstruct.html"><span class="std std-doc">导入 DICOM 和 RTSTRUCT</span></a>。</p></td>
 </tr>
-<tr class="row-odd"><td><p>特征表和结局</p></td>
-<td><p><a class="reference internal" href="tutorials/10_local_modeling.html"><span class="std std-doc">按患者划分队列，训练模型并查看预测</span></a>。</p></td>
+<tr class="row-even"><td><p>特征表和结局</p></td>
+<td><p><a class="reference internal" href="reference/user-guide/study.html"><span class="std std-doc">比较二分类模型并生成报告</span></a>，或<a class="reference internal" href="reference/user-guide/training.html"><span class="std std-doc">训练多分类和回归模型</span></a>。</p></td>
+</tr>
+<tr class="row-odd"><td><p>随访时间与事件</p></td>
+<td><p><a class="reference internal" href="reference/user-guide/survival.html"><span class="std std-doc">绘制 KM 曲线，拟合 Cox 模型并评价时间依赖 AUC</span></a>。</p></td>
 </tr>
 <tr class="row-even"><td><p>外院推理包</p></td>
 <td><p>在<a class="reference internal" href="reference/user-guide/local-wizard.html"><span class="std std-doc">本地向导</span></a>中选择“验证外院模型”，先锁定预测，随访结束后再接入结局。</p></td>
@@ -520,8 +526,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="30f60ec627cb5ca3ab2cbea3d9a726ffde6945cb">
-  Build <code>30f60ec</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="f25656f45b1b300684bc320e7783df4d02423bd1">
+  Build <code>f25656f</code>
 </p></div>
       
     </div>

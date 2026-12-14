@@ -453,6 +453,21 @@ mean the package is available on PyPI. Check the actual runtime first:</p>
 <p>Expect <code class="docutils literal notranslate"><span class="pre">metrics_backend='rust'</span></code> and <code class="docutils literal notranslate"><span class="pre">native_compatible=True</span></code> with the current
 native build. If the extension is missing or incompatible with the source tree,
 rebuild in the active environment with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">maturin</span> <span class="pre">develop</span> <span class="pre">--release</span></code>.</p>
+<section id="run-an-offline-study">
+<h2>Run an offline study<a class="headerlink" href="#run-an-offline-study" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ov_radiomics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rad</span>
+
+<span class="n">scan</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">Radiomics</span><span class="o">.</span><span class="n">from_images</span><span class="p">(</span><span class="n">rad</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">phantom</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">scan</span><span class="o">.</span><span class="n">features</span><span class="p">))</span>  <span class="c1"># 107</span>
+<span class="n">study</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">study</span><span class="o">.</span><span class="n">analyze_study</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">demo</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">metrics</span><span class="p">[[</span><span class="s2">"stage"</span><span class="p">,</span> <span class="s2">"model"</span><span class="p">,</span> <span class="s2">"auc"</span><span class="p">,</span> <span class="s2">"brier"</span><span class="p">]])</span>
+<span class="n">study</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"binary-demo"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The 3D phantom and the simulated cohort are separate examples. Open
+<code class="docutils literal notranslate"><span class="pre">binary-demo/index.html</span></code> for the model comparison. Run <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">survival</span> <span class="pre">--demo</span> <span class="pre">--output</span> <span class="pre">survival-demo</span></code>
+to explore right-censored follow-up. Both examples use the base wheel.</p>
+</section>
 <section id="extract-from-a-small-explicit-array">
 <h2>Extract from a small, explicit array<a class="headerlink" href="#extract-from-a-small-explicit-array" title="Link to this heading">#</a></h2>
 <p>This synthetic example demonstrates geometry and feature extraction. Its
@@ -554,6 +569,7 @@ use held-out outcomes to select a model or threshold.</p>
   </div>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-an-offline-study">Run an offline study</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#extract-from-a-small-explicit-array">Extract from a small, explicit array</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-a-complete-file-workflow">Run a complete file workflow</a></li>
 </ul>
@@ -603,8 +619,8 @@ use held-out outcomes to select a model or threshold.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="30f60ec627cb5ca3ab2cbea3d9a726ffde6945cb">
-  Build <code>30f60ec</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="f25656f45b1b300684bc320e7783df4d02423bd1">
+  Build <code>f25656f</code>
 </p></div>
       
     </div>

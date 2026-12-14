@@ -482,45 +482,57 @@ clinical validation or permission to publish a new package version.</p>
 <td><p>Default <code class="docutils literal notranslate"><span class="pre">python_golden_v1</span></code>: 55 named intensity/texture features + 11 basic shape. Opt-in <code class="docutils literal notranslate"><span class="pre">python_original93_v1</span></code>: 93 intensity/texture. In 3D, <code class="docutils literal notranslate"><span class="pre">python_original_v1</span></code>: 93 + 14 mesh/PCA shape = 107</p></td>
 <td><p><a class="reference internal" href="features-native.html"><span class="std std-doc">Feature contracts and numerical validation</span></a>; mesh measurements require known units and orthogonal axes.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Table I/O</p></td>
+<tr class="row-odd"><td><p>Filtered profiles</p></td>
+<td><p>Rust NIfTI loading, intensity transforms, gradient and measurement kernels</p></td>
+<td><p><a class="reference internal" href="user-guide/filters.html"><span class="std std-doc">Python profiles</span></a> use optional Wavelet, LoG and LBP adapters. Standard 1,130 and all 1,967 in the documented 3D configurations.</p></td>
+</tr>
+<tr class="row-even"><td><p>Cohort analysis</p></td>
+<td><p>Native patient folds, mRMR, RFE, grouped sparse paths, calibrated evaluation and classification</p></td>
+<td><p><a class="reference internal" href="user-guide/study.html"><span class="std std-doc">Study report</span></a> with effect sizes, training-only odds ratios, SHAP on Logistic log odds, center sensitivity and matched held-out comparison.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Right-censored endpoints</p></td>
+<td><p>KM, log-rank, Cox fit and prediction, Harrell C and IPCW ROC</p></td>
+<td><p><a class="reference internal" href="user-guide/survival.html"><span class="std std-doc">Survival guide</span></a>. Single endpoint per analysis, fixed numeric covariates, Breslow ties.</p></td>
+</tr>
+<tr class="row-even"><td><p>Table I/O</p></td>
 <td><p>CSV/Parquet with explicit ID/outcome/feature roles, strict joins, missing markers and manifests</p></td>
 <td><p>Rust parser; Python <code class="docutils literal notranslate"><span class="pre">read_study</span></code> / <code class="docutils literal notranslate"><span class="pre">FeatureTable.read</span></code> views do not require pyarrow.</p></td>
 </tr>
-<tr class="row-even"><td><p>Preprocessing / selection</p></td>
+<tr class="row-odd"><td><p>Preprocessing / selection</p></td>
 <td><p>Median/mode, one-hot, Standard/MinMax/Robust, variance, Pearson redundancy, task-specific univariate/BH/sparse selection</p></td>
 <td><p>Train-only fitted state; all-missing/unknown category/zero-feature errors.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Models</p></td>
+<tr class="row-even"><td><p>Models</p></td>
 <td><p>Binary/multinomial LR, OLS/Ridge regression, KNN, classification GaussianNB, CART RandomForest</p></td>
 <td><p>Three-task frozen predictions/objectives/convergence; forest exact small trees and separate behavioral thresholds.</p></td>
 </tr>
-<tr class="row-even"><td><p>Validation / fusion</p></td>
+<tr class="row-odd"><td><p>Validation / fusion</p></td>
 <td><p>Patient-level plans, nested finite grids, weighted probabilities, verified OOF Logistic/softmax fusion</p></td>
 <td><p>Actual patient sets and classes checked; held-out perturbations cannot alter fits/OOF; external cohort identities retained.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Clinical / evaluation</p></td>
+<tr class="row-even"><td><p>Clinical / evaluation</p></td>
 <td><p>Observed baseline, t/Welch/MW/KW/chi-square/Fisher, complete-case Logit OR/Wald CI, typed ICC, three-task metrics and patient bootstrap</p></td>
 <td><p>Native CDF/quantile/random-index paths; separation/rank/convergence errors; DeLong/DCA/H–L remain binary. Calibration curves do not claim fitted recalibration.</p></td>
 </tr>
-<tr class="row-even"><td><p>Research combinations</p></td>
+<tr class="row-odd"><td><p>Research combinations</p></td>
 <td><p>Strict keyed multi-region/modality concat, paired Delta, typed KMeans habitat, explicit center holdout</p></td>
 <td><p>No registration or batch correction inferred. Cluster indices are local labels. Python and CLI per-center evaluation passed focused E2E and code-bearing CI.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Pathology pixels</p></td>
+<tr class="row-even"><td><p>Pathology pixels</p></td>
 <td><p>RGB8 PNG/JPEG, supported single-page TIFF, streamed patches, raw QC, fixed color histograms/circular Hue, gray textures, provided-mask objects</p></td>
 <td><p>No implicit RGB/bit-depth conversion; padding excluded; instance counts remain patch local.</p></td>
 </tr>
-<tr class="row-even"><td><p>Pathology hierarchy/maps</p></td>
+<tr class="row-odd"><td><p>Pathology hierarchy/maps</p></td>
 <td><p>Tile-ID alignment, tile→slide→patient summaries, explicit weights, real tile scores, overlap means/counts and block outputs</p></td>
 <td><p>Empty/excluded parents preserved; patient probabilities cannot be broadcast into local maps.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Native interfaces</p></td>
+<tr class="row-even"><td><p>Native interfaces</p></td>
 <td><p>Shared Rust core, PyO3 conversion boundary and Python-free CLI</p></td>
 <td><p>Explicit Rust/auto never fall back to reference algorithms. Portable supervised <code class="docutils literal notranslate"><span class="pre">.rad</span></code> models; typed habitat JSON.</p></td>
 </tr>
-<tr class="row-even"><td><p>Research result plots</p></td>
+<tr class="row-odd"><td><p>Research result plots</p></td>
 <td><p>Binary native Logistic-fusion nomogram, including loaded bundles; supplied three-task CV-score tables</p></td>
-<td><p>No refitting; CV metric/axis follows the recorded score. Native selector path/Rad-score views and patient-grouped learning curves are not implicitly provided.</p></td>
+<td><p>No refitting; CV metric/axis follows the recorded score. Fitted native paths and Rad-scores are available via explicit <code class="docutils literal notranslate"><span class="pre">fit_path</span></code>. Grouped learning curves are separate.</p></td>
 </tr>
 </tbody>
 </table>
@@ -532,7 +544,7 @@ lazy sklearn/SciPy/statsmodels/PyRadiomics/joblib imports. Their availability do
 not count as native implementation. Base native tests omit these packages.</p>
 <p>Actual pinned AnnData/WSIData dense, in-memory metadata/H5AD adaptation was
 tested with real containers, geometry, table IDs, historical snapshots and MPP.
-See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/b2274096ad936fbc6575a1a9cddfbc4fcdecc427/docs/optional-interop-acceptance.md">the precise environment and limitations</a>.
+See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/f25656f45b1b300684bc320e7783df4d02423bd1/docs/optional-interop-acceptance.md">the precise environment and limitations</a>.
 This is not complete WSIData dependency, backed/sparse, decoder or training
 coverage. Ordinary arrays and the basic pathology path work without these packages.</p>
 <p>Externally prepared masks, registered images, filtered features and embeddings
@@ -590,13 +602,13 @@ paired regions and external validation.</p>
 <section id="deferred-without-placeholder-implementations">
 <h2>Deferred, without placeholder implementations<a class="headerlink" href="#deferred-without-placeholder-implementations" title="Link to this heading">#</a></h2>
 <p>Registration optimizers/N4; general WSI/KFB/vendor decoding;
-complex stain separation; LoG/Wavelet/LBP and local
+complex stain separation; local
 sliding textures; 2.5D; SLIC/GPU habitats; nonstandard topology/fractal/ITH;
-ComBat; complex survival/NRI/IDI; deep training/automatic segmentation/MIL;
+ComBat; competing risks, time-varying covariates and NRI/IDI; deep training/automatic segmentation/MIL;
 automatic paper generation remains outside this round.</p>
-<p>Formal PyPI/crates.io publication, version changes and ov source integration
+<p>Formal PyPI/crates.io publication and version changes
 require separate authorization. The six executable tutorials are documented in
-<a class="reference internal" href="python-native.html"><span class="std std-doc">native Python workflows</span></a>; the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/b2274096ad936fbc6575a1a9cddfbc4fcdecc427/docs/completion-audit.md">completion audit</a>
+<a class="reference internal" href="python-native.html"><span class="std std-doc">native Python workflows</span></a>; the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/f25656f45b1b300684bc320e7783df4d02423bd1/docs/completion-audit.md">completion audit</a>
 tracks remaining delivery gates rather than redefining completion around this matrix.</p>
 </section>
 </section>
@@ -700,8 +712,8 @@ tracks remaining delivery gates rather than redefining completion around this ma
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="b2274096ad936fbc6575a1a9cddfbc4fcdecc427">
-  Build <code>b227409</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="f25656f45b1b300684bc320e7783df4d02423bd1">
+  Build <code>f25656f</code>
 </p></div>
       
     </div>

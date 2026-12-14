@@ -28,10 +28,10 @@
    "id": "cell-a9c70643e7ddc284ce8e",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-02T10:55:52.007173Z",
-     "iopub.status.busy": "2026-12-02T10:55:52.006942Z",
-     "iopub.status.idle": "2026-12-02T10:55:52.235624Z",
-     "shell.execute_reply": "2026-12-02T10:55:52.234720Z"
+     "iopub.execute_input": "2026-12-14T04:07:49.688659Z",
+     "iopub.status.busy": "2026-12-14T04:07:49.688433Z",
+     "iopub.status.idle": "2026-12-14T04:07:49.908938Z",
+     "shell.execute_reply": "2026-12-14T04:07:49.908145Z"
     }
    },
    "outputs": [
@@ -39,7 +39,7 @@
      "name": "stdout",
      "output_type": "stream",
      "text": [
-      "{'metrics_backend': 'rust', 'rust_core_version': '0.1.0', 'schema_version': 1, 'api_revision': 2, 'native_compatible': True}\n",
+      "{'metrics_backend': 'rust', 'rust_core_version': '0.1.0', 'schema_version': 1, 'api_revision': 3, 'native_compatible': True}\n",
       "输出目录: $TUTORIAL_RUN\n"
      ]
     }
@@ -98,10 +98,10 @@
    "id": "cell-6e6c525a5e6c86e5303e",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-02T10:55:52.237493Z",
-     "iopub.status.busy": "2026-12-02T10:55:52.237240Z",
-     "iopub.status.idle": "2026-12-02T10:55:52.243936Z",
-     "shell.execute_reply": "2026-12-02T10:55:52.243225Z"
+     "iopub.execute_input": "2026-12-14T04:07:49.910808Z",
+     "iopub.status.busy": "2026-12-14T04:07:49.910460Z",
+     "iopub.status.idle": "2026-12-14T04:07:49.916374Z",
+     "shell.execute_reply": "2026-12-14T04:07:49.915448Z"
     }
    },
    "outputs": [],
@@ -129,10 +129,10 @@
    "id": "cell-ff82c110e3585e7e0a2f",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-02T10:55:52.245323Z",
-     "iopub.status.busy": "2026-12-02T10:55:52.245178Z",
-     "iopub.status.idle": "2026-12-02T10:55:52.249994Z",
-     "shell.execute_reply": "2026-12-02T10:55:52.249008Z"
+     "iopub.execute_input": "2026-12-14T04:07:49.917558Z",
+     "iopub.status.busy": "2026-12-14T04:07:49.917425Z",
+     "iopub.status.idle": "2026-12-14T04:07:49.921864Z",
+     "shell.execute_reply": "2026-12-14T04:07:49.920930Z"
     }
    },
    "outputs": [],
@@ -160,10 +160,10 @@
    "id": "cell-9dc7784d5eeebe10f617",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-02T10:55:52.251382Z",
-     "iopub.status.busy": "2026-12-02T10:55:52.251234Z",
-     "iopub.status.idle": "2026-12-02T10:55:52.557515Z",
-     "shell.execute_reply": "2026-12-02T10:55:52.556575Z"
+     "iopub.execute_input": "2026-12-14T04:07:49.923192Z",
+     "iopub.status.busy": "2026-12-14T04:07:49.923054Z",
+     "iopub.status.idle": "2026-12-14T04:07:50.223400Z",
+     "shell.execute_reply": "2026-12-14T04:07:50.222449Z"
     }
    },
    "outputs": [],
@@ -206,10 +206,10 @@
    "id": "cell-72fd753b40eaf62d0d42",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-02T10:55:52.559244Z",
-     "iopub.status.busy": "2026-12-02T10:55:52.559082Z",
-     "iopub.status.idle": "2026-12-02T10:55:52.562285Z",
-     "shell.execute_reply": "2026-12-02T10:55:52.561509Z"
+     "iopub.execute_input": "2026-12-14T04:07:50.225071Z",
+     "iopub.status.busy": "2026-12-14T04:07:50.224865Z",
+     "iopub.status.idle": "2026-12-14T04:07:50.228384Z",
+     "shell.execute_reply": "2026-12-14T04:07:50.227561Z"
     }
    },
    "outputs": [],
@@ -236,10 +236,10 @@
    "id": "cell-9fed40e1903c2c9b894d",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-02T10:55:52.564057Z",
-     "iopub.status.busy": "2026-12-02T10:55:52.563871Z",
-     "iopub.status.idle": "2026-12-02T10:55:52.642549Z",
-     "shell.execute_reply": "2026-12-02T10:55:52.641681Z"
+     "iopub.execute_input": "2026-12-14T04:07:50.229957Z",
+     "iopub.status.busy": "2026-12-14T04:07:50.229767Z",
+     "iopub.status.idle": "2026-12-14T04:07:50.304664Z",
+     "shell.execute_reply": "2026-12-14T04:07:50.303796Z"
     }
    },
    "outputs": [],
@@ -267,10 +267,10 @@
    "id": "cell-b43b8f280a25bd45ec1c",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-02T10:55:52.644165Z",
-     "iopub.status.busy": "2026-12-02T10:55:52.644000Z",
-     "iopub.status.idle": "2026-12-02T10:55:52.727756Z",
-     "shell.execute_reply": "2026-12-02T10:55:52.726926Z"
+     "iopub.execute_input": "2026-12-14T04:07:50.306162Z",
+     "iopub.status.busy": "2026-12-14T04:07:50.306005Z",
+     "iopub.status.idle": "2026-12-14T04:07:50.385114Z",
+     "shell.execute_reply": "2026-12-14T04:07:50.384318Z"
     }
    },
    "outputs": [],
@@ -298,10 +298,10 @@
    "id": "cell-ecdc19351ef5e6306932",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-02T10:55:52.729690Z",
-     "iopub.status.busy": "2026-12-02T10:55:52.729516Z",
-     "iopub.status.idle": "2026-12-02T10:55:52.733384Z",
-     "shell.execute_reply": "2026-12-02T10:55:52.732519Z"
+     "iopub.execute_input": "2026-12-14T04:07:50.386834Z",
+     "iopub.status.busy": "2026-12-14T04:07:50.386673Z",
+     "iopub.status.idle": "2026-12-14T04:07:50.390682Z",
+     "shell.execute_reply": "2026-12-14T04:07:50.389588Z"
     }
    },
    "outputs": [],
@@ -326,10 +326,10 @@
    "id": "cell-21004d62a2c5168d33e5",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-02T10:55:52.734927Z",
-     "iopub.status.busy": "2026-12-02T10:55:52.734787Z",
-     "iopub.status.idle": "2026-12-02T10:55:52.750516Z",
-     "shell.execute_reply": "2026-12-02T10:55:52.749830Z"
+     "iopub.execute_input": "2026-12-14T04:07:50.392135Z",
+     "iopub.status.busy": "2026-12-14T04:07:50.391954Z",
+     "iopub.status.idle": "2026-12-14T04:07:50.406994Z",
+     "shell.execute_reply": "2026-12-14T04:07:50.406198Z"
     }
    },
    "outputs": [
@@ -646,10 +646,10 @@
    "id": "cell-2d1e8758a0f146b6406e",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-02T10:55:52.752042Z",
-     "iopub.status.busy": "2026-12-02T10:55:52.751868Z",
-     "iopub.status.idle": "2026-12-02T10:55:52.799881Z",
-     "shell.execute_reply": "2026-12-02T10:55:52.799121Z"
+     "iopub.execute_input": "2026-12-14T04:07:50.408347Z",
+     "iopub.status.busy": "2026-12-14T04:07:50.408207Z",
+     "iopub.status.idle": "2026-12-14T04:07:50.455750Z",
+     "shell.execute_reply": "2026-12-14T04:07:50.454871Z"
     }
    },
    "outputs": [
@@ -691,7 +691,7 @@
        "   'pixel_size0': [1.0, 1.0],\n",
        "   'path': 'block-000000000004-000000000004.npz'}],\n",
        " 'algorithm': 'native global-index pixel-center sampling; half-open rectangles; overlap mean',\n",
-       " 'provenance': {'input_configuration_sha256': '5dd0cefffe92df221d49af8c05a47a1dbea4563b6b09714e8d65a8c76a950d7f',\n",
+       " 'provenance': {'input_configuration_sha256': '789c38d67a05bae98bae031342db97b453727e0a2e661ff789bddcce57c03528',\n",
        "  'source': 'features',\n",
        "  'slide_id': 'binary-P000-S0',\n",
        "  'feature': 'rgb_R_mean',\n",
@@ -728,10 +728,10 @@
    "id": "cell-d48bf76c9eeff4fb3556",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-02T10:55:52.801376Z",
-     "iopub.status.busy": "2026-12-02T10:55:52.801238Z",
-     "iopub.status.idle": "2026-12-02T10:55:53.399552Z",
-     "shell.execute_reply": "2026-12-02T10:55:53.398619Z"
+     "iopub.execute_input": "2026-12-14T04:07:50.457123Z",
+     "iopub.status.busy": "2026-12-14T04:07:50.456962Z",
+     "iopub.status.idle": "2026-12-14T04:07:51.010915Z",
+     "shell.execute_reply": "2026-12-14T04:07:51.010108Z"
     }
    },
    "outputs": [
@@ -763,10 +763,10 @@
    "id": "cell-c71cbbe3abb1c64d143f",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-02T10:55:53.401197Z",
-     "iopub.status.busy": "2026-12-02T10:55:53.400986Z",
-     "iopub.status.idle": "2026-12-02T10:55:53.423203Z",
-     "shell.execute_reply": "2026-12-02T10:55:53.422444Z"
+     "iopub.execute_input": "2026-12-14T04:07:51.013125Z",
+     "iopub.status.busy": "2026-12-14T04:07:51.012865Z",
+     "iopub.status.idle": "2026-12-14T04:07:51.034711Z",
+     "shell.execute_reply": "2026-12-14T04:07:51.033981Z"
     }
    },
    "outputs": [
@@ -805,10 +805,10 @@
    "id": "cell-7d6c674beb460829f018",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-02T10:55:53.424803Z",
-     "iopub.status.busy": "2026-12-02T10:55:53.424663Z",
-     "iopub.status.idle": "2026-12-02T10:55:53.428196Z",
-     "shell.execute_reply": "2026-12-02T10:55:53.427357Z"
+     "iopub.execute_input": "2026-12-14T04:07:51.036282Z",
+     "iopub.status.busy": "2026-12-14T04:07:51.036137Z",
+     "iopub.status.idle": "2026-12-14T04:07:51.039460Z",
+     "shell.execute_reply": "2026-12-14T04:07:51.038584Z"
     }
    },
    "outputs": [
@@ -840,10 +840,10 @@
    "id": "cell-2e5ae59b2157cd580624",
    "metadata": {
     "execution": {
-     "iopub.execute_input": "2026-12-02T10:55:53.429405Z",
-     "iopub.status.busy": "2026-12-02T10:55:53.429276Z",
-     "iopub.status.idle": "2026-12-02T10:55:53.435834Z",
-     "shell.execute_reply": "2026-12-02T10:55:53.435005Z"
+     "iopub.execute_input": "2026-12-14T04:07:51.040774Z",
+     "iopub.status.busy": "2026-12-14T04:07:51.040628Z",
+     "iopub.status.idle": "2026-12-14T04:07:51.047623Z",
+     "shell.execute_reply": "2026-12-14T04:07:51.046698Z"
     }
    },
    "outputs": [

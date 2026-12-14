@@ -50,7 +50,7 @@
     <link rel="index" title="索引" href="../../../genindex.html" />
     <link rel="search" title="搜索" href="../../../search.html" />
     <link rel="next" title="ov_radiomics.load_inference" href="ov_radiomics.load_inference.html" />
-    <link rel="prev" title="ov_radiomics.dicom" href="ov_radiomics.dicom.html" />
+    <link rel="prev" title="ov_radiomics.Radiomics" href="ov_radiomics.Radiomics.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="zh-CN"/>
   <meta name="docsearch:version" content="" />
@@ -379,8 +379,15 @@
 <li class="toctree-l2 current active has-children"><a class="reference internal" href="../ov_radiomics.html">Public Python API</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.backend_info.html">ov_radiomics.backend_info</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.training_folds.html">ov_radiomics.training_folds</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.dicom.html">ov_radiomics.dicom</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.datasets.html">ov_radiomics.datasets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.filters.html">ov_radiomics.filters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.study.html">ov_radiomics.study</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.survival.html">ov_radiomics.survival</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.reliability.html">ov_radiomics.reliability</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.match_images.html">ov_radiomics.match_images</a></li>
@@ -389,6 +396,7 @@
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.read_cohort.html">ov_radiomics.read_cohort</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.ExtractionResult.html">ov_radiomics.ExtractionResult</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.FeatureSelector.html">ov_radiomics.FeatureSelector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.rank_features.html">ov_radiomics.rank_features</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.read_study.html">ov_radiomics.read_study</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.read_feature_table.html">ov_radiomics.read_feature_table</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.LoadedStudy.html">ov_radiomics.LoadedStudy</a></li>
@@ -574,6 +582,9 @@
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">manifest</span></code></p></td>
 <td><p></p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">required_features</span></code></p></td>
+<td><p>Raw numeric and categorical columns to supply, grouped by component for fusion.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -592,12 +603,12 @@
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="ov_radiomics.dicom.html"
+       href="ov_radiomics.Radiomics.html"
        title="上一页">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">上一页</p>
-        <p class="prev-next-title">ov_radiomics.dicom</p>
+        <p class="prev-next-title">ov_radiomics.Radiomics</p>
       </div>
     </a>
     <a class="right-next"
@@ -679,8 +690,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="b2274096ad936fbc6575a1a9cddfbc4fcdecc427">
-  Build <code>b227409</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="f25656f45b1b300684bc320e7783df4d02423bd1">
+  Build <code>f25656f</code>
 </p></div>
       
     </div>

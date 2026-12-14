@@ -1,0 +1,702 @@
+
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>生存分析与预后分层 &#8212; Radiomics · 教程与文档</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=04cf0e65" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../_static/documentation_options.js?v=7d86a446"></script>
+    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/translations.js?v=beaddf03"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/user-guide/survival';</script>
+    <link rel="canonical" href="https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/survival.html" />
+    <link rel="icon" href="../../_static/favicon.ico"/>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="从影像与标注到固定留出验证" href="imaging-workflows.html" />
+    <link rel="prev" title="二分类研究与分中心评价" href="study.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../../_static/mark.png" class="logo__image only-light" alt=""/>
+    <img src="../../_static/mark.png" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">Radiomics</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../installation.html">
+    安装
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../user-guide/index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../guide/ecosystem.html">
+    生态分工
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../en/index.html">
+    English
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../reference.html">
+    API
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../development/index.html">
+    验证与开发
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="亮色"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="暗色"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/hurry060215-tech/radiomics" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../installation.html">
+    安装
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../user-guide/index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../guide/ecosystem.html">
+    生态分工
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../en/index.html">
+    English
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    验证与开发
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="亮色"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="暗色"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/hurry060215-tech/radiomics" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">按操作顺序阅读</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="python-cohort.html">Python 研究对象与完整示例</a></li>
+<li class="toctree-l1"><a class="reference internal" href="filters.html">滤波与多尺度特征</a></li>
+<li class="toctree-l1"><a class="reference internal" href="study.html">二分类研究与分中心评价</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">生存分析与预测</a></li>
+<li class="toctree-l1"><a class="reference internal" href="imaging-workflows.html">影像与临床研究流程</a></li>
+<li class="toctree-l1"><a class="reference internal" href="visual-style.html">研究图的配色与导出</a></li>
+<li class="toctree-l1"><a class="reference internal" href="local-wizard.html">本地中文研究向导</a></li>
+<li class="toctree-l1"><a class="reference internal" href="input-contracts.html">输入契约与身份</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dicom-rtstruct.html">DICOM 与 RTSTRUCT 导入</a></li>
+<li class="toctree-l1"><a class="reference internal" href="file-workflows.html">影像与临床文件工作流</a></li>
+<li class="toctree-l1"><a class="reference internal" href="training.html">三任务训练与外部预测</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pathology.html">普通病理与外部 embedding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="results-and-errors.html">结果解读与排错</a></li>
+<li class="toctree-l1"><a class="reference internal" href="public-tabular.html">真实公开表格说明</a></li>
+<li class="toctree-l1"><a class="reference internal" href="local-samples.html">本地样例与输出边界</a></li>
+<li class="toctree-l1"><a class="reference internal" href="validation.html">教程实际验证范围</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../user-guide/index.html" class="nav-link">用户指南：使用自己的研究文件</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">生存分析与预后分层</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="id1">
+<h1>生存分析与预后分层<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p>用患者级随访表训练 Cox 比例风险模型，在预先划定的验证队列上评价排序能力和特定时点的预测表现。适用于单个结局、右删失、每位患者一行的研究。默认由 Rust 核心完成估计、拟合、预测和评价。Python 整理数据、生成图表和报告。需要对照时可显式选择 <code class="docutils literal notranslate"><span class="pre">backend=&quot;python&quot;</span></code> 或命令行的 <code class="docutils literal notranslate"><span class="pre">--backend</span> <span class="pre">python</span></code>。</p>
+<section id="id2">
+<h2>先运行一份模拟研究<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">python -m ov_radiomics.survival --demo --output results/survival-demo</span>
+</pre></div>
+</div>
+<p>打开 <code class="docutils literal notranslate"><span class="pre">results/survival-demo/index.html</span></code>。模拟数据使用固定种子生成，160 人训练、80 人验证。先核对人数、事件数和删失数，再看验证集 Kaplan–Meier 曲线及其下方的在险人数。点击图片可以打开 SVG 矢量图。将 <code class="docutils literal notranslate"><span class="pre">synthetic.csv</span></code> 用作字段模板，保留自己的原始编号和随访记录。</p>
+</section>
+<section id="id3">
+<h2>用自己的随访表<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>在方案中先确定时间起点、事件定义、末次随访日、删失规则和分析时点。总生存期（OS）、无进展生存期（PFS）、无病生存期（DFS）分别使用对应的时间列和事件列。每次运行指定一个结局，<code class="docutils literal notranslate"><span class="pre">--endpoint</span></code> 仅记录结局名称。下例的时间单位为月。</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">python -m ov_radiomics.survival --input followup.csv --id patient_id --time pfs_months --event pfs_event --split cohort --features age rad_score --horizons 12 24 36 --endpoint PFS --unit months --output results/pfs</span>
+</pre></div>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>字段</p></th>
+<th class="head"><p>内容</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">patient_id</span></code></p></td>
+<td><p>每位患者一个非空编号。不同队列间也必须唯一，读取 CSV 保留前导零。多病灶需按研究方案先汇总。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pfs_months</span></code></p></td>
+<td><p>从同一起点定义计算的非负随访时间。所有评价时点均使用同一单位。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pfs_event</span></code></p></td>
+<td><p>观察到方案定义的事件填 1，右删失填 0。随访记录缺失时留空。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cohort</span></code></p></td>
+<td><p>训练集默认 <code class="docutils literal notranslate"><span class="pre">train</span></code>，验证集从 <code class="docutils literal notranslate"><span class="pre">val</span></code>、<code class="docutils literal notranslate"><span class="pre">validation</span></code>、<code class="docutils literal notranslate"><span class="pre">test</span></code> 中使用一个。自定义编码可传 <code class="docutils literal notranslate"><span class="pre">--train-label</span> <span class="pre">开发</span> <span class="pre">--validation-label</span> <span class="pre">留出</span></code>。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">age</span> <span class="pre">rad_score</span></code></p></td>
+<td><p>预先指定的数值型预测变量。分类变量先固定参考水平并编码。通过模型生成的风险评分应来自独立来源或无泄漏的训练折外预测。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>输入采用 UTF-8 CSV。选定的时间、事件、特征或自定义分组有空值时，排除相应患者并在 <code class="docutils literal notranslate"><span class="pre">exclusions.csv</span></code> 中记录原因。患者编号重复、事件编码错误、分组未明确、非有限数值等会中止分析。训练和验证均需保留可分析患者。每次指定一个新目录或空目录。</p>
+<p>如果有预设的两组分层，可增加 <code class="docutils literal notranslate"><span class="pre">--group</span> <span class="pre">treatment_arm</span></code>。这个字段只用于画 Kaplan–Meier 曲线和做双侧 log-rank 检验。默认分组使用训练集风险评分中位数，达到或超过该值进入高风险组。训练集中按拟合评分分层后的检验仅作描述。验证集沿用训练阈值。</p>
+</section>
+<section id="python">
+<h2>在 Python 中复现<a class="headerlink" href="#python" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ov_radiomics</span><span class="w"> </span><span class="kn">import</span> <span class="n">survival</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">survival</span><span class="o">.</span><span class="n">demo_cohort</span><span class="p">()</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">survival</span><span class="o">.</span><span class="n">analyze_survival</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">,</span>
+    <span class="n">features</span><span class="o">=</span><span class="p">[</span><span class="s2">"age"</span><span class="p">,</span> <span class="s2">"score"</span><span class="p">],</span>
+    <span class="n">horizons</span><span class="o">=</span><span class="p">[</span><span class="mi">12</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">36</span><span class="p">],</span>
+    <span class="n">endpoint</span><span class="o">=</span><span class="s2">"OS"</span><span class="p">,</span>
+    <span class="n">unit</span><span class="o">=</span><span class="s2">"months"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">summary</span><span class="p">[</span><span class="s2">"validation"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">effects</span><span class="p">[[</span><span class="s2">"feature"</span><span class="p">,</span> <span class="s2">"hazard_ratio"</span><span class="p">,</span> <span class="s2">"lower_95"</span><span class="p">,</span> <span class="s2">"upper_95"</span><span class="p">]])</span>
+<span class="n">summary</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"results/survival-from-frame"</span><span class="p">)</span>
+
+<span class="c1"># 使用已有模型和研究时点，也可以指定新时点。</span>
+<span class="n">features</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">data</span><span class="p">[</span><span class="s2">"split"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"val"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"score"</span><span class="p">,</span> <span class="s2">"age"</span><span class="p">]]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">features</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">features</span><span class="p">,</span> <span class="n">horizons</span><span class="o">=</span><span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">18</span><span class="p">])</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
+</pre></div>
+</div>
+<p>如需直接从本地 CSV 生成图表与报告，调用 <code class="docutils literal notranslate"><span class="pre">survival.run_study(&quot;followup.csv&quot;,</span> <span class="pre">&quot;results/pfs&quot;,</span> <span class="pre">features=[&quot;age&quot;,</span> <span class="pre">&quot;rad_score&quot;],</span> <span class="pre">time=&quot;pfs_months&quot;,</span> <span class="pre">event=&quot;pfs_event&quot;,</span> <span class="pre">split=&quot;cohort&quot;,</span> <span class="pre">endpoint=&quot;PFS&quot;)</span></code>。单独使用 <code class="docutils literal notranslate"><span class="pre">kaplan_meier</span></code>、<code class="docutils literal notranslate"><span class="pre">logrank</span></code>、<code class="docutils literal notranslate"><span class="pre">fit_cox</span></code>、<code class="docutils literal notranslate"><span class="pre">concordance_index</span></code> 和 <code class="docutils literal notranslate"><span class="pre">time_dependent_roc</span></code> 时，向量按患者位置对齐，pandas 输入需要同序索引。</p>
+<p>保存的 <code class="docutils literal notranslate"><span class="pre">cox_model.json</span></code> 包含训练均值、系数、基线风险和分层阈值。重载后可直接对同名、同量纲的特征表预测。随访起点与时间单位需与原训练方案一致，原方案记录在同目录的 <code class="docutils literal notranslate"><span class="pre">summary.json</span></code>。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ov_radiomics</span><span class="w"> </span><span class="kn">import</span> <span class="n">survival</span>
+
+<span class="n">saved</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"results/survival-demo/cox_model.json"</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">survival</span><span class="o">.</span><span class="n">CoxModel</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">saved</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)))</span>
+<span class="n">features</span> <span class="o">=</span> <span class="n">survival</span><span class="o">.</span><span class="n">demo_cohort</span><span class="p">()</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="mi">160</span><span class="p">:,</span> <span class="p">[</span><span class="s2">"score"</span><span class="p">,</span> <span class="s2">"age"</span><span class="p">]]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">features</span><span class="p">,</span> <span class="n">horizons</span><span class="o">=</span><span class="p">[</span><span class="mi">12</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">36</span><span class="p">])</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
+</pre></div>
+</div>
+</section>
+<section id="cli-rust">
+<h2>从原生 CLI 和 Rust 调用<a class="headerlink" href="#cli-rust" title="Link to this heading">#</a></h2>
+<p>将下列模拟输入保存为 <code class="docutils literal notranslate"><span class="pre">request.json</span></code>。直接调用独立可执行文件时，可省略 <code class="docutils literal notranslate"><span class="pre">--output</span></code> 让结果写入标准输出。</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="nt">"method"</span><span class="p">:</span><span class="s2">"kaplan_meier"</span><span class="p">,</span><span class="nt">"time"</span><span class="p">:[</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">],</span><span class="nt">"event"</span><span class="p">:[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]}</span>
+</pre></div>
+</div>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">radiomics survival --input request.json --output result.json</span>
+</pre></div>
+</div>
+<p>输出按 <code class="docutils literal notranslate"><span class="pre">method</span></code> 和 <code class="docutils literal notranslate"><span class="pre">result</span></code> 组织。示例在时间 2 有 3 人处于风险集中，其中 1 人出现事件，1 人删失，生存率为 2/3。Rust 使用 <code class="docutils literal notranslate"><span class="pre">ov_radiomics_core::survival::analyze(&amp;request)</span></code>，类型分别为 <code class="docutils literal notranslate"><span class="pre">SurvivalRequest</span></code> 与 <code class="docutils literal notranslate"><span class="pre">SurvivalResponse</span></code>。调用方先按唯一患者编号对齐数据，训练与验证分别准备。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>method</p></th>
+<th class="head"><p>JSON 输入</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">kaplan_meier</span></code></p></td>
+<td><p>在 <code class="docutils literal notranslate"><span class="pre">time</span></code> 和 <code class="docutils literal notranslate"><span class="pre">event</span></code> 两个等长数组中记录每位患者的随访时间和事件标志。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">logrank</span></code></p></td>
+<td><p>另加分组数组 <code class="docutils literal notranslate"><span class="pre">group</span></code>，取 0 或 1。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">concordance_index</span></code></p></td>
+<td><p>另加风险评分数组 <code class="docutils literal notranslate"><span class="pre">risk</span></code>，分数越高预测事件越早。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">time_dependent_roc</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">time</span></code>、<code class="docutils literal notranslate"><span class="pre">event</span></code> 和 <code class="docutils literal notranslate"><span class="pre">risk</span></code> 为待评价队列，另传训练集 <code class="docutils literal notranslate"><span class="pre">train_time</span></code>、<code class="docutils literal notranslate"><span class="pre">train_event</span></code> 与单个 <code class="docutils literal notranslate"><span class="pre">horizon</span></code>。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fit_cox</span></code></p></td>
+<td><p>在训练集 <code class="docutils literal notranslate"><span class="pre">time</span></code>、<code class="docutils literal notranslate"><span class="pre">event</span></code> 之外，传入变量名数组 <code class="docutils literal notranslate"><span class="pre">features</span></code> 和每位患者一行的二维数值数组 <code class="docutils literal notranslate"><span class="pre">values</span></code>。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">predict_cox</span></code></p></td>
+<td><p>将 <code class="docutils literal notranslate"><span class="pre">fit_cox</span></code> 返回的 <code class="docutils literal notranslate"><span class="pre">result</span></code> 或 <code class="docutils literal notranslate"><span class="pre">cox_model.json</span></code> 的对象作为 <code class="docutils literal notranslate"><span class="pre">model</span></code>，提供 <code class="docutils literal notranslate"><span class="pre">features</span></code>、<code class="docutils literal notranslate"><span class="pre">values</span></code>、<code class="docutils literal notranslate"><span class="pre">horizons</span></code>。按变量名匹配输入，逐人按请求顺序返回生存概率。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id4">
+<h2>如何读结果<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">summary.json</span></code> 保存病例流、来源、列名、阈值、时间单位、分组及评价时点。直接传入 DataFrame 时，<code class="docutils literal notranslate"><span class="pre">input_source</span></code> 为 <code class="docutils literal notranslate"><span class="pre">dataframe</span></code>，<code class="docutils literal notranslate"><span class="pre">input_sha256</span></code> 为空。通过 CSV 或命令行演示运行时，摘要记录原始输入字节的 SHA-256。训练集指标属于拟合表现，验证集标签来自输入表。医院独立性由研究设计核实。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">hazard_ratios.csv</span></code> 提供未惩罚 Cox 回归的原始量纲系数、标准误、HR、95% Wald 区间和双侧 P 值。拟合仅使用训练集，并列事件按 Breslow 法处理。需事先控制变量数、检查比例风险和线性假设。无训练事件、共线或拟合不收敛时需复核研究设计。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">predictions.csv</span></code> 包含每位纳入患者的中心化对数相对风险、风险组、KM 分层和各时点生存概率。<code class="docutils literal notranslate"><span class="pre">baseline_hazard.csv</span></code> 给出训练特征均值处的累积基线风险。对时点 t，预测生存率为 <code class="docutils literal notranslate"><span class="pre">exp(-H0(t)</span> <span class="pre">*</span> <span class="pre">exp(risk_score))</span></code>。超出训练随访范围的预测留空。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nomogram.csv</span></code> 记录各变量计分规则。单项得分为 <code class="docutils literal notranslate"><span class="pre">(取值</span> <span class="pre">-</span> <span class="pre">zero_at)</span> <span class="pre">×</span> <span class="pre">points_per_unit</span></code>。把各项得分相加后对照列线图的总分轴读取生存率。图中范围取自训练集。所有系数均为零时省略列线图。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kaplan_meier.csv</span></code> 给出各时点前的在险人数、事件、删失、生存率和 Greenwood 对数双变换的 95% 区间。同一时点先计事件再计删失。两组 log-rank 检验使用含并列事件校正的方差。</p></li>
+<li><p>Harrell C 使用可比患者对。较早发生事件的患者具有更高评分时记 1 分，评分并列记半分。相同时间的两个事件不作比较，事件与同一时点的删失可以比较。缺少可比患者对时记录原因。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">roc.csv</span></code> 给出累积病例、动态对照的 ROC 坐标。病例为截至该时点观察到事件者，对照为随访超过该时点者。通过训练集反向 Kaplan–Meier 法估计删失生存函数 G，在病例事件时间取权重 <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">G(t)</span></code>。时点前已删失者不进入比较。该估计假设独立删失且训练集的删失分布适用于验证集。没有病例或对照、权重不可用或超出训练随访时显示原因。</p></li>
+</ul>
+<p>这套流程面向单一右删失结局。存在竞争事件、左截断、重复事件或时变协变量时需要相应的统计模型。</p>
+</section>
+<section id="id5">
+<h2>独立数值对照<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<p>在上述固定模拟表上，用 R <code class="docutils literal notranslate"><span class="pre">survival</span></code> 3.8.3 的 <code class="docutils literal notranslate"><span class="pre">coxph(ties=&quot;breslow&quot;)</span></code>、<code class="docutils literal notranslate"><span class="pre">survfit</span></code>、<code class="docutils literal notranslate"><span class="pre">survdiff</span></code> 和 <code class="docutils literal notranslate"><span class="pre">concordance(reverse=TRUE)</span></code> 独立验算。80 位验证患者的 240 个时点生存概率与参考的最大绝对差小于 1e-12。验证集 Harrell C 为 0.599545，两组 log-rank 统计量为 6.602454。</p>
+<p>使用 scikit-survival 0.17.2 的 Cox 模型与 <code class="docutils literal notranslate"><span class="pre">cumulative_dynamic_auc</span></code> 对照，12、24、36 个月模拟验证集 AUC 分别为 0.642684、0.663180、0.663557。上述数值仅用于软件回归测试。校验命令为 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pytest</span> <span class="pre">-q</span> <span class="pre">tests/test_survival.py</span></code>。<a class="reference external" href="https://scikit-survival.readthedocs.io/en/stable/api/generated/sksurv.metrics.cumulative_dynamic_auc.html">时间依赖 AUC 定义</a> · <a class="reference external" href="https://scikit-survival.readthedocs.io/en/stable/api/generated/sksurv.metrics.concordance_index_censored.html">一致性指数定义</a></p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="study.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">二分类研究与分中心评价</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="imaging-workflows.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">从影像与标注到固定留出验证</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">先运行一份模拟研究</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">用自己的随访表</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#python">在 Python 中复现</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cli-rust">从原生 CLI 和 Rust 调用</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">如何读结果</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">独立数值对照</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <h3>本页</h3>
+    <ul class="this-page-menu">
+      <li><a href="../../_sources/reference/user-guide/survival.md.txt"
+            rel="nofollow">显示源代码</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 7.4.7创建。
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item"><p class="build-revision" data-build-revision="f25656f45b1b300684bc320e7783df4d02423bd1">
+  Build <code>f25656f</code>
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+﻿ov\_radiomics.Radiomics
+=======================
+
+.. currentmodule:: ov_radiomics
+
+.. autoclass:: Radiomics
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Radiomics.__init__
+      ~Radiomics.compare
+      ~Radiomics.from_features
+      ~Radiomics.from_images
+      ~Radiomics.join
+      ~Radiomics.survival
+      ~Radiomics.to_anndata
+      ~Radiomics.train
+   
+   
+
+   
+   
+   .. rubric:: Attributes
+
+   .. autosummary::
+   
+      ~Radiomics.data
+   
+   
