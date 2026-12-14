@@ -494,11 +494,10 @@ and regression tasks. See the <a class="reference internal" href="user-guide/pyt
 <p><code class="docutils literal notranslate"><span class="pre">plot_learning_curve</span></code> uses the optional sklearn implementation and stratified
 folds for independent rows. Its current interface has no <code class="docutils literal notranslate"><span class="pre">groups</span></code> argument.
 It is not a native patient-grouped learning-curve implementation.</p>
-<p>Native nested cross-validation and a curve across training-set sizes are
-different operations. A grouped learning curve would require identified
-patient subsets, repeated fitting of every preprocessing/selection stage,
-explicit task metrics and a declared repetition scheme.
-That additional algorithm is not implied by existing nested-CV support.</p>
+<p><a class="reference internal" href="user-guide/ml.html"><span class="std std-doc">Model comparisons</span></a> provide a separate patient-grouped
+learning curve via <code class="docutils literal notranslate"><span class="pre">learning_sizes</span></code>. Patient subsets, transformations,
+model search and task metrics are evaluated within the development folds.
+The held-out cohort is reserved for the final comparisons.</p>
 </section>
 <section id="task-specific-metrics-and-plotting">
 <h2>4. Task-specific metrics and plotting<a class="headerlink" href="#task-specific-metrics-and-plotting" title="Link to this heading">#</a></h2>
@@ -552,8 +551,8 @@ at fit time and store numeric prediction state.</p>
 </section>
 <section id="reading-historical-and-optional-interfaces">
 <h2>Reading historical and optional interfaces<a class="headerlink" href="#reading-historical-and-optional-interfaces" title="Link to this heading">#</a></h2>
-<p>The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/71fdcc7146f87daafd3eb4c29442931929f96333/docs/scope.md">initial scope</a> records historical optional-Python functionality.
-The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/71fdcc7146f87daafd3eb4c29442931929f96333/docs/legacy-python.md">legacy API</a> describes its own estimator objects and
+<p>The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/10f8870477b72eebbb5a671fdd1651cc2aa76530/docs/scope.md">initial scope</a> records historical optional-Python functionality.
+The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/10f8870477b72eebbb5a671fdd1651cc2aa76530/docs/legacy-python.md">legacy API</a> describes its own estimator objects and
 persistence rather than the native model-bundle contract.
 Native calibration curves and bins do not establish a fitted Platt or isotonic
 recalibrator. SHAP, exploratory dimensionality reduction and other optional
@@ -668,8 +667,8 @@ or object types without direct acceptance evidence.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="71fdcc7146f87daafd3eb4c29442931929f96333">
-  Build <code>71fdcc7</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="10f8870477b72eebbb5a671fdd1651cc2aa76530">
+  Build <code>10f8870</code>
 </p></div>
       
     </div>

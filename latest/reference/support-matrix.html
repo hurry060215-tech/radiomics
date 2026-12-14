@@ -538,9 +538,17 @@ clinical validation or permission to publish a new package version.</p>
 <td><p>Shared Rust core, PyO3 conversion boundary and Python-free CLI</p></td>
 <td><p>Explicit Rust/auto never fall back to reference algorithms. Portable supervised <code class="docutils literal notranslate"><span class="pre">.rad</span></code> models; typed habitat JSON.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Research result plots</p></td>
-<td><p>Binary native Logistic-fusion nomogram, including loaded bundles; supplied three-task CV-score tables</p></td>
-<td><p>No refitting; CV metric/axis follows the recorded score. Fitted native paths and Rad-scores are available via explicit <code class="docutils literal notranslate"><span class="pre">fit_path</span></code>. Grouped learning curves are separate.</p></td>
+<tr class="row-odd"><td><p>Multi-model comparison</p></td>
+<td><p><a class="reference internal" href="user-guide/ml.html"><span class="std std-doc">Grouped nested and repeated CV</span></a>, optional tuning, stability, imbalance handling, measured resources and fitted state</p></td>
+<td><p>16 binary and multiclass choices and 14 regression choices across native and optional libraries. Inspect <code class="docutils literal notranslate"><span class="pre">rad.ml.models(task)</span></code> in the target environment.</p></td>
+</tr>
+<tr class="row-even"><td><p>Increment and explanation</p></td>
+<td><p>Paired bootstrap AUC gain, Brier reduction, categorical/continuous NRI, IDI, prediction decomposition and <a class="reference internal" href="user-guide/explain.html"><span class="std std-doc">TreeSHAP</span></a></p></td>
+<td><p>Each paired comparison uses the same patients. Tree output units depend on the estimator.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Figures and export</p></td>
+<td><p><a class="reference internal" href="user-guide/plot-and-compare.html"><span class="std std-doc">Plotting and reports</span></a> cover ROC, PR, calibration, decision curves, survival, effects and stability</p></td>
+<td><p>CSV, PDF, SVG, PNG and HTML, with optional Excel and Word.</p></td>
 </tr>
 </tbody>
 </table>
@@ -552,7 +560,7 @@ lazy sklearn/SciPy/statsmodels/PyRadiomics/joblib imports. Their availability do
 not count as native implementation. Base native tests omit these packages.</p>
 <p>Actual pinned AnnData/WSIData dense, in-memory metadata/H5AD adaptation was
 tested with real containers, geometry, table IDs, historical snapshots and MPP.
-See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/71fdcc7146f87daafd3eb4c29442931929f96333/docs/optional-interop-acceptance.md">the precise environment and limitations</a>.
+See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/10f8870477b72eebbb5a671fdd1651cc2aa76530/docs/optional-interop-acceptance.md">the precise environment and limitations</a>.
 This is not complete WSIData dependency, backed/sparse, decoder or training
 coverage. Ordinary arrays and the basic pathology path work without these packages.</p>
 <p>Externally prepared masks, registered images, filtered features and embeddings
@@ -613,11 +621,11 @@ survival and blinded validation. See the <a class="reference internal" href="use
 <h2>Deferred, without placeholder implementations<a class="headerlink" href="#deferred-without-placeholder-implementations" title="Link to this heading">#</a></h2>
 <p>General WSI/KFB/vendor decoding;
 complex stain separation; general fractal descriptors;
-Fine–Gray regression, time-varying covariates and NRI/IDI; deep training/automatic segmentation/MIL;
+Fine–Gray regression and time-varying covariates; deep training/automatic segmentation/MIL;
 automatic paper generation remains outside this round.</p>
 <p>Formal PyPI/crates.io publication and version changes
 require separate authorization. The six executable tutorials are documented in
-<a class="reference internal" href="python-native.html"><span class="std std-doc">native Python workflows</span></a>; the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/71fdcc7146f87daafd3eb4c29442931929f96333/docs/completion-audit.md">completion audit</a>
+<a class="reference internal" href="python-native.html"><span class="std std-doc">native Python workflows</span></a>; the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/10f8870477b72eebbb5a671fdd1651cc2aa76530/docs/completion-audit.md">completion audit</a>
 tracks remaining delivery gates rather than redefining completion around this matrix.</p>
 </section>
 </section>
@@ -721,8 +729,8 @@ tracks remaining delivery gates rather than redefining completion around this ma
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="71fdcc7146f87daafd3eb4c29442931929f96333">
-  Build <code>71fdcc7</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="10f8870477b72eebbb5a671fdd1651cc2aa76530">
+  Build <code>10f8870</code>
 </p></div>
       
     </div>

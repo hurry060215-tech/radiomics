@@ -88,4 +88,4 @@ ITH = 1 − Σᵢ (Lᵢ / nᵢ) / N
 
 `result.save("new-result", features=True, nifti=True)` 将模型、标签、各区域的独立掩膜、分区对照表、叠加图和区域测量写入新目录。默认开启 NumPy 掩膜导出；`nifti=True` 会改用保留原仿射的 NIfTI 区域文件。PNG 和 PDF 叠加图只显示真实切面中的分区。
 
-[自动测试](https://github.com/hurry060215-tech/radiomics/blob/71fdcc7146f87daafd3eb4c29442931929f96333/tests/test_habitat_spatial.py) 将三个聚类指标逐项对照 scikit-learn，将三维连通域计数对照 SciPy，并核查模型重载、扰动留出影像、输入行乱序和缺失生境。研究中还应复查各中心标签比例及预处理差异，检查使用同一共享模型后是否出现整片区域空缺。
+[自动测试](https://github.com/hurry060215-tech/radiomics/blob/10f8870477b72eebbb5a671fdd1651cc2aa76530/tests/test_habitat_spatial.py) 将三个聚类指标逐项对照 scikit-learn，将三维连通域计数对照 SciPy，并核查模型重载、扰动留出影像、输入行乱序和缺失生境。研究中还应复查各中心标签比例及预处理差异，检查使用同一共享模型后是否出现整片区域空缺。

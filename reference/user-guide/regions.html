@@ -383,6 +383,9 @@
 <li class="toctree-l1"><a class="reference internal" href="voxel.html">多尺度体素图</a></li>
 <li class="toctree-l1"><a class="reference internal" href="habitat.html">生境分区与 ITH</a></li>
 <li class="toctree-l1"><a class="reference internal" href="study.html">二分类研究与分中心评价</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ml.html">多模型比较和调参</a></li>
+<li class="toctree-l1"><a class="reference internal" href="explain.html">模型解释</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plot-and-compare.html">增益、稳定性与论文图表</a></li>
 <li class="toctree-l1"><a class="reference internal" href="survival.html">生存分析与预测</a></li>
 <li class="toctree-l1"><a class="reference internal" href="imaging-workflows.html">影像与临床研究流程</a></li>
 <li class="toctree-l1"><a class="reference internal" href="visual-style.html">研究图的配色与导出</a></li>
@@ -544,7 +547,7 @@
 </section>
 <section id="id4">
 <h2>独立数值验证<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
-<p>六组各向异性合成数据采用固定箱宽 2，在每种方向聚合规则下对照 PyRadiomics 3.0.1。二维部分比较 102 项，2.5D 对三个轴分别比较 93 项，共 4,572 个数值。按 <code class="docutils literal notranslate"><span class="pre">atol=1e-10,</span> <span class="pre">rtol=1e-8</span></code> 验算全部通过。附带的<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/71fdcc7146f87daafd3eb4c29442931929f96333/tests/test_regions.py">自动回归</a>还验证了层间绝无邻接、区域互斥、空环、器官边界和不一致坐标网格。</p>
+<p>六组各向异性合成数据采用固定箱宽 2，在每种方向聚合规则下对照 PyRadiomics 3.0.1。二维部分比较 102 项，2.5D 对三个轴分别比较 93 项，共 4,572 个数值。按 <code class="docutils literal notranslate"><span class="pre">atol=1e-10,</span> <span class="pre">rtol=1e-8</span></code> 验算全部通过。附带的<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/10f8870477b72eebbb5a671fdd1651cc2aa76530/tests/test_regions.py">自动回归</a>还验证了层间绝无邻接、区域互斥、空环、器官边界和不一致坐标网格。</p>
 </section>
 </section>
 
@@ -646,8 +649,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="71fdcc7146f87daafd3eb4c29442931929f96333">
-  Build <code>71fdcc7</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="10f8870477b72eebbb5a671fdd1651cc2aa76530">
+  Build <code>10f8870</code>
 </p></div>
       
     </div>

@@ -1,0 +1,19 @@
+﻿ov\_radiomics.evaluation
+========================
+
+.. automodule:: ov_radiomics.evaluation
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      compare_risk
+      reclassification
+      stability
+      binary_metrics
+      decision_curve
+      delong_test
+      hosmer_lemeshow
+      evaluate
+   

@@ -22,6 +22,9 @@ Python 研究对象与完整示例 <../reference/user-guide/python-cohort>
 多尺度体素图 <../reference/user-guide/voxel>
 生境分区与 ITH <../reference/user-guide/habitat>
 二分类研究与分中心评价 <../reference/user-guide/study>
+多模型比较和调参 <../reference/user-guide/ml>
+模型解释 <../reference/user-guide/explain>
+增益、稳定性与论文图表 <../reference/user-guide/plot-and-compare>
 生存分析与预测 <../reference/user-guide/survival>
 影像与临床研究流程 <../reference/user-guide/imaging-workflows>
 研究图的配色与导出 <../reference/user-guide/visual-style>

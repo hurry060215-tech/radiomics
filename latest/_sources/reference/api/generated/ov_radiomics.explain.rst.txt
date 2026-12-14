@@ -1,0 +1,22 @@
+﻿ov\_radiomics.explain
+=====================
+
+.. automodule:: ov_radiomics.explain
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      tree_shap
+      permutation_importance
+      partial_dependence
+      ice
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      TreeExplanation
+      EffectCurve
+   

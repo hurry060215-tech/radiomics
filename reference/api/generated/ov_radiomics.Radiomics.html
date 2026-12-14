@@ -50,7 +50,7 @@
     <link rel="index" title="索引" href="../../../genindex.html" />
     <link rel="search" title="搜索" href="../../../search.html" />
     <link rel="next" title="ov_radiomics.InferenceBundle" href="ov_radiomics.InferenceBundle.html" />
-    <link rel="prev" title="ov_radiomics.regions" href="ov_radiomics.regions.html" />
+    <link rel="prev" title="ov_radiomics.report" href="ov_radiomics.report.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="zh-CN"/>
   <meta name="docsearch:version" content="" />
@@ -396,6 +396,11 @@
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.habitat.html">ov_radiomics.habitat</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.voxel.html">ov_radiomics.voxel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.regions.html">ov_radiomics.regions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.ml.html">ov_radiomics.ml</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.explain.html">ov_radiomics.explain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.evaluation.html">ov_radiomics.evaluation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.pl.html">ov_radiomics.pl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.report.html">ov_radiomics.report</a></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">ov_radiomics.Radiomics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
@@ -569,8 +574,8 @@ outcomes and additional identifiers cannot enter a model by position.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#ov_radiomics.Radiomics.__init__" title="ov_radiomics.Radiomics.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code></a>(data, *, features[, patient, sample])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">compare</span></code>(*[, categorical])</p></td>
-<td><p>Analyze one row per patient, with cross-fitted binary models and a report.</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">compare</span></code>(*[, categorical, models, task])</p></td>
+<td><p>Use the clinical binary report or an explicitly configured model comparison.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_features</span></code>(table)</p></td>
 <td><p>Load a native FeatureTable or its CSV/Parquet file with measurement metadata.</p></td>
@@ -620,12 +625,12 @@ outcomes and additional identifiers cannot enter a model by position.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="ov_radiomics.regions.html"
+       href="ov_radiomics.report.html"
        title="上一页">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">上一页</p>
-        <p class="prev-next-title">ov_radiomics.regions</p>
+        <p class="prev-next-title">ov_radiomics.report</p>
       </div>
     </a>
     <a class="right-next"
@@ -707,8 +712,8 @@ outcomes and additional identifiers cannot enter a model by position.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="71fdcc7146f87daafd3eb4c29442931929f96333">
-  Build <code>71fdcc7</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="10f8870477b72eebbb5a671fdd1651cc2aa76530">
+  Build <code>10f8870</code>
 </p></div>
       
     </div>
