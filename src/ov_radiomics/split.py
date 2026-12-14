@@ -14,6 +14,24 @@ def _native():
     return native
 
 
+def training_folds(patients, y, *, cv=5, seed=0, task="binary", positive_label=1):
+    """Return row positions for one level of native patient-grouped training CV."""
+    import pandas as pd
+
+    from ._native_common import model_target, request, string_value
+
+    if isinstance(patients, pd.Series) and isinstance(y, pd.Series):
+        if not patients.index.equals(y.index):
+            raise ValueError("Patient and outcome indices must be aligned.")
+    ids = [string_value(value) for value in patients]
+    if any(not value or not value.strip() for value in ids):
+        raise ValueError("Training folds require complete patient IDs.")
+    target, _ = model_target(y, task, positive_label=positive_label)
+    folds = request("training_folds", patients=ids, target=target, k=cv, seed=seed)
+    data = pd.DataFrame({"patient": ids})
+    return [SplitPlan._indices(data, fold, "patient") for fold in folds]
+
+
 def _observations(data, target, id_col, patient_id, split, center):
     import pandas as pd
 

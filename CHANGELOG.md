@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+- Add the standalone Radiomics cohort API, offline example datasets and an
+  installed `ov-radiomics` command. The native bridge now requires API revision 3.
+- Extract complete 3D Original, intensity, gradient and optional Wavelet/LoG/LBP
+  profiles. Keep the channel settings in per-feature prediction checks.
+- Rank features within patient folds with mRMR or RFE. Add LASSO paths, grouped
+  fold loss, linear scores and keyed multi-reader stability screening.
+- Support right-censored survival estimation and Cox prediction in Rust, the
+  native CLI and Python. Add binary and survival reports with reusable models.
+- Resolve roundoff in unanimous forest predictions and verify overlap certificates
+  for numerical boundary cases in clinical Logistic inference. Export only
+  selected source variables to new external inference packages.
+
 - Resolve conflicting ROI selections, tolerate NIfTI-1 sform rounding, guard repeated
   patients in the reference holdout, and align tile-level model selection with
   slide-weighted patient evaluation. The external-study example checks identity

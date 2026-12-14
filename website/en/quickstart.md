@@ -17,6 +17,22 @@ Expect `metrics_backend='rust'` and `native_compatible=True` with the current
 native build. If the extension is missing or incompatible with the source tree,
 rebuild in the active environment with `python -m maturin develop --release`.
 
+## Run an offline study
+
+```python
+import ov_radiomics as rad
+
+scan = rad.Radiomics.from_images(rad.datasets.phantom())
+print(len(scan.features))  # 107
+study = rad.study.analyze_study(None, demo=True)
+print(study.metrics[["stage", "model", "auc", "brier"]])
+study.save("binary-demo")
+```
+
+The 3D phantom and the simulated cohort are separate examples. Open
+`binary-demo/index.html` for the model comparison. Run `ov-radiomics survival --demo --output survival-demo`
+to explore right-censored follow-up. Both examples use the base wheel.
+
 ## Extract from a small, explicit array
 
 This synthetic example demonstrates geometry and feature extraction. Its

@@ -4,16 +4,17 @@ from importlib import import_module
 from typing import Any, cast
 
 from ._backend import backend_info
-from .split import SplitPlan
+from .split import SplitPlan, training_folds
 
 __version__ = "0.1.0"
 
 # Old public symbols still resolve to the same function/class; reference packages
 # are imported only when their functionality is requested.
 _EXPORTS = {
+    "cohort": ("Radiomics",),
     "inference": ("InferenceBundle", "load_inference"),
     "image": ("match_images", "check_images", "extract", "read_cohort", "ExtractionResult"),
-    "selection": ("FeatureSelector",),
+    "selection": ("FeatureSelector", "rank_features"),
     "table": ("read_study", "read_feature_table", "LoadedStudy"),
     "clinical": ("baseline_table", "univariate_logistic", "multivariable_logistic", "icc"),
     "modeling": (
@@ -58,13 +59,33 @@ _EXPORTS = {
     ),
 }
 _LOOKUP = {name: module for module, names in _EXPORTS.items() for name in names}
-__all__ = ["backend_info", "SplitPlan", "plot_style", "dicom", *_LOOKUP]
+__all__ = [
+    "backend_info",
+    "SplitPlan",
+    "training_folds",
+    "plot_style",
+    "dicom",
+    "datasets",
+    "filters",
+    "study",
+    "survival",
+    "reliability",
+    *_LOOKUP,
+]
 
 
 def __getattr__(name: str) -> Any:
     module: Any
     if name in {
         "dicom",
+        "datasets",
+        "selection",
+        "plotting",
+        "clinical",
+        "filters",
+        "study",
+        "survival",
+        "reliability",
         "image",
         "mask",
         "interop",

@@ -15,7 +15,10 @@ mod _native {
     use super::*;
 
     #[pymodule_export]
-    use crate::typed_arrays::{array_features_typed, validate_array_geometry, OwnedArraySample};
+    use crate::typed_arrays::{
+        array_features_typed, header_alignment, intensity_transform, validate_array_geometry,
+        OwnedArraySample,
+    };
 
     #[pyfunction]
     fn request_json(py: Python<'_>, payload: String) -> PyResult<String> {
@@ -169,7 +172,7 @@ mod _native {
 
     // Increment when a request/typed-array boundary changes within schema v1.
     #[pymodule_export]
-    const API_REVISION: u32 = 2;
+    const API_REVISION: u32 = 3;
 
     #[pymodule_export]
     const IMPLEMENTATION_SHA256: &str = core::workflow::implementation_sha256();

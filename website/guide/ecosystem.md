@@ -17,6 +17,11 @@
 | `ov_radiomics` | 明确的原生特征子集、具名表格、建模和评价 | 独立发行的 MIT 包 |
 | `radiomics` CLI | 文件驱动提取、训练和预测 | 调用共享 Rust 核心，不需要 Python |
 
+在安装了独立 wheel 的环境中可以直接使用 `import ov_radiomics as rad`。
+使用已包含适配层的 OV 工作树时也可以使用 `from omicverse import radiomics as rad`。
+两者共用 `rad.datasets.phantom()`、`rad.Radiomics.from_images(...)`、
+`rad.study` 和 `rad.survival`。[独立包研究示例](../tutorials/11_python_study.ipynb)
+
 ```{mermaid}
 flowchart TD
     A[ov.radiology：几何、测量、阅片] -->|显式提供影像与 mask| C[独立 ov_radiomics 包]
@@ -25,9 +30,8 @@ flowchart TD
     E[独立 radiomics CLI] --> D
 ```
 
-图中是职责与调用关系，不为组学接口新增 DICOM 转换器，也不把 CT 体素包装成
-AnnData 表达矩阵。外部已处理数组、mask 和 embedding 只按已有输入契约进入，
-保留真实 ID、几何和处理来源。
+独立包使用可选 DICOM 适配器导入受支持的影像与勾画。若需 AnnData 视图，
+`cohort.to_anndata()` 以样本为行、数值特征为列，保留样本编号和测量协议。
 
 适配层只在访问属性时加载独立包；`import omicverse` 不应新增影像后端或原生扩展
 的即时导入。只有兼容 wheel 和相应 OmicVerse extra 实际发布后，才能把该入口写成

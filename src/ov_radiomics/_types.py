@@ -178,6 +178,18 @@ def _sample_volume_payload(value, volume_type):
 class ImageSample(_NativeObject):
     _operation, _argument = "validate_image_sample", "sample"
 
+    @classmethod
+    def _from_nifti(cls, metadata, image_path, mask_path, max_header_drift_mm):
+        """Load a typed sample with an explicit, audited header-rounding limit."""
+        from ._native_common import encode_json
+
+        owner, drift, corrected = resolve_backend("rust").OwnedArraySample.from_nifti(
+            encode_json(metadata), str(image_path), str(mask_path), max_header_drift_mm
+        )
+        sample = cls.__new__(cls)
+        sample._owned_arrays = owner
+        return sample, drift, corrected
+
     def __init__(self, metadata, image=None, mask=None):
         canonical_wrappers = (
             type(image) is ImageVolume
@@ -432,6 +444,21 @@ class FeatureTable(_NativeObject):
     @property
     def definitions(self):
         return deepcopy(self._payload["features"])
+
+    @property
+    def input_protocol(self):
+        """Derive the same per-column contract used by the native file reader."""
+        from ._native_common import request
+
+        manifest = dict(
+            format="radiomics.feature-table",
+            schema_version=1,
+            samples=[],
+            quality=[],
+            features=self.definitions,
+            effective_parameters=self.effective_parameters,
+        )
+        return request("feature_protocol_from_manifest", manifest=manifest)
 
     @property
     def effective_parameters(self):

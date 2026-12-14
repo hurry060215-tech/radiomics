@@ -1,6 +1,12 @@
 //! Native scalar-image I/O and explicitly configured geometric preparation.
 //!
 //! Buffers are x-fastest. NIfTI affines retain their RAS coordinate system and declared units.
+#[path = "imaging_filters.rs"]
+mod filters;
+pub use filters::{
+    align_mask_header, gradient_magnitude, header_alignment, transform_intensity, PointwiseFilter,
+};
+
 #[cfg(test)]
 #[path = "imaging_tests.rs"]
 mod tests;

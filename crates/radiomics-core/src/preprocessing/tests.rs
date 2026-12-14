@@ -276,6 +276,7 @@ fn three_task_univariate_bh_and_stable_absolute_correlation_match_golden() {
             adjust_bh: true,
             sparse: None,
             coefficient_threshold: 1e-6,
+            ranking: None,
         };
         let selector = fit_selector(
             &x,

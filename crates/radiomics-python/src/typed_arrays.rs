@@ -1,7 +1,10 @@
 //! Typed, explicitly owned array boundary. The feature formulas remain in core.
 use core::contracts::{ExtractionConfig, Geometry, MaskVolume, SampleMetadata};
 use core::features::{default_families, FeatureFamily, ImageView};
-use numpy::{ndarray::ArrayView3, PyArray3, PyReadonlyArray3, PyUntypedArrayMethods};
+use numpy::{
+    ndarray::{Array3, ArrayView3},
+    IntoPyArray, PyArray3, PyReadonlyArray3, PyUntypedArrayMethods,
+};
 use ov_radiomics_core as core;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
@@ -77,6 +80,46 @@ pub fn validate_array_geometry(geometry: &str, shape: Vec<usize>) -> PyResult<St
         ));
     }
     serde_json::to_string(&geometry).map_err(error)
+}
+
+#[pyfunction]
+pub fn header_alignment(
+    image_geometry: &str,
+    mask_geometry: &str,
+    max_header_drift_mm: f64,
+) -> PyResult<(f64, bool)> {
+    let image = serde_json::from_str(image_geometry).map_err(error)?;
+    let mask = serde_json::from_str(mask_geometry).map_err(error)?;
+    core::imaging::header_alignment(&image, &mask, max_header_drift_mm).map_err(error)
+}
+
+#[pyfunction]
+#[pyo3(signature = (image_buffer, kind, spacing_mm=None))]
+pub fn intensity_transform<'py>(
+    py: Python<'py>,
+    image_buffer: PyReadonlyArray3<'_, f64>,
+    kind: &str,
+    spacing_mm: Option<[f64; 3]>,
+) -> PyResult<Bound<'py, PyArray3<f64>>> {
+    if !image_buffer.is_c_contiguous() {
+        return Err(error("Typed arrays require C-contiguous layout."));
+    }
+    let shape = image_buffer.as_array().raw_dim();
+    // Detach from caller-owned storage before releasing the GIL. Pointwise
+    // filters can reuse this allocation for the output ndarray.
+    let values = image_buffer.as_slice().map_err(error)?.to_vec();
+    drop(image_buffer);
+    let result = if kind == "gradient" {
+        let spacing = spacing_mm.ok_or_else(|| error("Gradient requires spacing_mm."))?;
+        let xyz = [shape[2], shape[1], shape[0]];
+        py.detach(|| core::imaging::gradient_magnitude(&values, xyz, spacing))
+    } else {
+        let transform = serde_json::from_value(serde_json::json!(kind)).map_err(error)?;
+        py.detach(|| core::imaging::transform_intensity(values, transform))
+    }
+    .map_err(error)?;
+    let output = Array3::from_shape_vec(shape, result).map_err(error)?;
+    Ok(output.into_pyarray(py))
 }
 
 fn encoded_features(
@@ -163,6 +206,34 @@ pub struct OwnedArraySample {
 
 #[pymethods]
 impl OwnedArraySample {
+    /// Decode directly to the immutable sample, avoiding full-volume JSON and
+    /// Python scalar lists for both input voxels and any mask resampling.
+    #[staticmethod]
+    fn from_nifti(
+        py: Python<'_>,
+        metadata_json: &str,
+        image_path: String,
+        mask_path: String,
+        max_header_drift_mm: f64,
+    ) -> PyResult<(Self, f64, bool)> {
+        let metadata: SampleMetadata = serde_json::from_str(metadata_json).map_err(error)?;
+        metadata.validate().map_err(error)?;
+        py.detach(|| {
+            let image = core::imaging::read_nifti(image_path).map_err(error)?;
+            let mask = core::imaging::read_mask(mask_path).map_err(error)?;
+            let (mask, drift, corrected) =
+                core::imaging::align_mask_header(&image.geometry, mask, max_header_drift_mm)
+                    .map_err(error)?;
+            let sample = Self {
+                metadata,
+                geometry: image.geometry,
+                values: Arc::from(image.values),
+                mask: Arc::new(mask),
+            };
+            Ok((sample, drift, corrected))
+        })
+    }
+
     #[new]
     fn new(
         image_buffer: PyReadonlyArray3<'_, f64>,

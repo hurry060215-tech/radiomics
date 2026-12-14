@@ -23,7 +23,7 @@
 本地样例路线 <local-data>
 ```
 
-## 十篇可执行教程
+## 可执行教程
 
 | 教程 | 数据来源 | 执行后检查什么 |
 |---|---|---|
@@ -37,6 +37,7 @@
 | [08 · 公开数值表](08_public_tabular.ipynb) | 真实 UCI 记录与 B/M 标签，CC-BY-4.0 | 固定记录留出、原生 LR、保存加载与无标签预测 |
 | [09 · 本地图像与 ROI](09_local_image_features.ipynb) | 用户自备 NIfTI／mask、标签与固定分组 | 显式几何处理、55项特征、QA与输入哈希 |
 | [10 · 本地固定划分建模](10_local_modeling.ipynb) | 09生成的55列与既有107列特征 | 共享划分、OOF／val、模型重载和无标签推理 |
+| [11 · 独立包研究流程](11_python_study.ipynb) | 内置三维体模、模拟队列及随访 | 107 / 572 项测量、二分类比较、逐例概率和 Cox 模型 |
 
 01–06 是离线软件演示，不能作为真实临床效能证据。07 没有临床结局，不训练诊断模型。08 的细胞核测量不是本包提取的 radiomics；唯一 source ID 不证明患者独立，留出分数不构成外部临床验证。来源、署名和使用限制见[数据与许可](../datasets.md)。
 
@@ -55,6 +56,7 @@
 {download}`07 公开 CT <07_public_ct.ipynb>` ·
 {download}`08 公开表格 <08_public_tabular.ipynb>` ·
 {download}`09 本地图像 <09_local_image_features.ipynb>` ·
-{download}`10 本地建模 <10_local_modeling.ipynb>`
+{download}`10 本地建模 <10_local_modeling.ipynb>` ·
+{download}`11 独立包研究流程 <11_python_study.ipynb>`
 
 换用自有数据时，按[用户指南](../user-guide/index.md)准备文件、列角色、患者单位和坐标。`examples/real/` 入口读取提供的身份与结局，不生成临床标签。

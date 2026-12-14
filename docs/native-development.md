@@ -91,9 +91,9 @@ mapping; changing external labels cannot change its fingerprint.
 | AnnData/WSIData | Optional Python adapter | Frozen checks and real pinned dense AnnData/WSIData metadata/predecoded-image smoke pass; no vendor decoder, sparse/backed or full Torch dependency claim |
 | sklearn/statsmodels/PyRadiomics and existing extra Python models | Optional reference/external backend | Lazy reference paths; native wheel tested without these packages; they are never called by backend=rust |
 | Plotting | Python | Native results/tables with units, provenance and valid coordinates |
-| DICOM/RTSTRUCT, registration optimizer, N4, WSI/KFB, complex stains | Deferred | No placeholder implementation or support claim |
-| Mesh surface/sphericity, LoG/Wavelet/LBP, local texture maps, SLIC/GPU habitats, nonstandard topology/fractal/ITH | Deferred | Existing externally generated features may be accepted as named external inputs |
-| ComBat, complex survival, NRI/IDI, deep training, auto segmentation, MIL, GUI, paper generation | Deferred | No support claim |
+| Single-frame DICOM/RTSTRUCT and selected filters | Optional Python adapters | See the [support matrix](support-matrix.md) |
+| 3D mesh, physical gradient, pointwise transforms and right-censored survival | Native | See the [feature profiles](features-native.md) and [survival guide](user-guide/survival.md) |
+| Registration optimizer, N4, general WSI/KFB, local sliding textures, SLIC/GPU habitats, ComBat, competing risks and automatic segmentation | Deferred | Existing third-party outputs retain their own provenance |
 
 Defaults remain Original only, no implicit resampling, explicit bin width/count,
 distance one, symmetric GLCM, no distance weighting, direction averaging for

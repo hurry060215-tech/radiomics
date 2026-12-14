@@ -25,6 +25,7 @@ pub mod reliability;
 pub mod research;
 pub mod split;
 pub mod statistics;
+pub mod survival;
 pub mod table_io;
 pub mod workflow;
 pub mod wsidata_contract;

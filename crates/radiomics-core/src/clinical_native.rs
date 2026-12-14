@@ -90,11 +90,88 @@ pub struct SeparationDiagnostic {
     pub raw_solver_beta: Vec<f64>,
     pub raw_solver_margins: Vec<f64>,
     pub raw_recomputed_objective: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub overlap_certificate: Option<OverlapCertificate>,
     pub certificate_source: String,
     pub objective: Option<f64>,
     pub solver_objective: Option<f64>,
     pub objective_tolerance: f64,
     pub message: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OverlapCertificate {
+    pub weights: Vec<f64>,
+    pub residual_norm_upper: f64,
+    pub separation_lower_bound: f64,
+}
+
+impl OverlapCertificate {
+    fn is_valid(&self, n: usize) -> bool {
+        self.weights.len() == n
+            && self.weights.iter().all(|w| w.is_finite() && *w > 0.0)
+            && self.residual_norm_upper.is_finite()
+            && self.residual_norm_upper >= 0.0
+            && self.separation_lower_bound.is_finite()
+            && self.residual_norm_upper < self.separation_lower_bound
+    }
+}
+
+/// A separating direction b would satisfy A b >= 0, where A is the signed
+/// scaled design. For any positive w and unit-length b this implies
+/// ||A' w|| >= w' A b >= min(w) ||A b||_1 >= min(w) sigma_min(A).
+/// Verify the opposite strict inequality independently of the LP solver.
+fn overlap_certificate(
+    signed: &[f64],
+    d: usize,
+    singular_values: &[f64],
+) -> Option<OverlapCertificate> {
+    let n = signed.len() / d;
+    let sigma_min = singular_values
+        .iter()
+        .copied()
+        .fold(f64::INFINITY, f64::min);
+    let sigma_max = singular_values.iter().copied().fold(0.0, f64::max);
+    // Reserve half the minimum singular value and refuse designs near
+    // numerical rank loss, even when callers specify a very small rank tolerance.
+    if sigma_min <= 32.0 * (n + d) as f64 * f64::EPSILON * sigma_max {
+        return None;
+    }
+    let mut dual = minilp::Problem::new(minilp::OptimizationDirection::Minimize);
+    let vars: Vec<_> = (0..n)
+        .map(|_| dual.add_var(1.0, (1.0, f64::INFINITY)))
+        .collect();
+    for j in 0..d {
+        let constraint: Vec<_> = vars
+            .iter()
+            .enumerate()
+            .map(|(i, &var)| (var, signed[i * d + j]))
+            .collect();
+        dual.add_constraint(constraint.as_slice(), minilp::ComparisonOp::Eq, 0.0);
+    }
+    let solution = dual.solve().ok()?;
+    let weights: Vec<_> = vars.iter().map(|&var| solution[var]).collect();
+    let min_weight = weights.iter().copied().fold(f64::INFINITY, f64::min);
+    // Include a conservative dot-product rounding allowance for each column.
+    let gamma = (n + 2) as f64 * f64::EPSILON;
+    let mut residual_norm_upper = 0.0_f64;
+    for j in 0..d {
+        let mut sum = 0.0;
+        let mut magnitude = 0.0;
+        for (i, weight) in weights.iter().enumerate() {
+            let term = weight * signed[i * d + j];
+            sum += term;
+            magnitude += term.abs();
+        }
+        residual_norm_upper = residual_norm_upper.hypot(sum.abs() + 2.0 * gamma * magnitude);
+    }
+    let certificate = OverlapCertificate {
+        weights,
+        residual_norm_upper,
+        separation_lower_bound: 0.5 * min_weight * sigma_min,
+    };
+    certificate.is_valid(n).then_some(certificate)
 }
 
 /// A bounded LP detects the existence of a separation direction; it does not
@@ -154,6 +231,7 @@ pub fn separation_diagnostic(
         raw_solver_beta: vec![],
         raw_solver_margins: vec![],
         raw_recomputed_objective: None,
+        overlap_certificate: None,
         certificate_source: "not_solved".into(),
         objective: None,
         solver_objective: None,
@@ -242,10 +320,16 @@ pub fn separation_diagnostic(
         output.message="LP certificate failed bound, row-feasibility or objective verification; inference is refused.".into();
         return Ok(output);
     }
-    if solution.objective() == 0.0 {
-        // The exact zero vector is a separate feasible certificate attaining
-        // the solver's reported exact optimum. Preserve the raw certificate;
-        // never clip its negative margins or erase a reported positive optimum.
+    if solution.objective() != 0.0
+        && solution.objective().abs() <= output.objective_tolerance
+        && objective.abs() <= output.objective_tolerance
+        && (objective == 0.0 || output.signed_margins.iter().any(|&v| v < 0.0))
+    {
+        output.overlap_certificate = overlap_certificate(&signed, d, &output.singular_values);
+    }
+    if solution.objective() == 0.0 || output.overlap_certificate.is_some() {
+        // A separate exact zero vector attains either the reported exact
+        // optimum or the independently certified upper bound. Keep all raw values.
         output.scaled_beta = vec![0.0; d];
         output.signed_margins = signed
             .chunks(d)
@@ -263,13 +347,21 @@ pub fn separation_diagnostic(
             ));
         }
         output.objective = Some(objective);
-        output.certificate_source = "verified_zero_optimum".into();
+        output.certificate_source = if output.overlap_certificate.is_some() {
+            "verified_overlap_dual"
+        } else {
+            "verified_zero_optimum"
+        }
+        .into();
     }
     if output.signed_margins.iter().any(|&v| v < 0.0) {
         output.message=format!("LP has a negative recomputed margin, including within solver feasibility tolerance; objective={objective:.17e}, solver_objective={:.17e}, min_margin={:.17e}. Separation status is indeterminate and inference is refused.",solution.objective(),output.signed_margins.iter().copied().fold(f64::INFINITY,f64::min));
     } else if objective > output.objective_tolerance {
         output.status = SeparationStatus::Separated;
         output.message="Verified nonnegative-margin certificate proves a separation direction. This LP does not identify the complete/quasi subtype.".into();
+    } else if output.overlap_certificate.is_some() {
+        output.status = SeparationStatus::NoSeparationDetected;
+        output.message = "A positive dual certificate rules out a separating direction despite roundoff in the original LP. Raw solver values are retained.".into();
     } else if objective > 0.0 || solution.objective() > 0.0 {
         output.message="A positive LP objective is below the declared sign resolution; inference is refused as indeterminate.".into();
     } else if objective == 0.0 && solution.objective() == 0.0 {
@@ -405,13 +497,28 @@ impl LogisticInference {
                 "Clinical probabilities, odds-ratio limits or likelihood are invalid.",
             ));
         }
+        let verified_optimum = match &self.separation.overlap_certificate {
+            Some(certificate) => {
+                self.separation.certificate_source == "verified_overlap_dual"
+                    && certificate.is_valid(self.n_used)
+                    && self
+                        .separation
+                        .solver_objective
+                        .is_some_and(|v| v.abs() <= self.separation.objective_tolerance)
+                    && self
+                        .separation
+                        .raw_recomputed_objective
+                        .is_some_and(|v| v.abs() <= self.separation.objective_tolerance)
+            }
+            None => self.separation.solver_objective == Some(0.0),
+        };
         if self.design_rank != d
             || self.separation.status != SeparationStatus::NoSeparationDetected
             || self.separation.design_rank != d
             || self.separation.n_rows != self.n_used
             || self.separation.n_columns_including_intercept != d
             || self.separation.objective != Some(0.0)
-            || self.separation.solver_objective != Some(0.0)
+            || !verified_optimum
         {
             return Err(convergence("Clinical inference requires full rank and a verified no-direction-detected separation diagnostic."));
         }
@@ -959,6 +1066,95 @@ mod tests {
                 output.log_likelihood,
                 reference["log_likelihood"].as_f64().unwrap(),
             );
+        }
+    }
+
+    #[test]
+    fn overlap_is_certified_without_clipping_either_sign_of_lp_roundoff() {
+        // Independent references: scipy.optimize.linprog(method="highs") gives
+        // optimum 0 for both designs, followed by statsmodels Logit 0.13.2.
+        let cases = [
+            (
+                vec![14., 5., 0., -10., -8., -19., -17., -20., -13., 12., 5., 16.],
+                [
+                    -0.058619859971399686,
+                    -0.0030580525579708643,
+                    -0.018400163682330165,
+                ],
+                [0.8603287788459083, 0.08744600431228328, 0.06501021472348606],
+            ),
+            (
+                vec![17., 5., 7., 15., 3., 11., 13., -11., -18., -8., -9., 14.],
+                [
+                    -0.1812643237480608,
+                    0.01961982140602211,
+                    0.030876730193714924,
+                ],
+                [0.9279535796479317, 0.06952924557536892, 0.08109378793768264],
+            ),
+        ];
+        let labels = [Some(0), Some(1), Some(0), Some(1), Some(0), Some(1)];
+        for (values, estimates, errors) in cases {
+            let data = TabularData {
+                rows: 6,
+                numeric_names: vec!["a".into(), "b".into()],
+                numeric: matrix(6, 2, values),
+                categorical_names: vec![],
+                categorical_values: vec![],
+            };
+            let mut result = logistic_inference(
+                &data,
+                &labels,
+                &data.numeric_names,
+                &BTreeMap::new(),
+                &ClinicalConfig::default(),
+            )
+            .unwrap();
+            for (value, expected) in result.coefficient.iter().zip(estimates) {
+                close(*value, expected);
+            }
+            for (value, expected) in result.standard_error.iter().zip(errors) {
+                close(*value, expected);
+            }
+            let diagnostic = &result.separation;
+            assert_eq!(diagnostic.status, SeparationStatus::NoSeparationDetected);
+            assert_eq!(diagnostic.objective, Some(0.0));
+            if diagnostic.solver_objective != Some(0.0) {
+                assert_eq!(diagnostic.certificate_source, "verified_overlap_dual");
+                let certificate = diagnostic.overlap_certificate.as_ref().unwrap();
+                assert!(certificate.is_valid(6));
+                let mut residual = [0.0_f64; 3];
+                for (i, row) in data.numeric.values.chunks(2).enumerate() {
+                    let w = certificate.weights[i] * if i % 2 == 0 { -1.0 } else { 1.0 };
+                    residual[0] += w;
+                    residual[1] += w * row[0] / diagnostic.column_scales[1];
+                    residual[2] += w * row[1] / diagnostic.column_scales[2];
+                }
+                assert!(residual
+                    .iter()
+                    .all(|r| r.abs() <= certificate.residual_norm_upper));
+                result
+                    .separation
+                    .overlap_certificate
+                    .as_mut()
+                    .unwrap()
+                    .weights[0] = 0.0;
+                assert!(result.validate().is_err());
+            }
+        }
+    }
+
+    #[test]
+    fn positive_dual_requires_strict_overlap() {
+        // Margins for separated, quasi-separated, then overlapping classes.
+        for (signed, expected) in [
+            (vec![-1., 1., -1., 0.5, 1., 0.5, 1., 1.], false),
+            (vec![-1., 1., -1., 0., 1., 0., 1., 1.], false),
+            (vec![-1., 1., -1., -1., 1., -1., 1., 1.], true),
+        ] {
+            let svd = DMatrix::from_row_slice(4, 2, &signed).svd(false, false);
+            let proof = overlap_certificate(&signed, 2, svd.singular_values.as_slice());
+            assert_eq!(proof.is_some(), expected);
         }
     }
 

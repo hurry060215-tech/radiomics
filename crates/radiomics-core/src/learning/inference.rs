@@ -99,8 +99,22 @@ impl Pipeline {
             .map(serde_json::from_value)
             .transpose()?
             .unwrap_or_default();
-        reference.retain(|name, _| prep.numeric.iter().any(|col| col.name == *name));
-        for col in &prep.numeric {
+        // Transfer only raw variables needed by the selected design. Keep the
+        // complete training vocabulary for each surviving categorical variable.
+        let selected: std::collections::BTreeSet<_> = fitted.selected_features.iter().collect();
+        let numeric = prep
+            .numeric
+            .iter()
+            .filter(|col| selected.contains(&col.name));
+        let categorical = prep.categorical.iter().filter(|col| {
+            col.categories
+                .iter()
+                .any(|value| selected.contains(&format!("{}={value}", col.name)))
+        });
+        reference.retain(|name, _| {
+            selected.contains(name) && prep.numeric.iter().any(|col| col.name == *name)
+        });
+        for col in numeric.clone() {
             reference.entry(col.name.clone()).or_insert(ReferenceRange {
                 observed: None,
                 missing: None,
@@ -108,10 +122,13 @@ impl Pipeline {
                 max: Some(col.maximum),
             });
         }
+        let required: Vec<_> = numeric
+            .clone()
+            .map(|s| s.name.clone())
+            .chain(categorical.clone().map(|s| s.name.clone()))
+            .collect();
         Ok(Self {
-            numeric: prep
-                .numeric
-                .iter()
+            numeric: numeric
                 .map(|s| NumericInput {
                     name: s.name.clone(),
                     median: s.median,
@@ -119,9 +136,7 @@ impl Pipeline {
                     scale: s.scale,
                 })
                 .collect(),
-            categorical: prep
-                .categorical
-                .iter()
+            categorical: categorical
                 .map(|s| CategoricalInput {
                     name: s.name.clone(),
                     mode: s.mode.clone(),
@@ -131,7 +146,7 @@ impl Pipeline {
             selected_features: fitted.selected_features.clone(),
             fit_unit: fitted.fit_unit,
             logistic: LogisticParameters::from_fitted(&fitted.model)?,
-            input_protocol: manifest_protocol(&full.manifest)?,
+            input_protocol: manifest_protocol(&full.manifest)?.map(|p| p.selected(&required)),
             numeric_reference: reference,
         })
     }

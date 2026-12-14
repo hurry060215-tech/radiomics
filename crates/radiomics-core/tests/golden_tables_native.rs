@@ -198,6 +198,7 @@ fn task_aware_screening_uses_raw_variance_bh_and_stable_input_order() {
             adjust_bh: true,
             sparse: None,
             coefficient_threshold: 1e-6,
+            ranking: None,
         };
         let selected =
             preprocessing::fit_selector(&x, &fit.output_names, &target, &config, Some(&variance))

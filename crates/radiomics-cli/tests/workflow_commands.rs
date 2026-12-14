@@ -50,6 +50,47 @@ impl Workspace {
         serde_json::from_slice(&output.stdout).unwrap()
     }
 }
+#[test]
+fn survival_handles_ties_and_never_overwrites_an_existing_output() {
+    let w = Workspace::new();
+    w.json(
+        "records.json",
+        &json!({
+            "method":"kaplan_meier", "time":[1.,2.,2.,4.], "event":[1,0,1,0]
+        }),
+    );
+    let response = w.success(&["survival", "--input", "records.json"]);
+    assert_eq!(response["method"], "kaplan_meier");
+    let tied = response["result"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["time"] == 2.0)
+        .unwrap();
+    assert_eq!(tied["at_risk"], 3);
+    assert!((tied["survival"].as_f64().unwrap() - 0.5).abs() < 1e-14);
+    let args = [
+        "survival",
+        "--input",
+        "records.json",
+        "--output",
+        "result.json",
+    ];
+    assert!(w.cli(&args).status.success());
+    let original = fs::read(w.path("result.json")).unwrap();
+    assert_eq!(
+        serde_json::from_slice::<Value>(&original).unwrap(),
+        response
+    );
+    assert!(!w.cli(&args).status.success());
+    assert_eq!(fs::read(w.path("result.json")).unwrap(), original);
+    w.json(
+        "bad.json",
+        &json!({"method":"kaplan_meier","time":[1.],"event":[2]}),
+    );
+    assert!(!w.cli(&["survival", "--input", "bad.json"]).status.success());
+}
+
 impl Drop for Workspace {
     fn drop(&mut self) {
         if let (Ok(root), Ok(path)) = (

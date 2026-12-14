@@ -21,20 +21,14 @@ nomogram support. Optional Python estimators retain their documented interface.
 
 ## 2. Sparse selection, linear scores and probabilities
 
-The Rust sparse-selection implementation and `SparseFit.linear_scores` exist.
-Native selection exposes selected features, univariate results and alpha.
-This does not provide the full legacy selector attribute interface:
-`linear_score()`, `coefficients_`, `lasso_path_` and `lasso_cv_results_`.
+The native selector exposes `coefficients_`, `intercept_`, `linear_score` and
+the fitted feature order. Explicit `fit_path` uses patient-grouped preprocessing
+and a grid of squared-loss penalties. The plotting calls read its saved path and
+fold losses without refitting. These are linear scores. Probability prediction
+uses the separately fitted downstream classifier.
 
-Legacy `plot_lasso_path` and `plot_lasso_cv` depend on that legacy state.
-Passing a native selector directly does not establish compatibility.
-The optional Python linear score is a linear combination of selected, scaled
-features from its LASSO fit. It is neither a probability nor an arbitrary
-Logistic model's logit.
-
-Any future native convenience adapter must preserve the fitted scaling,
-feature order and training state. Rendering a path must not silently refit on
-all available data or rename whole-pipeline task scores as legacy MSE curves.
+mRMR and RFE are available through the native selector for binary, multiclass
+and regression tasks. See the [Python study guide](user-guide/python-cohort.md).
 
 ## 3. Learning curves and selection curves
 
@@ -75,9 +69,8 @@ The caller must first align that matrix using actual subject and reader IDs.
 The matrix-only Python entry point cannot verify identities that it never
 receives; complete dimensions do not prove unique subject/reader pairs.
 
-A unified long-table workflow that aligns multiple reader FeatureTables by
-identity, computes per-feature ICC and filters columns is not currently
-provided. Algorithm availability and that convenience workflow are distinct.
+For indexed numeric tables, `reliability.feature_icc` checks subject keys, aligns
+readers by identity and applies a point or lower-limit cutoff to each feature.
 See the [reliability contract](reliability-native.md) for the supported math.
 
 ## 6. Image preparation and the declared feature subset
@@ -87,14 +80,20 @@ reference-grid resampling, nearest-only mask resampling, intensity operations
 and ROI operations under their documented definitions.
 These operations do not silently apply an external wrapper's hidden presets.
 
-Native extraction supports the declared 55 Original intensity/texture features
-and 11 basic-shape features. It does not implement every family exposed by an
-optional image backend. LoG, Wavelet, LBP, N4, registration and other complex
-image-processing additions remain outside the present native scope.
+The legacy 55 intensity/texture and 11 basic-shape columns remain available.
+The 3D Original profile measures 107 features. Rust reads NIfTI directly,
+checks geometry, performs four pointwise transforms and physical gradient
+magnitude, and measures every channel. Wavelet, LoG and LBP channels use
+optional Python libraries, as detailed in the [filter guide](user-guide/filters.md).
 
-Users can supply previously processed images, masks or feature tables, with
-their processing provenance. Reading such a table does not implement the
-filter or transformation that produced it.
+## 7. Research studies
+
+The [binary study](user-guide/study.md) includes contrast-specific clinical
+tests, model comparison, center sensitivity and a Logistic nomogram. Exact
+additive SHAP values refer to the linear log odds with a training-mean background.
+The [survival workflow](user-guide/survival.md) covers right-censored single-event
+data with fixed covariates, including Cox, KM and IPCW ROC. Python orchestrates
+reports and renders plots. The Rust executable accepts survival JSON directly.
 
 ## Reading historical and optional interfaces
 

@@ -2,6 +2,12 @@
 
 ## 跨医院无标签预测与结局核验
 
+在开发端调用 `fit.models["LR"].export_inference("site.rad-inference")`。
+在接收端用 `model = rad.load_inference("site.rad-inference")` 读取，查看
+`model.required_features` 确定需准备的原始变量名。经过筛选的模型只导出最终预测用到的
+原始变量及其转换参数。只要有一个哑变量被保留，对应的分类列及其完整训练词表就会保留。
+融合包按组件返回所需列。旧推理包沿用其已保存的输入要求。
+
 先冻结训练模型的类别顺序、阈值和特征测量协议。接收端使用完整模型或单独导出的
 `.rad-inference`。本例面向二分类，每位患者只在一次评价中计数。StudyTableSpec
 应显式给出样本、患者、队列、数值及分类特征列，并设置 `"outcome_column": null`。

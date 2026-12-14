@@ -6,6 +6,11 @@ They do not import or invoke Python, sklearn or a subprocess analysis backend.
 Command settings, input load reports and numerical provenance are exported as
 separate artifacts.
 
+The native executable also supports [survival requests](user-guide/survival.md)
+with `radiomics survival --input request.json --output result.json`. The
+Python wheel installs a separate `ov-radiomics` command for file-based
+`extract`, `study`, `survival`, `icc` and `dicom` workflows.
+
 ## Train
 
 ```sh

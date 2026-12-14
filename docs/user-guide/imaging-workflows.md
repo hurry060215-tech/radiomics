@@ -41,7 +41,7 @@ python examples/real/ct_clinical_fusion.py --labels data/labels.csv --clinical d
 | 怎样比较局部影像生境？ | `rad.habitat.fit` 对已准备的局部特征矩阵拟合 KMeans 并保存模型，可把类别关联回有坐标的观测。 | 跨患者比较同一编号时，在训练数据拟合并固定共享聚类中心；每例独立拟合得到的 H1 只代表该例的局部编号。 |
 | 已有病理 SVS、patch 或 embedding 怎样接入？ | `examples/real/svs_patch_manifest.py` 用 Pillow TIFF 解码受支持的 RGB8、普通方向、level-0 不超过 8000 万像素的小型 Aperio 图像，按真实像素坐标选块；`examples/real/patch_features.py` 进行原生 QC、特征和层级聚合。 | 更大的多分辨率 WSI、特殊方向和其他压缩编码应通过能够处理该文件的外部阅读器解码。保存 level-0 坐标、有效像素、tile/slide/patient 键，再做覆盖图。已有每患者分数只支持患者级解释。 |
 | 已有外部深度学习输出怎样使用？ | 把有明确样本或 tile ID 的固定 embedding、经审计的折外概率导入表格、聚合及建模流程。 | 3D 网络训练、分割网络、弱监督 MIL、Grad-CAM 和时序 Transformer 需要外部实现。有监督编码器也须保持训练患者隔离。 |
-| 有删失生存、自动勾画或多中心任务怎么办？ | 本包可消费最终的 mask 或外部生成的表格特征；明确中心字段后可用 `SplitPlan.center_holdout`。 | Cox、时间依赖 AUC 和分割模型训练需另接合适工具；删失记录不能直接充作无事件。记录同一来源的 train/val 只支持同来源留出解释。 |
+| 有删失生存或多中心资料怎么办？ | 用[生存分析](survival.md)拟合 Cox 模型、计算时间依赖 AUC。可用 `SplitPlan.center_holdout` 按中心留出，再看[分中心评价](study.md)。 | 采用明确的起点和事件定义。右删失与确认无事件的状态应区分。同一来源的 train/val 只支持同来源留出解释。 |
 
 针对重复勾画，先按轮次准备两个包含 `images/` 和 `masks/` 的目录，两边使用相同记录键。只有现有网格满足脚本列出的微小头部漂移条件时才启用相应最近邻校正。核对 `ICC(2,1)` 的点估计及区间状态；重复文件可给出 1.0，而零残差方差可使区间无法估计。[重复勾画 ICC 脚本](../../examples/real/repeated_roi_icc.py)
 

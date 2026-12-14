@@ -99,6 +99,29 @@ def test_pipeline_exports_only_inference_state_and_rejects_stored_rows(tmp_path,
         fit(cohort(), ["x"], models=["KNN"]).models["KNN"].export_inference(
             tmp_path / "knn.rad-inference"
         )
+
+
+def test_ranked_categorical_package_requires_only_source_of_retained_indicator(
+    tmp_path, native_backend
+):
+    data = cohort()
+    data["category"] = data.target.map({"0": "A", "1": "B"})
+    data["unused"] = np.arange(len(data)) % 3
+    selector = rad.FeatureSelector(
+        backend="rust", lasso=False, univariate=None, ranking="mrmr", top_k=1
+    )
+    model = fit(data, ["unused", "category"], categorical=["category"], selector=selector).models[
+        "LR"
+    ]
+    path = tmp_path / "small.rad-inference"
+    model.export_inference(path)
+    package = rad.load_inference(path)
+    assert package.required_features == ["category"]
+    assert "unused" not in path.read_text()
+    external = fresh().assign(category=["A", "B"], unused=[1, 2])
+    expected = model.predict(external).dataframe
+    actual = package.predict(external.drop(columns="unused")).dataframe
+    np.testing.assert_array_equal(expected.probability, actual.probability)
     assert not (tmp_path / "knn.rad-inference").exists()
 
 
