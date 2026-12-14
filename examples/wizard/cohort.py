@@ -18,6 +18,7 @@ if __package__:
         sheet_names,
         workflow_commands,
     )
+    from .measurement import Measurement
 else:
     from cohort_io import (
         check_folds,
@@ -28,6 +29,7 @@ else:
         sheet_names,
         workflow_commands,
     )
+    from measurement import Measurement
 
 TASKS = {"二分类": "binary", "多分类": "multiclass", "连续结局回归": "regression"}
 ROLE_TITLES = {"sample": "影像键列", "patient": "患者键列", "outcome": "结局列", "group": "分组列"}
@@ -58,6 +60,8 @@ class CohortPage(ttk.Frame):
             self, value="联合建模时，队列表每行对应一个影像键；同一患者可有多个样本。"
         )
         self.build_images()
+        self.measurement = Measurement(self)
+        self.measurement.grid(row=1, column=0, sticky="ew", pady=(0, 8))
         self.build_table()
         self.build_run()
 
@@ -182,6 +186,7 @@ class CohortPage(ttk.Frame):
             if not pair.image or not pair.mask:
                 raise ValueError("此行缺少影像或 ROI。")
             label = int(self.var("label").get())
+            drift = float(self.measurement.fields["drift"].get())
             if label <= 0:
                 raise ValueError("ROI 标签值须为正整数。")
         except (ValueError, IndexError) as exc:
@@ -197,7 +202,7 @@ class CohortPage(ttk.Frame):
 
         def worker():
             try:
-                events.put(roi_preview(pair, label))
+                events.put(roi_preview(pair, label, max_header_drift_mm=drift))
             except Exception as exc:
                 events.put((None, str(exc)))
 
@@ -219,7 +224,7 @@ class CohortPage(ttk.Frame):
         window.after(40, refresh)
 
     def build_table(self):
-        box = self.group("队列表与临床变量", 1)
+        box = self.group("队列表与临床变量", 2)
         box.columnconfigure(1, weight=1)
         ttk.Checkbutton(box, text="提取后运行影像 + 临床联合模型", variable=self.modeling).grid(
             row=0, column=0, columnspan=3, sticky="w"
@@ -364,7 +369,7 @@ class CohortPage(ttk.Frame):
             self.var("positive").set("1" if binary and set(vals) == {"0", "1"} else "")
 
     def build_run(self):
-        box = self.group("运行与输出", 2)
+        box = self.group("运行与输出", 3)
         box.columnconfigure(1, weight=1)
         self.path_row(box, 0, "output", "新结果目录", self.choose_output)
         opt = ttk.Frame(box)
@@ -377,6 +382,11 @@ class CohortPage(ttk.Frame):
             ttk.Label(opt, text=title).pack(side="left")
             ttk.Entry(opt, width=6, textvariable=self.var(key, val)).pack(side="left", padx=(3, 12))
         ttk.Button(opt, text="开始分析", command=self.submit).pack(side="left")
+        ttk.Checkbutton(
+            box,
+            text="在同一划分上比较多种模型（含随机森林和近邻）",
+            variable=self.var("compare", "0"),
+        ).grid(row=2, column=0, columnspan=3, sticky="w")
 
     def choose_output(self):
         base = filedialog.askdirectory(parent=self, title="选择结果存放位置，将自动填入新子目录")
@@ -397,6 +407,7 @@ class CohortPage(ttk.Frame):
             if label < 1 or bins < 2 or jobs < 1:
                 raise ValueError("ROI 标签和并行数须为正整数，分箱数至少为 2。")
             options = dict(mask_suffix=self.var("suffix").get(), label=label, bins=bins, jobs=jobs)
+            options.update(self.measurement.values())
             if self.modeling.get():
                 path = self.var("table").get().strip()
                 sheet = self.var("sheet").get()
@@ -413,6 +424,12 @@ class CohortPage(ttk.Frame):
                 if min(cv, inner) < 2 or not 0 <= threshold <= 1:
                     raise ValueError("折数至少为 2，阈值须在 0–1 之间。")
                 check_folds(mapped, roles["task"], cv, inner)
+                if self.var("compare").get() == "1":
+                    options["models"] = (
+                        ["Ridge", "KNN", "RandomForest"]
+                        if roles["task"] == "regression"
+                        else ["LR", "GaussianNB", "KNN", "RandomForest"]
+                    )
                 options.update(
                     table=path,
                     sheet=sheet,

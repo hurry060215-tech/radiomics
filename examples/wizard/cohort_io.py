@@ -295,22 +295,36 @@ def make_study(args):
     features = args.extraction / "features.csv"
     with features.open(encoding="utf-8-sig", newline="") as file:
         reader = csv.DictReader(file)
-        names = [c for c in reader.fieldnames if c.startswith("original_")]
+        header = reader.fieldnames
         ids = [r["sample_id"] for r in reader]
     with (args.inputs / "cohort.csv").open(encoding="utf8", newline="") as file:
         expected = [r["sample_id"] for r in csv.DictReader(file)]
     sidecar = features.with_suffix(".csv.manifest.json")
     manifest = json.loads(sidecar.read_text(encoding="utf8"))
     expected_columns = [f["name"] for f in manifest["features"]]
-    profile = manifest["effective_parameters"]["workflow"]["extraction"]["profile"]
+    workflow = manifest["effective_parameters"]["workflow"]
+    profile = workflow["extraction"]["profile"]
+    known = set(expected_columns)
+    names = [c for c in header if c in known]
+    filtered = workflow.get("filters", {})
+    channels = filtered.get("channel_names", [])
+    if args.profile == "original":
+        valid = profile == "python_original_v1" and len(names) == 107
+    else:
+        valid = (
+            profile == "filtered_v1"
+            and filtered.get("profile") == args.profile
+            and len(channels) > 1
+            and len(names) == 107 + 93 * (len(channels) - 1)
+        )
     if (
-        profile != "python_original_v1"
-        or len(names) != 107
+        not valid
+        or len(set(names)) != len(names)
         or names != expected_columns
         or len(ids) != len(set(ids))
         or set(ids) != set(expected)
     ):
-        raise ValueError("107项特征或配对病例导出不完整，请核查提取报告及失败清单。")
+        raise ValueError("特征协议或配对病例导出不完整，请核查提取报告及失败清单。")
 
     def relative(path):
         import os
@@ -340,6 +354,53 @@ HERE = Path(__file__).resolve().parent
 REAL = HERE.parent / "real"
 
 
+def extract_command(
+    cohort,
+    extraction,
+    *,
+    label=1,
+    bins=32,
+    jobs=1,
+    profile="original",
+    preparation=(),
+    sigmas=(1, 2, 3),
+    wavelet="coif1",
+    levels=1,
+    bin_width=None,
+    max_header_drift_mm=0,
+):
+    if profile == "original" and max_header_drift_mm == 0:
+        command = [sys.executable, str(REAL / "nifti_extract.py"), "--features", "original107"]
+    else:
+        command = [sys.executable, "-m", "ov_radiomics.filters", "--profile", profile]
+        command.extend(["--max-header-drift-mm", str(max_header_drift_mm)])
+        if profile in ("log", "standard", "all"):
+            command.extend(["--sigmas", *map(str, sigmas)])
+        if profile in ("wavelet", "standard", "all"):
+            command.extend(["--wavelet", wavelet, "--levels", str(levels)])
+    command.extend(
+        [
+            "--cohort",
+            str(cohort),
+            "--labels",
+            str(label),
+            "--n-jobs",
+            str(jobs),
+            "--preview-samples",
+            "1",
+            "--output",
+            str(extraction),
+        ]
+    )
+    if preparation:
+        command.extend(["--preparation", json.dumps(preparation, allow_nan=False)])
+    if bin_width is not None:
+        command.extend(["--bin-width", str(bin_width)])
+    else:
+        command.extend(["--bin-count", str(bins)])
+    return command
+
+
 def workflow_commands(
     images,
     masks,
@@ -356,6 +417,14 @@ def workflow_commands(
     cv=3,
     inner_cv=2,
     threshold=0.5,
+    profile="original",
+    preparation=(),
+    sigmas=(1, 2, 3),
+    wavelet="coif1",
+    levels=1,
+    bin_width=None,
+    max_header_drift_mm=0,
+    models=None,
 ):
     """Build ordinary executable argv for the shared runner and its editable replay file."""
     root = Path(output).absolute()
@@ -374,24 +443,20 @@ def workflow_commands(
         "--output",
         str(inputs),
     ]
-    extract = [
-        sys.executable,
-        str(REAL / "nifti_extract.py"),
-        "--cohort",
-        str(inputs / "cohort.csv"),
-        "--features",
-        "original107",
-        "--labels",
-        str(label),
-        "--bin-count",
-        str(bins),
-        "--n-jobs",
-        str(jobs),
-        "--preview-samples",
-        "1",
-        "--output",
-        str(extraction),
-    ]
+    extract = extract_command(
+        inputs / "cohort.csv",
+        extraction,
+        label=label,
+        bins=bins,
+        jobs=jobs,
+        profile=profile,
+        preparation=preparation,
+        sigmas=sigmas,
+        wavelet=wavelet,
+        levels=levels,
+        bin_width=bin_width,
+        max_header_drift_mm=max_header_drift_mm,
+    )
     if table is None:
         return [prepare, extract]
     prepare.extend(
@@ -416,6 +481,8 @@ def workflow_commands(
         sys.executable,
         str(HERE / "cohort_io.py"),
         "study",
+        "--profile",
+        profile,
         "--inputs",
         str(inputs),
         "--extraction",
@@ -432,7 +499,7 @@ def workflow_commands(
         "--task",
         roles["task"],
         "--models",
-        "Ridge" if roles["task"] == "regression" else "LR",
+        *(models or ["Ridge" if roles["task"] == "regression" else "LR"]),
         "--fit-unit",
         "sample",
         "--scoring-unit",
@@ -454,10 +521,8 @@ def workflow_commands(
     return [prepare, extract, study, train]
 
 
-def roi_preview(pair, label):
+def roi_preview(pair, label, *, max_header_drift_mm=0):
     """Return a PNG and slice metadata; compare physical grids before overlaying raw voxels."""
-    from itertools import product
-
     import numpy as np
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
@@ -467,13 +532,12 @@ def roi_preview(pair, label):
 
     image = rad.image.read_nifti(pair.image)
     mask = rad.mask.read_nifti(pair.mask)
-    a, b = image.geometry, mask.geometry
-    if a["shape"] != b["shape"] or a["ndim"] != b["ndim"] or a["unit"] != b["unit"]:
-        raise ValueError("影像与 ROI 的维度、形状或物理单位不一致。")
-    corners = np.array([(*v, 1) for v in product(*[(-0.5, n - 0.5) for n in a["shape"]])])
-    unit_to_mm = {"meter": 1000.0, "micron": 0.001}.get(a["unit"], 1.0)
-    if np.max(np.abs((corners @ (image.affine - mask.affine).T)[:, :3])) * unit_to_mm > 1e-6:
-        raise ValueError("影像与 ROI 的物理坐标网格不一致，请核对原始文件。")
+    if image.geometry["unit"] == "unknown" and max_header_drift_mm == 0:
+        rad.ImageSample({"sample_id": "preview", "patient_id": "preview"}, image, mask)
+        correction = ""
+    else:
+        mask, drift, resampled = rad.filters.align_mask(image, mask, max_header_drift_mm)
+        correction = f" · 已校正头文件偏差 {drift:.5g} mm" if resampled else ""
     values = image.array
     roi = mask.array == label
     if not roi.any():
@@ -503,7 +567,7 @@ def roi_preview(pair, label):
     axes[1].imshow(color, origin="lower", interpolation="nearest")
     data = io.BytesIO()
     fig.savefig(data, format="png")
-    return data.getvalue(), f"ROI 标签 {label} · {n} 个体素" + (
+    return data.getvalue(), f"ROI 标签 {label} · {n} 个体素" + correction + (
         f" · ROI 面积最大切面 z={z}（从 0 起）" if z is not None else " · 二维切面"
     )
 
@@ -526,6 +590,7 @@ def main():
     p.add_argument("--cv", type=int, default=3)
     p.add_argument("--inner-cv", type=int, default=2)
     s = sub.add_parser("study")
+    s.add_argument("--profile", default="original")
     s.add_argument("--inputs", type=Path, required=True)
     s.add_argument("--extraction", type=Path, required=True)
     s.add_argument("--output", type=Path, required=True)

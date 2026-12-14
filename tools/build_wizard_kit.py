@@ -43,8 +43,8 @@ def assemble(wheel, output):
     (output / "README.zh-CN.md").write_text(
         "# 本地中文影像研究向导\n\n"
         "在已安装 Windows x64 Python 3.9–3.12（含 Tk）的电脑上解压完整目录，双击 Radiomics.cmd。"
-        "首次使用须联网安装基础 Python 依赖，并在此目录中创建专属运行环境。"
-        "后续运行复用该环境。选择“运行示例”即可生成合成研究的特征表、预测和报告。\n",
+        "首次联网安装 Excel、DICOM 和滤波依赖，在此目录内创建专属运行环境。"
+        "后续运行复用该环境。在“我的研究”中可运行影像、二分类和生存分析示例。\n",
         encoding="utf-8",
     )
 

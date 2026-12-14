@@ -38,8 +38,7 @@ def main():
                 "install",
                 "--disable-pip-version-check",
                 "--force-reinstall",
-                str(wheel),
-                "openpyxl>=3.1",
+                str(wheel) + "[desktop,dicom,filters]",
             ],
             check=True,
         )

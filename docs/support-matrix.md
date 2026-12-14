@@ -87,8 +87,9 @@ The [optional Python DICOM adapter](user-guide/dicom-rtstruct.md) supports class
 From a checkout or unpacked source distribution, run `python examples/wizard/app.py`
 using the installed package and a Python interpreter with Tk. The Chinese wizard
 runs file-driven workflows locally, retains their commands and parameters, and
-links their outputs. Its entry points cover a synthetic first run, a user cohort,
-paired regions and external validation.
+links their outputs. Projects group the file-driven workflows for cohorts, filtered
+profiles, single-series DICOM import, paired regions, Delta, ICC, model comparison,
+survival and blinded validation. See the [local guide](user-guide/local-wizard.md).
 
 ## Deferred, without placeholder implementations
 
