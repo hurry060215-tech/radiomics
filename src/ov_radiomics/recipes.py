@@ -455,12 +455,21 @@ def _index(folder, summary, tables, figures):
     body = "".join(
         f'<li><a href="{file}">{name}</a></li>' for file, name in links if (folder / file).exists()
     )
+    reviews = summary.get("image_checks", {})
+    warning = ""
+    if reviews.get("repeated_sequences") or reviews.get("shared_across_patients"):
+        warning = (
+            "<p><strong>Review repeated input images.</strong> "
+            f"{reviews['repeated_sequences']} sequences match an earlier scan for the same ID. "
+            f"{reviews['shared_across_patients']} IDs share image values with other IDs. "
+            "Check image_audit before interpreting the comparison.</p>"
+        )
     (folder / "index.html").write_text(
         '<!doctype html><html lang="en"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{escape(title)}</title><style>body{{max-width:56rem;margin:auto;padding:5vw;"
         "font:17px/1.7 system-ui;color:#203342}a{color:#176b75}h1{line-height:1.2}</style>"
-        f"<h1>{escape(title)}</h1><p>{escape(summary['method'])}</p>"
+        f"<h1>{escape(title)}</h1>{warning}<p>{escape(summary['method'])}</p>"
         f"<p>{summary['input_rows']} input records · {summary['verified_rows']} verified "
         f"patient/model predictions after reload.</p><ul>{body}</ul></html>",
         encoding="utf8",
@@ -554,6 +563,14 @@ def run(
             validation_rows=len(test),
             training_rows=int(m.data.split.eq("train").sum()),
         )
+        if "image_audit" in m.tables:
+            audit = m.tables["image_audit"]
+            summary["image_checks"] = dict(
+                repeated_sequences=int(audit.identical_image_to.ne("").sum()),
+                shared_across_patients=int(
+                    audit.loc[audit.shared_across_patients, "patient_id"].nunique()
+                ),
+            )
         if kind == "survival":
             summary["survival"] = dict(
                 horizons=list(horizons),

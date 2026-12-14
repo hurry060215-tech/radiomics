@@ -8,6 +8,7 @@ import pandas as pd
 
 from . import datasets, image, mask
 from ._region_io import samples_from
+from ._sequence_qc import describe, summarize
 from ._types import ImageSample
 
 NAMES = (
@@ -201,13 +202,7 @@ def prepare(number, *, data=None, images=None, seed=42, max_header_drift_mm=0.0,
             pid = sample.metadata["patient_id"]
             if pid in identified:
                 raise ValueError(f"Repeated patient in sequence {key}.")
-            checks[pid] = dict(
-                patient_id=pid,
-                sequence=key,
-                sample_id=sample.metadata["sample_id"],
-                label=label,
-                **check,
-            )
+            checks[pid] = describe(key, sample, label, check)
             if label != 1:
                 # Swap IDs so other lesions are still excluded from peritumoral tissue.
                 values = sample.mask.array
@@ -228,5 +223,5 @@ def prepare(number, *, data=None, images=None, seed=42, max_header_drift_mm=0.0,
         ordered,
         frame.attrs.get("ov_radiomics_synthetic") is True,
         seed,
-        pd.DataFrame(audit),
+        summarize(audit, ordered),
     )

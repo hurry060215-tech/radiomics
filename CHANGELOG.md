@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Inspect NIfTI headers without decoding voxel buffers. Report undeclared units,
+  mismatched geometry, missing sequences, repeated image content and shared
+  masks before interpreting multisequence or longitudinal results.
 - Ship 16 standalone studies with blank CSV templates, fresh-kernel notebooks,
   external prediction locks, linked reports and saved model replay.
 - Support multi-label and planar extraction, physical rings, local voxel maps,
@@ -12,7 +15,7 @@
   stability and publication figures. Keep third-party engines optional.
 
 - Add the standalone Radiomics cohort API, offline example datasets and an
-  installed `ov-radiomics` command. The native bridge now requires API revision 4.
+  installed `ov-radiomics` command. The native bridge now requires API revision 5.
 - Extract complete 3D Original, intensity, gradient and optional Wavelet/LoG/LBP
   profiles. Keep the channel settings in per-feature prediction checks.
 - Rank features within patient folds with mRMR or RFE. Add LASSO paths, grouped

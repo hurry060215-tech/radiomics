@@ -49,10 +49,7 @@ fn position(shape: [usize; 3], i: usize) -> [usize; 3] {
     ]
 }
 
-/// Read scalar 2D/3D NIfTI-1 (.nii/.nii.gz), preserving RAS affine and native spatial units.
-/// No automatic correction, reorientation, resampling, or assumed millimeters is performed.
-pub fn read_nifti(path: impl AsRef<Path>) -> RadResult<ImageVolume> {
-    let path = path.as_ref();
+fn check_nifti_path(path: &Path) -> RadResult<()> {
     let name = path.to_string_lossy();
     if !name.ends_with(".nii") && !name.ends_with(".nii.gz") {
         return Err(error(
@@ -60,10 +57,36 @@ pub fn read_nifti(path: impl AsRef<Path>) -> RadResult<ImageVolume> {
             "Expected .nii or .nii.gz scalar NIfTI.",
         ));
     }
+    Ok(())
+}
+
+/// Inspect a scalar NIfTI-1 grid and diagnostics without reading the voxel payload.
+pub fn read_nifti_geometry(path: impl AsRef<Path>) -> RadResult<Geometry> {
+    let path = path.as_ref();
+    check_nifti_path(path)?;
+    let header = nifti::NiftiHeader::from_file(path)
+        .map_err(|e| error(ErrorCode::Io, format!("{}: {e}", path.display())))?;
+    Ok(nifti_geometry_and_decoder(&header)?.0)
+}
+
+/// Read scalar 2D/3D NIfTI-1 (.nii/.nii.gz), preserving RAS affine and native spatial units.
+/// No automatic correction, reorientation, resampling, or assumed millimeters is performed.
+pub fn read_nifti(path: impl AsRef<Path>) -> RadResult<ImageVolume> {
+    let path = path.as_ref();
+    check_nifti_path(path)?;
     let object = ReaderOptions::new()
         .read_file(path)
         .map_err(|e| error(ErrorCode::Io, format!("{}: {e}", path.display())))?;
     let header = object.header();
+    let (geometry, decoder) = nifti_geometry_and_decoder(header)?;
+    let (slope, intercept) = (header.scl_slope, header.scl_inter);
+    let values = decoder(object.into_volume(), slope, intercept)?;
+    let image = ImageVolume { geometry, values };
+    image.validate()?;
+    Ok(image)
+}
+
+fn nifti_geometry_and_decoder(header: &nifti::NiftiHeader) -> RadResult<(Geometry, ScalarDecoder)> {
     if !matches!(header.dim[0], 2 | 3) {
         return Err(error(
             ErrorCode::Unsupported,
@@ -163,11 +186,7 @@ pub fn read_nifti(path: impl AsRef<Path>) -> RadResult<ImageVolume> {
     if geometry.require_orthogonal().is_err() {
         geometry.diagnostics.push(diagnostic("sheared_affine", "Affine contains shear. Reading and affine resampling are allowed; orthogonal-grid distance operations require explicit resampling.".into(), "warning"));
     }
-    let (slope, intercept) = (header.scl_slope, header.scl_inter);
-    let values = decoder(object.into_volume(), slope, intercept)?;
-    let image = ImageVolume { geometry, values };
-    image.validate()?;
-    Ok(image)
+    Ok((geometry, decoder))
 }
 
 type ScalarDecoder = fn(InMemNiftiVolume, f32, f32) -> RadResult<Vec<f64>>;

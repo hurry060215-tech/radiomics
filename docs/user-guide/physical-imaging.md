@@ -2,6 +2,26 @@
 
 在基础 wheel 上安装可选的 `registration` 依赖即可处理 NRRD、MHA、MHD、N4、刚性、仿射和 B 样条配准。DICOM 输入还需要 `dicom` 依赖。从源码安装这两组功能可运行 `python -m pip install ".[registration,dicom]"`。
 
+## 先排查单位和重复序列
+
+```python
+import ov_radiomics as rad
+
+print(rad.io.read_nifti_geometry("P01/T1.nii.gz"))
+manifests = {"T1": "T1.csv", "T2": "T2.csv", "ADC": "ADC.csv"}
+headers = rad.multimodal.audit(manifests, headers_only=True)
+print(headers.groupby(["sequence", "status"]).size())
+checks = rad.multimodal.audit(manifests)
+print(checks[["patient_id", "sequence", "status", "content_checked",
+              "identical_image_to", "identical_roi_to", "shared_across_patients"]])
+```
+
+`headers_only=True` 仅检查 NIfTI 头，列出单位、尺寸和影像与掩膜的网格是否完全相同。它不会检查体素是否完整。`status=unknown_unit` 时从采集记录核实单位，不会自动填入毫米。`different_grids` 需要回看方向、原点和间距。未读取或未成功解码像素时，`content_checked` 为假，不能据此判断是否存在重复影像。
+
+默认检查逐对读取输入，按原始形状及解码后的数值计算摘要，分别比较影像和指定标签的前景。`identical_image_to` 指向同一患者之前出现的相同序列，`identical_grid` 另列二者网格是否相同。不同图像使用同一 ROI 时，只出现 `identical_roi_to`。同一份影像落在不同编号下会标出 `shared_across_patients`，应在患者分组前复核。不同文件的压缩方式或头信息可以不同。该检查无法排除重采样、裁剪、强度变换或换号后出现的近似重复。
+
+`missing_sequences` 列出每个已出现的患者缺少哪些序列。`read_error` 行保留错误，`empty_roi` 表明目标标签没有体素。调用 `rad.recipes.prepare` 前可用本检查筛查大批文件。正式测量沿用原有的网格、标签和单位规则。
+
 ## 检查影像与标签
 
 ```python

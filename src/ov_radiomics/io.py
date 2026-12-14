@@ -16,6 +16,7 @@ from .table import read_feature_table, read_study
 __all__ = [
     "convert_rtstruct",
     "convert_seg",
+    "read_nifti_geometry",
     "read_image",
     "read_mask",
     "read_sample",
@@ -77,6 +78,13 @@ def _from_sitk(value, *, labels=False):
         raise ValueError("A finite real scalar volume is required.")
     grid = image.from_array(data, affine=_LPS @ matrix, spatial_unit="mm")
     return mask.from_array(data, geometry=grid.geometry) if labels else grid
+
+
+def read_nifti_geometry(path):
+    """Read the native RAS grid, declared unit and diagnostics without decoding voxels."""
+    from ._native_common import request
+
+    return request("read_nifti_geometry", path=str(Path(path).resolve()))
 
 
 def _read(path, labels):

@@ -117,6 +117,17 @@ def test_same_center_is_not_an_independent_site(tmp_path):
     assert run.summary["validation"]["study_type"] == "retrospective_temporal"
 
 
+def test_repeated_sequence_warning_survives_normalization_and_export(tmp_path):
+    original = rad.recipes.prepare(9)
+    images = dict(original.images)
+    images["ADC"] = images["T1"]
+    inspected = rad.recipes.prepare(9, data=original.data, images=images)
+    assert inspected.audit.query("sequence == 'ADC'").identical_image_to.eq("T1").all()
+    run = rad.recipes.run(rad.recipes.measure(inspected), tmp_path / "study")
+    assert run.summary["image_checks"] == {"repeated_sequences": 64, "shared_across_patients": 0}
+    assert "Review repeated input images" in (run.path / "index.html").read_text(encoding="utf8")
+
+
 def test_combat_calibration_is_disjoint_and_required_for_new_tables(tmp_path):
     data = rad.recipes.prepare(15).data.copy()
     data.attrs.clear()

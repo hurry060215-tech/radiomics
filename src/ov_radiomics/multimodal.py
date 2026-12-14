@@ -9,6 +9,7 @@ import pandas as pd
 
 from . import filters, pp
 from ._native_common import measurement_protocol
+from ._sequence_qc import audit as audit
 from ._types import ImageSample
 from ._validation import join_data
 from .cohort import Radiomics
@@ -107,7 +108,10 @@ def align(series, *, reference, method="rigid", use_reference_mask=False, **opti
         aligned[name] = ImageSample(
             sample.metadata, volume, fixed.mask if use_reference_mask else roi
         )
-    return AlignedSeries(reference, aligned, registrations, pd.DataFrame(quality))
+    checks = audit(series)
+    keys = ["sequence", "unit_known", "identical_image_to", "identical_grid", "identical_roi_to"]
+    qc = pd.DataFrame(quality).merge(checks[keys], on="sequence", validate="one_to_one")
+    return AlignedSeries(reference, aligned, registrations, qc)
 
 
 def combine(tables, *, sample="ID", patient="patient_id"):

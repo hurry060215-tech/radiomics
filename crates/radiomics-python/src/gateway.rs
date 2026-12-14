@@ -331,6 +331,9 @@ enum Request {
         overwrite: bool,
         null_value: String,
     },
+    ReadNiftiGeometry {
+        path: String,
+    },
     ReadNifti {
         path: String,
     },
@@ -811,6 +814,7 @@ pub fn execute(payload: &str) -> RadResult<String> {
             overwrite,
             &null_value,
         )?),
+        Request::ReadNiftiGeometry { path } => encoded(&core::imaging::read_nifti_geometry(path)?),
         Request::ReadNifti { path } => encoded(&core::imaging::read_nifti(path)?),
         Request::ReadMask { path } => encoded(&core::imaging::read_mask(path)?),
         Request::ImageResampleSpacing {

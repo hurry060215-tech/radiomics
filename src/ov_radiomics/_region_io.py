@@ -25,10 +25,9 @@ def checked_label(value):
     return result
 
 
-def samples_from(source, label=1, max_header_drift_mm=0.0):
-    """Yield a single typed sample at a time and preserve stable row identities."""
+def sample_entries(source, label=1):
+    """Validate sample identities before decoding file-backed image pairs."""
     label = checked_label(label)
-    _check_tolerance(max_header_drift_mm)
     if isinstance(source, (ImageSample, str, Path)) or hasattr(source, "columns"):
         entries = _inputs(source, label)
     else:
@@ -36,24 +35,36 @@ def samples_from(source, label=1, max_header_drift_mm=0.0):
     seen = set()
     for entry in entries:
         if "paths" in entry:
-            paths = entry["paths"]
-            hashes = {k: _sha256(p) for k, p in paths.items()}
-            sample, drift, corrected = _load_pair(entry["metadata"], paths, max_header_drift_mm)
-            if any(_sha256(p) != hashes[k] for k, p in paths.items()):
-                raise ValueError("Input changed while reading the cohort.")
-            audit = dict(header_drift_mm=drift, mask_resampled=corrected, sha256=hashes)
+            key = entry["metadata"]["sample_id"]
+        elif isinstance(entry["sample"], ImageSample):
+            key = entry["sample"].metadata["sample_id"]
         else:
-            sample = entry["sample"]
-            audit = {}
-        if not isinstance(sample, ImageSample):
             raise TypeError("Expected ImageSample objects or a cohort manifest.")
-        key = sample.metadata["sample_id"]
         if key in seen:
             raise ValueError("Repeated sample identifier in cohort.")
         seen.add(key)
-        yield sample, checked_label(entry["label"]), audit
+        yield entry, checked_label(entry["label"])
     if not seen:
         raise ValueError("An empty cohort has no measurements.")
+
+
+def load_entry(entry, max_header_drift_mm):
+    if "paths" not in entry:
+        return entry["sample"], {}
+    paths = entry["paths"]
+    hashes = {k: _sha256(p) for k, p in paths.items()}
+    sample, drift, corrected = _load_pair(entry["metadata"], paths, max_header_drift_mm)
+    if any(_sha256(p) != hashes[k] for k, p in paths.items()):
+        raise ValueError("Input changed while reading the cohort.")
+    return sample, dict(header_drift_mm=drift, mask_resampled=corrected, sha256=hashes)
+
+
+def samples_from(source, label=1, max_header_drift_mm=0.0):
+    """Yield a single typed sample at a time and preserve stable row identities."""
+    _check_tolerance(max_header_drift_mm)
+    for entry, checked in sample_entries(source, label):
+        sample, audit = load_entry(entry, max_header_drift_mm)
+        yield sample, checked, audit
 
 
 def array3(array):
