@@ -33,6 +33,12 @@ struct SelectorState {
 #[derive(Deserialize)]
 #[serde(tag = "operation", rename_all = "snake_case", deny_unknown_fields)]
 enum Request {
+    Increment {
+        labels: Vec<u8>,
+        base: Vec<f64>,
+        candidate: Vec<f64>,
+        config: core::evaluation::increment::IncrementConfig,
+    },
     CombatFit {
         data: NumericBuffer,
         design: NumericBuffer,
@@ -704,6 +710,14 @@ pub fn execute(payload: &str) -> RadResult<String> {
             &names,
             expected.as_ref(),
             supplied.as_ref(),
+        )?),
+        Request::Increment {
+            labels,
+            base,
+            candidate,
+            config,
+        } => encoded(&core::evaluation::increment::compare(
+            &labels, &base, &candidate, &config,
         )?),
         Request::CombatFit {
             data,

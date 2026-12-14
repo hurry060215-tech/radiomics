@@ -79,6 +79,11 @@ __all__ = [
     "habitat",
     "voxel",
     "regions",
+    "ml",
+    "explain",
+    "evaluation",
+    "pl",
+    "report",
     *_LOOKUP,
 ]
 
@@ -103,6 +108,11 @@ def __getattr__(name: str) -> Any:
         "delta",
         "voxel",
         "regions",
+        "ml",
+        "explain",
+        "evaluation",
+        "pl",
+        "report",
         "image",
         "mask",
         "interop",

@@ -31,6 +31,7 @@ def _nomogram(folder, model, anchors):
     factor = anchors.points_per_logit.iloc[0]
     groups = anchors.groupby("feature", sort=False)
     total = groups.points.max().sum()
+    pages = []
     for start in range(0, len(terms), 14):
         page = terms[start : start + 14]
         n = len(page)
@@ -69,7 +70,11 @@ def _nomogram(folder, model, anchors):
         scale(-0.3, "Probability", ticks, [f"{p:.2%}" for p in probs], COLORS["primary"])
         ax.set_title("Logistic model  /  Nomogram", loc="left", color=COLORS["ink"])
         name = "nomogram" if not start else f"nomogram-{start // 14 + 1}"
-        _save(ax, folder, name)
+        if folder is None:
+            pages.append(ax)
+        else:
+            _save(ax, folder, name)
+    return pages
 
 
 def _threshold_plots(folder, held, threshold):
@@ -191,6 +196,7 @@ _LABELS = {
     "metrics": "模型汇总",
     "predictions": "逐例预测",
     "delong": "配对 DeLong 检验",
+    "increment": "配对增益及区间",
     "calibration": "校准分箱",
     "dca": "净获益",
     "clinical_impact": "临床影响",
@@ -291,6 +297,16 @@ def write_report(stage, summary, tables, model):
         )
     else:
         report.append("<p>留出组至少一类不足两例，无法估计配对 DeLong 检验及区间。</p>")
+    if "increment" in tables:
+        report.extend(
+            [
+                "<h3>留出组配对增益</h3>",
+                "<p>以下按随机森林相对 Logistic 计算。AUC 增益和 IDI 为新值减原值，"
+                "Brier 降低量为原值减新值。连续 NRI 将风险变化按方向计数。"
+                "同一批患者按结局分层配对重抽样 1,000 次，报告 95% 百分位区间。</p>",
+                _show(tables["increment"][["metric", "estimate", "lower", "upper"]]),
+            ]
+        )
     if (tables["metrics"].calibration_status != "ok").any():
         report.append(
             '<p>校准回归中无法估计的结果以空值标记，详见<a href="tables/metrics.csv">'

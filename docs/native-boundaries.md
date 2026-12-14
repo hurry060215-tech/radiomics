@@ -36,11 +36,10 @@ and regression tasks. See the [Python study guide](user-guide/python-cohort.md).
 folds for independent rows. Its current interface has no `groups` argument.
 It is not a native patient-grouped learning-curve implementation.
 
-Native nested cross-validation and a curve across training-set sizes are
-different operations. A grouped learning curve would require identified
-patient subsets, repeated fitting of every preprocessing/selection stage,
-explicit task metrics and a declared repetition scheme.
-That additional algorithm is not implied by existing nested-CV support.
+[Model comparisons](user-guide/ml.md) provide a separate patient-grouped
+learning curve via `learning_sizes`. Patient subsets, transformations,
+model search and task metrics are evaluated within the development folds.
+The held-out cohort is reserved for the final comparisons.
 
 ## 4. Task-specific metrics and plotting
 

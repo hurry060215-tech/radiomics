@@ -69,7 +69,7 @@ def request(operation, **values):
     try:
         response = native.request_json(encode_json(envelope))
     except ValueError as error:
-        if "unknown field" in str(error):
+        if "unknown field" in str(error) or f"unknown variant `{operation}`" in str(error):
             raise ValueError(f"{REBUILD_MESSAGE} Native schema error: {error}") from error
         raise
     return json.loads(response)

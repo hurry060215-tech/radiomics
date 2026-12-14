@@ -90,6 +90,8 @@ def _km_figure(result, directory):
         risk.set_ylim(1.5, -0.5)
         risk.set_axis_off()
         risk.set_title("Patients at risk", loc="left", fontsize=10, color=COLORS["ink"])
+    if directory is None:
+        return fig
     _save(fig, directory, "kaplan_meier")
 
 
@@ -142,7 +144,8 @@ def _nomogram(result, directory):
     points["points_per_unit"] = scale * effects.coefficient
     points["zero_at"] = np.where(first <= last, effects.minimum, effects.maximum)
     points["max_points"] = scale * span
-    points.to_csv(directory / "nomogram.csv", index=False)
+    if directory is not None:
+        points.to_csv(directory / "nomogram.csv", index=False)
     horizons = [h for h in result.summary["horizons"] if h <= model.max_followup]
     total = points.max_points.sum()
     totals = np.linspace(0, total, 6)
@@ -172,6 +175,8 @@ def _nomogram(result, directory):
         hazard = _step(model.baseline.time, model.baseline.cumulative_hazard, h, 0.0)
         values = [f"{v:.1%}" for v in _survival(hazard, risk)]
         rule(row_index + j, f"S({h:g})", 100, values, COLORS["secondary"])
+    if directory is None:
+        return ax
     _save(fig, directory, "nomogram")
     return True
 
