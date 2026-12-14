@@ -5,6 +5,7 @@ use crate::errors::{ErrorCode, RadResult, RadiomicsError};
 use crate::models::{ModelPrediction, ModelTarget};
 mod bootstrap;
 mod curves;
+pub mod increment;
 mod inference;
 mod reports;
 pub use bootstrap::{

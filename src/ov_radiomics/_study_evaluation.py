@@ -251,6 +251,12 @@ def evaluate_comparison(predictions, threshold):
         calibration=_calibration_bins(y, scores),
         **_clinical_utility(y, scores, threshold),
     )
+    if np.bincount(y, minlength=2).min() >= 2:
+        from .evaluation import reclassification
+
+        results["increment"] = reclassification(
+            y, scores["Logistic"], scores["RandomForest"], n_bootstrap=1000, seed=42
+        ).assign(baseline="Logistic", candidate="RandomForest")
     if "center" in predictions:
         results.update(_by_center(holdout, threshold, set(train.center)))
     return results

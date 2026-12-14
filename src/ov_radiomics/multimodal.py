@@ -160,6 +160,36 @@ class Comparison:
     fusion: object
     split_plan: object
 
+    @property
+    def tables(self):
+        return {"metrics": self.metrics, "predictions": self.predictions}
+
+    def patient_scores(self, group="test"):
+        """Align each held-out patient's mean prediction across all views."""
+        rows = self.predictions.loc[self.predictions.group == group]
+        if group == "train" or rows.empty:
+            raise ValueError("Select a named held-out cohort.")
+        outcomes = rows.groupby("patient_id").y_true
+        if not outcomes.nunique().eq(1).all():
+            raise ValueError("Need one observed outcome per patient.")
+        scores = rows.pivot_table(
+            index="patient_id", columns="view", values="probability", aggfunc="mean"
+        )
+        if scores.isna().any().any() or set(scores) != set(self.predictions.view):
+            raise ValueError("Each patient must have scores for all requested views.")
+        return outcomes.first().reindex(scores.index).astype(int), scores
+
+    def increment(self, baseline, candidate, *, group="test", **options):
+        """Estimate paired gains on one held-out cohort."""
+        from .evaluation import reclassification
+
+        truth, scores = self.patient_scores(group)
+        if baseline == candidate or not {baseline, candidate}.issubset(scores):
+            raise ValueError("Specify two distinct fitted views.")
+        return reclassification(truth, scores[baseline], scores[candidate], **options).assign(
+            baseline=baseline, candidate=candidate, group=group
+        )
+
 
 def compare(
     data,

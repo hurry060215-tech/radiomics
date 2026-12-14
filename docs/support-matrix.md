@@ -23,7 +23,9 @@ clinical validation or permission to publish a new package version.
 | Pathology pixels | RGB8 PNG/JPEG, supported single-page TIFF, streamed patches, raw QC, fixed color histograms/circular Hue, gray textures, provided-mask objects | No implicit RGB/bit-depth conversion; padding excluded; instance counts remain patch local. |
 | Pathology hierarchy/maps | Tile-ID alignment, tile→slide→patient summaries, explicit weights, real tile scores, overlap means/counts and block outputs | Empty/excluded parents preserved; patient probabilities cannot be broadcast into local maps. |
 | Native interfaces | Shared Rust core, PyO3 conversion boundary and Python-free CLI | Explicit Rust/auto never fall back to reference algorithms. Portable supervised `.rad` models; typed habitat JSON. |
-| Research result plots | Binary native Logistic-fusion nomogram, including loaded bundles; supplied three-task CV-score tables | No refitting; CV metric/axis follows the recorded score. Fitted native paths and Rad-scores are available via explicit `fit_path`. Grouped learning curves are separate. |
+| Multi-model comparison | [Grouped nested and repeated CV](user-guide/ml.md), optional tuning, stability, imbalance handling, measured resources and fitted state | 16 binary and multiclass choices and 14 regression choices across native and optional libraries. Inspect `rad.ml.models(task)` in the target environment. |
+| Increment and explanation | Paired bootstrap AUC gain, Brier reduction, categorical/continuous NRI, IDI, prediction decomposition and [TreeSHAP](user-guide/explain.md) | Each paired comparison uses the same patients. Tree output units depend on the estimator. |
+| Figures and export | [Plotting and reports](user-guide/plot-and-compare.md) cover ROC, PR, calibration, decision curves, survival, effects and stability | CSV, PDF, SVG, PNG and HTML, with optional Excel and Word. |
 
 ## Optional external adapters
 
@@ -99,7 +101,7 @@ survival and blinded validation. See the [local guide](user-guide/local-wizard.m
 
 General WSI/KFB/vendor decoding;
 complex stain separation; general fractal descriptors;
-Fine–Gray regression, time-varying covariates and NRI/IDI; deep training/automatic segmentation/MIL;
+Fine–Gray regression and time-varying covariates; deep training/automatic segmentation/MIL;
 automatic paper generation remains outside this round.
 
 Formal PyPI/crates.io publication and version changes

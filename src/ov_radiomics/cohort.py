@@ -196,12 +196,44 @@ class Radiomics:
             **kwargs,
         )
 
-    def compare(self, *, categorical=(), **kwargs):
-        """Analyze one row per patient, with cross-fitted binary models and a report."""
+    def compare(self, *, categorical=(), models=None, task=None, **kwargs):
+        """Use the clinical binary report or an explicitly configured model comparison."""
         from .study import analyze_study
 
         if not set(categorical).issubset(self.features):
             raise ValueError("Categorical columns must be declared predictors.")
+        ml_options = {
+            "tuning",
+            "param_grid",
+            "model_params",
+            "n_trials",
+            "repeats",
+            "cv",
+            "inner_cv",
+            "selection",
+            "split_plan",
+            "backend",
+            "class_weight",
+            "smote",
+            "learning_sizes",
+        }
+        if models is not None or task is not None or ml_options.intersection(kwargs):
+            from .ml import compare
+
+            if models is None:
+                models = (
+                    ("Ridge", "RandomForest") if task == "regression" else ("LR", "RandomForest")
+                )
+            return compare(
+                self.data,
+                features=self.features,
+                patient=self.patient,
+                sample=self.sample,
+                models=models,
+                task=task or "binary",
+                categorical=categorical,
+                **kwargs,
+            )
         numeric = [name for name in self.features if name not in categorical]
         return analyze_study(
             self.data, patient=self.patient, features=numeric, categorical=categorical, **kwargs
