@@ -393,6 +393,7 @@ def test_in_memory_api_prediction_and_repeated_export(tmp_path):
         pd.testing.assert_frame_equal(result.tables["coefficients"], before)
         assert _read(location / "model.json") == result.model
         assert not (location / "demo.csv").exists()
+        assert "内置模拟数据" in (location / "index.html").read_text(encoding="utf-8")
     assert (tmp_path / "a/model.json").read_bytes() == (tmp_path / "b/model.json").read_bytes()
 
 

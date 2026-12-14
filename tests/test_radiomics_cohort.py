@@ -37,14 +37,14 @@ def test_unanimous_native_forest_returns_exact_probabilities(trees):
 def test_measured_features_keep_identity_and_protocol_through_joins_and_reload(tmp_path):
     cohort = rad.Radiomics.from_images(rad.datasets.phantom())
     assert len(cohort.features) == 107
-    assert (
-        cohort.data.attrs["input_protocol"]["features"]["original_shape_MeshVolume"]["unit"]
-        == "mm3"
-    )
+    assert cohort.input_protocol["features"]["original_shape_MeshVolume"]["unit"] == "mm3"
     saved = tmp_path / "sample.csv"
     cohort.extraction.feature_table.save(saved)
     restored = rad.Radiomics.from_features(saved)
-    assert restored.data.attrs["input_protocol"] == cohort.data.attrs["input_protocol"]
+    assert restored.input_protocol == cohort.input_protocol
+    changed = restored.input_protocol
+    changed["features"].clear()
+    assert restored.input_protocol == cohort.input_protocol
     metadata = pd.DataFrame({"scan": ["synthetic-image"], "age": [37], "outcome": [1]})
     attached = restored.join(metadata, key="scan", predictors=["age"])
     assert len(attached.features) == 108 and "outcome" not in attached.features
@@ -70,6 +70,37 @@ def test_external_table_join_keeps_leading_zero_and_rejects_ambiguous_identity(t
         result.join(clinical, on="subject")
     with pytest.raises(ValueError, match="predictors"):
         rad.Radiomics(path, features=["subject"], sample="record", patient="subject")
+
+
+def test_in_memory_measurement_checks_survive_pandas_subsets(native_backend):
+    from ov_radiomics._native_common import numeric_buffer
+
+    def measured(unit):
+        return rad.Radiomics.from_features(
+            rad.FeatureTable(
+                dict(
+                    samples=[dict(sample_id=f"S{i}", patient_id=f"P{i}") for i in range(40)],
+                    features=[dict(name="volume", definition="Volume", unit=unit)],
+                    data=numeric_buffer([[i % 7] for i in range(40)]),
+                    effective_parameters={},
+                    quality=[],
+                )
+            )
+        )
+
+    clinical = pd.DataFrame(
+        {
+            "ID": [f"S{i}" for i in range(40)],
+            "split": ["train"] * 32 + ["test"] * 8,
+            "outcome": [0, 1] * 20,
+        }
+    )
+    model = measured("mm3").join(clinical).train(cv=3, inner_cv=2).models["LR"]
+    altered = measured("cm3").data.tail(8)
+    with pytest.raises(ValueError, match="volume"):
+        model.predict_proba(altered)
+    with pytest.raises(ValueError, match="volume"):
+        model.predict(altered, cohort="test")
 
 
 @pytest.mark.parametrize("ranking", ["mrmr", "rfe"])

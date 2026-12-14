@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ._native_common import string_value
+from ._native_common import measurement_protocol, string_value
 from ._validation import unique_ids
 
 
@@ -93,8 +93,17 @@ class Radiomics:
         if set(names).intersection(metadata):
             raise ValueError("Measurement names collide with sample metadata.")
         data = metadata.merge(data, on="ID", how="left", validate="one_to_one", sort=False)
-        data.attrs["input_protocol"] = table.input_protocol
+        # Pandas deep-copies attrs on each column access. Sharing an immutable
+        # string keeps common operations linear in the width of the table.
+        data.attrs["ov_radiomics_protocol_json"] = json.dumps(
+            table.input_protocol, ensure_ascii=False, separators=(",", ":")
+        )
         return cls(data, features=names, sample="ID")
+
+    @property
+    def input_protocol(self):
+        """Return the full detached per-feature contract, or None for undeclared inputs."""
+        return deepcopy(measurement_protocol(self._data))
 
     @property
     def data(self):
@@ -118,7 +127,10 @@ class Radiomics:
         if on != key and on in right:
             raise ValueError("The right table contains both join-key names.")
         right = right.rename(columns={key: on})
-        if isinstance(predictors, str) or not set(predictors).issubset(set(right) - {on}):
+        if isinstance(predictors, str):
+            raise ValueError("Name new predictors as a sequence of columns.")
+        predictors = list(predictors)
+        if not set(predictors).issubset(set(right) - {on}):
             raise ValueError("Name new predictor columns in the joined table explicitly.")
         if on == self.sample and self.patient != on and self.patient in right:
             check = right.set_index(on)[self.patient].map(string_value)
@@ -130,6 +142,8 @@ class Radiomics:
             raise ValueError(f"Resolve overlapping columns before joining: {sorted(overlap)}")
         data = left.merge(right, on=on, how="left", validate="many_to_one", sort=False)
         data.attrs = deepcopy(left.attrs)
+        if right.attrs.get("ov_radiomics_synthetic") is True:
+            data.attrs["ov_radiomics_synthetic"] = True
         joined = Radiomics(
             data, features=[*self.features, *predictors], sample=self.sample, patient=self.patient
         )
@@ -215,6 +229,6 @@ class Radiomics:
         result.uns["radiomics"] = {
             "sample": self.sample,
             "patient": self.patient,
-            "protocol_json": json.dumps(frame.attrs.get("input_protocol"), ensure_ascii=False),
+            "protocol_json": json.dumps(self.input_protocol, ensure_ascii=False),
         }
         return result

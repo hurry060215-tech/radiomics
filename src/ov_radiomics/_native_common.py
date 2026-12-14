@@ -263,6 +263,15 @@ def model_target(y, task, classes=None, positive_label=1):
     )
 
 
+def measurement_protocol(data):
+    """Accept existing dict metadata and the compact form used by wide cohorts."""
+    attrs = getattr(data, "attrs", {})
+    if "input_protocol" in attrs:
+        return attrs["input_protocol"]
+    encoded = attrs.get("ov_radiomics_protocol_json")
+    return json.loads(encoded) if encoded is not None else None
+
+
 def study(
     data,
     target,
@@ -280,7 +289,7 @@ def study(
 ):
     frame = data.copy(deep=False)
     if input_protocol is None:
-        input_protocol = frame.attrs.get("input_protocol")
+        input_protocol = measurement_protocol(frame)
     if target is not None and target not in frame:
         raise ValueError("The explicitly named outcome column is missing: " + str(target))
     if id_col not in frame or frame[id_col].isna().any() or frame[id_col].duplicated().any():

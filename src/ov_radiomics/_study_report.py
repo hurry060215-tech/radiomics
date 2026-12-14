@@ -252,6 +252,8 @@ def write_report(stage, summary, tables, model):
     ]
     if cfg["demo"]:
         report.append('<p><strong>模拟示例</strong>　<a href="demo.csv">查看模拟数据</a></p>')
+    elif cfg.get("synthetic"):
+        report.append("<p><strong>分析使用了内置模拟数据</strong></p>")
     report += [
         f'<p class="flow">纳入 {summary["n_included"]} / {summary["n_input"]} 人，'
         f"训练 {summary['n_train']} 人，留出验证 {summary['n_holdout']} 人。</p>",

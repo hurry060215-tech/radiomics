@@ -625,7 +625,7 @@ class ModelBundle:
         return self.predict_study(converted)
 
     def predict_proba(self, data, *, input_protocol=None):
-        from ._native_common import buffer_array, request, tabular
+        from ._native_common import buffer_array, measurement_protocol, request, tabular
 
         if self._kind != "pipeline":
             raise ValueError(
@@ -641,7 +641,7 @@ class ModelBundle:
             features=tabular(data, numeric + categorical, categorical),
             input_protocol=input_protocol
             if input_protocol is not None
-            else getattr(data, "attrs", {}).get("input_protocol"),
+            else measurement_protocol(data),
         )
         if result["task"] != "classification":
             raise ValueError("This model predicts regression values, not probabilities.")
