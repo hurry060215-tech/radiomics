@@ -5,7 +5,14 @@ use crate::errors::{ErrorCode, RadResult, RadiomicsError};
 use serde::{Deserialize, Serialize};
 
 mod cox;
+mod evaluation;
+mod penalized;
+pub use cox::predict_penalized_cox;
 pub use cox::{fit_cox, predict_cox, BaselineHazard, CoxEffect, CoxModel, CoxPrediction};
+pub use evaluation::{
+    aalen_johansen, score_horizon, uno_c_index, DecisionPoint, HorizonScore, IncidencePoint,
+};
+pub use penalized::{fit_cox_path, CoxPath, CoxPathConfig, CoxPathPoint, PenalizedCoxModel};
 
 #[cfg(test)]
 mod tests;
@@ -38,6 +45,41 @@ pub enum SurvivalRequest {
         risk: Vec<f64>,
         horizon: f64,
     },
+    UnoCIndex {
+        train_time: Vec<f64>,
+        train_event: Vec<u8>,
+        time: Vec<f64>,
+        event: Vec<u8>,
+        risk: Vec<f64>,
+        tau: f64,
+    },
+    ScoreHorizon {
+        train_time: Vec<f64>,
+        train_event: Vec<u8>,
+        time: Vec<f64>,
+        event: Vec<u8>,
+        survival: Vec<f64>,
+        horizon: f64,
+        thresholds: Vec<f64>,
+    },
+    AalenJohansen {
+        time: Vec<f64>,
+        event: Vec<u32>,
+        cause: u32,
+    },
+    FitCoxPath {
+        time: Vec<f64>,
+        event: Vec<u8>,
+        features: Vec<String>,
+        values: Vec<Vec<f64>>,
+        config: CoxPathConfig,
+    },
+    PredictPenalizedCox {
+        model: PenalizedCoxModel,
+        features: Vec<String>,
+        values: Vec<Vec<f64>>,
+        horizons: Vec<f64>,
+    },
     FitCox {
         time: Vec<f64>,
         event: Vec<u8>,
@@ -64,6 +106,11 @@ pub enum SurvivalResponse {
     Logrank(LogrankResult),
     ConcordanceIndex(ConcordanceResult),
     TimeDependentRoc(RocResult),
+    UnoCIndex(ConcordanceResult),
+    ScoreHorizon(HorizonScore),
+    AalenJohansen(Vec<IncidencePoint>),
+    FitCoxPath(CoxPath),
+    PredictPenalizedCox(Vec<CoxPrediction>),
     FitCox(CoxModel),
     PredictCox(Vec<CoxPrediction>),
 }
@@ -92,6 +139,56 @@ pub fn analyze(input: &SurvivalRequest) -> RadResult<SurvivalResponse> {
             risk,
             *horizon,
         )?),
+        Request::UnoCIndex {
+            train_time,
+            train_event,
+            time,
+            event,
+            risk,
+            tau,
+        } => Response::UnoCIndex(uno_c_index(
+            train_time,
+            train_event,
+            time,
+            event,
+            risk,
+            *tau,
+        )?),
+        Request::ScoreHorizon {
+            train_time,
+            train_event,
+            time,
+            event,
+            survival,
+            horizon,
+            thresholds,
+        } => Response::ScoreHorizon(score_horizon(
+            train_time,
+            train_event,
+            time,
+            event,
+            survival,
+            *horizon,
+            thresholds,
+        )?),
+        Request::AalenJohansen { time, event, cause } => {
+            Response::AalenJohansen(aalen_johansen(time, event, *cause)?)
+        }
+        Request::FitCoxPath {
+            time,
+            event,
+            features,
+            values,
+            config,
+        } => Response::FitCoxPath(fit_cox_path(time, event, features, values, config)?),
+        Request::PredictPenalizedCox {
+            model,
+            features,
+            values,
+            horizons,
+        } => {
+            Response::PredictPenalizedCox(predict_penalized_cox(model, features, values, horizons)?)
+        }
         Request::FitCox {
             time,
             event,
@@ -345,41 +442,7 @@ impl ScoreRanks {
 
 /// Harrell C in O(n log n). Tied events are incomparable; score ties earn half credit.
 pub fn concordance_index(time: &[f64], event: &[u8], risk: &[f64]) -> RadResult<ConcordanceResult> {
-    validate(time, event)?;
-    validate_risk(time, risk)?;
-    let mut ranks = ScoreRanks::new(risk);
-    let (mut comparable_pairs, mut twice_credit, mut at_risk) = (0u64, 0u64, 0u64);
-    let order = ordered(time);
-    for rows in order.chunk_by(|&i, &j| time[i] == time[j]).rev() {
-        for &i in rows.iter().filter(|&&i| event[i] == 0) {
-            ranks.insert(risk[i]);
-            at_risk += 1;
-        }
-        for &i in rows.iter().filter(|&&i| event[i] == 1) {
-            let lower = ranks
-                .sorted
-                .partition_point(|&v| risk[i] - v > SCORE_TOLERANCE);
-            let upper = ranks
-                .sorted
-                .partition_point(|&v| risk[i] - v >= -SCORE_TOLERANCE);
-            twice_credit += ranks.count_through(lower) + ranks.count_through(upper);
-            comparable_pairs += at_risk;
-        }
-        for &i in rows.iter().filter(|&&i| event[i] == 1) {
-            ranks.insert(risk[i]);
-            at_risk += 1;
-        }
-    }
-    let available = comparable_pairs > 0;
-    Ok(ConcordanceResult {
-        status: if available {
-            MetricStatus::Ok
-        } else {
-            MetricStatus::NoComparablePairs
-        },
-        comparable_pairs,
-        c_index: available.then(|| twice_credit as f64 / (2. * comparable_pairs as f64)),
-    })
+    evaluation::concordance(time, event, risk, None)
 }
 
 /// Cumulative/dynamic ROC. Reverse Kaplan–Meier is fitted exclusively on training data.
@@ -401,27 +464,9 @@ pub fn time_dependent_roc(
         .filter(|&i| time[i] <= horizon && event[i] == 1)
         .count();
     let controls = time.iter().filter(|&&t| t > horizon).count();
-    let mut g = 1.;
-    let reverse: Vec<_> = counts(train_time, train_event)
-        .into_iter()
-        .map(|row| {
-            // Remove observed failures before evaluating censoring at the same time.
-            g *= 1. - row.censored as f64 / (row.at_risk - row.events).max(1) as f64;
-            (row.time, g)
-        })
-        .collect();
-    let censor_survival = |at| {
-        let k = reverse.partition_point(|&(t, _)| t <= at);
-        if k == 0 {
-            1.
-        } else {
-            reverse[k - 1].1
-        }
-    };
-    let status = if horizon > reverse[reverse.len() - 1].0 {
-        MetricStatus::OutsideTrainingFollowup
-    } else if censor_survival(horizon) <= 0. {
-        MetricStatus::NoCensoringSupport
+    let reverse = evaluation::Censoring::fit(train_time, train_event);
+    let status = if let Some(status) = reverse.unsupported(horizon) {
+        status
     } else if cases == 0 {
         MetricStatus::NoCases
     } else if controls == 0 {
@@ -449,7 +494,7 @@ pub fn time_dependent_roc(
         .iter()
         .map(|&i| {
             if time[i] <= horizon {
-                1. / censor_survival(time[i])
+                1. / reverse.at(time[i])
             } else {
                 0.
             }

@@ -207,13 +207,29 @@ class Radiomics:
             self.data, patient=self.patient, features=numeric, categorical=categorical, **kwargs
         )
 
-    def survival(self, *, features=None, **kwargs):
-        """Fit a patient-level Cox model on prespecified numeric covariates."""
-        from .survival import analyze_survival
+    def survival(self, *, features=None, feature_sets=None, models=None, **kwargs):
+        """Fit Cox or compare specified survival methods under one patient split."""
+        from .survival import analyze_survival, compare_survival
 
         chosen = list(self.features if features is None else features)
         if not set(chosen).issubset(self.features):
             raise ValueError("Use only declared predictors.")
+        if models is not None or feature_sets is not None:
+            if features is not None and feature_sets is not None:
+                raise ValueError("Provide features or named feature_sets.")
+            groups = {"study": chosen} if feature_sets is None else feature_sets
+            if not isinstance(groups, dict) or any(
+                isinstance(names, str) or not set(names).issubset(self.features)
+                for names in groups.values()
+            ):
+                raise ValueError("Group only declared survival predictors.")
+            return compare_survival(
+                self.data,
+                groups,
+                models=("lasso", "elastic_net") if models is None else models,
+                id_col=self.patient,
+                **kwargs,
+            )
         return analyze_survival(self.data, chosen, id_col=self.patient, **kwargs)
 
     def to_anndata(self):

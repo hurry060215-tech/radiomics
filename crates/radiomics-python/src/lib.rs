@@ -3,6 +3,7 @@ use ov_radiomics_core as core;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 mod gateway;
+mod habitat_arrays;
 mod pathology;
 mod typed_arrays;
 
@@ -13,6 +14,9 @@ fn input_error(error: core::InputError) -> PyErr {
 #[pymodule]
 mod _native {
     use super::*;
+
+    #[pymodule_export]
+    use crate::habitat_arrays::{habitat_components, local_maps, planar_features};
 
     #[pymodule_export]
     use crate::typed_arrays::{

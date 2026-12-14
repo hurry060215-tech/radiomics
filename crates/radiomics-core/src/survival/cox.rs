@@ -171,7 +171,7 @@ impl Training<'_> {
     }
 }
 
-fn check_features(features: &[String], values: &[Vec<f64>]) -> RadResult<()> {
+pub(super) fn check_features(features: &[String], values: &[Vec<f64>]) -> RadResult<()> {
     unique_nonempty(features, "Cox feature names")?;
     if features.is_empty()
         || values.is_empty()
@@ -314,8 +314,27 @@ pub fn predict_cox(
     values: &[Vec<f64>],
     horizons: &[f64],
 ) -> RadResult<Vec<CoxPrediction>> {
+    let linear = super::PenalizedCoxModel {
+        features: model.effects.iter().map(|e| e.feature.clone()).collect(),
+        center: model.effects.iter().map(|e| e.center).collect(),
+        coefficients: model.effects.iter().map(|e| e.coefficient).collect(),
+        baseline: model.baseline.clone(),
+        max_followup: model.max_followup,
+        risk_cutoff: model.risk_cutoff,
+    };
+    predict_penalized_cox(&linear, features, values, horizons)
+}
+
+pub fn predict_penalized_cox(
+    model: &super::PenalizedCoxModel,
+    features: &[String],
+    values: &[Vec<f64>],
+    horizons: &[f64],
+) -> RadResult<Vec<CoxPrediction>> {
     check_features(features, values)?;
-    if model.effects.len() != features.len()
+    if model.features.len() != features.len()
+        || model.center.len() != features.len()
+        || model.coefficients.len() != features.len()
         || !model.risk_cutoff.is_finite()
         || !model.max_followup.is_finite()
         || model.baseline.is_empty()
@@ -330,9 +349,10 @@ pub fn predict_cox(
             pair[0].time >= pair[1].time || pair[0].cumulative_hazard > pair[1].cumulative_hazard
         })
         || model
-            .effects
+            .coefficients
             .iter()
-            .any(|e| !e.coefficient.is_finite() || !e.center.is_finite())
+            .chain(&model.center)
+            .any(|v| !v.is_finite())
     {
         return Err(invalid(
             "Invalid Cox predictor schema or cumulative baseline.",
@@ -346,14 +366,16 @@ pub fn predict_cox(
     {
         return Err(invalid("Specify distinct positive finite horizons."));
     }
-    let names: Vec<_> = model.effects.iter().map(|e| e.feature.clone()).collect();
-    unique_nonempty(&names, "Fitted Cox feature names")?;
-    let order: Vec<_> = names
+    unique_nonempty(&model.features, "Fitted Cox feature names")?;
+    let positions: std::collections::BTreeMap<_, _> =
+        features.iter().enumerate().map(|(i, s)| (s, i)).collect();
+    let order: Vec<_> = model
+        .features
         .iter()
         .map(|name| {
-            features
-                .iter()
-                .position(|v| v == name)
+            positions
+                .get(name)
+                .copied()
                 .ok_or_else(|| invalid("Provide each fitted predictor exactly once."))
         })
         .collect::<RadResult<_>>()?;
@@ -374,10 +396,11 @@ pub fn predict_cox(
         .iter()
         .map(|row| {
             let risk_score: f64 = model
-                .effects
+                .center
                 .iter()
+                .zip(&model.coefficients)
                 .zip(&order)
-                .map(|(e, &j)| (row[j] - e.center) * e.coefficient)
+                .map(|((&center, &coef), &j)| (row[j] - center) * coef)
                 .sum();
             if !risk_score.is_finite() {
                 return Err(invalid("Cox risk score exceeds numerical range."));

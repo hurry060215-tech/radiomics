@@ -18,6 +18,9 @@ Python 研究对象与完整示例 <../reference/user-guide/python-cohort>
 滤波与多尺度特征 <../reference/user-guide/filters>
 多序列、配准与续算 <../reference/user-guide/physical-imaging>
 多中心 ComBat 校正 <../reference/user-guide/harmonization>
+多标签、瘤周与 2.5D <../reference/user-guide/regions>
+多尺度体素图 <../reference/user-guide/voxel>
+生境分区与 ITH <../reference/user-guide/habitat>
 二分类研究与分中心评价 <../reference/user-guide/study>
 生存分析与预测 <../reference/user-guide/survival>
 影像与临床研究流程 <../reference/user-guide/imaging-workflows>

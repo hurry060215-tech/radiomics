@@ -15,6 +15,8 @@
 | [滤波特征](filters.md) | 小波、LoG、梯度、强度变换、LBP 及独立逐列参考 |
 | [二分类研究](study.md) | 基线统计、效应量、模型比较、校准、解释和分中心分析 |
 | [生存分析](survival.md) | 右删失、KM、Cox、时间依赖 ROC 和预测 |
+| [区域](regions.md)、[体素图](voxel.md)与[生境](habitat.md) | 2D、2.5D、多标签、瘤周、生境与空间异质性 |
+| [影像序列](physical-imaging.md)和[多中心校正](harmonization.md) | 网格与配准、Delta、多序列模型比较及 ComBat |
 | [输入契约](input-contracts.md) | 每个文件一行代表什么；ID、患者、队列、特征、临床变量、结局怎样分开 |
 | [影像＋真实临床数据](file-workflows.md) | 自己的 cohort、NIfTI/ROI、提取参数、临床连接及完整运行命令 |
 | [三任务训练与外部预测](training.md) | 二分类、多分类、回归；分组 CV；`.rad` 保存加载；不带结局的预测 |

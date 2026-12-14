@@ -62,7 +62,7 @@ fn turn(o: Point, a: Point, b: Point, x: usize, y: usize) -> i128 {
         - i128::from(a[y] - o[y]) * i128::from(b[x] - o[x])
 }
 
-fn planar_hull(points: &mut [Point], axis: usize) -> Vec<Point> {
+pub(super) fn planar_hull(points: &mut [Point], axis: usize) -> Vec<Point> {
     let (x, y) = ((axis + 1) % 3, (axis + 2) % 3);
     points.sort_unstable_by_key(|p| (p[x], p[y]));
     if points.len() < 3 {
@@ -85,7 +85,7 @@ fn planar_hull(points: &mut [Point], axis: usize) -> Vec<Point> {
     hull
 }
 
-fn diameter(points: &[Point], spacing: Vector3<f64>) -> f64 {
+pub(super) fn diameter(points: &[Point], spacing: Vector3<f64>) -> f64 {
     let mut maximum = 0.0f64;
     for (index, a) in points.iter().enumerate() {
         for b in &points[..index] {
