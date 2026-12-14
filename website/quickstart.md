@@ -19,6 +19,10 @@ result.save("binary-demo")
 
 打开 `binary-demo/index.html`。下一步可用[自己的影像与临床资料](reference/user-guide/python-cohort.md)、[滤波特征](reference/user-guide/filters.md)或[生存分析](reference/user-guide/survival.md)。
 
+## 从课题直接开始
+
+运行 `ov-radiomics recipe 1 --output ct-example` 可从模拟影像与 ROI 开始，一次完成测量、建模、画图和重放。运行 `ov-radiomics recipe 1 --templates --output ct-input` 生成填写本院资料的空白表。其余主题见 [16 套研究课题](recipes/index.md)。
+
 (wheel-example)=
 ## 在任意目录提取六个体素的均值
 

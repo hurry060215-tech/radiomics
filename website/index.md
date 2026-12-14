@@ -25,6 +25,8 @@ myst:
 | 随访时间与事件 | [绘制 KM 曲线，拟合 Cox 模型并评价时间依赖 AUC](reference/user-guide/survival.md)。 |
 | 外院推理包 | 在[本地向导](reference/user-guide/local-wizard.md)中选择“验证外院模型”，先锁定预测，随访结束后再接入结局。 |
 
+[16 套研究课题](recipes/index.md)可单独下载，涵盖单中心、跨院、多序列、瘤周、生境、预后和临床增益。每套都包含模拟数据、质量检查、模型与预测复核。
+
 [全部教程](tutorials/index.md)也收录瘤周、纵向变化和病理图块分析。查函数用法请看 [API](reference.md)，查特征范围和性能对照请看[验证说明](validation.md)。
 
 ```{toctree}
@@ -32,6 +34,7 @@ myst:
 :maxdepth: 3
 
 安装 <installation>
+研究课题 <recipes/index>
 教程 <tutorials/index>
 用户指南 <user-guide/index>
 生态分工 <guide/ecosystem>

@@ -19,7 +19,9 @@ clinical validation or permission to publish a new package version.
 | Models | Binary/multinomial LR, OLS/Ridge regression, KNN, classification GaussianNB, CART RandomForest | Three-task frozen predictions/objectives/convergence; forest exact small trees and separate behavioral thresholds. |
 | Validation / fusion | Patient-level plans, nested finite grids, weighted probabilities, verified OOF Logistic/softmax fusion | Actual patient sets and classes checked; held-out perturbations cannot alter fits/OOF; external cohort identities retained. |
 | Clinical / evaluation | Observed baseline, t/Welch/MW/KW/chi-square/Fisher, complete-case Logit OR/Wald CI, typed ICC, three-task metrics and patient bootstrap | Native CDF/quantile/random-index paths; separation/rank/convergence errors; DeLong/DCA/H–L remain binary. Calibration curves do not claim fitted recalibration. |
-| Research combinations | Strict keyed multi-region/modality concat, paired Delta, typed KMeans habitat, explicit center holdout | No registration or batch correction inferred. Cluster indices are local labels. Python and CLI per-center evaluation passed focused E2E and code-bearing CI. |
+| Multisequence and longitudinal imaging | Keyed feature fusion, shared patient folds, visit pairs, measurement cache and resumable extraction | [Imaging workflows](user-guide/physical-imaging.md) include optional NRRD, MetaImage, N4 and registration. [DICOM](user-guide/dicom-rtstruct.md) covers the documented RTSTRUCT and SEG subsets. |
+| Multicenter correction | Frozen training-site transformations, covariates and batch diagnostics | [ComBat](user-guide/harmonization.md) requires a documented calibration design. No automatic calibration on evaluation patients. |
+| Complete studies | 16 [standalone recipes](user-guide/recipes.md) with CSV templates, figures, saved models and unlabeled replay | Synthetic studies test reproducibility. External validation requires independently sourced observations and outcomes. |
 | Pathology pixels | RGB8 PNG/JPEG, supported single-page TIFF, streamed patches, raw QC, fixed color histograms/circular Hue, gray textures, provided-mask objects | No implicit RGB/bit-depth conversion; padding excluded; instance counts remain patch local. |
 | Pathology hierarchy/maps | Tile-ID alignment, tile→slide→patient summaries, explicit weights, real tile scores, overlap means/counts and block outputs | Empty/excluded parents preserved; patient probabilities cannot be broadcast into local maps. |
 | Native interfaces | Shared Rust core, PyO3 conversion boundary and Python-free CLI | Explicit Rust/auto never fall back to reference algorithms. Portable supervised `.rad` models; typed habitat JSON. |
@@ -39,8 +41,9 @@ See [the precise environment and limitations](optional-interop-acceptance.md).
 This is not complete WSIData dependency, backed/sparse, decoder or training
 coverage. Ordinary arrays and the basic pathology path work without these packages.
 
-Externally prepared masks, registered images, filtered features and embeddings
-may enter the declared contracts. This does not implement the upstream processing.
+External masks, registered images, filtered features and embeddings may enter
+the declared contracts. The package does not train an image segmentation
+network or infer the origin of external features.
 
 ## Standards and performance
 

@@ -14,6 +14,7 @@
 :maxdepth: 1
 :caption: 按操作顺序阅读
 
+课题输入与结果复核 <../reference/user-guide/recipes>
 Python 研究对象与完整示例 <../reference/user-guide/python-cohort>
 滤波与多尺度特征 <../reference/user-guide/filters>
 多序列、配准与续算 <../reference/user-guide/physical-imaging>

@@ -11,6 +11,7 @@ from pathlib import Path
 
 import nbformat
 from build_tutorial_notebooks import generate_notebooks
+from run_recipes import run_recipes
 from run_tutorials import EXPECTED, run
 
 
@@ -51,6 +52,11 @@ def prepare(root, output):
         copy_public_notebook(
             output / "execution" / name / (name + ".ipynb"), stage / "tutorials" / (name + ".ipynb")
         )
+    recipes = output / "execution" / "recipes"
+    if run_recipes(root, recipes)["status"] != "passed":
+        raise RuntimeError("Research notebook execution failed. See execution/recipes/receipt.json")
+    for path in sorted((stage / "recipes").glob("*.ipynb")):
+        copy_public_notebook(recipes / path.stem / path.name, path)
     return stage
 
 

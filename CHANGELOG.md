@@ -2,8 +2,17 @@
 
 ## [Unreleased]
 
+- Ship 16 standalone studies with blank CSV templates, fresh-kernel notebooks,
+  external prediction locks, linked reports and saved model replay.
+- Support multi-label and planar extraction, physical rings, local voxel maps,
+  shared habitats, multisequence registration, longitudinal features, batch
+  correction and resumable extraction. Add a DICOM SEG reader.
+- Compare regularized Cox models, survival ensembles and patient-grouped
+  classifiers or regressors. Add paired clinical gain, attribution, model
+  stability and publication figures. Keep third-party engines optional.
+
 - Add the standalone Radiomics cohort API, offline example datasets and an
-  installed `ov-radiomics` command. The native bridge now requires API revision 3.
+  installed `ov-radiomics` command. The native bridge now requires API revision 4.
 - Extract complete 3D Original, intensity, gradient and optional Wavelet/LoG/LBP
   profiles. Keep the channel settings in per-feature prediction checks.
 - Rank features within patient folds with mRMR or RFE. Add LASSO paths, grouped

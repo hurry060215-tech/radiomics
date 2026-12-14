@@ -49,6 +49,24 @@ def check_atlas(html):
     print(f"Validated the research atlas and its {len(figures)} distinct figures.")
 
 
+def check_recipes(html):
+    """Check the 16 linked pages and downloads as delivered to readers."""
+    root = html / "recipes"
+    page = BeautifulSoup((root / "index.html").read_bytes(), "html.parser")
+    files = page.select("a[href$='.ipynb']")
+    downloads = {(root / unquote(a["href"])).resolve() for a in files}
+    sources = {p.name for p in (ROOT / "website" / "recipes").glob("*.ipynb")}
+    if len(sources) != 16 or {p.name for p in downloads} != sources or len(downloads) != 16:
+        raise ValueError("Incomplete set of notebook downloads.")
+    for file in sorted(downloads):
+        if not file.is_relative_to(html.resolve()) or not file.is_file():
+            raise ValueError(f"Missing notebook download {file.name}")
+        notebook = BeautifulSoup((root / (file.stem + ".html")).read_bytes(), "html.parser")
+        if not notebook.select("article img") or "rad.recipes.predict" not in notebook.get_text():
+            raise ValueError(f"Missing replay or figure for {file.name}")
+    print("Checked 16 study pages and their notebook downloads.")
+
+
 def check_search(html, chrome):
     queries = {
         "患者": "reference/user-guide/training.html",
@@ -99,4 +117,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     check_readme_links(args.html)
     check_atlas(args.html)
+    check_recipes(args.html)
     check_search(args.html, args.chrome)

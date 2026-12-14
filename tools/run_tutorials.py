@@ -194,6 +194,7 @@ def execute_one(
     expected_outputs=None,
     kernel_parameters=None,
     source_bindings=None,
+    capture_runtime=False,
 ):
     before_hash = sha256(path)
     original = nbformat.read(path, as_version=4)
@@ -237,6 +238,20 @@ def execute_one(
         f"TUTORIAL_REPO_ROOT = {str(repo_root)!r}",
         f"TUTORIAL_RUN_ROOT = {str(artifacts)!r}",
     ]
+    if capture_runtime:
+        prelude.extend(
+            [
+                "import sys, json, hashlib, pathlib, ov_radiomics",
+                "from ov_radiomics import _native",
+                "_binary = pathlib.Path(_native.__file__).read_bytes()",
+                "_runtime = dict(interpreter=sys.executable, backend=ov_radiomics.backend_info(), "
+                "native_sha256=hashlib.sha256(_binary).hexdigest())",
+                "pathlib.Path(TUTORIAL_RUN_ROOT).mkdir()",
+                "(pathlib.Path(TUTORIAL_RUN_ROOT)/'tutorial-runtime.json').write_text("
+                "json.dumps(_runtime), encoding='utf8')",
+                "del _binary, _runtime",
+            ]
+        )
     for name, value in (kernel_parameters or {}).items():
         if not name.isidentifier() or name in ("TUTORIAL_REPO_ROOT", "TUTORIAL_RUN_ROOT"):
             raise ValueError(f"Invalid/reserved kernel parameter: {name}")

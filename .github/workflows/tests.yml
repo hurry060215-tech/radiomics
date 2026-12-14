@@ -160,9 +160,12 @@ jobs:
               'Radiomics.cmd', 'examples/wizard/app.py', 'examples/wizard/demo.py',
               'examples/wizard/demo-report.html', 'examples/wizard/desktop.py',
               'examples/wizard/runner.py', 'examples/real/nifti_extract.py',
-              'examples/real/ct_clinical_fusion.py',
+              'examples/real/ct_clinical_fusion.py', 'src/ov_radiomics/recipes.py',
+              'src/ov_radiomics/validation.py', 'tools/check_installed_recipes.py',
+              'website/recipes/index.md', 'tools/run_recipes.py',
           ):
-              assert (source / name).is_file(), f'Missing wizard source from sdist: {name}'
+              assert (source / name).is_file(), f'Missing project file from sdist: {name}'
+          assert len(list((source / 'website' / 'recipes').glob('*.ipynb'))) == 16
           tests = temporary / 'radiomics-installed-tests'
           tests.mkdir()
           for name in ('test_native_extraction.py', 'test_split_plan.py'):

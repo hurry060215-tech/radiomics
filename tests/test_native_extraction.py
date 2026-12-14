@@ -30,6 +30,31 @@ def write_nifti(path, values, shape=(3, 2)):
     Path(path).write_bytes(header + struct.pack("<" + "d" * len(values), *values))
 
 
+def test_recipe_manifest_joins_zero_padded_ids_and_preserves_nonselected_tissue(tmp_path):
+    if try_native() is None:
+        pytest.skip("native image reader required")
+    dims = (5, 5, 5)
+    write_nifti(tmp_path / "image.nii", list(range(125)), dims)
+    labels = np.zeros(dims, dtype=int)
+    labels[1:4, 1:4, 1:4] = 2
+    labels[1:4, 1:4, 4] = 1
+    write_nifti(tmp_path / "mask.nii", labels.ravel().tolist(), dims)
+    source = rad.recipes.templates(6, tmp_path / "inputs")
+    patients = source / "patients.csv"
+    with patients.open("a", encoding="utf8") as stream:
+        stream.write("002,train,0\n001,val,1\n")
+    images = source / "CT.csv"
+    with images.open("a", encoding="utf8") as stream:
+        stream.write("A,001,../image.nii,../mask.nii,1\nB,002,../image.nii,../mask.nii,2\n")
+    cohort = rad.recipes.prepare(6, data=patients, images={"CT": images}, synthetic=True)
+    assert cohort.data.patient_id.tolist() == ["002", "001"]
+    assert cohort.audit.label.tolist() == [2, 1]
+    selected = cohort.images["CT"][0]
+    np.testing.assert_array_equal(selected.mask.array == 1, labels == 2)
+    region = rad.regions.extract(selected, rings_mm=(3,), bin_count=16)
+    assert not (region.masks["ring-1-0-3mm"] & (labels == 1)).any()
+
+
 def firstorder_config(labels):
     return dict(
         extraction=dict(
