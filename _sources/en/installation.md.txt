@@ -11,6 +11,8 @@ binary analysis and survival. Append `[filters]` to the wheel path for Wavelet,
 LoG and LBP, `[dicom]` for DICOM/RTSTRUCT or `[desktop]` for Excel input in the
 wizard. Run `ov-radiomics --help` for the installed console commands.
 
+The default [16 research examples](../recipes/index.md) use the base wheel. Add `[registration]` for N4, registration and MetaImage/NRRD, `[habitat]` for GMM, SLIC and NIfTI export, or `[survival-ml]` for survival ensembles. Additional estimators, tuning, reporting and interpretation use the optional `ml`, `boost`, `smote`, `optimize`, `report`, `embedding` and `explain` extras. Run `ov-radiomics recipe` for the installed catalog.
+
 ## Supported first-release platforms
 
 The release matrix covers x86-64 Linux (manylinux wheels) and Windows with

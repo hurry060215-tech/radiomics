@@ -1,0 +1,1024 @@
+
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>13 · KM、Cox 与生存评价 &#8212; Radiomics · 教程与文档</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=04cf0e65" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=7d86a446"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/translations.js?v=beaddf03"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'recipes/13_survival';</script>
+    <link rel="canonical" href="https://hurry060215-tech.github.io/radiomics/latest/recipes/13_survival.html" />
+    <link rel="icon" href="../_static/favicon.ico"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="14 · LASSO Cox 与 Elastic Net" href="14_lasso_cox.html" />
+    <link rel="prev" title="12 · 瘤内空间异质性 ITH" href="12_ith.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/mark.png" class="logo__image only-light" alt=""/>
+    <img src="../_static/mark.png" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">Radiomics</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../installation.html">
+    安装
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    研究课题
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../user-guide/index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../guide/ecosystem.html">
+    生态分工
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../en/index.html">
+    English
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../reference.html">
+    API
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../development/index.html">
+    验证与开发
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="亮色"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="暗色"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/hurry060215-tech/radiomics" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../installation.html">
+    安装
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    研究课题
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../user-guide/index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../guide/ecosystem.html">
+    生态分工
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../en/index.html">
+    English
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    验证与开发
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="亮色"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="暗色"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/hurry060215-tech/radiomics" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="01_single_center_ct.html">01 · 单中心 CT 与二分类</a></li>
+<li class="toctree-l1"><a class="reference internal" href="02_external_validation.html">02 · 外院锁定预测与延迟揭盲</a></li>
+<li class="toctree-l1"><a class="reference internal" href="03_clinical_fusion.html">03 · 影像、临床和联合模型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="04_multiclass_ovr.html">04 · 多分类与一对其余</a></li>
+<li class="toctree-l1"><a class="reference internal" href="05_regression.html">05 · 连续结局与残差</a></li>
+<li class="toctree-l1"><a class="reference internal" href="06_peritumoral.html">06 · 瘤内与瘤周</a></li>
+<li class="toctree-l1"><a class="reference internal" href="07_layered_rings.html">07 · 多层同心瘤周环</a></li>
+<li class="toctree-l1"><a class="reference internal" href="08_multiphase_ct.html">08 · 增强 CT 多期融合</a></li>
+<li class="toctree-l1"><a class="reference internal" href="09_multisequence_mri.html">09 · 多序列 MRI 与 ADC</a></li>
+<li class="toctree-l1"><a class="reference internal" href="10_delta.html">10 · 三次随访的 Delta 特征</a></li>
+<li class="toctree-l1"><a class="reference internal" href="11_habitats.html">11 · 训练集共享的 Habitat 分区</a></li>
+<li class="toctree-l1"><a class="reference internal" href="12_ith.html">12 · 瘤内空间异质性 ITH</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">13 · KM、Cox 与生存评价</a></li>
+<li class="toctree-l1"><a class="reference internal" href="14_lasso_cox.html">14 · LASSO Cox 与 Elastic Net</a></li>
+<li class="toctree-l1"><a class="reference internal" href="15_combat.html">15 · 多中心 ComBat 校正</a></li>
+<li class="toctree-l1"><a class="reference internal" href="16_clinical_increment.html">16 · 临床增益与个体解释</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">16 套影像组学课题</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">13 · KM、Cox 与生存评价</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="kmcox">
+<h1>13 · KM、Cox 与生存评价<a class="headerlink" href="#kmcox" title="Link to this heading">#</a></h1>
+<p>面对不同随访长度，如何报告风险比、比例风险诊断和固定时点的预测？</p>
+<p>本例使用固定种子的模拟数据，运行时无需联网。结果用于核对研究流程，无法据此判断临床效果。安装含 <code class="docutils literal notranslate"><span class="pre">rad.recipes</span></code> 的 <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span></code> wheel，并在同一 Python 环境启动 Jupyter。</p>
+<section id="id1">
+<h2>1　核对研究对象<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<p>每个患者一行，<code class="docutils literal notranslate"><span class="pre">patient_id</span></code> 保留字符串，<code class="docutils literal notranslate"><span class="pre">split</span></code> 只使用 <code class="docutils literal notranslate"><span class="pre">train</span></code> 与 <code class="docutils literal notranslate"><span class="pre">val</span></code>。<code class="docutils literal notranslate"><span class="pre">duration</span></code> 以月计，<code class="docutils literal notranslate"><span class="pre">event</span></code> 取 1 表示目标事件，0 表示右删失。<code class="docutils literal notranslate"><span class="pre">age</span></code> 是基线年龄。 <code class="docutils literal notranslate"><span class="pre">score</span></code> 是已冻结的连续影像评分，构建它时不得使用留出患者的结局。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">uuid</span><span class="w"> </span><span class="kn">import</span> <span class="n">uuid4</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">display</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ov_radiomics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rad</span>
+
+<span class="n">study</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">study</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">patient_id</span><span class="o">.</span><span class="n">is_unique</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">title</span><span class="p">,</span> <span class="s2">"· synthetic"</span> <span class="k">if</span> <span class="n">study</span><span class="o">.</span><span class="n">synthetic</span> <span class="k">else</span> <span class="s2">"· local data"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"split"</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+<span class="n">display</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">7</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Cox survival · synthetic
+split
+train    160
+val       80
+</pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>patient_id</th>
+      <th>split</th>
+      <th>age</th>
+      <th>score</th>
+      <th>duration</th>
+      <th>event</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>SIM-000</td>
+      <td>train</td>
+      <td>79</td>
+      <td>-0.268022</td>
+      <td>11.0</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>SIM-001</td>
+      <td>train</td>
+      <td>64</td>
+      <td>0.519738</td>
+      <td>3.0</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>SIM-002</td>
+      <td>train</td>
+      <td>61</td>
+      <td>-0.371563</td>
+      <td>8.0</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<section id="id2">
+<h3>换成自己的数据<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
+<p>用下面这段代码替换上方的 <code class="docutils literal notranslate"><span class="pre">study</span> <span class="pre">=</span> <span class="pre">...</span></code>，保留导入语句。首次使用时先检查患者数、缺失值和各组定义。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">study</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="s2">"patients.csv"</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id3">
+<h2>2　测量与质量检查<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>将 OS 起点、死亡事件与删失日预先锁定。先清点各组事件数。分别拟合年龄、影像评分和联合 Cox 模型。评估 12、24、36 个月的风险，并检查 Schoenfeld 残差诊断。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">measured</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">measure</span><span class="p">(</span><span class="n">study</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Candidate columns per view"</span><span class="p">,</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">measured</span><span class="o">.</span><span class="n">views</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="n">events</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">measured</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">event</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"raise"</span><span class="p">)</span>
+<span class="n">report</span> <span class="o">=</span> <span class="n">events</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">measured</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">split</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">([</span><span class="s2">"size"</span><span class="p">,</span> <span class="s2">"sum"</span><span class="p">])</span>
+<span class="n">report</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"patients"</span><span class="p">,</span> <span class="s2">"events"</span><span class="p">]</span>
+<span class="n">report</span><span class="p">[</span><span class="s2">"censored"</span><span class="p">]</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">patients</span> <span class="o">-</span> <span class="n">report</span><span class="o">.</span><span class="n">events</span>
+<span class="n">display</span><span class="p">(</span><span class="n">report</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Candidate columns per view {'image': 1, 'clinical': 1}
+</pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>patients</th>
+      <th>events</th>
+      <th>censored</th>
+    </tr>
+    <tr>
+      <th>split</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>train</th>
+      <td>160</td>
+      <td>96</td>
+      <td>64</td>
+    </tr>
+    <tr>
+      <th>val</th>
+      <td>80</td>
+      <td>44</td>
+      <td>36</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="id4">
+<h2>3　拟合并检查留出结果<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p>先在开发集确定模型参数。保持验证集分组不变，检查缺失与可评价人数。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="nb">globals</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"TUTORIAL_RUN_ROOT"</span><span class="p">,</span> <span class="s2">"radiomics-results"</span><span class="p">))</span>
+<span class="n">folder</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="s2">"study"</span> <span class="k">if</span> <span class="s2">"TUTORIAL_RUN_ROOT"</span> <span class="ow">in</span> <span class="nb">globals</span><span class="p">()</span> <span class="k">else</span> <span class="n">root</span> <span class="o">/</span> <span class="p">(</span><span class="s2">"13_survival-"</span> <span class="o">+</span> <span class="n">uuid4</span><span class="p">()</span><span class="o">.</span><span class="n">hex</span><span class="p">[:</span><span class="mi">8</span><span class="p">])</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">measured</span><span class="p">,</span> <span class="n">folder</span><span class="p">,</span> <span class="n">models</span><span class="o">=</span><span class="p">(</span><span class="s2">"cox"</span><span class="p">,),</span> <span class="n">horizons</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">36</span><span class="p">),</span> <span class="n">endpoint</span><span class="o">=</span><span class="s2">"OS"</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"months"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Report"</span><span class="p">,</span> <span class="n">folder</span><span class="o">.</span><span class="n">name</span> <span class="o">+</span> <span class="s2">"/index.html"</span><span class="p">)</span>
+<span class="n">held</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"split == 'val'"</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">held</span><span class="p">[[</span><span class="s2">"feature_set"</span><span class="p">,</span> <span class="s2">"model"</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">,</span> <span class="s2">"events"</span><span class="p">,</span> <span class="s2">"harrell_c"</span><span class="p">,</span> <span class="s2">"uno_c"</span><span class="p">,</span> <span class="s2">"auc_24"</span><span class="p">,</span> <span class="s2">"ibs"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="n">effects</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">tables</span><span class="p">[</span><span class="s2">"coefficients"</span><span class="p">]</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"feature_set == 'combined'"</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">effects</span><span class="p">[[</span><span class="s2">"feature"</span><span class="p">,</span> <span class="s2">"hazard_ratio"</span><span class="p">,</span> <span class="s2">"lower_95"</span><span class="p">,</span> <span class="s2">"upper_95"</span><span class="p">,</span> <span class="s2">"p_value"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="n">ph</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">tables</span><span class="p">[</span><span class="s2">"diagnostics"</span><span class="p">]</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"feature_set == 'combined'"</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">ph</span><span class="p">[[</span><span class="s2">"feature"</span><span class="p">,</span> <span class="s2">"chi_square"</span><span class="p">,</span> <span class="s2">"p_value"</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Report study/index.html
+</pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>feature_set</th>
+      <th>model</th>
+      <th>n</th>
+      <th>events</th>
+      <th>harrell_c</th>
+      <th>uno_c</th>
+      <th>auc_24</th>
+      <th>ibs</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>1</th>
+      <td>image</td>
+      <td>cox</td>
+      <td>80</td>
+      <td>44</td>
+      <td>0.544</td>
+      <td>0.541</td>
+      <td>0.589</td>
+      <td>0.240</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>clinical</td>
+      <td>cox</td>
+      <td>80</td>
+      <td>44</td>
+      <td>0.636</td>
+      <td>0.649</td>
+      <td>0.698</td>
+      <td>0.203</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>combined</td>
+      <td>cox</td>
+      <td>80</td>
+      <td>44</td>
+      <td>0.600</td>
+      <td>0.606</td>
+      <td>0.663</td>
+      <td>0.212</td>
+    </tr>
+  </tbody>
+</table>
+</div></div><div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>feature</th>
+      <th>hazard_ratio</th>
+      <th>lower_95</th>
+      <th>upper_95</th>
+      <th>p_value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2</th>
+      <td>score</td>
+      <td>1.829</td>
+      <td>1.456</td>
+      <td>2.299</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>age</td>
+      <td>1.027</td>
+      <td>1.010</td>
+      <td>1.045</td>
+      <td>0.002</td>
+    </tr>
+  </tbody>
+</table>
+</div></div><div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>feature</th>
+      <th>chi_square</th>
+      <th>p_value</th>
+      <th>status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>4</th>
+      <td>score</td>
+      <td>1.737</td>
+      <td>0.187</td>
+      <td>ok</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>age</td>
+      <td>1.641</td>
+      <td>0.200</td>
+      <td>ok</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>GLOBAL</td>
+      <td>3.178</td>
+      <td>0.204</td>
+      <td>ok</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">name</span> <span class="o">=</span> <span class="s2">"Kaplan–Meier"</span>
+<span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">figures</span><span class="p">:</span>
+    <span class="n">number</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">figures</span><span class="p">)</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="n">image</span> <span class="o">=</span> <span class="n">folder</span> <span class="o">/</span> <span class="s2">"results"</span> <span class="o">/</span> <span class="s2">"figures"</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"figure-</span><span class="si">{</span><span class="n">number</span><span class="si">:</span><span class="s2">02</span><span class="si">}</span><span class="s2">.png"</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">image</span><span class="p">),</span> <span class="n">width</span><span class="o">=</span><span class="mi">790</span><span class="p">))</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Inspect result.metrics for undefined outcomes or unavailable contrasts."</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../_images/95108c0790f7720a94369e787a3c7702125324edbc137406d5c6867e11f5f4bf.png"><img alt="../_images/95108c0790f7720a94369e787a3c7702125324edbc137406d5c6867e11f5f4bf.png" src="../_images/95108c0790f7720a94369e787a3c7702125324edbc137406d5c6867e11f5f4bf.png" style="width: 790px;" />
+</a>
+</div>
+</div>
+<p><strong>如何读图</strong>　风险组曲线在事件发生时下降，随时间在险人数减少。C 指数描述排序，IBS 描述一段时间的预测误差。查看 PH 诊断的状态及残差，不能用单个 P 值保证模型假设成立。</p>
+</section>
+<section id="id5">
+<h2>4　重载与复核<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<p>生存模型会为每一组特征、每一个算法各返回一行。请同时核对风险分数和各时间点的生存概率。 <code class="docutils literal notranslate"><span class="pre">unlabeled.csv</span></code> 是按不同顺序保存、去掉结局的验证特征表。<code class="docutils literal notranslate"><span class="pre">run</span></code> 在落盘前按患者与模型名称核对原分数、换列后的输入和从 CSV 重新读回的预测。下方只用已保存文件再运行一次。</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">replayed</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">folder</span> <span class="o">/</span> <span class="s2">"unlabeled.csv"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">replayed</span><span class="p">)</span> <span class="o">==</span> <span class="n">result</span><span class="o">.</span><span class="n">summary</span><span class="p">[</span><span class="s2">"verified_rows"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Patients"</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">summary</span><span class="p">[</span><span class="s2">"validation_rows"</span><span class="p">],</span> <span class="s2">"· verified rows"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">replayed</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Maximum absolute difference"</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">summary</span><span class="p">[</span><span class="s2">"maximum_error"</span><span class="p">])</span>
+<span class="n">display</span><span class="p">(</span><span class="n">replayed</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="mi">3</span><span class="p">,</span> <span class="p">:</span><span class="mi">6</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Patients 80 · verified rows 240
+Maximum absolute difference 0.0
+</pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>risk_score</th>
+      <th>risk_group</th>
+      <th>survival_12</th>
+      <th>survival_24</th>
+      <th>survival_36</th>
+      <th>patient_id</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0.360883</td>
+      <td>High</td>
+      <td>0.572165</td>
+      <td>0.409941</td>
+      <td>0.242082</td>
+      <td>SIM-239</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>-0.860343</td>
+      <td>Low</td>
+      <td>0.848205</td>
+      <td>0.768783</td>
+      <td>0.658188</td>
+      <td>SIM-238</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>-0.516685</td>
+      <td>Low</td>
+      <td>0.792828</td>
+      <td>0.690196</td>
+      <td>0.554442</td>
+      <td>SIM-237</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="id6">
+<h2>排错与导出<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<p>删失分布无法支持远期评估时缩短预设评价范围，并报告不可估计的指标。存在竞争事件时另用累计发生函数。真实研究请把终点名称和单位同步传给 <code class="docutils literal notranslate"><span class="pre">run</span></code>。</p>
+<p>从本次结果目录打开 <code class="docutils literal notranslate"><span class="pre">index.html</span></code>。<code class="docutils literal notranslate"><span class="pre">results/tables</span></code> 提供完整 CSV，<code class="docutils literal notranslate"><span class="pre">results/figures</span></code> 提供 PNG、SVG 与 PDF。<code class="docutils literal notranslate"><span class="pre">recipe.json</span></code> 记录参数和重放误差。把 <code class="docutils literal notranslate"><span class="pre">replay.py</span></code> 与模型、输入一起保留即可离线复核。真实研究目录含逐例数据，应在本地受控保存。</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="12_ith.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">12 · 瘤内空间异质性 ITH</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="14_lasso_cox.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">14 · LASSO Cox 与 Elastic Net</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">1　核对研究对象</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">换成自己的数据</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">2　测量与质量检查</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">3　拟合并检查留出结果</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">4　重载与复核</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">排错与导出</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <h3>本页</h3>
+    <ul class="this-page-menu">
+      <li><a href="../_sources/recipes/13_survival.ipynb.txt"
+            rel="nofollow">显示源代码</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 7.4.7创建。
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item"><p class="build-revision" data-build-revision="15e29b1c4996587e1d2cf214a72d28d286ebc599">
+  Build <code>15e29b1</code>
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

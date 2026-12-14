@@ -143,6 +143,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="recipes/index.html">
+    研究课题
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="tutorials/index.html">
     教程
   </a>
@@ -162,13 +169,6 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="en/index.html">
-    English
-  </a>
-</li>
-
             <li class="nav-item dropdown">
                 <button class="btn dropdown-toggle nav-item" type="button"
                 data-bs-toggle="dropdown" aria-expanded="false"
@@ -177,6 +177,13 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="en/index.html">
+    English
+  </a>
+</li>
+
+
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="reference.html">
     API
@@ -285,6 +292,13 @@
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="#">
     安装
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="recipes/index.html">
+    研究课题
   </a>
 </li>
 
@@ -468,7 +482,40 @@
 <p>基础安装可直接运行 <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">study</span> <span class="pre">--demo</span> <span class="pre">--output</span> <span class="pre">demo-study</span></code> 与 <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">survival</span> <span class="pre">--demo</span> <span class="pre">--output</span> <span class="pre">demo-survival</span></code>。使用小波、LoG 或 LBP 时，在 wheel 路径后添加 <code class="docutils literal notranslate"><span class="pre">[filters]</span></code>，例如 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;路径/实际文件名.whl[filters]&quot;</span></code>。源码对应命令是 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;.[filters]&quot;</span></code>。另有 <code class="docutils literal notranslate"><span class="pre">[dicom]</span></code> 用于 DICOM 与 RTSTRUCT，<code class="docutils literal notranslate"><span class="pre">[desktop]</span></code> 用于向导的 Excel 导入。</p>
 </section>
 <section id="id4">
-<h2>从源码安装<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<h2>按研究选择扩展<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p>先运行 <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">recipe</span></code> 查看<a class="reference internal" href="recipes/index.html"><span class="std std-doc">16 套课题</span></a>。它们的默认演练可用基础 wheel 完成。<code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">validate</span> <span class="pre">--help</span></code> 列出外院预测和评价命令。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>用途</p></th>
+<th class="head"><p>在 wheel 文件名之后添加</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>NRRD、MHA/MHD、N4、刚性或形变配准</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[registration]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>DICOM、RTSTRUCT 与 SEG</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[dicom]</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>GMM、SLIC、生境 NIfTI 导出</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[habitat]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>生存森林和梯度提升</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[survival-ml]</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>额外学习器、提升树、SMOTE、Optuna</p></td>
+<td><p>按需选择 <code class="docutils literal notranslate"><span class="pre">[ml,boost,smote,optimize]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>TreeSHAP、UMAP、Word 和 Excel 结果</p></td>
+<td><p>按需选择 <code class="docutils literal notranslate"><span class="pre">[explain,embedding,report]</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>各扩展依赖对 Python 版本的支持范围可能不同。在运行环境中用 <code class="docutils literal notranslate"><span class="pre">rad.ml.models(&quot;binary&quot;)</span></code> 查看学习器状态。CUDA 体素图依赖本机可用的 PyTorch CUDA 构建，详见<a class="reference internal" href="reference/user-guide/voxel.html"><span class="std std-doc">体素图指南</span></a>。</p>
+</section>
+<section id="id5">
+<h2>从源码安装<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <p>准备 Python3.9或更新版本、Rust1.85或更新版本。Windows 需要 Visual Studio Build Tools 的 C++ 构建工具和 Windows SDK；Linux 需要系统 C/C++ 链接工具。先检查 <code class="docutils literal notranslate"><span class="pre">rustc</span> <span class="pre">--version</span></code> 和 <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">--version</span></code>。</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/hurry060215-tech/radiomics.git
 <span class="nb">cd</span><span class="w"> </span>radiomics
@@ -516,8 +563,8 @@ python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </sp
 </div>
 <p>Linux 程序位于 <code class="docutils literal notranslate"><span class="pre">target/release/radiomics</span></code>，Windows 位于 <code class="docutils literal notranslate"><span class="pre">target/release/radiomics.exe</span></code>。后续 <code class="docutils literal notranslate"><span class="pre">radiomics</span></code> 命令指这个独立程序，需要使用完整路径或加入自己的 PATH。</p>
 </section>
-<section id="id5">
-<h2>第一遍运行<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<section id="id6">
+<h2>第一遍运行<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
 <p>仅安装 wheel 时，在任意目录运行<a class="reference internal" href="quickstart.html#wheel-example"><span class="std std-ref">六个体素的数组提取示例</span></a>，核对均值为 2.0。</p>
 <p>使用文件示例和 Notebook 时，先按上文下载完整仓库，再从仓库根目录运行。</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/native/01_extract.py<span class="w"> </span>--output<span class="w"> </span>artifacts/first-extraction
@@ -580,10 +627,11 @@ jupyter<span class="w"> </span>lab
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">选择安装方式</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">下载已验收的候选包</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">从源码安装</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">按研究选择扩展</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">从源码安装</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tag">冻结源码 tag 的构建前置</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cli">独立 CLI</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">第一遍运行</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">第一遍运行</a></li>
 </ul>
   </nav></div>
 
@@ -631,8 +679,8 @@ jupyter<span class="w"> </span>lab
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="10f8870477b72eebbb5a671fdd1651cc2aa76530">
-  Build <code>10f8870</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="15e29b1c4996587e1d2cf214a72d28d286ebc599">
+  Build <code>15e29b1</code>
 </p></div>
       
     </div>

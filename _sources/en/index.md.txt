@@ -25,6 +25,8 @@ Follow the [installation guide](installation.md) and run your [first Python extr
 | Right-censored follow-up | [Fit and evaluate a Cox model](../reference/user-guide/survival.md). |
 | An inference package from another hospital | Use the [desktop wizard](../reference/user-guide/local-wizard.md) to lock predictions and evaluate them when outcomes arrive. |
 
+Run `ov-radiomics recipe 1 --output ct-demo` or choose one of the [16 standalone study notebooks](../recipes/index.md). Each includes synthetic inputs, quality checks, results and a saved-model replay. The notebooks use Chinese explanations and the public Python API.
+
 Browse the [tutorial directory](tutorials/index.md) for additional workflows, the [API](../reference.md) for functions, or the [validation guide](../validation.md) for feature coverage and benchmarks. Most detailed tutorials are in Chinese.
 
 ```{toctree}

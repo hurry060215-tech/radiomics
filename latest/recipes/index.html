@@ -1,0 +1,708 @@
+
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>16 套影像组学课题 &#8212; Radiomics · 教程与文档</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=04cf0e65" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=7d86a446"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/translations.js?v=beaddf03"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'recipes/index';</script>
+    <link rel="canonical" href="https://hurry060215-tech.github.io/radiomics/latest/recipes/index.html" />
+    <link rel="icon" href="../_static/favicon.ico"/>
+    <link rel="index" title="索引" href="../genindex.html" />
+    <link rel="search" title="搜索" href="../search.html" />
+    <link rel="next" title="01 · 单中心 CT 与二分类" href="01_single_center_ct.html" />
+    <link rel="prev" title="快速开始与学习路线" href="../quickstart.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/mark.png" class="logo__image only-light" alt=""/>
+    <img src="../_static/mark.png" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">Radiomics</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../installation.html">
+    安装
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#">
+    研究课题
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../user-guide/index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../guide/ecosystem.html">
+    生态分工
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../en/index.html">
+    English
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../reference.html">
+    API
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../development/index.html">
+    验证与开发
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="亮色"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="暗色"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/hurry060215-tech/radiomics" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../installation.html">
+    安装
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#">
+    研究课题
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../tutorials/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../user-guide/index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../guide/ecosystem.html">
+    生态分工
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../en/index.html">
+    English
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../reference.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../development/index.html">
+    验证与开发
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="亮色"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="暗色"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/hurry060215-tech/radiomics" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="01_single_center_ct.html">01 · 单中心 CT 与二分类</a></li>
+<li class="toctree-l1"><a class="reference internal" href="02_external_validation.html">02 · 外院锁定预测与延迟揭盲</a></li>
+<li class="toctree-l1"><a class="reference internal" href="03_clinical_fusion.html">03 · 影像、临床和联合模型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="04_multiclass_ovr.html">04 · 多分类与一对其余</a></li>
+<li class="toctree-l1"><a class="reference internal" href="05_regression.html">05 · 连续结局与残差</a></li>
+<li class="toctree-l1"><a class="reference internal" href="06_peritumoral.html">06 · 瘤内与瘤周</a></li>
+<li class="toctree-l1"><a class="reference internal" href="07_layered_rings.html">07 · 多层同心瘤周环</a></li>
+<li class="toctree-l1"><a class="reference internal" href="08_multiphase_ct.html">08 · 增强 CT 多期融合</a></li>
+<li class="toctree-l1"><a class="reference internal" href="09_multisequence_mri.html">09 · 多序列 MRI 与 ADC</a></li>
+<li class="toctree-l1"><a class="reference internal" href="10_delta.html">10 · 三次随访的 Delta 特征</a></li>
+<li class="toctree-l1"><a class="reference internal" href="11_habitats.html">11 · 训练集共享的 Habitat 分区</a></li>
+<li class="toctree-l1"><a class="reference internal" href="12_ith.html">12 · 瘤内空间异质性 ITH</a></li>
+<li class="toctree-l1"><a class="reference internal" href="13_survival.html">13 · KM、Cox 与生存评价</a></li>
+<li class="toctree-l1"><a class="reference internal" href="14_lasso_cox.html">14 · LASSO Cox 与 Elastic Net</a></li>
+<li class="toctree-l1"><a class="reference internal" href="15_combat.html">15 · 多中心 ComBat 校正</a></li>
+<li class="toctree-l1"><a class="reference internal" href="16_clinical_increment.html">16 · 临床增益与个体解释</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">16 套影像组学课题</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="id1">
+<h1>16 套影像组学课题<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p>每套 Notebook 可以单独运行。先用内置模拟队列生成图表与模型，再按开头的字段说明换成本地资料。运行前<a class="reference internal" href="../installation.html"><span class="std std-doc">安装当前 wheel</span></a> 和 Jupyter。默认分析只用基础包，在本地处理数据。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ov_radiomics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rad</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">catalog</span><span class="p">()[[</span><span class="s2">"number"</span><span class="p">,</span> <span class="s2">"title"</span><span class="p">]])</span>
+<span class="n">study</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"my-first-ct"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">metrics</span><span class="p">[[</span><span class="s2">"stage"</span><span class="p">,</span> <span class="s2">"model"</span><span class="p">,</span> <span class="s2">"auc"</span><span class="p">,</span> <span class="s2">"brier"</span><span class="p">]])</span>
+</pre></div>
+</div>
+<p>打开 <code class="docutils literal notranslate"><span class="pre">my-first-ct/index.html</span></code> 查看结果。命令行等价入口是 <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">recipe</span> <span class="pre">1</span> <span class="pre">--output</span> <span class="pre">my-first-ct</span></code>，每次请选择新目录。<a class="reference internal" href="../reference/user-guide/recipes.html"><span class="std std-doc">数据清单、参数与重放说明</span></a>列出了本地输入要求和可选依赖。</p>
+<section id="id2">
+<h2>建模和独立验证<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>课题</p></th>
+<th class="head"><p>研究问题</p></th>
+<th class="head"><p>源文件</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="01_single_center_ct.html"><span class="std std-doc">01 · 单中心 CT 与二分类</span></a></p></td>
+<td><p>一份 CT 和一份病灶轮廓怎样得到第一张特征表和验证集 ROC？</p></td>
+<td><p><a class="reference download internal" download="" href="../_downloads/71fb29665f293774a5ad6cc5b43fdd58/01_single_center_ct.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Notebook</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="02_external_validation.html"><span class="std std-doc">02 · 外院锁定预测与延迟揭盲</span></a></p></td>
+<td><p>另一家医院只有推理包和本地影像，随访结束后怎样核实预测未被改动？</p></td>
+<td><p><a class="reference download internal" download="" href="../_downloads/5a310d8e12c3493a3bb968129218dc98/02_external_validation.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Notebook</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="03_clinical_fusion.html"><span class="std std-doc">03 · 影像、临床和联合模型</span></a></p></td>
+<td><p>如何让临床模型、影像模型和两个联合方案在同一批患者上公平比较？</p></td>
+<td><p><a class="reference download internal" download="" href="../_downloads/13fbce934ae7816bb91281223defe6c9/03_clinical_fusion.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Notebook</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="04_multiclass_ovr.html"><span class="std std-doc">04 · 多分类与一对其余</span></a></p></td>
+<td><p>将三个病理类别同时建模，和针对某一个类别单独拟合有什么区别？</p></td>
+<td><p><a class="reference download internal" download="" href="../_downloads/9419d159e83410c9fbf8501357072117/04_multiclass_ovr.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Notebook</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="05_regression.html"><span class="std std-doc">05 · 连续结局与残差</span></a></p></td>
+<td><p>预测连续指标时，如何检查模型在高值、低值附近是否存在系统偏差？</p></td>
+<td><p><a class="reference download internal" download="" href="../_downloads/f35a2512bb32433a717dec1c13f54ceb/05_regression.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Notebook</span></code></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id3">
+<h2>区域、序列与随访<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>课题</p></th>
+<th class="head"><p>研究问题</p></th>
+<th class="head"><p>源文件</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="06_peritumoral.html"><span class="std std-doc">06 · 瘤内与瘤周</span></a></p></td>
+<td><p>病灶外三毫米的组织能否改变同一患者的预测？</p></td>
+<td><p><a class="reference download internal" download="" href="../_downloads/499c6de20e3ff9db2c0a9253abd80307/06_peritumoral.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Notebook</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="07_layered_rings.html"><span class="std std-doc">07 · 多层同心瘤周环</span></a></p></td>
+<td><p>距肿瘤边界不同距离的区域怎样分开测量并排除环间重叠？</p></td>
+<td><p><a class="reference download internal" download="" href="../_downloads/f8268cbb17536f627b7aa778221916bd/07_layered_rings.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Notebook</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="08_multiphase_ct.html"><span class="std std-doc">08 · 增强 CT 多期融合</span></a></p></td>
+<td><p>动脉期、静脉期和延迟期的特征怎样配准、拼接与比较？</p></td>
+<td><p><a class="reference download internal" download="" href="../_downloads/aaa5a43e6bcac552a002a2a95a72033b/08_multiphase_ct.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Notebook</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="09_multisequence_mri.html"><span class="std std-doc">09 · 多序列 MRI 与 ADC</span></a></p></td>
+<td><p>定性 MR 序列和定量 ADC 怎样保留各自单位并进入同一个模型？</p></td>
+<td><p><a class="reference download internal" download="" href="../_downloads/ea9b865e6e49882e115646a9f719f457/09_multisequence_mri.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Notebook</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="10_delta.html"><span class="std std-doc">10 · 三次随访的 Delta 特征</span></a></p></td>
+<td><p>怎样在同一病灶的治疗前、中、后检查中，核对变化方向与预测时间点？</p></td>
+<td><p><a class="reference download internal" download="" href="../_downloads/dec5f659a9d1a116746d35d0088a5656/10_delta.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Notebook</span></code></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id4">
+<h2>生境与空间异质性<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>课题</p></th>
+<th class="head"><p>研究问题</p></th>
+<th class="head"><p>源文件</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="11_habitats.html"><span class="std std-doc">11 · 训练集共享的 Habitat 分区</span></a></p></td>
+<td><p>如何让 H1、H2、H3 在不同患者之间沿用同一套分区规则？</p></td>
+<td><p><a class="reference download internal" download="" href="../_downloads/c376a18c19685a6bd886ddaef63efc17/11_habitats.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Notebook</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="12_ith.html"><span class="std std-doc">12 · 瘤内空间异质性 ITH</span></a></p></td>
+<td><p>区域占比接近时，怎样区别成片分布与散在碎片？</p></td>
+<td><p><a class="reference download internal" download="" href="../_downloads/a19878dd00ed0ac435f54fb96102603c/12_ith.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Notebook</span></code></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="id5">
+<h2>生存、多中心和临床增益<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>课题</p></th>
+<th class="head"><p>研究问题</p></th>
+<th class="head"><p>源文件</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="13_survival.html"><span class="std std-doc">13 · KM、Cox 与生存评价</span></a></p></td>
+<td><p>面对不同随访长度，如何报告风险比、比例风险诊断和固定时点的预测？</p></td>
+<td><p><a class="reference download internal" download="" href="../_downloads/fbeaa1b1f9cde4222727e9c8d9a48850/13_survival.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Notebook</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="14_lasso_cox.html"><span class="std std-doc">14 · LASSO Cox 与 Elastic Net</span></a></p></td>
+<td><p>当影像候选变量很多时，怎样避免先在全队列选变量再验证？</p></td>
+<td><p><a class="reference download internal" download="" href="../_downloads/e505bff7bfdb876b7d420d47ce140b5c/14_lasso_cox.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Notebook</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="15_combat.html"><span class="std std-doc">15 · 多中心 ComBat 校正</span></a></p></td>
+<td><p>怎样判断中心效应减弱后，模型在同一批验证患者上的表现是否也改变？</p></td>
+<td><p><a class="reference download internal" download="" href="../_downloads/6c7baba7e9f1b6a4b9a51e3890600ba3/15_combat.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Notebook</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="16_clinical_increment.html"><span class="std std-doc">16 · 临床增益与个体解释</span></a></p></td>
+<td><p>增加影像变量后，同一批患者的概率、排序和风险分层分别改变了多少？</p></td>
+<td><p><a class="reference download internal" download="" href="../_downloads/c6def3a900fbdf46b32ae3a5bfa89bf0/16_clinical_increment.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Notebook</span></code></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>网页输出均使用模拟数据。生存模型的多行预测按患者、特征组和算法计数。拆分同一来源的数据只能用于流程演练。真实跨院结论需要独立来源、合法关联核查及明确的随访终点。</p>
+<div class="toctree-wrapper compound">
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../quickstart.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">快速开始与学习路线</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="01_single_center_ct.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">01 · 单中心 CT 与二分类</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">建模和独立验证</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">区域、序列与随访</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">生境与空间异质性</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">生存、多中心和临床增益</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <h3>本页</h3>
+    <ul class="this-page-menu">
+      <li><a href="../_sources/recipes/index.md.txt"
+            rel="nofollow">显示源代码</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 7.4.7创建。
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item"><p class="build-revision" data-build-revision="15e29b1c4996587e1d2cf214a72d28d286ebc599">
+  Build <code>15e29b1</code>
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

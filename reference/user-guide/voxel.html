@@ -143,6 +143,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../recipes/index.html">
+    研究课题
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../tutorials/index.html">
     教程
   </a>
@@ -162,13 +169,6 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../en/index.html">
-    English
-  </a>
-</li>
-
             <li class="nav-item dropdown">
                 <button class="btn dropdown-toggle nav-item" type="button"
                 data-bs-toggle="dropdown" aria-expanded="false"
@@ -177,6 +177,13 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../en/index.html">
+    English
+  </a>
+</li>
+
+
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../reference.html">
     API
@@ -290,6 +297,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../recipes/index.html">
+    研究课题
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../tutorials/index.html">
     教程
   </a>
@@ -375,6 +389,7 @@
   <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">按操作顺序阅读</span></p>
 <ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="recipes.html">课题输入与结果复核</a></li>
 <li class="toctree-l1"><a class="reference internal" href="python-cohort.html">Python 研究对象与完整示例</a></li>
 <li class="toctree-l1"><a class="reference internal" href="filters.html">滤波与多尺度特征</a></li>
 <li class="toctree-l1"><a class="reference internal" href="physical-imaging.html">多序列、配准与续算</a></li>
@@ -544,7 +559,7 @@
 <section id="cpu-gpu">
 <h2>CPU 和可选 GPU<a class="headerlink" href="#cpu-gpu" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">n_jobs</span></code> 控制 Rust 局部窗口的线程数。启用 CUDA 前，在当前环境安装与驱动匹配的 GPU 版 PyTorch，将 <code class="docutils literal notranslate"><span class="pre">device=&quot;cuda&quot;</span></code> 传给 <code class="docutils literal notranslate"><span class="pre">maps</span></code>、<code class="docutils literal notranslate"><span class="pre">habitat.analyze</span></code> 或 <code class="docutils literal notranslate"><span class="pre">habitat.apply</span></code>。灰阶边界仍用 Rust 生成，窗口通过分块张量在 GPU 计算。请求 CUDA 时如无可用设备，会报告环境错误。超大单窗口可选用 CPU 实现。</p>
-<p>验算包括三维、二维、按切片三种模式的逐窗口独立枚举，覆盖 ROI 孔洞、其他标签和图像边界。实际 CUDA 设备上，测试逐列对照全部 17 项，采用 <code class="docutils literal notranslate"><span class="pre">atol=1e-10,</span> <span class="pre">rtol=1e-10</span></code>。浮点运算次序会引入微小差异，临近聚类决策边界的样本应复核分区结果。<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/10f8870477b72eebbb5a671fdd1651cc2aa76530/tests/test_voxel.py">测试代码</a> · <a class="reference internal" href="habitat.html"><span class="std std-doc">生境分区与 ITH</span></a></p>
+<p>验算包括三维、二维、按切片三种模式的逐窗口独立枚举，覆盖 ROI 孔洞、其他标签和图像边界。实际 CUDA 设备上，测试逐列对照全部 17 项，采用 <code class="docutils literal notranslate"><span class="pre">atol=1e-10,</span> <span class="pre">rtol=1e-10</span></code>。浮点运算次序会引入微小差异，临近聚类决策边界的样本应复核分区结果。<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/15e29b1c4996587e1d2cf214a72d28d286ebc599/tests/test_voxel.py">测试代码</a> · <a class="reference internal" href="habitat.html"><span class="std std-doc">生境分区与 ITH</span></a></p>
 </section>
 </section>
 
@@ -646,8 +661,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="10f8870477b72eebbb5a671fdd1651cc2aa76530">
-  Build <code>10f8870</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="15e29b1c4996587e1d2cf214a72d28d286ebc599">
+  Build <code>15e29b1</code>
 </p></div>
       
     </div>

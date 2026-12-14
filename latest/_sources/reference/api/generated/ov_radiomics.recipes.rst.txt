@@ -1,0 +1,25 @@
+﻿ov\_radiomics.recipes
+=====================
+
+.. automodule:: ov_radiomics.recipes
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      catalog
+      templates
+      prepare
+      measure
+      run
+      predict
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      RecipeInputs
+      Measurements
+      Run
+   

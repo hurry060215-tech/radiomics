@@ -143,6 +143,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../recipes/index.html">
+    研究课题
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../tutorials/index.html">
     教程
   </a>
@@ -162,13 +169,6 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../en/index.html">
-    English
-  </a>
-</li>
-
             <li class="nav-item dropdown">
                 <button class="btn dropdown-toggle nav-item" type="button"
                 data-bs-toggle="dropdown" aria-expanded="false"
@@ -177,6 +177,13 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../en/index.html">
+    English
+  </a>
+</li>
+
+
 <li class=" current active">
   <a class="nav-link dropdown-item nav-internal" href="../reference.html">
     API
@@ -285,6 +292,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../installation.html">
     安装
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../recipes/index.html">
+    研究课题
   </a>
 </li>
 
@@ -401,6 +415,8 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.evaluation.html">ov_radiomics.evaluation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.pl.html">ov_radiomics.pl</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.report.html">ov_radiomics.report</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.recipes.html">ov_radiomics.recipes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.validation.html">ov_radiomics.validation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
@@ -563,6 +579,37 @@ installed Python package also exposes <a class="reference internal" href="user-g
 <a class="reference internal" href="user-guide/study.html"><span class="std std-doc">binary comparisons</span></a> and <a class="reference internal" href="user-guide/survival.html"><span class="std std-doc">survival</span></a>.
 These workflows use native computation by default. <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">--help</span></code> lists
 the Python console entry points. The standalone Rust executable is <code class="docutils literal notranslate"><span class="pre">radiomics</span></code>.</p>
+</section>
+<section id="research-workflows">
+<h2>Research workflows<a class="headerlink" href="#research-workflows" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Public entry point</p></th>
+<th class="head"><p>Task</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="user-guide/recipes.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">rad.recipes</span></code> and <code class="docutils literal notranslate"><span class="pre">rad.validation</span></code></span></a></p></td>
+<td><p>Generate blank study inputs, run a study, reload predictors or lock external-site results</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="user-guide/physical-imaging.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">rad.io</span></code>, <code class="docutils literal notranslate"><span class="pre">rad.pp</span></code>, <code class="docutils literal notranslate"><span class="pre">rad.features</span></code> and <code class="docutils literal notranslate"><span class="pre">rad.multimodal</span></code></span></a></p></td>
+<td><p>Read scans, prepare an image, resume extraction, align sequences or compare views</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="user-guide/regions.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">rad.regions</span></code></span></a>, <a class="reference internal" href="user-guide/voxel.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">rad.voxel</span></code></span></a> and <a class="reference internal" href="user-guide/habitat.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">rad.habitat</span></code></span></a></p></td>
+<td><p>Extract 2D, pooled 2.5D or 3D features, measure physical rings and fit shared subregions</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="user-guide/harmonization.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">rad.harmonization</span></code></span></a> and <a class="reference internal" href="user-guide/physical-imaging.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">rad.delta</span></code></span></a></p></td>
+<td><p>Apply a frozen batch correction or pair visits by lesion</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="user-guide/ml.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">rad.ml</span></code></span></a>, <a class="reference internal" href="user-guide/explain.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">rad.explain</span></code></span></a> and <a class="reference internal" href="user-guide/survival.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">rad.survival</span></code></span></a></p></td>
+<td><p>Compare grouped models, attribute predictions or evaluate censored endpoints</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="user-guide/plot-and-compare.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">rad.evaluation</span></code>, <code class="docutils literal notranslate"><span class="pre">rad.pl</span></code> and <code class="docutils literal notranslate"><span class="pre">rad.report</span></code></span></a></p></td>
+<td><p>Estimate clinical increments, build manuscript figures and export fitted results</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 <p>For a custom Matplotlib figure, import <code class="docutils literal notranslate"><span class="pre">ov_radiomics.plot_style</span></code>. Its <code class="docutils literal notranslate"><span class="pre">style_axes(ax)</span></code>
 styles a single supplied axis. Use <code class="docutils literal notranslate"><span class="pre">CATEGORICAL</span></code> for groups, <code class="docutils literal notranslate"><span class="pre">SEQUENTIAL</span></code> for magnitudes,
 and <code class="docutils literal notranslate"><span class="pre">DIVERGING</span></code> with a neutral midpoint for signed measurements. The <code class="docutils literal notranslate"><span class="pre">COLORS</span></code> dictionary
@@ -617,7 +664,7 @@ python<span class="w"> </span>-m<span class="w"> </span>sphinx<span class="w"> <
 </div>
 <p>Native semantics, input roles, saved model contracts and known limitations remain
 in the linked native guides and <a class="reference internal" href="support-matrix.html"><span class="std std-doc">support matrix</span></a>. The
-<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/10f8870477b72eebbb5a671fdd1651cc2aa76530/docs/legacy-python.md">legacy Python guide</a> describes optional estimator objects and
+<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/15e29b1c4996587e1d2cf214a72d28d286ebc599/docs/legacy-python.md">legacy Python guide</a> describes optional estimator objects and
 its independent-row workflow; historical interfaces are not native promises.</p>
 </section>
 </section>
@@ -670,6 +717,7 @@ its independent-row workflow; historical interfaces are not native promises.</p>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#current-native-interfaces">Current native interfaces</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#research-workflows">Research workflows</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#generated-public-api">Generated public API</a></li>
 </ul>
   </nav></div>
@@ -718,8 +766,8 @@ its independent-row workflow; historical interfaces are not native promises.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="10f8870477b72eebbb5a671fdd1651cc2aa76530">
-  Build <code>10f8870</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="15e29b1c4996587e1d2cf214a72d28d286ebc599">
+  Build <code>15e29b1</code>
 </p></div>
       
     </div>

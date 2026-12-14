@@ -17,6 +17,8 @@ Expect `metrics_backend='rust'` and `native_compatible=True` with the current
 native build. If the extension is missing or incompatible with the source tree,
 rebuild in the active environment with `python -m maturin develop --release`.
 
+Choose a [research notebook](../recipes/index.md) or run `ov-radiomics recipe 1 --output ct-example` for an offline study. Use `ov-radiomics recipe 1 --templates --output ct-input` for blank input tables.
+
 ## Run an offline study
 
 ```python

@@ -1,0 +1,742 @@
+
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>从一张患者表开始的 16 套课题 &#8212; Radiomics · 教程与文档</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=04cf0e65" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../_static/documentation_options.js?v=7d86a446"></script>
+    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/translations.js?v=beaddf03"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/user-guide/recipes';</script>
+    <link rel="canonical" href="https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/recipes.html" />
+    <link rel="icon" href="../../_static/favicon.ico"/>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="Python 影像组学研究流程" href="python-cohort.html" />
+    <link rel="prev" title="用户指南：使用自己的研究文件" href="../../user-guide/index.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../../_static/mark.png" class="logo__image only-light" alt=""/>
+    <img src="../../_static/mark.png" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">Radiomics</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../installation.html">
+    安装
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../recipes/index.html">
+    研究课题
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../user-guide/index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../guide/ecosystem.html">
+    生态分工
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../en/index.html">
+    English
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../reference.html">
+    API
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../development/index.html">
+    验证与开发
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="亮色"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="暗色"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/hurry060215-tech/radiomics" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../installation.html">
+    安装
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../recipes/index.html">
+    研究课题
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../user-guide/index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../guide/ecosystem.html">
+    生态分工
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../en/index.html">
+    English
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    验证与开发
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="亮色"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="暗色"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/hurry060215-tech/radiomics" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">按操作顺序阅读</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">课题输入与结果复核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="python-cohort.html">Python 研究对象与完整示例</a></li>
+<li class="toctree-l1"><a class="reference internal" href="filters.html">滤波与多尺度特征</a></li>
+<li class="toctree-l1"><a class="reference internal" href="physical-imaging.html">多序列、配准与续算</a></li>
+<li class="toctree-l1"><a class="reference internal" href="harmonization.html">多中心 ComBat 校正</a></li>
+<li class="toctree-l1"><a class="reference internal" href="regions.html">多标签、瘤周与 2.5D</a></li>
+<li class="toctree-l1"><a class="reference internal" href="voxel.html">多尺度体素图</a></li>
+<li class="toctree-l1"><a class="reference internal" href="habitat.html">生境分区与 ITH</a></li>
+<li class="toctree-l1"><a class="reference internal" href="study.html">二分类研究与分中心评价</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ml.html">多模型比较和调参</a></li>
+<li class="toctree-l1"><a class="reference internal" href="explain.html">模型解释</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plot-and-compare.html">增益、稳定性与论文图表</a></li>
+<li class="toctree-l1"><a class="reference internal" href="survival.html">生存分析与预测</a></li>
+<li class="toctree-l1"><a class="reference internal" href="imaging-workflows.html">影像与临床研究流程</a></li>
+<li class="toctree-l1"><a class="reference internal" href="visual-style.html">研究图的配色与导出</a></li>
+<li class="toctree-l1"><a class="reference internal" href="local-wizard.html">本地中文研究向导</a></li>
+<li class="toctree-l1"><a class="reference internal" href="input-contracts.html">输入契约与身份</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dicom-rtstruct.html">DICOM、RTSTRUCT 与 SEG 导入</a></li>
+<li class="toctree-l1"><a class="reference internal" href="file-workflows.html">影像与临床文件工作流</a></li>
+<li class="toctree-l1"><a class="reference internal" href="training.html">三任务训练与外部预测</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pathology.html">普通病理与外部 embedding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="results-and-errors.html">结果解读与排错</a></li>
+<li class="toctree-l1"><a class="reference internal" href="public-tabular.html">真实公开表格说明</a></li>
+<li class="toctree-l1"><a class="reference internal" href="local-samples.html">本地样例与输出边界</a></li>
+<li class="toctree-l1"><a class="reference internal" href="validation.html">教程实际验证范围</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../user-guide/index.html" class="nav-link">用户指南：使用自己的研究文件</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">从一张患者表开始的 16 套课题</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="id1">
+<h1>从一张患者表开始的 16 套课题<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
+<p>安装当前候选 wheel 后，在任意目录运行下列代码。示例会生成模拟资料、测量影像、拟合模型、保存图表，然后从硬盘重载模型。每次使用新的目录。无需下载病例或安装 OmicVerse。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ov_radiomics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rad</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">catalog</span><span class="p">())</span>
+<span class="n">inputs</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">measured</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">measure</span><span class="p">(</span><span class="n">inputs</span><span class="p">,</span> <span class="n">profile</span><span class="o">=</span><span class="s2">"original"</span><span class="p">,</span> <span class="n">bin_count</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">measured</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"split"</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">measured</span><span class="o">.</span><span class="n">views</span><span class="p">)</span>
+<span class="n">run</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">measured</span><span class="p">,</span> <span class="s2">"first-ct"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">metrics</span><span class="p">[[</span><span class="s2">"stage"</span><span class="p">,</span> <span class="s2">"model"</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">,</span> <span class="s2">"auc"</span><span class="p">,</span> <span class="s2">"brier"</span><span class="p">]])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">summary</span><span class="p">[</span><span class="s2">"maximum_error"</span><span class="p">])</span>
+<span class="n">replay</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="s2">"first-ct"</span><span class="p">,</span> <span class="s2">"first-ct/unlabeled.csv"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">replay</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
+</pre></div>
+</div>
+<p>同一流程可简写为 <code class="docutils literal notranslate"><span class="pre">rad.recipes.run(1,</span> <span class="pre">&quot;another-ct&quot;)</span></code>，或使用 <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">recipe</span> <span class="pre">1</span> <span class="pre">--output</span> <span class="pre">another-ct</span></code>。在<a class="reference external" href="https://hurry060215-tech.github.io/radiomics/latest/recipes/index.html">课题目录</a>选择一项即可下载相应 Notebook。</p>
+<section id="id2">
+<h2>先生成空白输入表<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ov-radiomics<span class="w"> </span>recipe
+ov-radiomics<span class="w"> </span>recipe<span class="w"> </span><span class="m">8</span><span class="w"> </span>--templates<span class="w"> </span>--output<span class="w"> </span>multiphase
+</pre></div>
+</div>
+<p>在 <code class="docutils literal notranslate"><span class="pre">multiphase</span></code> 内填写 <code class="docutils literal notranslate"><span class="pre">patients.csv</span></code> 及三个影像清单。每个课题也可以用 <code class="docutils literal notranslate"><span class="pre">rad.recipes.templates(8,</span> <span class="pre">&quot;input-files&quot;)</span></code> 生成对应的空白表和命令。手工模拟或重分组的演练必须标明数据来源，传入 <code class="docutils literal notranslate"><span class="pre">synthetic=True</span></code> 或附加 <code class="docutils literal notranslate"><span class="pre">--synthetic</span></code>。内置模拟示例自动标记。</p>
+<p>患者表的 <code class="docutils literal notranslate"><span class="pre">patient_id</span></code> 为唯一字符串，保留前导零。<code class="docutils literal notranslate"><span class="pre">split</span></code> 的取值为 <code class="docutils literal notranslate"><span class="pre">train</span></code> 或 <code class="docutils literal notranslate"><span class="pre">val</span></code>，分别表示开发和验证。二分类 <code class="docutils literal notranslate"><span class="pre">outcome</span></code> 取 0 或 1。示意行仅展示字段和格式，实际建模还要求开发集有足够的独立患者与事件支持分折。</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>patient_id,split,outcome
+001,train,1
+002,val,0
+</pre></div>
+</div>
+<p>每份 NIfTI 清单用 <code class="docutils literal notranslate"><span class="pre">sample_id</span></code> 作为唯一影像标识，路径相对本清单解析。掩膜和影像需要同一网格，<code class="docutils literal notranslate"><span class="pre">roi_label</span></code> 为空时选标签 1。在 Python 中直接传入清单 DataFrame 时，用 <code class="docutils literal notranslate"><span class="pre">ID</span></code> 表示检查编号并提供可解析路径。也可以传入 <code class="docutils literal notranslate"><span class="pre">rad.ImageSample</span></code> 的列表。序列顺序由课题定义，连接根据患者编号完成。重复、缺失或多余的患者键会使测量停止。</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>sample_id,patient_id,image,mask,roi_label
+A001,001,arterial/001.nii.gz,masks/A001.nii.gz,1
+A002,002,arterial/002.nii.gz,masks/A002.nii.gz,2
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">study</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span>
+    <span class="mi">8</span><span class="p">,</span>
+    <span class="n">data</span><span class="o">=</span><span class="s2">"multiphase/patients.csv"</span><span class="p">,</span>
+    <span class="n">images</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">"arterial"</span><span class="p">:</span> <span class="s2">"multiphase/arterial.csv"</span><span class="p">,</span>
+        <span class="s2">"venous"</span><span class="p">:</span> <span class="s2">"multiphase/venous.csv"</span><span class="p">,</span>
+        <span class="s2">"delayed"</span><span class="p">:</span> <span class="s2">"multiphase/delayed.csv"</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">audit</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
+<span class="n">measurements</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">measure</span><span class="p">(</span><span class="n">study</span><span class="p">,</span> <span class="n">registration</span><span class="o">=</span><span class="s2">"identity"</span><span class="p">,</span> <span class="n">bin_count</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">measurements</span><span class="o">.</span><span class="n">tables</span><span class="p">[</span><span class="s2">"alignment"</span><span class="p">])</span>
+<span class="c1"># Review alignment before fitting the model.</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">measurements</span><span class="p">,</span> <span class="s2">"ct-three-phases"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">identity</span></code> 仅用于已经配准并核对过网格的输入。真实影像需要配准时，先按<a class="reference internal" href="physical-imaging.html"><span class="std std-doc">物理影像指南</span></a>选择参考、方法、偏置校正与质控标准。图像模板将整批检查保留在内存。大体积队列可先按同一指南分批提取和续算，再用 <a class="reference internal" href="python-cohort.html"><span class="std std-doc">Radiomics 研究对象</span></a>或<a class="reference internal" href="ml.html"><span class="std std-doc">分组模型比较</span></a>分析特征表。</p>
+</section>
+<section id="id3">
+<h2>数据与输出<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>编号</p></th>
+<th class="head"><p>输入与预设</p></th>
+<th class="head"><p>核对结果</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>01</p></td>
+<td><p>CT，二分类</p></td>
+<td><p>107 个 Original 测量，五个预定候选量，折内筛选，留出 ROC</p></td>
+</tr>
+<tr class="row-odd"><td><p>02</p></td>
+<td><p>CT，额外提供 <code class="docutils literal notranslate"><span class="pre">center</span></code>，允许验证结局留空</p></td>
+<td><p>本地审计模型、接收端推理包、锁定预测、逐中心评价</p></td>
+</tr>
+<tr class="row-even"><td><p>03</p></td>
+<td><p>CT，增加 <code class="docutils literal notranslate"><span class="pre">age,</span> <span class="pre">BMI</span></code></p></td>
+<td><p>影像、临床、联合和折外融合预测</p></td>
+</tr>
+<tr class="row-odd"><td><p>04</p></td>
+<td><p>CT，<code class="docutils literal notranslate"><span class="pre">outcome</span></code> 为多个类别</p></td>
+<td><p>宏平均指标、按类一对其余评价、单独重拟合的对照</p></td>
+</tr>
+<tr class="row-even"><td><p>05</p></td>
+<td><p>CT，<code class="docutils literal notranslate"><span class="pre">outcome</span></code> 为连续结局</p></td>
+<td><p>Ridge、随机森林、误差与残差图</p></td>
+</tr>
+<tr class="row-odd"><td><p>06–07</p></td>
+<td><p>CT，默认外边界分别为 3 mm 或 2、4、6 mm</p></td>
+<td><p>区域测量、边界接触、体积及联合模型</p></td>
+</tr>
+<tr class="row-even"><td><p>08</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">arterial,</span> <span class="pre">venous,</span> <span class="pre">delayed</span></code> 三份清单</p></td>
+<td><p>配准质量、分期和联合模型</p></td>
+</tr>
+<tr class="row-odd"><td><p>09</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">T1,</span> <span class="pre">T2,</span> <span class="pre">ADC</span></code>，T1 和 T2 在各自 ROI 标准化</p></td>
+<td><p>定量 ADC 保留输入单位，另可开启 N4</p></td>
+</tr>
+<tr class="row-even"><td><p>10</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pre,</span> <span class="pre">mid,</span> <span class="pre">post</span></code>，各清单需 <code class="docutils literal notranslate"><span class="pre">lesion_id,</span> <span class="pre">region,</span> <span class="pre">modality</span></code></p></td>
+<td><p>逐间隔配对清单与变化量。含治疗后记录的预测在最后一次测量后才可用</p></td>
+</tr>
+<tr class="row-odd"><td><p>11–12</p></td>
+<td><p>CT，在开发患者上拟合共享生境</p></td>
+<td><p>区域占比、强度、分区图、连通性 ITH 和组成多样性</p></td>
+</tr>
+<tr class="row-even"><td><p>13</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">duration,</span> <span class="pre">event,</span> <span class="pre">age,</span> <span class="pre">score</span></code>，无需影像清单</p></td>
+<td><p>KM、风险比、比例风险诊断、时间依赖指标和校准</p></td>
+</tr>
+<tr class="row-odd"><td><p>14</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">duration,</span> <span class="pre">event,</span> <span class="pre">age</span></code> 和 <code class="docutils literal notranslate"><span class="pre">rad_</span></code> 开头的列</p></td>
+<td><p>逐折筛选、LASSO Cox 与 Elastic Net 路径、留出表现</p></td>
+</tr>
+<tr class="row-even"><td><p>15</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">center,</span> <span class="pre">age,</span> <span class="pre">sex,</span> <span class="pre">calibration,</span> <span class="pre">outcome</span></code> 和 <code class="docutils literal notranslate"><span class="pre">rad_</span></code> 开头的列</p></td>
+<td><p>从开发集预留独立校正样本，比较原始特征与冻结 ComBat 变换</p></td>
+</tr>
+<tr class="row-odd"><td><p>16</p></td>
+<td><p>CT，增加 <code class="docutils literal notranslate"><span class="pre">age,</span> <span class="pre">BMI</span></code></p></td>
+<td><p>留出患者逐一配对，AUC 差、Brier 降低量、NRI、IDI 和对数优势贡献</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>随访课题默认使用 OS，单位为月，指定 12、24、36 个月。<code class="docutils literal notranslate"><span class="pre">event=1</span></code> 记录目标事件，<code class="docutils literal notranslate"><span class="pre">event=0</span></code> 表示右删失。按研究实际设置 <code class="docutils literal notranslate"><span class="pre">endpoint</span></code>、<code class="docutils literal notranslate"><span class="pre">unit</span></code> 和 <code class="docutils literal notranslate"><span class="pre">horizons</span></code>。校正表的 <code class="docutils literal notranslate"><span class="pre">calibration=1</span></code> 指明独立校正行，该行必须属于开发集，其他行填 0。验证前冻结测量、筛选、阈值及分析方案。</p>
+<p>每套课题只使用一名患者每个序列的一次检查。多病灶研究须先明确病灶选择或患者级汇总规则。需要其他选择器、模型和交叉验证设计时，用 <code class="docutils literal notranslate"><span class="pre">measured.data</span></code> 和 <code class="docutils literal notranslate"><span class="pre">measured.views</span></code> 转入 <a class="reference internal" href="ml.html"><span class="std std-doc">rad.ml</span></a>。多次测量同一患者时须按患者分组。</p>
+</section>
+<section id="id4">
+<h2>外院实际接收与延迟评价<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p>课题 02 演示完整流程。接收方实际使用时只需要推理包及本地无结局表，不加载开发表。将 <code class="docutils literal notranslate"><span class="pre">study.json</span></code> 的 <code class="docutils literal notranslate"><span class="pre">outcome_column</span></code> 设为 <code class="docutils literal notranslate"><span class="pre">null</span></code>，指定列角色、分组与提取协议。单模型和联合模型的输入格式见<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/tree/main/examples/real/external-validation-templates">外院验证示例</a>。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ov_radiomics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rad</span>
+
+<span class="n">anchor</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">validation</span><span class="o">.</span><span class="n">freeze</span><span class="p">(</span>
+    <span class="s2">"model.rad-inference"</span><span class="p">,</span> <span class="s2">"study.json"</span><span class="p">,</span> <span class="s2">"predictions"</span><span class="p">,</span> <span class="n">study_type</span><span class="o">=</span><span class="s2">"independent_site"</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">anchor</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>独立保存摘要。收到随访表后读取之前保管的摘要，逐一核对 <code class="docutils literal notranslate"><span class="pre">ID,target</span></code>。失访患者仍要有一行，<code class="docutils literal notranslate"><span class="pre">target</span></code> 留空。可用 <code class="docutils literal notranslate"><span class="pre">development_linkage</span></code> 和 <code class="docutils literal notranslate"><span class="pre">external_linkage</span></code> 指定有合法共同关联键的清单进行重叠核查。没有关联资料时，系统记录 <code class="docutils literal notranslate"><span class="pre">not_verified</span></code>。同院时间留出使用 <code class="docutils literal notranslate"><span class="pre">retrospective_temporal</span></code>，演练使用 <code class="docutils literal notranslate"><span class="pre">synthetic</span></code>。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">evaluation</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">validation</span><span class="o">.</span><span class="n">score_site</span><span class="p">(</span>
+    <span class="s2">"predictions"</span><span class="p">,</span> <span class="s2">"outcomes.csv"</span><span class="p">,</span> <span class="s2">"evaluation"</span><span class="p">,</span> <span class="n">expected_lock_sha256</span><span class="o">=</span><span class="n">anchor</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">evaluation</span><span class="p">)</span>
+<span class="n">rad</span><span class="o">.</span><span class="n">validation</span><span class="o">.</span><span class="n">verify_archive</span><span class="p">(</span>
+    <span class="s2">"predictions"</span><span class="p">,</span> <span class="s2">"evaluation"</span><span class="p">,</span> <span class="n">expected_evaluation_sha256</span><span class="o">=</span><span class="n">evaluation</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>命令行对应 <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">validate</span> <span class="pre">predict</span></code>、<code class="docutils literal notranslate"><span class="pre">evaluate</span></code> 和 <code class="docutils literal notranslate"><span class="pre">verify</span></code>，各命令支持 <code class="docutils literal notranslate"><span class="pre">--help</span></code>。仅有单一结局类别的中心保留病例流、混淆矩阵和可计算的误差。此时 AUC 保持缺失。</p>
+</section>
+<section id="id5">
+<h2>复核与共享<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<p>打开 <code class="docutils literal notranslate"><span class="pre">index.html</span></code>，核对 <code class="docutils literal notranslate"><span class="pre">recipe.json</span></code> 的患者数、模型、参数、测量配置和重放差异。<code class="docutils literal notranslate"><span class="pre">results/tables</span></code> 保存完整表，<code class="docutils literal notranslate"><span class="pre">results/figures</span></code> 保存 PNG、PDF 和 SVG。可从本机报告目录重新运行 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">replay.py</span></code>。<code class="docutils literal notranslate"><span class="pre">unlabeled.csv</span></code> 包含已测量的输入，重放不重训模型，也不从原始影像重新提取。联合课题重放特征拼接模型，生存课题逐特征组、逐算法重放。</p>
+<p>完整目录可含结局、逐例预测、文件摘要和本院编号，请保存在受控环境。只导出汇总结果时，可调用 <code class="docutils literal notranslate"><span class="pre">rad.report.export(run,</span> <span class="pre">&quot;manuscript&quot;,</span> <span class="pre">formats=(&quot;html&quot;,</span> <span class="pre">&quot;pdf&quot;),</span> <span class="pre">figures=run.figures)</span></code>。需要 Word 或 Excel 时使用 <a class="reference internal" href="plot-and-compare.html"><span class="std std-doc">report 扩展</span></a>。外院仅传递经过审核的推理包及测量说明。</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../../user-guide/index.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">用户指南：使用自己的研究文件</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="python-cohort.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">Python 影像组学研究流程</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">先生成空白输入表</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">数据与输出</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">外院实际接收与延迟评价</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">复核与共享</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <h3>本页</h3>
+    <ul class="this-page-menu">
+      <li><a href="../../_sources/reference/user-guide/recipes.md.txt"
+            rel="nofollow">显示源代码</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 7.4.7创建。
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item"><p class="build-revision" data-build-revision="15e29b1c4996587e1d2cf214a72d28d286ebc599">
+  Build <code>15e29b1</code>
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

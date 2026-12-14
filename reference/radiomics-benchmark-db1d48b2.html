@@ -143,6 +143,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../recipes/index.html">
+    研究课题
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../tutorials/index.html">
     教程
   </a>
@@ -162,13 +169,6 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../en/index.html">
-    English
-  </a>
-</li>
-
             <li class="nav-item dropdown">
                 <button class="btn dropdown-toggle nav-item" type="button"
                 data-bs-toggle="dropdown" aria-expanded="false"
@@ -177,6 +177,13 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../en/index.html">
+    English
+  </a>
+</li>
+
+
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../reference.html">
     API
@@ -285,6 +292,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../installation.html">
     安装
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../recipes/index.html">
+    研究课题
   </a>
 </li>
 
@@ -494,11 +508,11 @@
 <section id="id1">
 <h2>怎样复核<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/10f8870477b72eebbb5a671fdd1651cc2aa76530/benchmarks/results/radiomics-native-db1d48b2/cases.csv">60 行逐配置表</a>含每项两后端的耗时中位数、IQR、经验 p95、峰值内存中位数、吞吐和适用的阈值判定。</p></li>
-<li><p><a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/10f8870477b72eebbb5a671fdd1651cc2aa76530/benchmarks/results/radiomics-native-db1d48b2/observations.jsonl.gz">854 条逐工作进程观测</a>保留配对编号与顺序、时间、峰值 RSS、样本量、运行及比较状态、输入及输出摘要；缓存观测也包含在内。</p></li>
-<li><p><a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/10f8870477b72eebbb5a671fdd1651cc2aa76530/benchmarks/results/radiomics-native-db1d48b2/receipt.json">提交、构建与校验清单</a>绑定 Git tree、wheel、CLI、核心源码、锁定计划及 CT/维度补充、完整报告与原始日志 SHA256。发布前已将 60 行汇总和 854 行逐观测与另一份独立导出交叉核对。</p></li>
+<li><p><a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/15e29b1c4996587e1d2cf214a72d28d286ebc599/benchmarks/results/radiomics-native-db1d48b2/cases.csv">60 行逐配置表</a>含每项两后端的耗时中位数、IQR、经验 p95、峰值内存中位数、吞吐和适用的阈值判定。</p></li>
+<li><p><a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/15e29b1c4996587e1d2cf214a72d28d286ebc599/benchmarks/results/radiomics-native-db1d48b2/observations.jsonl.gz">854 条逐工作进程观测</a>保留配对编号与顺序、时间、峰值 RSS、样本量、运行及比较状态、输入及输出摘要；缓存观测也包含在内。</p></li>
+<li><p><a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/15e29b1c4996587e1d2cf214a72d28d286ebc599/benchmarks/results/radiomics-native-db1d48b2/receipt.json">提交、构建与校验清单</a>绑定 Git tree、wheel、CLI、核心源码、锁定计划及 CT/维度补充、完整报告与原始日志 SHA256。发布前已将 60 行汇总和 854 行逐观测与另一份独立导出交叉核对。</p></li>
 </ul>
-<p>参考环境为公开 PyRadiomics 3.0.1 的冻结源码和编译产物、SimpleITK 2.4.1、NumPy 1.23.0、pandas 1.3.5 与 Python 3.9.21。原计划、54 份输入工件和成对数值容差沿用原定义；PAT1 只有一份公开 CT 及 ROI，其他批量配置包含对固定输入的重复调用。复现需按<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/10f8870477b72eebbb5a671fdd1651cc2aa76530/docs/benchmark-radiomics-runner.md">正式运行器与输入协议</a>准备新的运行目录，并保留<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/10f8870477b72eebbb5a671fdd1651cc2aa76530/golden/public_ct_v1/LICENSE_NOTICE.md">PAT1 数据许可</a>。<a class="reference internal" href="radiomics-benchmark-v2-results.html"><span class="std std-doc">历史 48ecb310 结果</span></a>可用于检查演变，不能据单机速度推断其他机器或临床队列上的收益。</p>
+<p>参考环境为公开 PyRadiomics 3.0.1 的冻结源码和编译产物、SimpleITK 2.4.1、NumPy 1.23.0、pandas 1.3.5 与 Python 3.9.21。原计划、54 份输入工件和成对数值容差沿用原定义；PAT1 只有一份公开 CT 及 ROI，其他批量配置包含对固定输入的重复调用。复现需按<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/15e29b1c4996587e1d2cf214a72d28d286ebc599/docs/benchmark-radiomics-runner.md">正式运行器与输入协议</a>准备新的运行目录，并保留<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/15e29b1c4996587e1d2cf214a72d28d286ebc599/golden/public_ct_v1/LICENSE_NOTICE.md">PAT1 数据许可</a>。<a class="reference internal" href="radiomics-benchmark-v2-results.html"><span class="std std-doc">历史 48ecb310 结果</span></a>可用于检查演变，不能据单机速度推断其他机器或临床队列上的收益。</p>
 </section>
 </section>
 
@@ -597,8 +611,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="10f8870477b72eebbb5a671fdd1651cc2aa76530">
-  Build <code>10f8870</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="15e29b1c4996587e1d2cf214a72d28d286ebc599">
+  Build <code>15e29b1</code>
 </p></div>
       
     </div>

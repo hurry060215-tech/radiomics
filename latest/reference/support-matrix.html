@@ -143,6 +143,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../recipes/index.html">
+    研究课题
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../tutorials/index.html">
     教程
   </a>
@@ -162,13 +169,6 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../en/index.html">
-    English
-  </a>
-</li>
-
             <li class="nav-item dropdown">
                 <button class="btn dropdown-toggle nav-item" type="button"
                 data-bs-toggle="dropdown" aria-expanded="false"
@@ -177,6 +177,13 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../en/index.html">
+    English
+  </a>
+</li>
+
+
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../reference.html">
     API
@@ -285,6 +292,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../installation.html">
     安装
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../recipes/index.html">
+    研究课题
   </a>
 </li>
 
@@ -522,9 +536,17 @@ clinical validation or permission to publish a new package version.</p>
 <td><p>Observed baseline, t/Welch/MW/KW/chi-square/Fisher, complete-case Logit OR/Wald CI, typed ICC, three-task metrics and patient bootstrap</p></td>
 <td><p>Native CDF/quantile/random-index paths; separation/rank/convergence errors; DeLong/DCA/H–L remain binary. Calibration curves do not claim fitted recalibration.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Research combinations</p></td>
-<td><p>Strict keyed multi-region/modality concat, paired Delta, typed KMeans habitat, explicit center holdout</p></td>
-<td><p>No registration or batch correction inferred. Cluster indices are local labels. Python and CLI per-center evaluation passed focused E2E and code-bearing CI.</p></td>
+<tr class="row-odd"><td><p>Multisequence and longitudinal imaging</p></td>
+<td><p>Keyed feature fusion, shared patient folds, visit pairs, measurement cache and resumable extraction</p></td>
+<td><p><a class="reference internal" href="user-guide/physical-imaging.html"><span class="std std-doc">Imaging workflows</span></a> include optional NRRD, MetaImage, N4 and registration. <a class="reference internal" href="user-guide/dicom-rtstruct.html"><span class="std std-doc">DICOM</span></a> covers the documented RTSTRUCT and SEG subsets.</p></td>
+</tr>
+<tr class="row-even"><td><p>Multicenter correction</p></td>
+<td><p>Frozen training-site transformations, covariates and batch diagnostics</p></td>
+<td><p><a class="reference internal" href="user-guide/harmonization.html"><span class="std std-doc">ComBat</span></a> requires a documented calibration design. No automatic calibration on evaluation patients.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Complete studies</p></td>
+<td><p>16 <a class="reference internal" href="user-guide/recipes.html"><span class="std std-doc">standalone recipes</span></a> with CSV templates, figures, saved models and unlabeled replay</p></td>
+<td><p>Synthetic studies test reproducibility. External validation requires independently sourced observations and outcomes.</p></td>
 </tr>
 <tr class="row-even"><td><p>Pathology pixels</p></td>
 <td><p>RGB8 PNG/JPEG, supported single-page TIFF, streamed patches, raw QC, fixed color histograms/circular Hue, gray textures, provided-mask objects</p></td>
@@ -560,11 +582,12 @@ lazy sklearn/SciPy/statsmodels/PyRadiomics/joblib imports. Their availability do
 not count as native implementation. Base native tests omit these packages.</p>
 <p>Actual pinned AnnData/WSIData dense, in-memory metadata/H5AD adaptation was
 tested with real containers, geometry, table IDs, historical snapshots and MPP.
-See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/10f8870477b72eebbb5a671fdd1651cc2aa76530/docs/optional-interop-acceptance.md">the precise environment and limitations</a>.
+See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/15e29b1c4996587e1d2cf214a72d28d286ebc599/docs/optional-interop-acceptance.md">the precise environment and limitations</a>.
 This is not complete WSIData dependency, backed/sparse, decoder or training
 coverage. Ordinary arrays and the basic pathology path work without these packages.</p>
-<p>Externally prepared masks, registered images, filtered features and embeddings
-may enter the declared contracts. This does not implement the upstream processing.</p>
+<p>External masks, registered images, filtered features and embeddings may enter
+the declared contracts. The package does not train an image segmentation
+network or infer the origin of external features.</p>
 </section>
 <section id="standards-and-performance">
 <h2>Standards and performance<a class="headerlink" href="#standards-and-performance" title="Link to this heading">#</a></h2>
@@ -625,7 +648,7 @@ Fine–Gray regression and time-varying covariates; deep training/automatic segm
 automatic paper generation remains outside this round.</p>
 <p>Formal PyPI/crates.io publication and version changes
 require separate authorization. The six executable tutorials are documented in
-<a class="reference internal" href="python-native.html"><span class="std std-doc">native Python workflows</span></a>; the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/10f8870477b72eebbb5a671fdd1651cc2aa76530/docs/completion-audit.md">completion audit</a>
+<a class="reference internal" href="python-native.html"><span class="std std-doc">native Python workflows</span></a>; the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/15e29b1c4996587e1d2cf214a72d28d286ebc599/docs/completion-audit.md">completion audit</a>
 tracks remaining delivery gates rather than redefining completion around this matrix.</p>
 </section>
 </section>
@@ -729,8 +752,8 @@ tracks remaining delivery gates rather than redefining completion around this ma
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="10f8870477b72eebbb5a671fdd1651cc2aa76530">
-  Build <code>10f8870</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="15e29b1c4996587e1d2cf214a72d28d286ebc599">
+  Build <code>15e29b1</code>
 </p></div>
       
     </div>

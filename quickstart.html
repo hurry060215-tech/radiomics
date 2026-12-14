@@ -49,7 +49,7 @@
     <link rel="icon" href="_static/favicon.ico"/>
     <link rel="index" title="索引" href="genindex.html" />
     <link rel="search" title="搜索" href="search.html" />
-    <link rel="next" title="教程：按任务选择路线" href="tutorials/index.html" />
+    <link rel="next" title="16 套影像组学课题" href="recipes/index.html" />
     <link rel="prev" title="安装" href="installation.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="zh-CN"/>
@@ -143,6 +143,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="recipes/index.html">
+    研究课题
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="tutorials/index.html">
     教程
   </a>
@@ -162,13 +169,6 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="en/index.html">
-    English
-  </a>
-</li>
-
             <li class="nav-item dropdown">
                 <button class="btn dropdown-toggle nav-item" type="button"
                 data-bs-toggle="dropdown" aria-expanded="false"
@@ -177,6 +177,13 @@
                 </button>
                 <ul id="pst-nav-more-links" class="dropdown-menu">
                     
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="en/index.html">
+    English
+  </a>
+</li>
+
+
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="reference.html">
     API
@@ -285,6 +292,13 @@
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="installation.html">
     安装
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="recipes/index.html">
+    研究课题
   </a>
 </li>
 
@@ -453,8 +467,12 @@
 </div>
 <p>打开 <code class="docutils literal notranslate"><span class="pre">binary-demo/index.html</span></code>。下一步可用<a class="reference internal" href="reference/user-guide/python-cohort.html"><span class="std std-doc">自己的影像与临床资料</span></a>、<a class="reference internal" href="reference/user-guide/filters.html"><span class="std std-doc">滤波特征</span></a>或<a class="reference internal" href="reference/user-guide/survival.html"><span class="std std-doc">生存分析</span></a>。</p>
 </section>
+<section id="id2">
+<h2>从课题直接开始<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p>运行 <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">recipe</span> <span class="pre">1</span> <span class="pre">--output</span> <span class="pre">ct-example</span></code> 可从模拟影像与 ROI 开始，一次完成测量、建模、画图和重放。运行 <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">recipe</span> <span class="pre">1</span> <span class="pre">--templates</span> <span class="pre">--output</span> <span class="pre">ct-input</span></code> 生成填写本院资料的空白表。其余主题见 <a class="reference internal" href="recipes/index.html"><span class="std std-doc">16 套研究课题</span></a>。</p>
+</section>
 <section id="wheel-example">
-<span id="id2"></span><h2>在任意目录提取六个体素的均值<a class="headerlink" href="#wheel-example" title="Link to this heading">#</a></h2>
+<span id="id3"></span><h2>在任意目录提取六个体素的均值<a class="headerlink" href="#wheel-example" title="Link to this heading">#</a></h2>
 <p>在安装 wheel 的解释器中运行以下代码。六个体素的值依次为 1、1、2、2、3、3，ROI 覆盖全部体素，预期均值为 2.0。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
@@ -482,8 +500,8 @@
 </div>
 <p>也可<a class="reference download internal" download="" href="_downloads/f911d09ba02c015bc2cb720d0594f18d/wheel_quickstart.py"><code class="xref download docutils literal notranslate"><span class="pre">下载同一示例</span></code></a>后运行。</p>
 </section>
-<section id="id3">
-<h2>从完整仓库运行文件示例<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<section id="id4">
+<h2>从完整仓库运行文件示例<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import ov_radiomics as rad; print(rad.backend_info())"</span>
 python<span class="w"> </span>examples/native/01_extract.py<span class="w"> </span>--output<span class="w"> </span>artifacts/first-extraction
 </pre></div>
@@ -548,8 +566,8 @@ python<span class="w"> </span>examples/native/01_extract.py<span class="w"> </sp
 </table>
 </div>
 </section>
-<section id="id4">
-<h2>换成自己的文件<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<section id="id5">
+<h2>换成自己的文件<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <p>批处理和自己的研究优先用 <code class="docutils literal notranslate"><span class="pre">examples/real/</span></code> 的文件入口：</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/real/nifti_extract.py<span class="w"> </span>--help
 python<span class="w"> </span>examples/real/train_table.py<span class="w"> </span>train<span class="w"> </span>--help
@@ -582,11 +600,11 @@ python<span class="w"> </span>examples/real/patch_features.py<span class="w"> </
       </div>
     </a>
     <a class="right-next"
-       href="tutorials/index.html"
+       href="recipes/index.html"
        title="下一页">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">下一页</p>
-        <p class="prev-next-title">教程：按任务选择路线</p>
+        <p class="prev-next-title">16 套影像组学课题</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -610,10 +628,11 @@ python<span class="w"> </span>examples/real/patch_features.py<span class="w"> </
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#python">直接用 Python 包</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">从课题直接开始</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#wheel-example">在任意目录提取六个体素的均值</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">从完整仓库运行文件示例</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">从完整仓库运行文件示例</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#notebook">用Notebook理解每一步</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">换成自己的文件</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">换成自己的文件</a></li>
 </ul>
   </nav></div>
 
@@ -661,8 +680,8 @@ python<span class="w"> </span>examples/real/patch_features.py<span class="w"> </
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="10f8870477b72eebbb5a671fdd1651cc2aa76530">
-  Build <code>10f8870</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="15e29b1c4996587e1d2cf214a72d28d286ebc599">
+  Build <code>15e29b1</code>
 </p></div>
       
     </div>
