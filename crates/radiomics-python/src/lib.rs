@@ -176,7 +176,7 @@ mod _native {
 
     // Increment when a request/typed-array boundary changes within schema v1.
     #[pymodule_export]
-    const API_REVISION: u32 = 4;
+    const API_REVISION: u32 = 5;
 
     #[pymodule_export]
     const IMPLEMENTATION_SHA256: &str = core::workflow::implementation_sha256();

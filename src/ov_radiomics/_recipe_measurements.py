@@ -226,6 +226,14 @@ def measure(
     if not isinstance(inputs, RecipeInputs):
         raise TypeError("Use recipes.prepare first.")
     number = inputs.number
+    audit = inputs.audit
+    if inputs.images and audit.empty:
+        audit = multimodal.audit(inputs.images)
+    if not audit.empty and not audit.unit_known.all():
+        raise ValueError(
+            "Unknown spatial units. Review the source units in "
+            "inputs.audit or multimodal.audit before physical measurement."
+        )
     settings = {}
     if number == 15:
         result = _harmonize(inputs)
@@ -256,7 +264,7 @@ def measure(
     else:
         result = _original(inputs, profile, bin_count)
         settings.update(profile=profile, bin_count=bin_count)
-    if not inputs.audit.empty:
-        result.tables["image_audit"] = inputs.audit
+    if not audit.empty:
+        result.tables["image_audit"] = audit
     result.settings = settings
     return result

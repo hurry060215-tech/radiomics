@@ -226,6 +226,7 @@ fn nifti_preserves_buffer_affine_units_scaling_and_conflict() {
     file.write(&nifti_bytes(2, 64, 2, true, true));
     let loaded = read_nifti(&file.0).unwrap();
     assert_eq!(loaded.values, vec![1., 3., 5., 7., 9., 11.]);
+    assert_eq!(read_nifti_geometry(&file.0).unwrap(), loaded.geometry);
     assert_eq!(loaded.geometry.shape, [3, 2, 1]);
     assert_eq!(loaded.geometry.ndim, 2);
     assert_eq!(loaded.geometry.world([2., 1., 0.]), [6., -17., 30.]);

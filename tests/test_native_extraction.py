@@ -55,6 +55,34 @@ def test_recipe_manifest_joins_zero_padded_ids_and_preserves_nonselected_tissue(
     assert not (region.masks["ring-1-0-3mm"] & (labels == 1)).any()
 
 
+def test_header_audit_reports_unknown_units_and_grid_disagreement_without_voxel_reads(tmp_path):
+    if try_native() is None:
+        pytest.skip("native header reader required")
+    for name in ("image", "mask"):
+        path = tmp_path / (name + ".nii")
+        write_nifti(path, [1] * 27, (3, 3, 3))
+        header = bytearray(path.read_bytes()[:352])
+        header[123] = 0
+        if name == "mask":
+            struct.pack_into("<f", header, 292, 2)
+        # Deliberately omit all voxel values. A header check cannot validate content.
+        path.write_bytes(header)
+    geometry = rad.io.read_nifti_geometry(tmp_path / "image.nii")
+    assert geometry["unit"] == "unknown"
+    assert tuple(geometry["shape"]) == (3, 3, 3)
+    cohort = pd.DataFrame(
+        [dict(ID="i", patient_id="p", image=tmp_path / "image.nii", mask=tmp_path / "mask.nii")]
+    )
+    for mode in (True, False):
+        audit = rad.multimodal.audit({"MR": cohort}, headers_only=mode)
+        assert not audit.loc[0, "unit_known"] and not audit.loc[0, "matching_headers"]
+        assert not audit.loc[0, "content_checked"]
+        assert pd.isna(audit.loc[0, "shared_across_patients"])
+        assert audit.loc[0, "status"] == "unknown_unit" and "image_sha256" not in audit
+    with pytest.raises(ValueError):
+        rad.io.read_image(tmp_path / "image.nii")
+
+
 def firstorder_config(labels):
     return dict(
         extraction=dict(

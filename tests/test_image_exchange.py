@@ -26,6 +26,44 @@ def _pairs(n=3):
     )
 
 
+def test_sequence_audit_checks_duplicate_values_and_unknown_patient_coverage(tmp_path):
+    df = _pairs()
+    other = df.iloc[:2].copy()
+    audit = rad.multimodal.audit({"CT": df, "DWI": other})
+    assert len(audit) == 5 and audit.status.eq("measured").all()
+    assert audit.shared_across_patients.all()
+    repeats = audit.query("sequence == 'DWI'")
+    assert repeats.identical_image_to.eq("CT").all() and repeats.identical_grid.all()
+    assert audit.loc[audit.patient_id == "P0", "missing_sequences"].item() == "DWI"
+    headers = rad.multimodal.audit({"CT": df}, headers_only=True)
+    assert headers.status.eq("header_only").all()
+    assert "image_sha256" not in headers
+    broken = df.copy()
+    broken.loc[0, "image"] = tmp_path / "missing.nii.gz"
+    checked = rad.multimodal.audit({"CT": broken})
+    assert checked.status.eq("read_error").sum() == 1
+    assert checked.status.eq("measured").sum() == 2
+    assert pd.isna(checked.loc[checked.status == "read_error", "shared_across_patients"].item())
+
+
+def test_sequence_match_reports_shared_masks_separately_from_repeated_images():
+    sample = rad.datasets.phantom()
+    other = rad.image.from_array(
+        sample.image.array + 1, affine=sample.image.affine, spatial_unit="mm"
+    )
+    changed = rad.ImageSample(sample.metadata, other, sample.mask)
+    check = rad.multimodal.align(
+        {"A": sample, "B": changed, "C": sample}, reference="A", method="identity"
+    )
+    assert check.qc.identical_image_to.tolist() == ["", "", "A"]
+    assert check.qc.identical_roi_to.tolist() == ["", "A", "A"]
+    with pytest.raises(ValueError, match="Repeated patient"):
+        repeated = rad.ImageSample(
+            {**sample.metadata, "sample_id": "other"}, sample.image, sample.mask
+        )
+        rad.multimodal.audit({"A": [sample, repeated]})
+
+
 def test_reordered_stream_reload_and_content_cache_are_identical(tmp_path, monkeypatch):
     frame = _pairs()
     options = dict(profile="original", bin_count=16, cache=tmp_path / "cache")
