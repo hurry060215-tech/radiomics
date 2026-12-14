@@ -104,7 +104,9 @@ def population(output):
                 total=summary["n_input"],
                 included=summary["n_included"],
                 excluded=summary["n_excluded"],
-                unit=summary.get("unit", "影像" if folder == "extraction" else "患者"),
+                unit={"extraction": "影像", "report": "患者"}.get(
+                    folder, summary.get("unit", "记录")
+                ),
                 reason=reasons(details, "error" if folder == "extraction" else "reason"),
             )
         if "n_pairs" in summary:

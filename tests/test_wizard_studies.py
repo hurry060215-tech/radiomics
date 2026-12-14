@@ -78,6 +78,19 @@ def test_large_selection_fits_windows_argv_and_requires_unchanged_columns(wizard
         io.expand_selection(args)
 
 
+def test_case_count_is_independent_of_the_survival_time_unit(wizard, tmp_path):
+    _, workspace, _ = wizard
+    report = tmp_path / "report"
+    report.mkdir()
+    (report / "summary.json").write_text(
+        json.dumps(dict(n_input=12, n_included=11, n_excluded=1, unit="months"))
+    )
+    (report / "exclusions.csv").write_text("patient_id,reason\n01,missing_event\n")
+    flow = workspace.population(tmp_path)
+    assert flow["unit"] == "患者" and flow["included"] == 11
+    assert "missing_event" in flow["reason"]
+
+
 def test_delta_dispatch_pairs_keys_and_missing_denominators(wizard, tmp_path, native_backend):
     io, _, _ = wizard
     table = tmp_path / "visits.csv"
