@@ -11,7 +11,7 @@ contains 15 additional files from commit `3676780`, including a plain pip log an
 a compressed JSON Lines stream. Each of those records supplies its own
 `source_revision`. The original bytes were retained outside the Git worktree.
 
-The [public evidence manifest](https://github.com/hurry060215-tech/radiomics/blob/fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064/docs/public-evidence-manifest.json) records each
+The [public evidence manifest](https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/docs/public-evidence-manifest.json) records each
 original repository-relative filename, original SHA256 and byte count, and its
 public derivative's filename, SHA256 and byte count. The external archive's
 `MANIFEST.json` also records the source paths and archival timestamps.

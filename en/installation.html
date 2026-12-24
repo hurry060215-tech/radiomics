@@ -456,26 +456,26 @@
 <h1>Installation<a class="headerlink" href="#installation" title="Link to this heading">#</a></h1>
 <p><a class="reference internal" href="index.html"><span class="std std-doc">English home</span></a> · <a class="reference internal" href="quickstart.html"><span class="std std-doc">Quickstart</span></a> · <a class="reference internal" href="../installation.html"><span class="std std-doc">简体中文</span></a></p>
 <p>The distribution is <strong>ov-radiomics</strong>; import it as <strong>ov_radiomics</strong>. The current
-package version is 0.1.0. A repository build or Actions artifact is a candidate
+candidate version is 0.1.1. A repository build or Actions artifact is a candidate
 artifact, not evidence that the package has been published to a package index.</p>
 <p>The base wheel includes Original features, intensity transforms, gradients,
 binary analysis and survival. Append <code class="docutils literal notranslate"><span class="pre">[filters]</span></code> to the wheel path for Wavelet,
 LoG and LBP, <code class="docutils literal notranslate"><span class="pre">[dicom]</span></code> for DICOM/RTSTRUCT or <code class="docutils literal notranslate"><span class="pre">[desktop]</span></code> for Excel input in the
 wizard. Run <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">--help</span></code> for the installed console commands.</p>
 <p>The default <a class="reference internal" href="../recipes/index.html"><span class="std std-doc">16 research examples</span></a> use the base wheel. Add <code class="docutils literal notranslate"><span class="pre">[registration]</span></code> for N4, registration and MetaImage/NRRD, <code class="docutils literal notranslate"><span class="pre">[habitat]</span></code> for GMM, SLIC and NIfTI export, or <code class="docutils literal notranslate"><span class="pre">[survival-ml]</span></code> for survival ensembles. Additional estimators, tuning, reporting and interpretation use the optional <code class="docutils literal notranslate"><span class="pre">ml</span></code>, <code class="docutils literal notranslate"><span class="pre">boost</span></code>, <code class="docutils literal notranslate"><span class="pre">smote</span></code>, <code class="docutils literal notranslate"><span class="pre">optimize</span></code>, <code class="docutils literal notranslate"><span class="pre">report</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding</span></code> and <code class="docutils literal notranslate"><span class="pre">explain</span></code> extras. Run <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">recipe</span></code> for the installed catalog.</p>
-<p>For use with OmicVerse, see <a class="reference internal" href="ecosystem.html"><span class="std std-doc">the entry point and compatibility check</span></a>. Use <code class="docutils literal notranslate"><span class="pre">SOURCE_REVISION</span></code>, <code class="docutils literal notranslate"><span class="pre">SHA256SUMS</span></code> and <code class="docutils literal notranslate"><span class="pre">rad.backend_info()</span></code> to distinguish development builds sharing version 0.1.0.</p>
+<p>For use with OmicVerse, see <a class="reference internal" href="ecosystem.html"><span class="std std-doc">the entry point and compatibility check</span></a>. Use <code class="docutils literal notranslate"><span class="pre">SOURCE_REVISION</span></code>, <code class="docutils literal notranslate"><span class="pre">SHA256SUMS</span></code> and <code class="docutils literal notranslate"><span class="pre">rad.backend_info()</span></code> to distinguish development builds sharing the same version number.</p>
 <p>Run <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">doctor</span></code> for an offline phantom test. Use <code class="docutils literal notranslate"><span class="pre">--require-ov</span></code> for mandatory adapter verification, <code class="docutils literal notranslate"><span class="pre">--gpu</span></code> to query CUDA, <code class="docutils literal notranslate"><span class="pre">--json</span></code> for automation and <code class="docutils literal notranslate"><span class="pre">--demo</span> <span class="pre">NEW_DIR</span></code> for held-out model replay. Optional dependencies are listed by module discovery. Exit codes 1, 2 and 3 identify a failed standalone check, missing required OV access and an unsuccessful demonstration.</p>
 <section id="supported-first-release-platforms">
 <h2>Supported first-release platforms<a class="headerlink" href="#supported-first-release-platforms" title="Link to this heading">#</a></h2>
-<p>The release matrix covers x86-64 Linux (manylinux wheels) and Windows with
-Python 3.9, 3.10, 3.11 and 3.12. macOS and ARM installation are not claimed by
-this matrix. Choose a wheel whose platform and interpreter tags match your
-environment. The independent CLI is a separate artifact.</p>
+<p>Candidate validation targets standard CPython 3.9 through 3.14 on Linux x86-64
+and ARM64, Windows x86-64 and macOS Intel and Apple Silicon. Python 3.9 is a
+legacy compatibility target. Check jobs for the exact candidate. Choose a
+matching wheel. The independent CLI is a separate Linux/Windows x86-64 artifact.</p>
 <p>For a downloaded candidate wheel, use a fresh virtual environment:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
 <span class="c1"># Linux: source .venv/bin/activate</span>
 <span class="c1"># Windows PowerShell: .\.venv\Scripts\Activate.ps1</span>
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"dist/ov_radiomics-0.1.0-&lt;matching-tags&gt;.whl"</span>
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"dist/ov_radiomics-0.1.1-&lt;matching-tags&gt;.whl"</span>
 python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import ov_radiomics as r; print(r.__version__); print(r.backend_info())"</span>
 </pre></div>
 </div>
@@ -487,7 +487,7 @@ require the optional reference or image backends.</p>
 </section>
 <section id="download-an-accepted-candidate">
 <h2>Download an accepted candidate<a class="headerlink" href="#download-an-accepted-candidate" title="Link to this heading">#</a></h2>
-<p>Open a successful artifact-only run in the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/actions/workflows/release.yml">candidate workflow</a>. Sign in to GitHub and download <code class="docutils literal notranslate"><span class="pre">accepted-distributions</span></code>. The extracted bundle contains <code class="docutils literal notranslate"><span class="pre">SOURCE_REVISION</span></code>, <code class="docutils literal notranslate"><span class="pre">SHA256SUMS</span></code>, the two wheels and source distribution in <code class="docutils literal notranslate"><span class="pre">dist/</span></code>, and the platform executables in <code class="docutils literal notranslate"><span class="pre">cli/</span></code>. Check the revision and file digest before installing the wheel that matches your platform.</p>
+<p>Open a successful artifact-only run in the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/actions/workflows/release.yml">candidate workflow</a>. Sign in to GitHub and download <code class="docutils literal notranslate"><span class="pre">accepted-distributions</span></code>. The extracted bundle contains <code class="docutils literal notranslate"><span class="pre">SOURCE_REVISION</span></code>, <code class="docutils literal notranslate"><span class="pre">SHA256SUMS</span></code>, the platform wheels and source distribution in <code class="docutils literal notranslate"><span class="pre">dist/</span></code>, and the platform executables in <code class="docutils literal notranslate"><span class="pre">cli/</span></code>. Check the revision and file digest before installing the wheel that matches your platform.</p>
 </section>
 <section id="source-installation">
 <h2>Source installation<a class="headerlink" href="#source-installation" title="Link to this heading">#</a></h2>
@@ -521,7 +521,17 @@ or advertised as a repaired bare checkout.</p>
 <section id="optional-backends-and-the-cli">
 <h2>Optional backends and the CLI<a class="headerlink" href="#optional-backends-and-the-cli" title="Link to this heading">#</a></h2>
 <p>Only install optional backends for workflows that explicitly request them:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'.[reference,image]'</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Historical reference only. Use a separate CPython 3.10 environment.</span>
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"numpy&lt;2"</span><span class="w"> </span><span class="s2">"setuptools&lt;81"</span><span class="w"> </span>wheel<span class="w"> </span>SimpleITK<span class="w"> </span>PyWavelets<span class="w"> </span>pykwalify
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-build-isolation<span class="w"> </span><span class="s2">"pyradiomics==3.0.1"</span>
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">".[reference,image,filters]"</span>
+</pre></div>
+</div>
+<p>For H5AD, SMOTE, survival forests and TreeSHAP in this same CPython 3.10
+environment, use the shared CI constraints from the repository root. They
+pair scikit-learn 1.7.2 with scikit-survival 0.25.0 so the optional adapters
+can coexist. The base wheel has no such pins.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>docs/reference-310.txt<span class="w"> </span><span class="s2">".[anndata,public-mri,smote,survival-ml,explain]"</span>
 </pre></div>
 </div>
 <p>The Python wheel does not install the independent <code class="docutils literal notranslate"><span class="pre">radiomics</span></code> executable.
@@ -647,8 +657,8 @@ support. Read the <a class="reference internal" href="../datasets.html"><span cl
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

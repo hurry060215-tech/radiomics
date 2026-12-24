@@ -49,7 +49,7 @@
     <link rel="icon" href="../../../_static/favicon.ico"/>
     <link rel="index" title="索引" href="../../../genindex.html" />
     <link rel="search" title="搜索" href="../../../search.html" />
-    <link rel="next" title="ov_radiomics.InferenceBundle" href="ov_radiomics.InferenceBundle.html" />
+    <link rel="next" title="ov_radiomics.read" href="ov_radiomics.read.html" />
     <link rel="prev" title="ov_radiomics.doctor" href="ov_radiomics.doctor.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="zh-CN"/>
@@ -394,6 +394,9 @@
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.backend_info.html">ov_radiomics.backend_info</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.training_folds.html">ov_radiomics.training_folds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.settings.html">ov_radiomics.settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.tl.html">ov_radiomics.tl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.errors.html">ov_radiomics.errors</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.image.html">ov_radiomics.image</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.mask.html">ov_radiomics.mask</a></li>
@@ -428,6 +431,7 @@
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.validation.html">ov_radiomics.validation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.doctor.html">ov_radiomics.doctor</a></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">ov_radiomics.Radiomics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.read.html">ov_radiomics.read</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.match_images.html">ov_radiomics.match_images</a></li>
@@ -589,36 +593,61 @@
 <dd><p>Connect measured features, clinical records and patient-grouped model fitting.</p>
 <p>Each join returns a new cohort. Feature names remain explicit, so clinical
 outcomes and additional identifiers cannot enter a model by position.</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>features</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>...</em><em>]</em>)</p></li>
+<li><p><strong>patient</strong> (<em>str</em>)</p></li>
+<li><p><strong>sample</strong> (<em>str</em>)</p></li>
+</ul>
+</dd>
+</dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="ov_radiomics.Radiomics.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">features</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">patient</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'patient_id'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sample</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ov_radiomics.Radiomics.__init__" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Validate the roles and populate the underlying sample table.</p>
+</dd></dl>
 
 <p class="rubric">Methods</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#ov_radiomics.Radiomics.__init__" title="ov_radiomics.Radiomics.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code></a>(data, *, features[, patient, sample])</p></td>
-<td><p></p></td>
+<td><p>Validate the roles and populate the underlying sample table.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">compare</span></code>(*[, categorical, models, task])</p></td>
-<td><p>Use the clinical binary report or an explicitly configured model comparison.</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_embedding</span></code>(name, table)</p></td>
+<td><p>Attach sample-aligned coordinates without adding them as predictors.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_features</span></code>(table)</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_layer</span></code>(name, table)</p></td>
+<td><p>Attach a numeric feature layer.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">compare</span></code>(*[, categorical, models, task, ...])</p></td>
+<td><p>Compare models on declared patients with one explicit fold-count contract.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_anndata</span></code>(adata, *[, sample, patient])</p></td>
+<td><p>Restore a numeric imaging cohort, including named layers and embeddings.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_features</span></code>(table)</p></td>
 <td><p>Load a native FeatureTable or its CSV/Parquet file with measurement metadata.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_images</span></code>(samples, *[, profile, ...])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_images</span></code>(samples, *[, profile, ...])</p></td>
 <td><p>Extract a 3D sample or cohort manifest; use 32 bins unless a width/count is given.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">join</span></code>(other, *[, on, key, predictors])</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">join</span></code>(other, *[, on, key, predictors])</p></td>
 <td><p>Attach a complete table keyed by sample or by patient, never dropping unmatched rows.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">survival</span></code>(*[, features, feature_sets, models])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">load</span></code>(path, *[, expected_sha256, trusted])</p></td>
+<td><p>Reload a local archive.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">save</span></code>(output)</p></td>
+<td><p>Save a new local study directory with measurements, fitted analyses and checksums.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">survival</span></code>(*[, features, feature_sets, models])</p></td>
 <td><p>Fit Cox or compare specified survival methods under one patient split.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_anndata</span></code>()</p></td>
-<td><p>Create an optional in-memory AnnData view of numeric features with sample IDs as obs.</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_anndata</span></code>()</p></td>
+<td><p>Return a dense, numeric AnnData measurement view, without fitted models.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">train</span></code>(*[, target, split, task, features, ...])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">train</span></code>(*[, target, split, task, features, ...])</p></td>
 <td><p>Fit portable native models.</p></td>
 </tr>
 </tbody>
@@ -627,11 +656,44 @@ outcomes and additional identifiers cannot enter a model by position.</p>
 <p class="rubric">Attributes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">data</span></code></p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">X</span></code></p></td>
+<td><p>Detached sample-by-predictor matrix in the declared order.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">data</span></code></p></td>
 <td><p>Return a detached table, retaining named measurement protocols.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">history</span></code></p></td>
+<td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">input_protocol</span></code></p></td>
 <td><p>Return the full detached per-feature contract, or None for undeclared inputs.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">layers</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">models</span></code></p></td>
+<td><p>Named fitted analyses.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">obs</span></code></p></td>
+<td><p>Sample-indexed metadata.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">obsm</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">uns</span></code></p></td>
+<td><p>Detached cohort identity, computational history and measurement protocol.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">var</span></code></p></td>
+<td><p>Per-feature units, region, measurement settings and protocol definitions.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">features</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">sample</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">patient</span></code></p></td>
+<td><p></p></td>
 </tr>
 </tbody>
 </table>
@@ -660,11 +722,11 @@ outcomes and additional identifiers cannot enter a model by position.</p>
       </div>
     </a>
     <a class="right-next"
-       href="ov_radiomics.InferenceBundle.html"
+       href="ov_radiomics.read.html"
        title="下一页">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">下一页</p>
-        <p class="prev-next-title">ov_radiomics.InferenceBundle</p>
+        <p class="prev-next-title">ov_radiomics.read</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -738,8 +800,8 @@ outcomes and additional identifiers cannot enter a model by position.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

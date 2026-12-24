@@ -528,11 +528,15 @@ PyRadiomics 结果为 0.0。参见<a class="reference internal" href="reference/
 <p>CT 测量以影像仿射确定公共网格。掩膜头舍入修正上限为 0.001 mm，核对标签未改变。此次测试的统计单位是影像记录，患者独立性和医院独立性未经核实。生境测试只验证前景覆盖。此处数据无法证明患者预后性能、临床有效性或病理意义。</p>
 </section>
 <section id="id5">
-<h2>研究边界<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
-<p>在<a class="reference internal" href="tutorials/index.html"><span class="std std-doc">基础教程</span></a>中，01–06使用合成数据；07为一例真实公开CT且没有训练结局；08为真实UCI既有细胞核测量及B/M标签，source记录组不证明患者独立，固定留出不构成外部临床验证。所有模型分数均需按各自数据与划分解释。病理实例计数限定patch层级，重叠patch不直接累加全切片细胞数；患者概率不广播为局部tile预测。</p>
+<h2>公开数据复核<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="reference/user-guide/public-brain-mri.html"><span class="std std-doc">公开脑肿瘤 MRI 课题</span></a>按原始五折覆盖 233 名患者与 3,064 张带人工标注的切片，评估三分类和已保存模型的重放。诊断标签仅用于既有肿瘤队列的内部验证。原始数据、患者编号和逐例预测不随包分发。</p>
 </section>
 <section id="id6">
-<h2>原始报告<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<h2>研究边界<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
+<p>在<a class="reference internal" href="tutorials/index.html"><span class="std std-doc">基础教程</span></a>中，01–06使用合成数据；07为一例真实公开CT且没有训练结局；08为真实UCI既有细胞核测量及B/M标签，source记录组不证明患者独立，固定留出不构成外部临床验证。所有模型分数均需按各自数据与划分解释。病理实例计数限定patch层级，重叠patch不直接累加全切片细胞数；患者概率不广播为局部tile预测。</p>
+</section>
+<section id="id7">
+<h2>原始报告<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
 <p><a class="reference download internal" download="" href="_downloads/e77f5321921f6b8e9c4adc934a0ade56/benchmark-v2.md"><code class="xref download docutils literal notranslate"><span class="pre">Benchmark</span> <span class="pre">v2</span> <span class="pre">规范</span></code></a></p>
 <p><a class="reference download internal" download="" href="_downloads/ab3e3948991c229ffcf45e195cd37c2d/acceptance-v2-report.md"><code class="xref download docutils literal notranslate"><span class="pre">独立验收报告</span></code></a></p>
 <p><a class="reference download internal" download="" href="_downloads/f1d948739dfb6590f33785fed5373661/scope.md"><code class="xref download docutils literal notranslate"><span class="pre">功能范围说明</span></code></a></p>
@@ -589,8 +593,9 @@ PyRadiomics 结果为 0.0。参见<a class="reference internal" href="reference/
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">正确性与性能</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">双轨验证</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">研究流程实测</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">研究边界</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">原始报告</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">公开数据复核</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">研究边界</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">原始报告</a></li>
 </ul>
   </nav></div>
 
@@ -638,8 +643,8 @@ PyRadiomics 结果为 0.0。参见<a class="reference internal" href="reference/
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

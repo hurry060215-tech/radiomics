@@ -394,6 +394,9 @@
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.backend_info.html">ov_radiomics.backend_info</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.training_folds.html">ov_radiomics.training_folds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.settings.html">ov_radiomics.settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.tl.html">ov_radiomics.tl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.errors.html">ov_radiomics.errors</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.image.html">ov_radiomics.image</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.mask.html">ov_radiomics.mask</a></li>
@@ -428,6 +431,7 @@
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.validation.html">ov_radiomics.validation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.doctor.html">ov_radiomics.doctor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.read.html">ov_radiomics.read</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.match_images.html">ov_radiomics.match_images</a></li>
@@ -585,8 +589,12 @@
 <h1>ov_radiomics.multivariable_logistic<a class="headerlink" href="#ov-radiomics-multivariable-logistic" title="Link to this heading">#</a></h1>
 <dl class="py function">
 <dt class="sig sig-object py" id="ov_radiomics.multivariable_logistic">
-<span class="sig-prename descclassname"><span class="pre">ov_radiomics.</span></span><span class="sig-name descname"><span class="pre">multivariable_logistic</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'python'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ov_radiomics.multivariable_logistic" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">ov_radiomics.</span></span><span class="sig-name descname"><span class="pre">multivariable_logistic</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">features</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">categorical</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">confidence</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.95</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">positive_label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">analysis_unit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'patient'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">patient_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">id_col</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ID'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iterations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">200</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'rust'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ov_radiomics.multivariable_logistic" title="Link to this definition">#</a></dt>
+<dd><p>Fit unpenalized complete-case Logit with explicit class and reference levels.</p>
+<p>Both engines validate identities before excluding incomplete records. The
+numeric table contains coefficients, standard errors, z, two-sided P values,
+odds ratios and Wald limits. The engine-specific fitted object varies.</p>
+</dd></dl>
 
 </section>
 
@@ -685,8 +693,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

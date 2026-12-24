@@ -394,6 +394,9 @@
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.backend_info.html">ov_radiomics.backend_info</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.training_folds.html">ov_radiomics.training_folds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.settings.html">ov_radiomics.settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.tl.html">ov_radiomics.tl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.errors.html">ov_radiomics.errors</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.image.html">ov_radiomics.image</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.mask.html">ov_radiomics.mask</a></li>
@@ -428,6 +431,7 @@
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.validation.html">ov_radiomics.validation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.doctor.html">ov_radiomics.doctor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.read.html">ov_radiomics.read</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.match_images.html">ov_radiomics.match_images</a></li>
@@ -590,35 +594,41 @@
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">calibration</span></code>(result, *[, group, ...])</p></td>
 <td><p>Calibration with Wilson intervals for observed event rates; equal scores stay together.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">dca</span></code>(result, *[, group, target_class, ...])</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">confusion_matrix</span></code>(result, *[, model, group, ...])</p></td>
+<td><p>Plot one fitted model at its recorded cutoff or an explicit comparison cutoff.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">dca</span></code>(result, *[, group, target_class, ...])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">distribution</span></code>(data, feature, *[, group, bins, ax])</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">distribution</span></code>(data, feature, *[, group, bins, ax])</p></td>
 <td><p>Compare observed distributions with common bin edges and sample counts.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">embedding</span></code>(data[, groups, method, seed, ax])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">embedding</span></code>(data[, groups, method, seed, ax])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">forest</span></code>(result, *[, ax])</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">forest</span></code>(result, *[, ax])</p></td>
 <td><p>ICC, adjusted odds ratios or Cox hazard ratios with their stored intervals.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">heatmap</span></code>(result, *[, metrics, group, ax])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">heatmap</span></code>(result, *[, metrics, group, ax])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">nomogram</span></code>(result, *[, page])</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">nomogram</span></code>(result, *[, page])</p></td>
 <td><p>Display the fitted Logistic or Cox points scale without refitting.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">panel</span></code>(plots, *[, columns, width, height])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">panel</span></code>(plots, *[, columns, width, height])</p></td>
 <td><p>Compose callables accepting ax= into a publication figure.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">pr</span></code>(result, *[, group, target_class, ax])</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">pr</span></code>(result, *[, group, target_class, ax])</p></td>
 <td><p>Precision-recall curves with the prevalence and average precision.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">radar</span></code>(result, *[, metrics, group, ax])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">radar</span></code>(result, *[, metrics, group, ax])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">raincloud</span></code>(scores, groups, *[, seed, ax])</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">raincloud</span></code>(scores, groups, *[, seed, ax])</p></td>
 <td><p>Show the distribution, individual observations and median of a risk score.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">residuals</span></code>(result, *[, model, group, ax])</p></td>
+<td><p>Inspect held-out residuals for an identified continuous-outcome comparison.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">risk_panel</span></code>(result, features, *[, split, patient])</p></td>
 <td><p>Align a feature heatmap and event times with sorted validation Cox scores.</p></td>
@@ -641,8 +651,8 @@
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">style</span></code>(**kwargs)</p></td>
 <td><p>Temporarily style a group of figures, restoring the previous settings on exit.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">survival</span></code>(result)</p></td>
-<td><p>Kaplan–Meier panels at the recorded risk cut with confidence limits and risk sets.</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">survival</span></code>(result, *[, feature_set, model, split])</p></td>
+<td><p>Show the original KM panels, or use the stored curves of one model comparison.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">waterfall</span></code>(scores, *[, baseline, ax])</p></td>
 <td><p></p></td>
@@ -735,8 +745,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

@@ -128,7 +128,9 @@ Covered values have `missing=false` and alpha 255. JSON uses the shared explicit
 float-state serialization, preserving NaN as a state rather than converting it
 to a measured zero. Python conversion can expose the same values as actual NaNs.
 
-The iterator validates metadata once, stores tile bounds/scores, and allocates only
+The iterator converts tile bounds to global pixel ranges with binary searches
+on the exact pixel-center formula. It visits only the intersection of each tile
+and the current block, preserving the tile-ID order of sums. It allocates only
 the requested block. It does not first allocate the entire canvas. Block centers
 are never recomputed by adding a local offset to the rounded block origin. The
 frozen `0.1`-pixel and `nextafter(0.65,+Inf)` cases check that even these boundary

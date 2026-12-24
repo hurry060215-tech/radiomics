@@ -185,12 +185,17 @@ rectangles, overlap means and exact coverage counts. Uncovered values are encode
 as `"NaN"` with alpha 0. JSON blocks are written one at a time; `blocks.jsonl`
 indexes their location/shape. The final `manifest.json` retains the original full
 canvas origin, scale and dimensions, never reconstructing it from rounded block
-origins. This does not allocate a full raster or a list of all block filenames.
+origins. The iterator allocates one raster block at a time.
 
-All commands choose a new output directory by default. Existing output requires
-`--overwrite`; only known output names are replaced, unrelated files are retained,
-and command input files may not reside inside an overwritten output directory.
-No recursive deletion is used. Formal package publication is separate.
+Patch files and overlay blocks are staged before publication. Use
+`--overwrite` only for an intended update. On replacement the CLI reads
+the previous overlay manifest and block index, validates the generated
+coordinate-based names, and retires only indexed obsolete blocks. This
+requires filename metadata proportional to the number of files during
+replacement. Unrelated files are preserved. Inputs should reside outside
+the output directory. A failed operation before publication leaves previous
+results intact. See the [output rules](cli-workflows-native.md) for
+replacement and recovery behavior.
 
 ## Validation scope
 

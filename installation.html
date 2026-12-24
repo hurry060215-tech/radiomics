@@ -448,8 +448,8 @@
                   
   <section id="id1">
 <h1>安装<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
-<p>发行包名为 <strong><code class="docutils literal notranslate"><span class="pre">ov-radiomics</span></code></strong>，导入名为 <strong><code class="docutils literal notranslate"><span class="pre">ov_radiomics</span></code></strong>。版本仍为0.1.0；仓库构建和 Actions 产物不代表已在 PyPI/crates.io 正式发布。</p>
-<p>使用 OmicVerse 时，先看<a class="reference internal" href="guide/ecosystem.html"><span class="std std-doc">两个入口的版本与环境检查</span></a>。独立包可以单独运行。要区分同为 0.1.0 的多个构建，请核对 <code class="docutils literal notranslate"><span class="pre">SOURCE_REVISION</span></code>、<code class="docutils literal notranslate"><span class="pre">SHA256SUMS</span></code> 和 <code class="docutils literal notranslate"><span class="pre">rad.backend_info()</span></code>。</p>
+<p>发行包名为 <strong><code class="docutils literal notranslate"><span class="pre">ov-radiomics</span></code></strong>，导入名为 <strong><code class="docutils literal notranslate"><span class="pre">ov_radiomics</span></code></strong>。当前候选为 0.1.1。候选制品独立于 PyPI 和 crates.io 正式发布。</p>
+<p>使用 OmicVerse 时，先看<a class="reference internal" href="guide/ecosystem.html"><span class="std std-doc">两个入口的版本与环境检查</span></a>。独立包可以单独运行。要区分共享同一版本号的不同构建，请核对 <code class="docutils literal notranslate"><span class="pre">SOURCE_REVISION</span></code>、<code class="docutils literal notranslate"><span class="pre">SHA256SUMS</span></code> 和 <code class="docutils literal notranslate"><span class="pre">rad.backend_info()</span></code>。</p>
 <section id="id2">
 <h2>检查当前环境<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ov-radiomics<span class="w"> </span>doctor
@@ -475,21 +475,22 @@ ov-radiomics<span class="w"> </span>doctor<span class="w"> </span>--demo<span cl
 </tr>
 <tr class="row-odd"><td><p>从 GitHub 源码安装</p></td>
 <td><p>下文源码步骤</p></td>
-<td><p>是，1.85或更新版本，并有链接器</p></td>
+<td><p>是，1.85 或更新版本，并有链接器</p></td>
 </tr>
 <tr class="row-even"><td><p>只运行独立 CLI</p></td>
 <td><p>下载 <code class="docutils literal notranslate"><span class="pre">native-cli-ubuntu-latest</span></code> 或 <code class="docutils literal notranslate"><span class="pre">native-cli-windows-latest</span></code> 产物</p></td>
-<td><p>否，也不需要Python</p></td>
+<td><p>否，也不需要 Python</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>预编译产物在<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/actions/workflows/tests.yml">成功的 Actions 工作流</a>底部的 Artifacts；下载需要登录 GitHub。wheel 的平台标签必须匹配自己的平台。Windows 的 <code class="docutils literal notranslate"><span class="pre">.exe</span></code> 不能直接在 Linux 使用；Linux CLI 解压后先运行 <code class="docutils literal notranslate"><span class="pre">chmod</span> <span class="pre">+x</span> <span class="pre">radiomics</span></code>。macOS 尚没有本轮的安装验收结论。</p>
+<p>预编译产物在<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/actions/workflows/tests.yml">成功的 Actions 工作流</a>底部的 Artifacts；下载需要登录 GitHub。wheel 的平台标签必须匹配自己的平台。Windows 的 <code class="docutils literal notranslate"><span class="pre">.exe</span></code> 不能直接在 Linux 使用；Linux CLI 解压后先运行 <code class="docutils literal notranslate"><span class="pre">chmod</span> <span class="pre">+x</span> <span class="pre">radiomics</span></code>。每份候选需查看对应的安装验证。当前矩阵包括 Windows x86-64、Linux x86-64 与 ARM64，以及 macOS Intel 与 Apple Silicon，分别在标准 CPython 3.9 至 3.14 验收。Python 3.9 仅作旧环境兼容。</p>
 </section>
 <section id="id4">
 <h2>下载已验收的候选包<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
-<p>在<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/actions/workflows/release.yml">候选工作流</a>中选择成功的 <code class="docutils literal notranslate"><span class="pre">artifacts</span></code> 运行，登录 GitHub 后下载 <code class="docutils literal notranslate"><span class="pre">accepted-distributions</span></code>。解压后先查看 <code class="docutils literal notranslate"><span class="pre">SOURCE_REVISION</span></code>，再将所用文件的 SHA-256 与 <code class="docutils literal notranslate"><span class="pre">SHA256SUMS</span></code> 对照。两种平台的 wheel 和同提交 sdist 在 <code class="docutils literal notranslate"><span class="pre">dist/</span></code>，独立程序在 <code class="docutils literal notranslate"><span class="pre">cli/windows-x86_64/</span></code> 或 <code class="docutils literal notranslate"><span class="pre">cli/linux-x86_64/</span></code>。安装当前平台的一个 wheel 即可。</p>
+<p>在<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/actions/workflows/release.yml">候选工作流</a>中选择成功的 <code class="docutils literal notranslate"><span class="pre">artifacts</span></code> 运行，登录 GitHub 后下载 <code class="docutils literal notranslate"><span class="pre">accepted-distributions</span></code>。解压后先查看 <code class="docutils literal notranslate"><span class="pre">SOURCE_REVISION</span></code>，再将所用文件的 SHA-256 与 <code class="docutils literal notranslate"><span class="pre">SHA256SUMS</span></code> 对照。各平台 wheel 和同提交 sdist 在 <code class="docutils literal notranslate"><span class="pre">dist/</span></code>，独立程序在 <code class="docutils literal notranslate"><span class="pre">cli/windows-x86_64/</span></code> 或 <code class="docutils literal notranslate"><span class="pre">cli/linux-x86_64/</span></code>。安装当前平台的一个 wheel 即可。</p>
 <p>基础安装可直接运行 <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">study</span> <span class="pre">--demo</span> <span class="pre">--output</span> <span class="pre">demo-study</span></code> 与 <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">survival</span> <span class="pre">--demo</span> <span class="pre">--output</span> <span class="pre">demo-survival</span></code>。使用小波、LoG 或 LBP 时，在 wheel 路径后添加 <code class="docutils literal notranslate"><span class="pre">[filters]</span></code>，例如 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;路径/实际文件名.whl[filters]&quot;</span></code>。源码对应命令是 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;.[filters]&quot;</span></code>。另有 <code class="docutils literal notranslate"><span class="pre">[dicom]</span></code> 用于 DICOM 与 RTSTRUCT，<code class="docutils literal notranslate"><span class="pre">[desktop]</span></code> 用于向导的 Excel 导入。</p>
+<p>Windows 内网用户可下载按 Python 小版本命名的离线向导包。3.11 保留 <code class="docutils literal notranslate"><span class="pre">radiomics-wizard-windows-x86_64</span></code>，其余版本增加 <code class="docutils literal notranslate"><span class="pre">-py3.9</span></code> 等后缀。解压后运行 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">examples/wizard/bootstrap.py</span> <span class="pre">--verify-only</span></code> 验证清单，再打开 <code class="docutils literal notranslate"><span class="pre">Radiomics.cmd</span></code>。详见<a class="reference internal" href="reference/user-guide/local-wizard.html"><span class="std std-doc">离线向导</span></a>。</p>
 </section>
 <section id="id5">
 <h2>按研究选择扩展<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
@@ -501,22 +502,25 @@ ov-radiomics<span class="w"> </span>doctor<span class="w"> </span>--demo<span cl
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>NRRD、MHA/MHD、N4、刚性或形变配准</p></td>
+<tr class="row-even"><td><p>稠密队列 H5AD、公开脑肿瘤 MRI</p></td>
+<td><p>分别选择 <code class="docutils literal notranslate"><span class="pre">[anndata]</span></code>、<code class="docutils literal notranslate"><span class="pre">[public-mri]</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>NRRD、MHA/MHD、N4、刚性或形变配准</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">[registration]</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>DICOM、RTSTRUCT 与 SEG</p></td>
+<tr class="row-even"><td><p>DICOM、RTSTRUCT 与 SEG</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">[dicom]</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>GMM、SLIC、生境 NIfTI 导出</p></td>
+<tr class="row-odd"><td><p>GMM、SLIC、生境 NIfTI 导出</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">[habitat]</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>生存森林和梯度提升</p></td>
+<tr class="row-even"><td><p>生存森林和梯度提升</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">[survival-ml]</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>额外学习器、提升树、SMOTE、Optuna</p></td>
+<tr class="row-odd"><td><p>额外学习器、提升树、SMOTE、Optuna</p></td>
 <td><p>按需选择 <code class="docutils literal notranslate"><span class="pre">[ml,boost,smote,optimize]</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>TreeSHAP、UMAP、Word 和 Excel 结果</p></td>
+<tr class="row-even"><td><p>TreeSHAP、UMAP、Word 和 Excel 结果</p></td>
 <td><p>按需选择 <code class="docutils literal notranslate"><span class="pre">[explain,embedding,report]</span></code></p></td>
 </tr>
 </tbody>
@@ -547,10 +551,19 @@ python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import
 </pre></div>
 </div>
 <p>确认 <code class="docutils literal notranslate"><span class="pre">metrics_backend</span></code> 为 <code class="docutils literal notranslate"><span class="pre">rust</span></code>。基础依赖为 NumPy、pandas、matplotlib。原生 NIfTI、特征、建模和普通病理流程不需要 sklearn、SciPy、statsmodels、PyRadiomics、SimpleITK、ov、WSIData、Torch或GPU。</p>
-<p>仅在运行明确标为外部/参考后端的旧教程时安装：</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'.[reference,image]'</span>
+<section id="id7">
+<h3>独立数值参考环境<a class="headerlink" href="#id7" title="Link to this heading">#</a></h3>
+<p>常规提取和二分类不需要 PyRadiomics。复核历史 Python 参考时，建议新建标准 CPython 3.10 环境。先安装其构建依赖，再使用当前环境构建锁定的参考版本。Windows 还需要适用的 C/C++ 编译工具。</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"numpy&lt;2"</span><span class="w"> </span><span class="s2">"setuptools&lt;81"</span><span class="w"> </span>wheel<span class="w"> </span>SimpleITK<span class="w"> </span>PyWavelets<span class="w"> </span>pykwalify
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-build-isolation<span class="w"> </span><span class="s2">"pyradiomics==3.0.1"</span>
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">".[reference,image,filters]"</span>
 </pre></div>
 </div>
+<p>同一 CPython 3.10 环境中还要使用 AnnData、SMOTE、生存森林和 TreeSHAP 时，请在源码根目录运行下面的安装命令。文件 <code class="docutils literal notranslate"><span class="pre">docs/reference-310.txt</span></code> 固定了这套组合验证所需的 scikit-learn 1.7.2 和 scikit-survival 0.25.0，避免可选模块之间的冲突。这些限制只用于联合参考环境。</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-c<span class="w"> </span>docs/reference-310.txt<span class="w"> </span><span class="s2">".[anndata,public-mri,smote,survival-ml,explain]"</span>
+</pre></div>
+</div>
+</section>
 </section>
 <section id="tag">
 <h2>冻结源码 tag 的构建前置<a class="headerlink" href="#tag" title="Link to this heading">#</a></h2>
@@ -573,8 +586,8 @@ python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </sp
 </div>
 <p>Linux 程序位于 <code class="docutils literal notranslate"><span class="pre">target/release/radiomics</span></code>，Windows 位于 <code class="docutils literal notranslate"><span class="pre">target/release/radiomics.exe</span></code>。后续 <code class="docutils literal notranslate"><span class="pre">radiomics</span></code> 命令指这个独立程序，需要使用完整路径或加入自己的 PATH。</p>
 </section>
-<section id="id7">
-<h2>第一遍运行<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<section id="id8">
+<h2>第一遍运行<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
 <p>仅安装 wheel 时，在任意目录运行<a class="reference internal" href="quickstart.html#wheel-example"><span class="std std-ref">六个体素的数组提取示例</span></a>，核对均值为 2.0。</p>
 <p>使用文件示例和 Notebook 时，先按上文下载完整仓库，再从仓库根目录运行。</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/native/01_extract.py<span class="w"> </span>--output<span class="w"> </span>artifacts/first-extraction
@@ -639,10 +652,13 @@ jupyter<span class="w"> </span>lab
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">选择安装方式</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">下载已验收的候选包</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">按研究选择扩展</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">从源码安装</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">从源码安装</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">独立数值参考环境</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tag">冻结源码 tag 的构建前置</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cli">独立 CLI</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">第一遍运行</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">第一遍运行</a></li>
 </ul>
   </nav></div>
 
@@ -690,8 +706,8 @@ jupyter<span class="w"> </span>lab
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

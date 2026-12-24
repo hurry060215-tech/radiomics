@@ -109,12 +109,14 @@ through the explicit `feature_manifest` role; it does not guess an unrelated
 sidecar merely from a matching row count.
 
 Validation and destination/null-token collision checks happen before output
-files are opened. Existing outputs require explicit overwrite. Writing uses
-same-directory temporary files followed by rename. Numeric values are streamed
-per row/column batch, and metadata is not duplicated as numeric strings.
-Real values that collide with the chosen CSV null token are errors. A failed
-two-file publish is reported as an error; readers verify the table/manifest
-hash rather than accepting an inconsistent pair.
+files are opened. Existing outputs require explicit overwrite. The writer
+stages and syncs the table and its sidecar on the same filesystem. It publishes
+the manifest last and restores prior files if publication fails. If rollback
+itself fails, the error identifies the recovery directory. Each file is
+published atomically. The two-file set can have different generations while a
+write is in progress, so readers verify their shared table digest. Use separate
+output names for independent processes. Numeric values stream per row/column
+batch. Values colliding with the chosen CSV null token are errors.
 
 ## Validation and limits
 

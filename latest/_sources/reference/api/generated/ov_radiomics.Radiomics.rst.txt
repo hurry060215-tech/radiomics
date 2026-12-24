@@ -14,10 +14,15 @@
    .. autosummary::
    
       ~Radiomics.__init__
+      ~Radiomics.add_embedding
+      ~Radiomics.add_layer
       ~Radiomics.compare
+      ~Radiomics.from_anndata
       ~Radiomics.from_features
       ~Radiomics.from_images
       ~Radiomics.join
+      ~Radiomics.load
+      ~Radiomics.save
       ~Radiomics.survival
       ~Radiomics.to_anndata
       ~Radiomics.train
@@ -30,7 +35,18 @@
 
    .. autosummary::
    
+      ~Radiomics.X
       ~Radiomics.data
+      ~Radiomics.history
       ~Radiomics.input_protocol
+      ~Radiomics.layers
+      ~Radiomics.models
+      ~Radiomics.obs
+      ~Radiomics.obsm
+      ~Radiomics.uns
+      ~Radiomics.var
+      ~Radiomics.features
+      ~Radiomics.sample
+      ~Radiomics.patient
    
    

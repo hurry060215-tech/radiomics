@@ -394,6 +394,9 @@
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.backend_info.html">ov_radiomics.backend_info</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.training_folds.html">ov_radiomics.training_folds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.settings.html">ov_radiomics.settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.tl.html">ov_radiomics.tl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.errors.html">ov_radiomics.errors</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
 <li class="toctree-l3 current active"><a class="current reference internal" href="#">ov_radiomics.image</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.mask.html">ov_radiomics.mask</a></li>
@@ -428,6 +431,7 @@
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.validation.html">ov_radiomics.validation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.doctor.html">ov_radiomics.doctor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="ov_radiomics.read.html">ov_radiomics.read</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
 <li class="toctree-l3"><a class="reference internal" href="ov_radiomics.match_images.html">ov_radiomics.match_images</a></li>
@@ -583,12 +587,12 @@
                   
   <section id="module-ov_radiomics.image">
 <span id="ov-radiomics-image"></span><h1>ov_radiomics.image<a class="headerlink" href="#module-ov_radiomics.image" title="Link to this heading">#</a></h1>
-<p>Optional SimpleITK / PyRadiomics adapters; no image dependencies at import time.</p>
+<p>Native image workflows and optional SimpleITK / PyRadiomics adapters.</p>
 <p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_images</span></code>(samples[, roi_label, ...])</p></td>
-<td><p>Read each pair and report geometry mismatch and absent ROI without modifying files.</p></td>
+<td><p>Inspect each NIfTI pair without modifying inputs or resampling labels.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">clip_percentile</span></code>(image, lower, upper, *, ...)</p></td>
 <td><p></p></td>
@@ -618,7 +622,7 @@
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">resample_spacing</span></code>(image, spacing_mm, *[, ...])</p></td>
-<td><p>Resample with the explicit generic outer-edge grid, not a PyRadiomics ROI grid.</p></td>
+<td><p>Resample using the explicit generic outer-edge grid.</p></td>
 </tr>
 </tbody>
 </table>
@@ -717,8 +721,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

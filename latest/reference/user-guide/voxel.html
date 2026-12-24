@@ -389,6 +389,8 @@
   <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">按操作顺序阅读</span></p>
 <ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="public-brain-mri.html">公开脑肿瘤 MRI 患者级研究</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cohort-views.html">研究对象、H5AD 和重载</a></li>
 <li class="toctree-l1"><a class="reference internal" href="recipes.html">课题输入与结果复核</a></li>
 <li class="toctree-l1"><a class="reference internal" href="python-cohort.html">Python 研究对象与完整示例</a></li>
 <li class="toctree-l1"><a class="reference internal" href="filters.html">滤波与多尺度特征</a></li>
@@ -505,7 +507,7 @@
 <li><p>半径 r 的单位为体素。三维窗口为边长 2r+1 的立方体，二维窗口为同边长正方形。三维输入可设 <code class="docutils literal notranslate"><span class="pre">plane=&quot;2d&quot;</span></code>，在各个轴位切片内独立计算。</p></li>
 <li><p>只使用窗口内同一 ROI 标签的体素。越界区域、背景、其他标签均排除。边界处的有效样本数可通过 <code class="docutils literal notranslate"><span class="pre">count</span></code> 检查。</p></li>
 <li><p>灰阶分箱使用整个选定 ROI 的固定边界。可选固定箱宽 <code class="docutils literal notranslate"><span class="pre">bin_width</span></code> 或固定箱数 <code class="docutils literal notranslate"><span class="pre">bin_count</span></code>，省略两者时使用 16 箱。</p></li>
-<li><p>对每个局部窗口，合并所有方向的距离一邻接对。二维采用八邻域，三维采用二十六邻域，每对只计一次。各方向的贡献由有效对数决定。只有一个有效体素等无邻接对的窗口，三个邻接统计量统一记零，<code class="docutils literal notranslate"><span class="pre">pair_count=0</span></code> 用于识别这些位置。</p></li>
+<li><p>对每个局部窗口，合并所有方向的距离一邻接对。二维采用八邻域，三维采用二十六邻域，每对只计一次。各方向的贡献由有效对数决定。没有邻接对时，<code class="docutils literal notranslate"><span class="pre">pair_count=0</span></code>，<code class="docutils literal notranslate"><span class="pre">homogeneity</span></code> 为 NaN。对比度和差异度保留原有的零值约定。建议同时导出邻接对数，检查小病灶或孤立区域。CPU 与 CUDA 的处理规则一致。</p></li>
 <li><p>同一体素半径在不同层厚上对应不同物理范围。跨扫描共享模型前，应预先统一空间尺度和强度处理，并记录重采样方案。</p></li>
 </ul>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -559,7 +561,7 @@
 <section id="cpu-gpu">
 <h2>CPU 和可选 GPU<a class="headerlink" href="#cpu-gpu" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">n_jobs</span></code> 控制 Rust 局部窗口的线程数。启用 CUDA 前，在当前环境安装与驱动匹配的 GPU 版 PyTorch，将 <code class="docutils literal notranslate"><span class="pre">device=&quot;cuda&quot;</span></code> 传给 <code class="docutils literal notranslate"><span class="pre">maps</span></code>、<code class="docutils literal notranslate"><span class="pre">habitat.analyze</span></code> 或 <code class="docutils literal notranslate"><span class="pre">habitat.apply</span></code>。灰阶边界仍用 Rust 生成，窗口通过分块张量在 GPU 计算。请求 CUDA 时如无可用设备，会报告环境错误。超大单窗口可选用 CPU 实现。</p>
-<p>验算包括三维、二维、按切片三种模式的逐窗口独立枚举，覆盖 ROI 孔洞、其他标签和图像边界。实际 CUDA 设备上，测试逐列对照全部 17 项，采用 <code class="docutils literal notranslate"><span class="pre">atol=1e-10,</span> <span class="pre">rtol=1e-10</span></code>。浮点运算次序会引入微小差异，临近聚类决策边界的样本应复核分区结果。<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064/tests/test_voxel.py">测试代码</a> · <a class="reference internal" href="habitat.html"><span class="std std-doc">生境分区与 ITH</span></a></p>
+<p>验算包括三维、二维、按切片三种模式的逐窗口独立枚举，覆盖 ROI 孔洞、其他标签和图像边界。实际 CUDA 设备上，测试逐列对照全部 17 项，采用 <code class="docutils literal notranslate"><span class="pre">atol=1e-10,</span> <span class="pre">rtol=1e-10</span></code>。浮点运算次序会引入微小差异，临近聚类决策边界的样本应复核分区结果。<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/tests/test_voxel.py">测试代码</a> · <a class="reference internal" href="habitat.html"><span class="std std-doc">生境分区与 ITH</span></a></p>
 </section>
 </section>
 
@@ -661,8 +663,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

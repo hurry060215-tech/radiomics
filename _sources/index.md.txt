@@ -15,6 +15,8 @@ myst:
 
 <div class="portal-actions"><a class="portal-primary" href="quickstart.html">运行 Python 示例</a><a href="installation.html">安装</a><a href="reference/user-guide/local-wizard.html">桌面向导</a></div>
 
+[开始第一项 OV 影像研究](tutorials/12_ov_ct_study.ipynb) · [233 人公开 MRI 教程](tutorials/13_public_brain_mri.ipynb) · [保存项目或转换 H5AD](reference/user-guide/cohort-views.md)
+
 ## 使用自己的数据
 
 | 我手头有 | 下一步 |

@@ -4,11 +4,32 @@ orphan: true
 
 # API reference
 
-Import with `import ov_radiomics as rad`. The native APIs and optional legacy
-Python/reference APIs are distinct execution paths. The compatibility defaults
-for selection/training/clinical functions remain `backend='python'`; request
-`backend='rust'` (or native `auto`) for the independent core. No native request
-invokes a reference estimator or silently changes an unsupported algorithm.
+Import with `import ov_radiomics as rad`. The base wheel uses the Rust core for
+`check_images`, `extract`, `FeatureSelector`, `train_models`, `baseline_table`,
+`univariate_logistic` and `multivariable_logistic`. On these entries the default
+is `backend="rust"`. The explicit `"auto"` choice also requires the native
+capability. A missing extension or unsupported option raises an error.
+
+For a previous independent-row analysis, select `backend="python"` on the
+selector and training call, and on any clinical and image calls that use
+reference libraries. Install the appropriate [optional dependencies](https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/docs/legacy-python.md).
+`split_data` and `make_classifier` are Python-only helpers. Omitting the backend
+on these two helpers is deprecated. Evaluation and fusion infer the backend
+from the supplied result objects. Mixing native and reference components is rejected.
+
+| Operation | Native default | Explicit Python reference |
+|---|---|---|
+| Image input | NIfTI geometry and ROI checks. Supply `bin_width`, `bin_count` or a native extraction configuration. | SimpleITK checks and PyRadiomics settings or YAML |
+| Feature selection | Training-fold median imputation. Binary L1 Logistic with a fixed default `alpha=0.01`. Use `alphas` inside grouped training to tune. | Drop incomplete training columns by default, or set `missing="median"`. Squared-loss LASSO with inner CV by default. |
+| Training | Patient-grouped binary, multiclass or regression pipelines. Save typed `.rad` bundles. | Binary classification on independent patient rows with explicit train/test labels. Save trusted sklearn pipelines using joblib. |
+| Binary predictions | `probability` is the second ordered class. `probability::<label>` holds each class score. Identified outputs include patient and cohort provenance. | `probability` is the positive-class score. `y_true` uses 0/1. Held-out and apparent rows have `group`, OOF rows have `fold`. |
+
+For binary inputs with labels such as `"case"` and `"other"`, pass
+`positive_label="case"` on the selector or training call. A supplied class
+order is negative then positive. The selector, model and split plan must agree.
+The default positive class is 1 when no order or label is supplied. Fit a direct
+selector only on development rows. For performance estimates pass an unfitted
+selector to `train_models` so preprocessing is refitted within each fold.
 
 ## Current native interfaces
 
@@ -19,6 +40,8 @@ These workflows use native computation by default. `ov-radiomics --help` lists
 the Python console entry points. The standalone Rust executable is `radiomics`.
 
 ## Research workflows
+
+Use [`rad.read` and the study object](user-guide/cohort-views.md) for persistent analysis. `rad.settings.Settings` scopes parameters to explicit calls. `rad.tl` selects statistical, training and survival operations. For raw images from an OV reading session use [`rad.io.from_dicom_series`](user-guide/physical-imaging.md).
 
 | Public entry point | Task |
 |---|---|
@@ -54,10 +77,28 @@ binary PredictionTable requires an explicit saved threshold. Macro/micro/weighte
 summaries are flattened and complete native reports remain in DataFrame
 `attrs['native_reports']`.
 
-Clinical native APIs default to `analysis_unit='patient'`, reject repeated patient
-rows and require identified inputs. Explicit `analysis_unit='sample'` records a
-row-level scope; it does not establish patient independence. CDF/quantiles,
-H–L grouping and legacy-compatible bootstrap indices now execute in Rust.
+Clinical tables on both backends default to `analysis_unit="patient"`. Supply
+distinct, nonempty patient identifiers in `patient_id` or specify the column name
+with `patient_id="subject"`. Without a patient column, the sample identifier
+(`id_col="ID"` by default) must represent an independent patient. Identity checks
+precede exclusions. Explicit `analysis_unit="sample"` records a row-level
+analysis with no correction for within-patient dependence.
+
+`baseline_table` requires observed outcomes and summarizes each feature's
+observed values separately. For each class, columns named `class_<label>_n`
+and `class_<label>_missing` give the denominator and excluded count. Numeric
+summaries include mean, sample SD, median, Q1 and Q3. Categorical counts and
+proportions use the observed denominator. The `test` and `p_value` columns
+refer to comparisons within each cohort. A missing group yields an undefined
+P value. Automatic tests use Mann–Whitney or Kruskal–Wallis for continuous
+features, and Pearson chi-square or Fisher's exact test for sparse 2×2 tables.
+
+Clinical Logistic uses complete cases per fitted model, with `positive_label=1`
+by default. Both engines report `term`, `coefficient`, `standard_error`, `z`,
+`p_value`, `odds_ratio`, `ci_low` and `ci_high` for the model's Wald interval.
+Multivariable results expose `.table`, `.n_used`, `.n_dropped`, `.reference` and
+an engine-specific `.model`. The univariate table adds `feature`, `n_used` and
+`n_dropped` for each fit.
 
 `plot_nomogram` accepts native binary Logistic fusion results and reloaded fusion
 bundles, reading saved coefficients without fitting. `plot_cv_results` accepts
@@ -89,5 +130,5 @@ python -m sphinx -W --keep-going -b html website website/_build/html
 
 Native semantics, input roles, saved model contracts and known limitations remain
 in the linked native guides and [support matrix](support-matrix.md). The
-[legacy Python guide](https://github.com/hurry060215-tech/radiomics/blob/fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064/docs/legacy-python.md) describes optional estimator objects and
+[legacy Python guide](https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/docs/legacy-python.md) describes optional estimator objects and
 its independent-row workflow; historical interfaces are not native promises.

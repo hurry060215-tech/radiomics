@@ -1,0 +1,772 @@
+
+<!DOCTYPE html>
+
+
+<html lang="zh-CN" data-content_root="../../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>公开脑肿瘤 MRI 的患者级五折验证 &#8212; Radiomics · 教程与文档</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=04cf0e65" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../_static/documentation_options.js?v=7d86a446"></script>
+    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/translations.js?v=beaddf03"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/user-guide/public-brain-mri';</script>
+    <link rel="canonical" href="https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/public-brain-mri.html" />
+    <link rel="icon" href="../../_static/favicon.ico"/>
+    <link rel="index" title="索引" href="../../genindex.html" />
+    <link rel="search" title="搜索" href="../../search.html" />
+    <link rel="next" title="研究对象、H5AD 与可重载的研究目录" href="cohort-views.html" />
+    <link rel="prev" title="用户指南：使用自己的研究文件" href="../../user-guide/index.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="zh-CN"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="light">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>回到顶部</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本警告"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="网页导航">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../../_static/mark.png" class="logo__image only-light" alt=""/>
+    <img src="../../_static/mark.png" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">Radiomics</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../installation.html">
+    安装
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../recipes/index.html">
+    研究课题
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../user-guide/index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../guide/ecosystem.html">
+    生态分工
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../en/index.html">
+    English
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../reference.html">
+    API
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../development/index.html">
+    验证与开发
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="亮色"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="暗色"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/hurry060215-tech/radiomics" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="搜索" aria-label="搜索" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">搜索</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="当前页面">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../installation.html">
+    安装
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../recipes/index.html">
+    研究课题
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../tutorials/index.html">
+    教程
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../user-guide/index.html">
+    用户指南
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../guide/ecosystem.html">
+    生态分工
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../en/index.html">
+    English
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../reference.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development/index.html">
+    验证与开发
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="亮色"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="暗色"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/hurry060215-tech/radiomics" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+<nav class="bd-docs-nav bd-links"
+     aria-label="章节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">按操作顺序阅读</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">公开脑肿瘤 MRI 患者级研究</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cohort-views.html">研究对象、H5AD 和重载</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recipes.html">课题输入与结果复核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="python-cohort.html">Python 研究对象与完整示例</a></li>
+<li class="toctree-l1"><a class="reference internal" href="filters.html">滤波与多尺度特征</a></li>
+<li class="toctree-l1"><a class="reference internal" href="physical-imaging.html">多序列、配准与续算</a></li>
+<li class="toctree-l1"><a class="reference internal" href="harmonization.html">多中心 ComBat 校正</a></li>
+<li class="toctree-l1"><a class="reference internal" href="regions.html">多标签、瘤周与 2.5D</a></li>
+<li class="toctree-l1"><a class="reference internal" href="voxel.html">多尺度体素图</a></li>
+<li class="toctree-l1"><a class="reference internal" href="habitat.html">生境分区与 ITH</a></li>
+<li class="toctree-l1"><a class="reference internal" href="study.html">二分类研究与分中心评价</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ml.html">多模型比较和调参</a></li>
+<li class="toctree-l1"><a class="reference internal" href="explain.html">模型解释</a></li>
+<li class="toctree-l1"><a class="reference internal" href="plot-and-compare.html">增益、稳定性与论文图表</a></li>
+<li class="toctree-l1"><a class="reference internal" href="survival.html">生存分析与预测</a></li>
+<li class="toctree-l1"><a class="reference internal" href="imaging-workflows.html">影像与临床研究流程</a></li>
+<li class="toctree-l1"><a class="reference internal" href="visual-style.html">研究图的配色与导出</a></li>
+<li class="toctree-l1"><a class="reference internal" href="local-wizard.html">本地中文研究向导</a></li>
+<li class="toctree-l1"><a class="reference internal" href="input-contracts.html">输入契约与身份</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dicom-rtstruct.html">DICOM、RTSTRUCT 与 SEG 导入</a></li>
+<li class="toctree-l1"><a class="reference internal" href="file-workflows.html">影像与临床文件工作流</a></li>
+<li class="toctree-l1"><a class="reference internal" href="training.html">三任务训练与外部预测</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pathology.html">普通病理与外部 embedding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="results-and-errors.html">结果解读与排错</a></li>
+<li class="toctree-l1"><a class="reference internal" href="public-tabular.html">真实公开表格说明</a></li>
+<li class="toctree-l1"><a class="reference internal" href="local-samples.html">本地样例与输出边界</a></li>
+<li class="toctree-l1"><a class="reference internal" href="validation.html">教程实际验证范围</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="初始页面">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../user-guide/index.html" class="nav-link">用户指南：使用自己的研究文件</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">公开脑肿瘤 MRI 的患者级五折验证</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="mri">
+<h1>公开脑肿瘤 MRI 的患者级五折验证<a class="headerlink" href="#mri" title="Link to this heading">#</a></h1>
+<p>本例从有诊断标签和人工 ROI 的公开增强 T1 加权 MRI 开始，为每位患者选取一张代表切片，再训练三分类模型。每位患者只贡献一次外折预测。全程使用数据作者提供的五折分组，评价范围限定为内部交叉验证。</p>
+<section id="id1">
+<h2>准备六份原始文件<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<p>数据来自 Jun Cheng 的 <a class="reference external" href="https://doi.org/10.6084/m9.figshare.1512427.v8">brain tumor dataset，Figshare v8</a>。<a class="reference external" href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0140381">原论文</a>说明了患者分折原则和研究背景。原论文采用的分类与区域分析方案不同，下面复核的是本包固定的建模流程。</p>
+<p>请在上游页面核对数据来源、使用条件和所在机构的要求，使用有权访问的本地副本。仓库不分发影像、掩膜、来源患者号和逐人结果。代码没有联网下载步骤。不要将软件许可证视为原始数据的授权。</p>
+<p>将以下文件按原名放在同一个目录。不要解压、转成 JPEG 或另存 MAT。程序在解码前分别核对字节数与 SHA-256，随后根据归档内文件编号定位标签和折号。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>文件名</p></th>
+<th class="head text-right"><p>字节</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">brainTumorDataPublic_1-766.zip</span></code></p></td>
+<td class="text-right"><p>214401279</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">brainTumorDataPublic_767-1532.zip</span></code></p></td>
+<td class="text-right"><p>217848429</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">brainTumorDataPublic_1533-2298.zip</span></code></p></td>
+<td class="text-right"><p>215563856</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">brainTumorDataPublic_2299-3064.zip</span></code></p></td>
+<td class="text-right"><p>231679762</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cvind.mat</span></code></p></td>
+<td class="text-right"><p>5736</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">README</span> <span class="pre">2024.txt</span></code></p></td>
+<td class="text-right"><p>3303</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>说明文件也接受名称 <code class="docutils literal notranslate"><span class="pre">README.txt</span></code>，内容必须完全相同。影像和掩膜都按 MATLAB 的二维坐标顺序还原。若发现重复图像、归档成员缺失或重复、空 ROI、灰度异常、同一患者有冲突的诊断或跨越不同验证折，程序停止，不会静默删例或另选随机划分。</p>
+</section>
+<section id="python">
+<h2>用 Python 运行<a class="headerlink" href="#python" title="Link to this heading">#</a></h2>
+<p>先安装匹配平台的独立 wheel 及 <code class="docutils literal notranslate"><span class="pre">public-mri</span></code> 扩展。若已经安装独立包，可在同一环境中运行 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;h5py&gt;=3.8&quot;</span></code>。下面以当前目录下的 <code class="docutils literal notranslate"><span class="pre">public-mri</span></code> 为例。请选择受控的本地工作目录，输出必须使用一个新目录。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ov_radiomics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rad</span>
+
+<span class="n">cohort</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">public_brain_mri</span><span class="p">(</span><span class="s2">"public-mri"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cohort</span><span class="o">.</span><span class="n">flow</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cohort</span><span class="o">.</span><span class="n">summary</span><span class="p">[</span><span class="s2">"input_matrices"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">cohort</span><span class="o">.</span><span class="n">features</span><span class="p">))</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">cohort</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="s2">"brain-mri-validation"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">metrics</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">tables</span><span class="p">[</span><span class="s2">"per_class"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">tables</span><span class="p">[</span><span class="s2">"confusion"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">summary</span><span class="p">[</span><span class="s2">"verified_rows"</span><span class="p">],</span> <span class="n">result</span><span class="o">.</span><span class="n">summary</span><span class="p">[</span><span class="s2">"maximum_error"</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>在包含适配层的 OmicVerse 环境中，首行也可以换成 <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">omicverse</span> <span class="pre">import</span> <span class="pre">radiomics</span> <span class="pre">as</span> <span class="pre">rad</span></code>。从完整仓库运行以下脚本可得到同一分析。</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/real/public_brain_mri.py<span class="w"> </span>--data-dir<span class="w"> </span>public-mri<span class="w"> </span>--output<span class="w"> </span>brain-mri-cli
+</pre></div>
+</div>
+</section>
+<section id="id2">
+<h2>代表切片与建模规则<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p>通过 <code class="docutils literal notranslate"><span class="pre">cjdata.PID</span></code> 归组。<code class="docutils literal notranslate"><span class="pre">cjdata.label</span></code> 的 1、2、3 分别对应脑膜瘤、胶质瘤和垂体瘤。<code class="docutils literal notranslate"><span class="pre">cvind[n</span> <span class="pre">-</span> <span class="pre">1]</span></code> 对应编号为 <code class="docutils literal notranslate"><span class="pre">n.mat</span></code> 的切片，与 ZIP 遍历顺序无关。</p></li>
+<li><p>计算每张切片的肿瘤像素数占全图像素数的比例。取同一患者比例最大的一张，相同比例取文件序号最小者。选择规则只读取 ROI、矩阵尺寸和切片序号。此处未使用诊断或预测分数选片。</p></li>
+<li><p>使用未经 JPEG 压缩或插值的原始二维灰度和二值掩膜。固定 16 个灰度箱，在 ROI 内计算 55 项一阶与纹理特征并按方向平均。作者资料给出典型采集参数，但原文件含不同矩阵尺寸，缺少可逐片核实的物理网格。本例保留未知空间单位，不计算物理形态、毫米距离或三维体积。</p></li>
+<li><p>每轮只将另外四折交给训练器。标准化及 mRMR 筛选均在对应训练集拟合，候选上限为 8 项。固定 Rust 多项 Logistic 回归、L2 参数 0.01、种子 42。开发集中另作三折诊断，不用外折挑选参数、模型或阈值。</p></li>
+<li><p>先保存模型，再对没有结局的外折特征评分。将行、列顺序打乱后写入 CSV，重载保存的模型与特征表，逐人核对类别和全部三个类别的概率。完成核对后才连接外折诊断，最终取最大概率对应类别。</p></li>
+</ol>
+</section>
+<section id="id3">
+<h2>实际运行结果<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<p>从 v8 原始文件读取的 3,064 张切片均通过输入核查，涵盖 233 位患者。脑膜瘤、胶质瘤、垂体瘤分别为 82、89、62 人。每人选一张后有 233 张进入建模，余下 2,831 张是同一患者的其他切片。输入中 3,049 张为 512 × 512，15 张为 256 × 256。最终选片中对应数量为 232 和 1。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>外折</p></th>
+<th class="head text-right"><p>原始切片</p></th>
+<th class="head text-right"><p>开发人数</p></th>
+<th class="head text-right"><p>验证人数</p></th>
+<th class="head text-right"><p>准确率</p></th>
+<th class="head text-right"><p>宏平均 F1</p></th>
+<th class="head text-right"><p>宏平均 OvR AUC</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td class="text-right"><p>542</p></td>
+<td class="text-right"><p>188</p></td>
+<td class="text-right"><p>45</p></td>
+<td class="text-right"><p>0.6889</p></td>
+<td class="text-right"><p>0.6623</p></td>
+<td class="text-right"><p>0.8841</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td class="text-right"><p>679</p></td>
+<td class="text-right"><p>187</p></td>
+<td class="text-right"><p>46</p></td>
+<td class="text-right"><p>0.7826</p></td>
+<td class="text-right"><p>0.7696</p></td>
+<td class="text-right"><p>0.9108</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td class="text-right"><p>572</p></td>
+<td class="text-right"><p>185</p></td>
+<td class="text-right"><p>48</p></td>
+<td class="text-right"><p>0.7708</p></td>
+<td class="text-right"><p>0.7574</p></td>
+<td class="text-right"><p>0.9055</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td class="text-right"><p>628</p></td>
+<td class="text-right"><p>186</p></td>
+<td class="text-right"><p>47</p></td>
+<td class="text-right"><p>0.7660</p></td>
+<td class="text-right"><p>0.7432</p></td>
+<td class="text-right"><p>0.9253</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td class="text-right"><p>643</p></td>
+<td class="text-right"><p>186</p></td>
+<td class="text-right"><p>47</p></td>
+<td class="text-right"><p>0.7872</p></td>
+<td class="text-right"><p>0.7677</p></td>
+<td class="text-right"><p>0.9292</p></td>
+</tr>
+<tr class="row-odd"><td><p>五折等权平均</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>0.7591</p></td>
+<td class="text-right"><p>0.7400</p></td>
+<td class="text-right"><p>0.9110</p></td>
+</tr>
+<tr class="row-even"><td><p>合并逐人外折预测</p></td>
+<td class="text-right"><p>3,064</p></td>
+<td class="text-right"><p>—</p></td>
+<td class="text-right"><p>233</p></td>
+<td class="text-right"><p>0.7597</p></td>
+<td class="text-right"><p>0.7421</p></td>
+<td class="text-right"><p>0.9057</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>合并结果中 177 人分类正确。下表每一行表示真实类别，每一列表示预测类别。垂体瘤组仅 36/62 人分类正确，整体准确率没有反映出这一组较低的召回率。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>真实类别</p></th>
+<th class="head text-right"><p>预测脑膜瘤</p></th>
+<th class="head text-right"><p>预测胶质瘤</p></th>
+<th class="head text-right"><p>预测垂体瘤</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>脑膜瘤</p></td>
+<td class="text-right"><p>64</p></td>
+<td class="text-right"><p>5</p></td>
+<td class="text-right"><p>13</p></td>
+</tr>
+<tr class="row-odd"><td><p>胶质瘤</p></td>
+<td class="text-right"><p>2</p></td>
+<td class="text-right"><p>77</p></td>
+<td class="text-right"><p>10</p></td>
+</tr>
+<tr class="row-even"><td><p>垂体瘤</p></td>
+<td class="text-right"><p>16</p></td>
+<td class="text-right"><p>10</p></td>
+<td class="text-right"><p>36</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>每个类别分别对其余类别计算 AUC，再对三类等权平均。合并外折预测时，不同患者的分数来自不同的已拟合模型。它与先分折计算 AUC 再平均是两个不同的汇总方式。此次运行的 233 行预测均可重放，重载后最大概率差为 0。另用独立的排序筛选与 scikit-learn 1.7.2 核对患者分折、选片及分折和合并指标。</p>
+</section>
+<section id="id4">
+<h2>复核与限制<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>打开输出目录的 <code class="docutils literal notranslate"><span class="pre">index.html</span></code> 查看图表，<code class="docutils literal notranslate"><span class="pre">report/tables</span></code> 提供汇总表，<code class="docutils literal notranslate"><span class="pre">summary.json</span></code> 记录文件摘要、特征配置和原生版本。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fold-1</span></code> 至 <code class="docutils literal notranslate"><span class="pre">fold-5</span></code> 各保存一份开发模型、折内筛选信息和对应的无标签验证表。<code class="docutils literal notranslate"><span class="pre">patients.csv</span></code> 与 <code class="docutils literal notranslate"><span class="pre">predictions.csv</span></code> 使用本地研究别名。模型和表格仍包含可关联到个体的资料，务必限制访问。该工作流不会另外拟合一个号称已通过外部验证的全量模型。</p></li>
+<li><p>数据已经给出人工肿瘤区域。输入不包括健康人群，任务也未考核自动检出或自动分割能力。原始采集可能涉及多个机构，现有外折没有证明按医院隔离。不能从本次结果推断跨医院泛化能力。</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../../user-guide/index.html"
+       title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">用户指南：使用自己的研究文件</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="cohort-views.html"
+       title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">研究对象、H5AD 与可重载的研究目录</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">准备六份原始文件</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#python">用 Python 运行</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">代表切片与建模规则</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">实际运行结果</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">复核与限制</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <h3>本页</h3>
+    <ul class="this-page-menu">
+      <li><a href="../../_sources/reference/user-guide/public-brain-mri.md.txt"
+            rel="nofollow">显示源代码</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 7.4.7创建。
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

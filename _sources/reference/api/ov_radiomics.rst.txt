@@ -12,6 +12,9 @@ This reference is generated from ``ov_radiomics.__all__``. It does not discover 
    backend_info
    SplitPlan
    training_folds
+   settings
+   tl
+   errors
    plot_style
    image
    mask
@@ -46,6 +49,7 @@ This reference is generated from ``ov_radiomics.__all__``. It does not discover 
    validation
    doctor
    Radiomics
+   read
    InferenceBundle
    load_inference
    match_images

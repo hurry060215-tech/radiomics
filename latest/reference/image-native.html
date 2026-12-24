@@ -394,6 +394,9 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.backend_info.html">ov_radiomics.backend_info</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.training_folds.html">ov_radiomics.training_folds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.settings.html">ov_radiomics.settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.tl.html">ov_radiomics.tl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.errors.html">ov_radiomics.errors</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.image.html">ov_radiomics.image</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.mask.html">ov_radiomics.mask</a></li>
@@ -428,6 +431,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.validation.html">ov_radiomics.validation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.doctor.html">ov_radiomics.doctor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.read.html">ov_radiomics.read</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.match_images.html">ov_radiomics.match_images</a></li>
@@ -588,6 +592,10 @@ and CLI entry points is tracked separately by their integration tests.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">read_nifti</span></code> accepts real scalar NIfTI-1 <code class="docutils literal notranslate"><span class="pre">.nii</span></code> and <code class="docutils literal notranslate"><span class="pre">.nii.gz</span></code> inputs explicitly
 declared as 2D or 3D. A three-dimensional image with <code class="docutils literal notranslate"><span class="pre">z=1</span></code> remains 3D. Unsplit
 four-dimensional, RGB, and complex NIfTI inputs are rejected.</p></li>
+<li><p>Both suffixes are case insensitive, including compressed <code class="docutils literal notranslate"><span class="pre">.NII.GZ</span></code>. On an
+explicitly 2D image the qform and fallback accept a zero inactive
+<code class="docutils literal notranslate"><span class="pre">pixdim[3]</span></code>. A unit basis completes that unused axis. It does not convey
+slice thickness. Active axes still require valid spacing.</p></li>
 <li><p>Buffer order is <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">+</span> <span class="pre">nx</span> <span class="pre">*</span> <span class="pre">(y</span> <span class="pre">+</span> <span class="pre">ny</span> <span class="pre">*</span> <span class="pre">z)</span></code>. The reader applies the file’s numerical
 slope/intercept through the NIfTI decoder and retains the voxel-center-to-world
 affine in NIfTI RAS coordinates. It does not apply an LPS conversion.</p></li>
@@ -670,6 +678,23 @@ resampling grid. Extraction’s golden profile defaults to no resampling.</p>
 clamps to the edge voxel centers inside that domain; points outside receive the
 explicit <code class="docutils literal notranslate"><span class="pre">outside</span></code> value. Source/target dimensionality must agree. Known spatial
 units can be converted; unknown units can only match the same unknown-unit grid.</p>
+</section>
+<section id="python-volume-buffers">
+<h2>Python volume buffers<a class="headerlink" href="#python-volume-buffers" title="Link to this heading">#</a></h2>
+<p>The native Python image and mask operations pass contiguous NumPy buffers
+separately from the small JSON parameter and geometry headers. This covers
+single-volume NIfTI reads, resampling, clipping, normalization, label selection,
+connected components, dilation, physical rings, and resegmentation. An explicit
+<code class="docutils literal notranslate"><span class="pre">intensity_mask</span></code> in <code class="docutils literal notranslate"><span class="pre">ImageSample.extract</span></code> also uses a typed uint32 buffer.
+Image axes remain <code class="docutils literal notranslate"><span class="pre">y,x</span></code> or <code class="docutils literal notranslate"><span class="pre">z,y,x</span></code> in Python, with a singleton z axis added
+internally for the 2D buffer exchange.</p>
+<p>Keep inputs unchanged while calling the API. Python and NumPy may run other
+threads during argument preparation. Rust snapshots writable inputs before
+releasing the Python interpreter lock for numerical work. A public
+<code class="docutils literal notranslate"><span class="pre">ImageVolume.array</span></code> is a detached, writable snapshot. A volume obtained from
+an immutable <code class="docutils literal notranslate"><span class="pre">ImageSample</span></code> exposes a read-only view that keeps its owner alive.
+Explicit dictionaries and custom serializers retain the JSON interface.
+Validation failures on a typed input propagate directly.</p>
 </section>
 <section id="intensities-and-separate-masks">
 <h2>Intensities and separate masks<a class="headerlink" href="#intensities-and-separate-masks" title="Link to this heading">#</a></h2>
@@ -787,6 +812,7 @@ peak-memory claim follows from these unit tests.</p>
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#input-and-coordinate-contract">Input and coordinate contract</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#explicit-geometric-operations">Explicit geometric operations</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#python-volume-buffers">Python volume buffers</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#intensities-and-separate-masks">Intensities and separate masks</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#connectivity-and-physical-rings">Connectivity and physical rings</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validation-evidence-and-limits">Validation evidence and limits</a></li>
@@ -837,8 +863,8 @@ peak-memory claim follows from these unit tests.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

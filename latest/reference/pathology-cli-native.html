@@ -394,6 +394,9 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.backend_info.html">ov_radiomics.backend_info</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.training_folds.html">ov_radiomics.training_folds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.settings.html">ov_radiomics.settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.tl.html">ov_radiomics.tl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.errors.html">ov_radiomics.errors</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.image.html">ov_radiomics.image</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.mask.html">ov_radiomics.mask</a></li>
@@ -428,6 +431,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.validation.html">ov_radiomics.validation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.doctor.html">ov_radiomics.doctor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.read.html">ov_radiomics.read</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.match_images.html">ov_radiomics.match_images</a></li>
@@ -739,11 +743,16 @@ rectangles, overlap means and exact coverage counts. Uncovered values are encode
 as <code class="docutils literal notranslate"><span class="pre">&quot;NaN&quot;</span></code> with alpha 0. JSON blocks are written one at a time; <code class="docutils literal notranslate"><span class="pre">blocks.jsonl</span></code>
 indexes their location/shape. The final <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code> retains the original full
 canvas origin, scale and dimensions, never reconstructing it from rounded block
-origins. This does not allocate a full raster or a list of all block filenames.</p>
-<p>All commands choose a new output directory by default. Existing output requires
-<code class="docutils literal notranslate"><span class="pre">--overwrite</span></code>; only known output names are replaced, unrelated files are retained,
-and command input files may not reside inside an overwritten output directory.
-No recursive deletion is used. Formal package publication is separate.</p>
+origins. The iterator allocates one raster block at a time.</p>
+<p>Patch files and overlay blocks are staged before publication. Use
+<code class="docutils literal notranslate"><span class="pre">--overwrite</span></code> only for an intended update. On replacement the CLI reads
+the previous overlay manifest and block index, validates the generated
+coordinate-based names, and retires only indexed obsolete blocks. This
+requires filename metadata proportional to the number of files during
+replacement. Unrelated files are preserved. Inputs should reside outside
+the output directory. A failed operation before publication leaves previous
+results intact. See the <a class="reference internal" href="cli-workflows-native.html"><span class="std std-doc">output rules</span></a> for
+replacement and recovery behavior.</p>
 </section>
 <section id="validation-scope">
 <h2>Validation scope<a class="headerlink" href="#validation-scope" title="Link to this heading">#</a></h2>
@@ -861,8 +870,8 @@ segmentation and image registration are external input responsibilities.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

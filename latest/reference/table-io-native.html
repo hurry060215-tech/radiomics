@@ -394,6 +394,9 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.backend_info.html">ov_radiomics.backend_info</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.training_folds.html">ov_radiomics.training_folds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.settings.html">ov_radiomics.settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.tl.html">ov_radiomics.tl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.errors.html">ov_radiomics.errors</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.image.html">ov_radiomics.image</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.mask.html">ov_radiomics.mask</a></li>
@@ -428,6 +431,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.validation.html">ov_radiomics.validation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.doctor.html">ov_radiomics.doctor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.read.html">ov_radiomics.read</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.match_images.html">ov_radiomics.match_images</a></li>
@@ -672,12 +676,14 @@ the feature contract is rejected. A study CSV associates an external manifest
 through the explicit <code class="docutils literal notranslate"><span class="pre">feature_manifest</span></code> role; it does not guess an unrelated
 sidecar merely from a matching row count.</p>
 <p>Validation and destination/null-token collision checks happen before output
-files are opened. Existing outputs require explicit overwrite. Writing uses
-same-directory temporary files followed by rename. Numeric values are streamed
-per row/column batch, and metadata is not duplicated as numeric strings.
-Real values that collide with the chosen CSV null token are errors. A failed
-two-file publish is reported as an error; readers verify the table/manifest
-hash rather than accepting an inconsistent pair.</p>
+files are opened. Existing outputs require explicit overwrite. The writer
+stages and syncs the table and its sidecar on the same filesystem. It publishes
+the manifest last and restores prior files if publication fails. If rollback
+itself fails, the error identifies the recovery directory. Each file is
+published atomically. The two-file set can have different generations while a
+write is in progress, so readers verify their shared table digest. Use separate
+output names for independent processes. Numeric values stream per row/column
+batch. Values colliding with the chosen CSV null token are errors.</p>
 </section>
 <section id="validation-and-limits">
 <h2>Validation and limits<a class="headerlink" href="#validation-and-limits" title="Link to this heading">#</a></h2>
@@ -796,8 +802,8 @@ CI acceptance steps. No support for arbitrary nested Parquet data is claimed.</p
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

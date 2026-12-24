@@ -389,6 +389,8 @@
   <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">按操作顺序阅读</span></p>
 <ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="public-brain-mri.html">公开脑肿瘤 MRI 患者级研究</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cohort-views.html">研究对象、H5AD 和重载</a></li>
 <li class="toctree-l1"><a class="reference internal" href="recipes.html">课题输入与结果复核</a></li>
 <li class="toctree-l1"><a class="reference internal" href="python-cohort.html">Python 研究对象与完整示例</a></li>
 <li class="toctree-l1"><a class="reference internal" href="filters.html">滤波与多尺度特征</a></li>
@@ -488,7 +490,7 @@
 应显式给出样本、患者、队列、数值及分类特征列，并设置 <code class="docutils literal notranslate"><span class="pre">&quot;outcome_column&quot;:</span> <span class="pre">null</span></code>。
 将中心写入 <code class="docutils literal notranslate"><span class="pre">center</span></code>，缺少中心字段时按已声明的外部队列汇总。融合模型沿用具名组件
 输入映射。示例中的 <code class="docutils literal notranslate"><span class="pre">independent_site</span></code> 是研究者声明的数据来源，独立性需要医院自行核实。</p>
-<p>可直接复制<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064/examples/real/external-validation-templates/README.md">字段模板</a>，或运行
+<p>可直接复制<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/examples/real/external-validation-templates/README.md">字段模板</a>，或运行
 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">examples/real/external_validation.py</span> <span class="pre">templates</span> <span class="pre">--output</span> <span class="pre">site-template</span></code>。
 其中包括患者临床表、影像特征表、盲态研究 JSON、延后提供的结局表，以及两个可选
 研究键表，示例行均为虚构。换用真实模型时请同步替换特征、单位、分类和适用的测量定义。</p>
@@ -649,7 +651,7 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>一位患者有多行，使用默认 Python 随机留出或按行交叉验证</p></td>
+<tr class="row-even"><td><p>一位患者有多行，却使用按行随机留出或交叉验证</p></td>
 <td><p>从原始患者列逐折核对训练、验证、测试患者交集。出现重叠时，用患者分组重建划分，在训练折内重新拟合填补、筛选、模型与融合。重新导出 OOF 以及留出指标。只在旧预测上重算 AUC 不能修复泄漏。</p></td>
 </tr>
 <tr class="row-odd"><td><p>病理按 tile 拟合、按患者选模，一名患者有多张切片，切片的 tile 数量不等</p></td>
@@ -774,8 +776,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

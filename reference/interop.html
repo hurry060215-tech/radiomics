@@ -394,6 +394,9 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.backend_info.html">ov_radiomics.backend_info</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.training_folds.html">ov_radiomics.training_folds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.settings.html">ov_radiomics.settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.tl.html">ov_radiomics.tl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.errors.html">ov_radiomics.errors</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.image.html">ov_radiomics.image</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.mask.html">ov_radiomics.mask</a></li>
@@ -428,6 +431,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.validation.html">ov_radiomics.validation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.doctor.html">ov_radiomics.doctor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.read.html">ov_radiomics.read</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.match_images.html">ov_radiomics.match_images</a></li>
@@ -632,6 +636,53 @@ the real-extension integration test compares arrays and AnnData-like inputs agai
 the independently frozen Rust alignment reference. That integration test requires
 the newly compiled binding; an old extension fails clearly instead of pretending
 the native path was validated.</p>
+<section id="memory-ownership-and-tiled-processing">
+<h2>Memory ownership and tiled processing<a class="headerlink" href="#memory-ownership-and-tiled-processing" title="Link to this heading">#</a></h2>
+<p>The compiled adapter copies dense embeddings into owned Rust storage. It checks
+row IDs before reordering rows and preserves missing entries as a zero value
+plus a separate flag. The Python <code class="docutils literal notranslate"><span class="pre">table.features</span></code> view returns a fresh
+<code class="docutils literal notranslate"><span class="pre">float64</span></code> matrix with NaN in missing positions. Changing either the caller’s
+input or this returned array cannot change the aligned table. Use
+<code class="docutils literal notranslate"><span class="pre">table.to_dict()</span></code> for an explicit export to the existing list-based schema.</p>
+<p>Keep the <code class="docutils literal notranslate"><span class="pre">TileTable</span></code> object between steps to avoid rebuilding a large matrix.
+For example, the table above can go directly to a hierarchy summary and an
+overlay of a measured feature.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ov_radiomics</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rad</span>
+
+<span class="n">summary</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">pathology</span><span class="o">.</span><span class="n">aggregate</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">patient_stats</span><span class="o">=</span><span class="p">[</span><span class="s2">"mean"</span><span class="p">])</span>
+<span class="n">patient_rows</span> <span class="o">=</span> <span class="n">summary</span><span class="o">.</span><span class="n">patient_features</span><span class="o">.</span><span class="n">features</span>
+<span class="n">blocks</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">pathology</span><span class="o">.</span><span class="n">rasterize_predictions</span><span class="p">(</span>
+    <span class="n">table</span><span class="p">,</span>
+    <span class="n">slide_id</span><span class="o">=</span><span class="n">slide_id</span><span class="p">,</span>
+    <span class="n">feature</span><span class="o">=</span><span class="n">table</span><span class="o">.</span><span class="n">feature_names</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+    <span class="n">canvas</span><span class="o">=</span><span class="n">canvas</span><span class="p">,</span>
+    <span class="n">block_size</span><span class="o">=</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="mi">256</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">manifest</span> <span class="o">=</span> <span class="n">blocks</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"feature-overlay"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Use an existing slide ID and its level-0 canvas, including width, height,
+origin and pixel size. The feature must be observed on each accepted tile.
+An actual tile-level prediction table or an ID-aligned score vector can also
+supply the overlay. The <a class="reference internal" href="pathology-aggregate.html"><span class="std std-doc">pathology aggregation guide</span></a>
+describes the hierarchy, overlap and missing-value rules.</p>
+<p>NumPy carries numeric matrices, raster pixels, labels, tissue masks, prediction
+scores and block values across the extension boundary. Metadata and small
+configuration records still use JSON. Numeric inputs are copied while Python
+owns the source buffer. Rust releases the GIL during decoding, validation,
+alignment, patch generation, QC, measurement, aggregation and rendering.
+Slicing or transposing an input can require an additional contiguous copy.
+A decoded raster still occupies memory for the lifetime of its tile stream.
+Iterating the overlay returns one block at a time with <code class="docutils literal notranslate"><span class="pre">float64</span></code> values,
+<code class="docutils literal notranslate"><span class="pre">uint64</span></code> coverage, Boolean missing flags and <code class="docutils literal notranslate"><span class="pre">uint8</span></code> alpha.</p>
+<p>The overlay manifest keeps the <code class="docutils literal notranslate"><span class="pre">radiomics.overlay.v1</span></code> schema. The typed
+route labels its provenance digest with
+<code class="docutils literal notranslate"><span class="pre">digest_format=&quot;radiomics.overlay.typed.v1&quot;</span></code>. Its SHA-256 covers the tile
+hierarchy, matrix dimensions, little-endian numeric values, missing flags,
+score columns and canvas configuration. Compare digests within one encoding.
+Earlier manifests without that field hash the original JSON request. The
+WSIData generation snapshot and its independent geometry checks are unchanged.</p>
+</section>
 <section id="strict-wsidata-geometry-and-generation-provenance">
 <h2>Strict WSIData geometry and generation provenance<a class="headerlink" href="#strict-wsidata-geometry-and-generation-provenance" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">snapshot_wsidata</span></code> reads an existing WSIData-like object’s recorded geometry before
@@ -718,8 +769,10 @@ comparison unreliable, the adapter errors and asks for re-expressed coordinates.
 <p>Known slide dimensions can prove a full rectangle has no edge padding. Otherwise,
 a recorded shape-row <code class="docutils literal notranslate"><span class="pre">valid_pixels=[left,top,width,height]</span></code> is required. If slide
 dimensions are known, even an explicit valid rectangle must map inside the real
-slide. An unsupported edge cannot be declared entirely valid to count padding as
-tissue. Unrecorded physical resolution remains missing.</p>
+slide. Upper-extent metadata checks tolerate a transformed edge exceeding its
+declared limit by at most four binary64 steps and at most 1e-7 level-0 pixels.
+Coordinates and raster membership are unchanged. Wider excess requires valid
+padding metadata. Unrecorded physical resolution remains missing.</p>
 </section>
 <section id="lossless-snapshot-protocol-and-cache-guard">
 <h2>Lossless snapshot protocol and cache guard<a class="headerlink" href="#lossless-snapshot-protocol-and-cache-guard" title="Link to this heading">#</a></h2>
@@ -818,6 +871,7 @@ or live foundation-model execution follows from those tests.</p>
   </div>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#memory-ownership-and-tiled-processing">Memory ownership and tiled processing</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#strict-wsidata-geometry-and-generation-provenance">Strict WSIData geometry and generation provenance</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verified-geometric-definitions">Verified geometric definitions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#lossless-snapshot-protocol-and-cache-guard">Lossless snapshot protocol and cache guard</a></li>
@@ -869,8 +923,8 @@ or live foundation-model execution follows from those tests.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

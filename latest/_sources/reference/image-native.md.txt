@@ -15,6 +15,10 @@ and CLI entry points is tracked separately by their integration tests.
 - `read_nifti` accepts real scalar NIfTI-1 `.nii` and `.nii.gz` inputs explicitly
   declared as 2D or 3D. A three-dimensional image with `z=1` remains 3D. Unsplit
   four-dimensional, RGB, and complex NIfTI inputs are rejected.
+- Both suffixes are case insensitive, including compressed `.NII.GZ`. On an
+  explicitly 2D image the qform and fallback accept a zero inactive
+  `pixdim[3]`. A unit basis completes that unused axis. It does not convey
+  slice thickness. Active axes still require valid spacing.
 - Buffer order is `x + nx * (y + ny * z)`. The reader applies the file's numerical
   slope/intercept through the NIfTI decoder and retains the voxel-center-to-world
   affine in NIfTI RAS coordinates. It does not apply an LPS conversion.
@@ -71,6 +75,24 @@ The interpolation domain is `[-0.5, n-0.5)` per axis. Nearest neighbors use
 clamps to the edge voxel centers inside that domain; points outside receive the
 explicit `outside` value. Source/target dimensionality must agree. Known spatial
 units can be converted; unknown units can only match the same unknown-unit grid.
+
+## Python volume buffers
+
+The native Python image and mask operations pass contiguous NumPy buffers
+separately from the small JSON parameter and geometry headers. This covers
+single-volume NIfTI reads, resampling, clipping, normalization, label selection,
+connected components, dilation, physical rings, and resegmentation. An explicit
+`intensity_mask` in `ImageSample.extract` also uses a typed uint32 buffer.
+Image axes remain `y,x` or `z,y,x` in Python, with a singleton z axis added
+internally for the 2D buffer exchange.
+
+Keep inputs unchanged while calling the API. Python and NumPy may run other
+threads during argument preparation. Rust snapshots writable inputs before
+releasing the Python interpreter lock for numerical work. A public
+`ImageVolume.array` is a detached, writable snapshot. A volume obtained from
+an immutable `ImageSample` exposes a read-only view that keeps its owner alive.
+Explicit dictionaries and custom serializers retain the JSON interface.
+Validation failures on a typed input propagate directly.
 
 ## Intensities and separate masks
 

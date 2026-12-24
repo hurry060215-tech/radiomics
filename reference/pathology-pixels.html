@@ -394,6 +394,9 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.backend_info.html">ov_radiomics.backend_info</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.training_folds.html">ov_radiomics.training_folds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.settings.html">ov_radiomics.settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.tl.html">ov_radiomics.tl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.errors.html">ov_radiomics.errors</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.image.html">ov_radiomics.image</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.mask.html">ov_radiomics.mask</a></li>
@@ -428,6 +431,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.validation.html">ov_radiomics.validation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.doctor.html">ov_radiomics.doctor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.read.html">ov_radiomics.read</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.match_images.html">ov_radiomics.match_images</a></li>
@@ -701,13 +705,15 @@ broadcasting patient-level model probabilities.</p>
 </section>
 <section id="traditional-grayscale-features">
 <h2>Traditional grayscale features<a class="headerlink" href="#traditional-grayscale-features" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">texture_features</span></code> accepts explicit Gray8 or Gray16, valid rectangle, optional
-tissue mask and the shared <code class="docutils literal notranslate"><span class="pre">ExtractionConfig</span></code>. It preserves raw gray values and
-calls the sole <code class="docutils literal notranslate"><span class="pre">features::extract</span></code> implementation for first-order/texture outputs.
-It does not reimplement discretization or texture matrices and excludes the
-separately named <code class="docutils literal notranslate"><span class="pre">shape_basic</span></code> outputs from this adapter. RGB conversion must be
-performed explicitly by the caller. Empty selected masks produce the shared
-extractor’s explicit error; no all-zero feature vector is generated.</p>
+<p><code class="docutils literal notranslate"><span class="pre">texture_features</span></code> accepts explicit Gray8 or Gray16, a valid rectangle,
+an optional tissue mask and the shared <code class="docutils literal notranslate"><span class="pre">ExtractionConfig</span></code>. It retains
+the native gray range. Both extended profiles measure the same 93 statistics
+and textures on a patch, excluding shape. The legacy configuration retains
+55 values. With <code class="docutils literal notranslate"><span class="pre">texture_features_for_tile</span></code>, the level-0 MPP and tile scale
+specify an area in mm² for TotalEnergy. A missing MPP or the metadata-free
+entry gives an undefined TotalEnergy while retaining the other statistics.
+RGB conversion is explicit. An empty tissue mask produces the shared
+extractor’s empty-region error.</p>
 </section>
 <section id="validation-and-support-boundary">
 <h2>Validation and support boundary<a class="headerlink" href="#validation-and-support-boundary" title="Link to this heading">#</a></h2>
@@ -831,8 +837,8 @@ and <a class="reference external" href="https://docs.opencv.org/4.13.0/d5/d0f/tu
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

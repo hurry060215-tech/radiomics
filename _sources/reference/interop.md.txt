@@ -67,6 +67,58 @@ the independently frozen Rust alignment reference. That integration test require
 the newly compiled binding; an old extension fails clearly instead of pretending
 the native path was validated.
 
+## Memory ownership and tiled processing
+
+The compiled adapter copies dense embeddings into owned Rust storage. It checks
+row IDs before reordering rows and preserves missing entries as a zero value
+plus a separate flag. The Python `table.features` view returns a fresh
+`float64` matrix with NaN in missing positions. Changing either the caller's
+input or this returned array cannot change the aligned table. Use
+`table.to_dict()` for an explicit export to the existing list-based schema.
+
+Keep the `TileTable` object between steps to avoid rebuilding a large matrix.
+For example, the table above can go directly to a hierarchy summary and an
+overlay of a measured feature.
+
+```python
+import ov_radiomics as rad
+
+summary = rad.pathology.aggregate(table, patient_stats=["mean"])
+patient_rows = summary.patient_features.features
+blocks = rad.pathology.rasterize_predictions(
+    table,
+    slide_id=slide_id,
+    feature=table.feature_names[0],
+    canvas=canvas,
+    block_size=(256, 256),
+)
+manifest = blocks.save("feature-overlay")
+```
+
+Use an existing slide ID and its level-0 canvas, including width, height,
+origin and pixel size. The feature must be observed on each accepted tile.
+An actual tile-level prediction table or an ID-aligned score vector can also
+supply the overlay. The [pathology aggregation guide](pathology-aggregate.md)
+describes the hierarchy, overlap and missing-value rules.
+
+NumPy carries numeric matrices, raster pixels, labels, tissue masks, prediction
+scores and block values across the extension boundary. Metadata and small
+configuration records still use JSON. Numeric inputs are copied while Python
+owns the source buffer. Rust releases the GIL during decoding, validation,
+alignment, patch generation, QC, measurement, aggregation and rendering.
+Slicing or transposing an input can require an additional contiguous copy.
+A decoded raster still occupies memory for the lifetime of its tile stream.
+Iterating the overlay returns one block at a time with `float64` values,
+`uint64` coverage, Boolean missing flags and `uint8` alpha.
+
+The overlay manifest keeps the `radiomics.overlay.v1` schema. The typed
+route labels its provenance digest with
+`digest_format="radiomics.overlay.typed.v1"`. Its SHA-256 covers the tile
+hierarchy, matrix dimensions, little-endian numeric values, missing flags,
+score columns and canvas configuration. Compare digests within one encoding.
+Earlier manifests without that field hash the original JSON request. The
+WSIData generation snapshot and its independent geometry checks are unchanged.
+
 ## Strict WSIData geometry and generation provenance
 
 `snapshot_wsidata` reads an existing WSIData-like object's recorded geometry before
@@ -163,8 +215,10 @@ comparison unreliable, the adapter errors and asks for re-expressed coordinates.
 Known slide dimensions can prove a full rectangle has no edge padding. Otherwise,
 a recorded shape-row `valid_pixels=[left,top,width,height]` is required. If slide
 dimensions are known, even an explicit valid rectangle must map inside the real
-slide. An unsupported edge cannot be declared entirely valid to count padding as
-tissue. Unrecorded physical resolution remains missing.
+slide. Upper-extent metadata checks tolerate a transformed edge exceeding its
+declared limit by at most four binary64 steps and at most 1e-7 level-0 pixels.
+Coordinates and raster membership are unchanged. Wider excess requires valid
+padding metadata. Unrecorded physical resolution remains missing.
 
 ## Lossless snapshot protocol and cache guard
 

@@ -408,6 +408,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="real-data.html">真实数据路线</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="07_public_ct.html">07 · 真实公开CT：从文件与ROI到特征表</a></li>
 <li class="toctree-l2"><a class="reference internal" href="08_public_tabular.html">08 · 真实公开表格：固定留出、原生二分类与无标签预测</a></li>
+<li class="toctree-l2"><a class="reference internal" href="13_public_brain_mri.html">13 · 增强脑 MRI 从公开影像到患者级五折验证</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../datasets.html">数据与许可</a></li>
 </ul>
 </details></li>
@@ -548,6 +549,7 @@
 </div>
 <p>01–06 是离线软件演示，不能作为真实临床效能证据。07 没有临床结局，不训练诊断模型。08 的细胞核测量不是本包提取的 radiomics；唯一 source ID 不证明患者独立，留出分数不构成外部临床验证。来源、署名和使用限制见<a class="reference internal" href="../datasets.html"><span class="std std-doc">数据与许可</span></a>。</p>
 <p><a class="reference internal" href="12_ov_ct_study.html"><span class="std std-doc">12 · 两种入口完成同一个 CT 课题</span></a>展示独立安装、OmicVerse 适配、图表与模型重放。在同一内核中操作，无需下载影像。</p>
+<p><a class="reference internal" href="13_public_brain_mri.html"><span class="std std-doc">13 · 公开脑肿瘤 MRI</span></a>使用同一公开队列的患者编号、原始诊断与人工 ROI，完整演示患者级五折验证。参见<a class="reference internal" href="../reference/user-guide/public-brain-mri.html"><span class="std std-doc">数据来源和获取范围</span></a>。</p>
 </section>
 <section id="id4">
 <h2>下载与替换数据<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
@@ -564,7 +566,8 @@
 <a class="reference download internal" download="" href="../_downloads/c5da5a5d23e8ea5e1c0ca3c891103de4/09_local_image_features.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">09</span> <span class="pre">本地图像</span></code></a> ·
 <a class="reference download internal" download="" href="../_downloads/acc5c4799901d2018042bd5e7b1526f2/10_local_modeling.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">10</span> <span class="pre">本地建模</span></code></a> ·
 <a class="reference download internal" download="" href="../_downloads/7e592c46b36f757d5d65aaf28b7986d5/11_python_study.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">11</span> <span class="pre">独立包研究流程</span></code></a> ·
-<a class="reference download internal" download="" href="../_downloads/3ea08940e890f6e1a6a8cc58def844fd/12_ov_ct_study.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">12</span> <span class="pre">OmicVerse</span> <span class="pre">与独立入口</span></code></a></p>
+<a class="reference download internal" download="" href="../_downloads/3ea08940e890f6e1a6a8cc58def844fd/12_ov_ct_study.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">12</span> <span class="pre">OmicVerse</span> <span class="pre">与独立入口</span></code></a> ·
+<a class="reference download internal" download="" href="../_downloads/9b1085c7a9182d5c8128aa7da25b61fd/13_public_brain_mri.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">13</span> <span class="pre">公开</span> <span class="pre">MRI</span></code></a></p>
 <p>换用自有数据时，按<a class="reference internal" href="../user-guide/index.html"><span class="std std-doc">用户指南</span></a>准备文件、列角色、患者单位和坐标。<code class="docutils literal notranslate"><span class="pre">examples/real/</span></code> 入口读取提供的身份与结局，不生成临床标签。</p>
 </section>
 </section>
@@ -666,8 +669,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

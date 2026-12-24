@@ -49,7 +49,7 @@ For fusion, pass the same named component study map used by the full model. Both
 the same transform, logistic, aggregation and fusion kernels. This export accepts fitted
 Logistic components, including categorical transforms and selected features. A package cannot
 check whether an externally named patient actually occurred in training; that check belongs to
-the originating institution. See [data handling](https://github.com/hurry060215-tech/radiomics/blob/fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064/SECURITY.md) before sharing.
+the originating institution. See [data handling](https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/SECURITY.md) before sharing.
 
 `learning::train` and `learning::predict` use the same Rust preprocessing,
 selection, model and metric implementations. Python and CLI call this shared
@@ -122,7 +122,7 @@ without outcomes. These are software acceptance data, not clinical performance.
 Outer CV scores used for model comparison have selection uncertainty. Training
 predictions are apparent. A final held-out cohort remains necessary for evaluation;
 this workflow does not turn OOF scores used to fit a fusion model into unbiased
-validation of that fusion model. See [Benchmark v2](https://github.com/hurry060215-tech/radiomics/blob/fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064/docs/benchmark-v2.md) for separate
+validation of that fusion model. See [Benchmark v2](https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/docs/benchmark-v2.md) for separate
 correctness/deployment gates and performance reporting.
 
 `learning::fit_fusion` supports explicit weighted probability averaging and a

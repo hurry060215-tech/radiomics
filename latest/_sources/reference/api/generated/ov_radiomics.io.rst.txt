@@ -8,6 +8,7 @@
 
    .. autosummary::
    
+      from_dicom_series
       convert_rtstruct
       convert_seg
       read_nifti_geometry

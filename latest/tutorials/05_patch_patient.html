@@ -408,6 +408,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="real-data.html">真实数据路线</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="07_public_ct.html">07 · 真实公开CT：从文件与ROI到特征表</a></li>
 <li class="toctree-l2"><a class="reference internal" href="08_public_tabular.html">08 · 真实公开表格：固定留出、原生二分类与无标签预测</a></li>
+<li class="toctree-l2"><a class="reference internal" href="13_public_brain_mri.html">13 · 增强脑 MRI 从公开影像到患者级五折验证</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../datasets.html">数据与许可</a></li>
 </ul>
 </details></li>
@@ -527,7 +528,7 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>{'metrics_backend': 'rust', 'rust_core_version': '0.1.0', 'schema_version': 1, 'api_revision': 5, 'native_compatible': True}
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>{'metrics_backend': 'rust', 'rust_core_version': '0.1.1', 'schema_version': 1, 'api_revision': 6, 'native_compatible': True}
 输出目录: $TUTORIAL_RUN
 </pre></div>
 </div>
@@ -880,12 +881,13 @@
    'pixel_size0': [1.0, 1.0],
    'path': 'block-000000000004-000000000004.npz'}],
  'algorithm': 'native global-index pixel-center sampling; half-open rectangles; overlap mean',
- 'provenance': {'input_configuration_sha256': '5bb5b415d3025efe545f43b30efd07cd12a2e99c8f37c175b3c3fa05b0715ddb',
+ 'provenance': {'input_configuration_sha256': '0792daa777177781bf527ba8a42cfcebf0ce1d760f7f4229430938ddf72e4ed8',
   'source': 'features',
   'slide_id': 'binary-P000-S0',
   'feature': 'rgb_R_mean',
   'class_name': None,
-  'package_version': '0.1.0'}}
+  'package_version': '0.1.1',
+  'digest_format': 'radiomics.overlay.typed.v1'}}
 </pre></div>
 </div>
 </div>
@@ -921,10 +923,10 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>model      group   task prediction_unit  n prediction_type          status  positive_n  threshold  accuracy      auc  sensitivity  specificity      ppv     npv  precision   recall       f1    brier  log_loss_eps1e15  average_precision  pr_auc_trapezoidal  ci_low  ci_high
-   LR external_A binary         patient  6        external prediction_only         NaN        NaN       NaN      NaN          NaN          NaN      NaN     NaN        NaN      NaN      NaN      NaN               NaN                NaN                 NaN     NaN      NaN
-   LR       test binary         patient 12         holdout       evaluated         6.0        0.5  0.500000 0.777778     0.166667     0.833333 0.500000 0.50000   0.500000 0.166667 0.250000 0.207773          0.600880           0.775000            0.743519     NaN      NaN
-   LR      train binary         patient 48        apparent       evaluated        24.0        0.5  0.645833 0.718750     0.583333     0.708333 0.666667 0.62963   0.666667 0.583333 0.622222 0.211282          0.610146           0.781736            0.777610     NaN      NaN
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>model      group   task prediction_unit  n prediction_type          status  positive_n  threshold  accuracy      auc  sensitivity  specificity  precision   recall       f1    brier  log_loss_eps1e15  average_precision  pr_auc_trapezoidal  ci_low  ci_high      ppv     npv
+   LR external_A binary         patient  6        external prediction_only         NaN        NaN       NaN      NaN          NaN          NaN        NaN      NaN      NaN      NaN               NaN                NaN                 NaN     NaN      NaN      NaN     NaN
+   LR       test binary         patient 12         holdout       evaluated         6.0        0.5  0.500000 0.777778     0.166667     0.833333   0.500000 0.166667 0.250000 0.207773          0.600880           0.775000            0.743519     NaN      NaN 0.500000 0.50000
+   LR      train binary         patient 48        apparent       evaluated        24.0        0.5  0.645833 0.718750     0.583333     0.708333   0.666667 0.583333 0.622222 0.211282          0.610146           0.781736            0.777610     NaN      NaN 0.666667 0.62963
 </pre></div>
 </div>
 </div>
@@ -1081,8 +1083,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

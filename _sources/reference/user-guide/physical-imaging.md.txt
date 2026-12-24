@@ -26,6 +26,50 @@ print(checks[["patient_id", "sequence", "status", "content_checked",
 
 `missing_sequences` 列出每个已出现的患者缺少哪些序列。`read_error` 行保留错误，`empty_roi` 表明目标标签没有体素。调用 `rad.recipes.prepare` 前可用本检查筛查大批文件。正式测量沿用原有的网格、标签和单位规则。
 
+## 将 OmicVerse 的 DicomSeries 交给影像组学
+
+已有 [`ov.radiology.DicomSeries`](https://github.com/omicverse/omicverse/blob/d8e106a6c00b60861884aad0535a0972cff2bb37/omicverse/radiology/_dicom.py) 时，调用 `rad.io.from_dicom_series`，同时给出研究编号和一个明确的 ROI。独立包只读取序列的公开接口，日常使用不需要安装 OmicVerse。要运行下面的示例，环境中需有提供 `ov.radiology` 和 `ov.radiomics` 的 OmicVerse，以及带 `dicom` 可选依赖的本项目。
+
+在仓库根目录生成一套合成斜轴 CT 和带孔洞的 RTSTRUCT，输出目录需尚未创建。
+
+```bash
+python tools/generate_dicom_fixture.py --output demo-ct --modality CT
+```
+
+```python
+import omicverse as ov
+
+rad = ov.radiomics
+study = ov.radiology.read_dicom_study("demo-ct/images")
+(series,) = study  # 示例只有一个序列
+ids = dict(sample_id="S01-CT", patient_id="P01")
+sample, qc = rad.io.from_dicom_series(
+    series, **ids,
+    series_dir="demo-ct/images", rtstruct="demo-ct/rtstruct.dcm", roi_number=1,
+    return_qc=True,
+)
+print(qc["shape_xyz"], qc["spacing_mm"], qc["frame_check"], qc["roi_voxels"])
+result = rad.Radiomics.from_images(sample, profile="original", bin_count=16)
+print(len(result.features))  # 107
+```
+
+多序列检查应先查看 `study.table()` 和 `study.skipped`，核实模态、层数和序列 UID，再用 `series = study[uid]` 指定已确认的序列。桥接不会根据文件名或目录自动挑选病灶。不同 ROI 来源使用以下参数组合。
+
+| ROI 来源 | 传给 `from_dicom_series` 的参数 | 核查范围 |
+| --- | --- | --- |
+| 带物理坐标的标签图 | `mask="tumor.nii.gz", roi_label=7` | 支持 `MaskVolume` 和可由 `rad.io.read_mask` 读取的路径，要求毫米网格一致。传入 `ImageSample` 时还核对两项研究编号。 |
+| 已按切片标注的数组 | `mask=labels_zyx, mask_sop_uids=source_uids` | 每层提供原始 SOP Instance UID，集合必须与影像一一相符，按空间顺序重排。数组的行列方向需与原图一致。 |
+| RTSTRUCT | `series_dir=folder, rtstruct=path, roi_number=1` | 可改用唯一的 `roi_name`。核对原始序列、参考坐标系、轮廓与切片引用。 |
+| DICOM SEG | `series_dir=folder, seg=path, segment_number=1` | 支持同网格二值 SEG。分数 SEG 必须另给 `threshold`，例如 `0.5`。 |
+
+选择非 1 标签时，桥接将它与标签 1 对调，其他标签保留。后续分析按默认标签 1 提取。空间对齐本身不能证明患者身份。可用 `mask_series_uid` 核对序列。指定 `mask_frame_uid` 后必须能从序列公开元数据或引用的原始 DICOM 核实。普通 NIfTI 配对通常显示 `frame_check="not_verified"`，需要结合院内配对表复核。请将研究编号与原始身份的对照、UID 及其摘要留在院内。
+
+几何按 [DICOM 患者坐标规则](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.2.html)从 `pixel_to_patient` 推导，以切片法向投影排序。LPS 转 RAS 翻转物理坐标的前两轴，数组保持 z、y、x，仿射矩阵接收 x、y、z。序列的 `pixels` 已含线性缩放。桥接保留它的精度，带小数斜率的 float32 输出与直接用 float64 解码可能有舍入差异。
+
+至少需要两张规则、等间距的单帧灰度切片。定位片、重复实例或位置、切片间距异常、机架倾斜及方向不一致会停止处理。等间距抽掉每隔一层的情况仅凭序列无法识别，应另核对完整性。RTSTRUCT 和 SEG 路径复用原有转换器，限受支持的未压缩经典 CT/MR，另核对 SOP 顺序、源图网格与强度。默认保留通过严格核对的标签网格。仅在确认是头文件舍入时才设置 `max_header_drift_mm`，例如 `0.001`。校正须小于最小体素间距的一半并保持每个标签不变。检查 `derived_affine_ras_mm`、`affine_ras_mm`、`header_drift_mm` 和 `mask_resampled` 可追溯实际网格。
+
+完整交接自测可运行 `python tools/check_ov_dicom.py --output ov-dicom-check`。脚本调用真实 OmicVerse 接口，对两套合成 CT、MR 分别走 NIfTI 掩膜和 RTSTRUCT，比较体素、仿射、ROI 真值、特征顺序及 107 项 Original 数值。成功后将 4 组共 428 项对照写入新目录的 `receipt.json`。这个自测只验证软件交接。
+
 ## 检查影像与标签
 
 ```python

@@ -408,6 +408,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="real-data.html">真实数据路线</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="07_public_ct.html">07 · 真实公开CT：从文件与ROI到特征表</a></li>
 <li class="toctree-l2"><a class="reference internal" href="08_public_tabular.html">08 · 真实公开表格：固定留出、原生二分类与无标签预测</a></li>
+<li class="toctree-l2"><a class="reference internal" href="13_public_brain_mri.html">13 · 增强脑 MRI 从公开影像到患者级五折验证</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../datasets.html">数据与许可</a></li>
 </ul>
 </details></li>
@@ -527,7 +528,7 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>{'metrics_backend': 'rust', 'rust_core_version': '0.1.0', 'schema_version': 1, 'api_revision': 5, 'native_compatible': True}
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>{'metrics_backend': 'rust', 'rust_core_version': '0.1.1', 'schema_version': 1, 'api_revision': 6, 'native_compatible': True}
 输出目录: $TUTORIAL_RUN
 </pre></div>
 </div>
@@ -990,10 +991,10 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>model      group   task prediction_unit  n prediction_type          status  positive_n  threshold  accuracy      auc  sensitivity  specificity      ppv      npv  precision   recall       f1    brier  log_loss_eps1e15  average_precision  pr_auc_trapezoidal  ci_low  ci_high
-   LR external_A binary         patient  6        external prediction_only         NaN        NaN       NaN      NaN          NaN          NaN      NaN      NaN        NaN      NaN      NaN      NaN               NaN                NaN                 NaN     NaN      NaN
-   LR       test binary         patient 12         holdout       evaluated         6.0        0.5  0.583333 0.805556     0.333333     0.833333 0.666667 0.555556   0.666667 0.333333 0.444444 0.210341          0.606019           0.786111            0.754861     NaN      NaN
-   LR      train binary         patient 48        apparent       evaluated        24.0        0.5  0.645833 0.723958     0.583333     0.708333 0.666667 0.629630   0.666667 0.583333 0.622222 0.211065          0.609390           0.781872            0.777724     NaN      NaN
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>model      group   task prediction_unit  n prediction_type          status  positive_n  threshold  accuracy      auc  sensitivity  specificity  precision   recall       f1    brier  log_loss_eps1e15  average_precision  pr_auc_trapezoidal  ci_low  ci_high      ppv      npv
+   LR external_A binary         patient  6        external prediction_only         NaN        NaN       NaN      NaN          NaN          NaN        NaN      NaN      NaN      NaN               NaN                NaN                 NaN     NaN      NaN      NaN      NaN
+   LR       test binary         patient 12         holdout       evaluated         6.0        0.5  0.583333 0.805556     0.333333     0.833333   0.666667 0.333333 0.444444 0.210341          0.606019           0.786111            0.754861     NaN      NaN 0.666667 0.555556
+   LR      train binary         patient 48        apparent       evaluated        24.0        0.5  0.645833 0.723958     0.583333     0.708333   0.666667 0.583333 0.622222 0.211065          0.609390           0.781872            0.777724     NaN      NaN 0.666667 0.629630
 Outputs: $TUTORIAL_RUN
 </pre></div>
 </div>
@@ -1136,8 +1137,8 @@ Outputs: $TUTORIAL_RUN
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

@@ -479,18 +479,17 @@ archives and prepared installation sdists are different artifacts; see the
 <p>Registry publication is a separate approval action. No token is stored in this
 repository. The manual <code class="docutils literal notranslate"><span class="pre">release.yml</span></code> workflow defaults to <code class="docutils literal notranslate"><span class="pre">destination=artifacts</span></code>:
 it checks the requested version against Python, Cargo and CITATION metadata,
-runs the acceptance workflow, and collects the tested Linux and Windows x86-64 abi3 wheels
-plus a prepared sdist from the selected, immutable Actions commit SHA.</p>
-<p>Two <code class="docutils literal notranslate"><span class="pre">cp39-abi3</span></code> wheels cover the eight Python 3.9–3.12/platform combinations.
-The same two candidate wheels are smoke-tested across all eight combinations;
-eight duplicate filenames must not be uploaded to the registry. The acceptance
-workflow also tests installation from the prepared sdist without a checkout.
-macOS, ARM and Python versions beyond the tested matrix are not release claims.</p>
-<p>The artifact named <code class="docutils literal notranslate"><span class="pre">accepted-distributions</span></code> binds all five files to one
-<code class="docutils literal notranslate"><span class="pre">SOURCE_REVISION</span></code>. The two CPython 3.11 matrix wheels are installed unchanged
-on 3.9–3.12 and run the public quickstart. Both CLI executables check the digital
-phantom (74 selected voxels) on their own platform. The Linux executable also
-runs the offline Python-free workflows. The <code class="docutils literal notranslate"><span class="pre">cli/</span></code> directory is separate from
+runs the acceptance workflow and collects the verified wheels and sdist from
+that exact GitHub revision. The CPython 3.11 builders supply one abi3 wheel
+for each of Linux x86-64/ARM64, macOS Intel/Apple Silicon and Windows x86-64.
+Install the same files on standard CPython 3.9 through 3.14. Python 3.9
+remains a legacy compatibility check. Verify the workflow results before
+selecting a candidate. Standalone CLI support is Windows and Linux x86-64.</p>
+<p>The artifact <code class="docutils literal notranslate"><span class="pre">accepted-distributions</span></code> contains five wheels, one source archive
+and two standalone programs. <code class="docutils literal notranslate"><span class="pre">SOURCE_REVISION</span></code> identifies the source tree.
+Use <code class="docutils literal notranslate"><span class="pre">SHA256SUMS</span></code> to verify each file. Windows desktop bundles for each Python
+minor include locally installable, digest-locked dependencies. The Linux CLI
+runs offline with no interpreter. The <code class="docutils literal notranslate"><span class="pre">cli/</span></code> directory is separate from
 the registry payload in <code class="docutils literal notranslate"><span class="pre">dist/</span></code>. After extracting the artifact:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>cat<span class="w"> </span>SOURCE_REVISION
 sha256sum<span class="w"> </span>-c<span class="w"> </span>SHA256SUMS
@@ -511,10 +510,10 @@ cannot be replaced by adding a workflow file.</p></li>
 <li><p>Dispatch the workflow on <code class="docutils literal notranslate"><span class="pre">main</span></code> with the exact version and <code class="docutils literal notranslate"><span class="pre">artifacts</span></code> first.
 Review the commit SHA, acceptance checks, wheel installation matrix and sdist
 installation results. Source changes still require normal PR review.</p></li>
-<li><p>After explicit approval, dispatch to <code class="docutils literal notranslate"><span class="pre">testpypi</span></code> on the same main revision, passing the successful artifacts run ID as <code class="docutils literal notranslate"><span class="pre">candidate_run</span></code>. The upload verifies the stored hashes of both tested wheels and the sdist tested by the acceptance workflow. In a new environment, install
+<li><p>After explicit approval, dispatch to <code class="docutils literal notranslate"><span class="pre">testpypi</span></code> on the same main revision, passing the successful artifacts run ID as <code class="docutils literal notranslate"><span class="pre">candidate_run</span></code>. The upload verifies the stored hashes of all five tested wheels and the tested sdist. In a new environment, install
 base dependencies from PyPI and the candidate from TestPyPI only:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>numpy<span class="w"> </span>pandas<span class="w"> </span>matplotlib
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--index-url<span class="w"> </span>https://test.pypi.org/simple/<span class="w"> </span>--no-deps<span class="w"> </span>ov-radiomics<span class="o">==</span><span class="m">0</span>.1.0
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--index-url<span class="w"> </span>https://test.pypi.org/simple/<span class="w"> </span>--no-deps<span class="w"> </span>ov-radiomics<span class="o">==</span><span class="m">0</span>.1.1
 python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import ov_radiomics as r; print(r.__version__, r.backend_info())"</span>
 </pre></div>
 </div>
@@ -618,8 +617,8 @@ wheel; the OmicVerse adapter already carries the inactive placeholder.</p></li>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

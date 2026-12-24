@@ -394,6 +394,9 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.backend_info.html">ov_radiomics.backend_info</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.training_folds.html">ov_radiomics.training_folds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.settings.html">ov_radiomics.settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.tl.html">ov_radiomics.tl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.errors.html">ov_radiomics.errors</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.image.html">ov_radiomics.image</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.mask.html">ov_radiomics.mask</a></li>
@@ -428,6 +431,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.validation.html">ov_radiomics.validation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.doctor.html">ov_radiomics.doctor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.read.html">ov_radiomics.read</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.match_images.html">ov_radiomics.match_images</a></li>
@@ -716,8 +720,15 @@ conversion/binning/selected-matrix/scalar work, not invented internal timings.</
 existing <code class="docutils literal notranslate"><span class="pre">python_golden_v1</span></code> configuration and its family selectors retain the
 earlier column contract (55 statistical/texture descriptors plus 11
 <code class="docutils literal notranslate"><span class="pre">shape_basic</span></code> descriptors by default). The 93-column profile excludes shape.
-Use declared physical units for first-order TotalEnergy, which multiplies
-shifted Energy by the product of the active-axis spacings in millimeters.</p>
+First-order TotalEnergy multiplies shifted Energy by the physical voxel
+volume in mm³ for 3D data or pixel area in mm² for 2D. The absolute determinant
+of the affine basis gives 3D volume. The magnitude of the cross product of the
+two in-plane basis vectors gives 2D area. Both handle shear directly. Other
+features requiring an orthogonal grid retain their own checks.</p>
+<p>Texture counts operate on the bounding box of the selected intensity region.
+Morphology stays in the original grid. When every run direction is empty, the
+extended profiles report all GLRLM descriptors as undefined. The legacy
+<code class="docutils literal notranslate"><span class="pre">python_golden_v1</span></code> profile preserves its frozen zero for merged RunEntropy.</p>
 <p>The additional descriptors use the same ROI, actual gray levels and directional
 aggregation rules as the existing count matrices. MCC uses the second singular value of the symmetrically normalized co-occurrence
 matrix per direction, computed by a bounded symmetric eigensolver. Zero marginals
@@ -726,8 +737,8 @@ iteration on rank-deficient directional matrices.
 Reference comparisons cover irregular anisotropic, disconnected sparse-gray
 and constant synthetic 3D ROIs, including shifted intensities and low-rank
 directional GLCMs. They check every
-name and scalar at <code class="docutils literal notranslate"><span class="pre">atol=1e-10,</span> <span class="pre">rtol=1e-8</span></code>. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064/golden/original_v1/statistics-reference.json">frozen values</a> come from
-<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064/tools/golden_original_v1.py">the independent generator</a> running public
+name and scalar at <code class="docutils literal notranslate"><span class="pre">atol=1e-10,</span> <span class="pre">rtol=1e-8</span></code>. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/golden/original_v1/statistics-reference.json">frozen values</a> come from
+<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/tools/golden_original_v1.py">the independent generator</a> running public
 PyRadiomics 3.0.1, NumPy 1.23.0 and SimpleITK 2.4.1. The separate IBSI
 digital-phantom track keeps its original scope.</p>
 </section>
@@ -775,18 +786,18 @@ The area and vertex distances use millimeter spacing. A single static triangle
 connectivity table comes from public PyRadiomics 3.0.1 under BSD-3-Clause;
 the Rust mesh traversal, volume accumulation, planar hulls, diameters and
 covariance implementation run without an external imaging backend. The
-<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064/crates/radiomics-core/src/features/MESH_TABLE_LICENSE.txt">third-party notice</a>
+<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/crates/radiomics-core/src/features/MESH_TABLE_LICENSE.txt">third-party notice</a>
 also ships in the software license and is accessible with <code class="docutils literal notranslate"><span class="pre">radiomics</span> <span class="pre">licenses</span></code>.</p>
 <p>Use <code class="docutils literal notranslate"><span class="pre">families=[&quot;shape&quot;]</span></code> to select the 14 mesh/PCA columns. For a true 2D
 image, choose a statistics-only profile or feature families; 3D mesh shape
 requires explicit 3D geometry. Unknown units or sheared grids require resolution
 before 3D shape measurements. Translation and orthogonal orientation preserve
-these scalar shape measurements. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064/golden/original_v1/shape-reference.json">shape references</a>
+these scalar shape measurements. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/golden/original_v1/shape-reference.json">shape references</a>
 include anisotropy, disconnected components, a planar lesion, a boundary lesion
 with a cavity, and the surface, volume and four diameter values for every
 nonempty binary 2×2×2 pattern. These are synthetic comparisons to public
 PyRadiomics 3.0.1, using the same tolerances as the 93-column track.</p>
-<p>The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064/golden/original_v1/schema.json">ordered 107-column schema</a> lists each exact
+<p>The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/golden/original_v1/schema.json">ordered 107-column schema</a> lists each exact
 public feature name. Existing versioned <code class="docutils literal notranslate"><span class="pre">python_golden_v1</span></code> output retains its
 previous schema. An older binary rejects a newer profile explicitly.</p>
 </section>
@@ -891,8 +902,8 @@ previous schema. An older binary rejects a newer profile explicitly.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

@@ -389,6 +389,8 @@
   <p class="bd-links__title" role="heading" aria-level="1">章节导航</p>
   <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">按操作顺序阅读</span></p>
 <ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="public-brain-mri.html">公开脑肿瘤 MRI 患者级研究</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cohort-views.html">研究对象、H5AD 和重载</a></li>
 <li class="toctree-l1"><a class="reference internal" href="recipes.html">课题输入与结果复核</a></li>
 <li class="toctree-l1"><a class="reference internal" href="python-cohort.html">Python 研究对象与完整示例</a></li>
 <li class="toctree-l1"><a class="reference internal" href="filters.html">滤波与多尺度特征</a></li>
@@ -493,6 +495,62 @@
 <p><code class="docutils literal notranslate"><span class="pre">headers_only=True</span></code> 仅检查 NIfTI 头，列出单位、尺寸和影像与掩膜的网格是否完全相同。它不会检查体素是否完整。<code class="docutils literal notranslate"><span class="pre">status=unknown_unit</span></code> 时从采集记录核实单位，不会自动填入毫米。<code class="docutils literal notranslate"><span class="pre">different_grids</span></code> 需要回看方向、原点和间距。未读取或未成功解码像素时，<code class="docutils literal notranslate"><span class="pre">content_checked</span></code> 为假，不能据此判断是否存在重复影像。</p>
 <p>默认检查逐对读取输入，按原始形状及解码后的数值计算摘要，分别比较影像和指定标签的前景。<code class="docutils literal notranslate"><span class="pre">identical_image_to</span></code> 指向同一患者之前出现的相同序列，<code class="docutils literal notranslate"><span class="pre">identical_grid</span></code> 另列二者网格是否相同。不同图像使用同一 ROI 时，只出现 <code class="docutils literal notranslate"><span class="pre">identical_roi_to</span></code>。同一份影像落在不同编号下会标出 <code class="docutils literal notranslate"><span class="pre">shared_across_patients</span></code>，应在患者分组前复核。不同文件的压缩方式或头信息可以不同。该检查无法排除重采样、裁剪、强度变换或换号后出现的近似重复。</p>
 <p><code class="docutils literal notranslate"><span class="pre">missing_sequences</span></code> 列出每个已出现的患者缺少哪些序列。<code class="docutils literal notranslate"><span class="pre">read_error</span></code> 行保留错误，<code class="docutils literal notranslate"><span class="pre">empty_roi</span></code> 表明目标标签没有体素。调用 <code class="docutils literal notranslate"><span class="pre">rad.recipes.prepare</span></code> 前可用本检查筛查大批文件。正式测量沿用原有的网格、标签和单位规则。</p>
+</section>
+<section id="omicverse-dicomseries">
+<h2>将 OmicVerse 的 DicomSeries 交给影像组学<a class="headerlink" href="#omicverse-dicomseries" title="Link to this heading">#</a></h2>
+<p>已有 <a class="reference external" href="https://github.com/omicverse/omicverse/blob/d8e106a6c00b60861884aad0535a0972cff2bb37/omicverse/radiology/_dicom.py"><code class="docutils literal notranslate"><span class="pre">ov.radiology.DicomSeries</span></code></a> 时，调用 <code class="docutils literal notranslate"><span class="pre">rad.io.from_dicom_series</span></code>，同时给出研究编号和一个明确的 ROI。独立包只读取序列的公开接口，日常使用不需要安装 OmicVerse。要运行下面的示例，环境中需有提供 <code class="docutils literal notranslate"><span class="pre">ov.radiology</span></code> 和 <code class="docutils literal notranslate"><span class="pre">ov.radiomics</span></code> 的 OmicVerse，以及带 <code class="docutils literal notranslate"><span class="pre">dicom</span></code> 可选依赖的本项目。</p>
+<p>在仓库根目录生成一套合成斜轴 CT 和带孔洞的 RTSTRUCT，输出目录需尚未创建。</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>tools/generate_dicom_fixture.py<span class="w"> </span>--output<span class="w"> </span>demo-ct<span class="w"> </span>--modality<span class="w"> </span>CT
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">omicverse</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ov</span>
+
+<span class="n">rad</span> <span class="o">=</span> <span class="n">ov</span><span class="o">.</span><span class="n">radiomics</span>
+<span class="n">study</span> <span class="o">=</span> <span class="n">ov</span><span class="o">.</span><span class="n">radiology</span><span class="o">.</span><span class="n">read_dicom_study</span><span class="p">(</span><span class="s2">"demo-ct/images"</span><span class="p">)</span>
+<span class="p">(</span><span class="n">series</span><span class="p">,)</span> <span class="o">=</span> <span class="n">study</span>  <span class="c1"># 示例只有一个序列</span>
+<span class="n">ids</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">sample_id</span><span class="o">=</span><span class="s2">"S01-CT"</span><span class="p">,</span> <span class="n">patient_id</span><span class="o">=</span><span class="s2">"P01"</span><span class="p">)</span>
+<span class="n">sample</span><span class="p">,</span> <span class="n">qc</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">from_dicom_series</span><span class="p">(</span>
+    <span class="n">series</span><span class="p">,</span> <span class="o">**</span><span class="n">ids</span><span class="p">,</span>
+    <span class="n">series_dir</span><span class="o">=</span><span class="s2">"demo-ct/images"</span><span class="p">,</span> <span class="n">rtstruct</span><span class="o">=</span><span class="s2">"demo-ct/rtstruct.dcm"</span><span class="p">,</span> <span class="n">roi_number</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+    <span class="n">return_qc</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">qc</span><span class="p">[</span><span class="s2">"shape_xyz"</span><span class="p">],</span> <span class="n">qc</span><span class="p">[</span><span class="s2">"spacing_mm"</span><span class="p">],</span> <span class="n">qc</span><span class="p">[</span><span class="s2">"frame_check"</span><span class="p">],</span> <span class="n">qc</span><span class="p">[</span><span class="s2">"roi_voxels"</span><span class="p">])</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">rad</span><span class="o">.</span><span class="n">Radiomics</span><span class="o">.</span><span class="n">from_images</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="n">profile</span><span class="o">=</span><span class="s2">"original"</span><span class="p">,</span> <span class="n">bin_count</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">features</span><span class="p">))</span>  <span class="c1"># 107</span>
+</pre></div>
+</div>
+<p>多序列检查应先查看 <code class="docutils literal notranslate"><span class="pre">study.table()</span></code> 和 <code class="docutils literal notranslate"><span class="pre">study.skipped</span></code>，核实模态、层数和序列 UID，再用 <code class="docutils literal notranslate"><span class="pre">series</span> <span class="pre">=</span> <span class="pre">study[uid]</span></code> 指定已确认的序列。桥接不会根据文件名或目录自动挑选病灶。不同 ROI 来源使用以下参数组合。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>ROI 来源</p></th>
+<th class="head"><p>传给 <code class="docutils literal notranslate"><span class="pre">from_dicom_series</span></code> 的参数</p></th>
+<th class="head"><p>核查范围</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>带物理坐标的标签图</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mask=&quot;tumor.nii.gz&quot;,</span> <span class="pre">roi_label=7</span></code></p></td>
+<td><p>支持 <code class="docutils literal notranslate"><span class="pre">MaskVolume</span></code> 和可由 <code class="docutils literal notranslate"><span class="pre">rad.io.read_mask</span></code> 读取的路径，要求毫米网格一致。传入 <code class="docutils literal notranslate"><span class="pre">ImageSample</span></code> 时还核对两项研究编号。</p></td>
+</tr>
+<tr class="row-odd"><td><p>已按切片标注的数组</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mask=labels_zyx,</span> <span class="pre">mask_sop_uids=source_uids</span></code></p></td>
+<td><p>每层提供原始 SOP Instance UID，集合必须与影像一一相符，按空间顺序重排。数组的行列方向需与原图一致。</p></td>
+</tr>
+<tr class="row-even"><td><p>RTSTRUCT</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">series_dir=folder,</span> <span class="pre">rtstruct=path,</span> <span class="pre">roi_number=1</span></code></p></td>
+<td><p>可改用唯一的 <code class="docutils literal notranslate"><span class="pre">roi_name</span></code>。核对原始序列、参考坐标系、轮廓与切片引用。</p></td>
+</tr>
+<tr class="row-odd"><td><p>DICOM SEG</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">series_dir=folder,</span> <span class="pre">seg=path,</span> <span class="pre">segment_number=1</span></code></p></td>
+<td><p>支持同网格二值 SEG。分数 SEG 必须另给 <code class="docutils literal notranslate"><span class="pre">threshold</span></code>，例如 <code class="docutils literal notranslate"><span class="pre">0.5</span></code>。</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>选择非 1 标签时，桥接将它与标签 1 对调，其他标签保留。后续分析按默认标签 1 提取。空间对齐本身不能证明患者身份。可用 <code class="docutils literal notranslate"><span class="pre">mask_series_uid</span></code> 核对序列。指定 <code class="docutils literal notranslate"><span class="pre">mask_frame_uid</span></code> 后必须能从序列公开元数据或引用的原始 DICOM 核实。普通 NIfTI 配对通常显示 <code class="docutils literal notranslate"><span class="pre">frame_check=&quot;not_verified&quot;</span></code>，需要结合院内配对表复核。请将研究编号与原始身份的对照、UID 及其摘要留在院内。</p>
+<p>几何按 <a class="reference external" href="https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.2.html">DICOM 患者坐标规则</a>从 <code class="docutils literal notranslate"><span class="pre">pixel_to_patient</span></code> 推导，以切片法向投影排序。LPS 转 RAS 翻转物理坐标的前两轴，数组保持 z、y、x，仿射矩阵接收 x、y、z。序列的 <code class="docutils literal notranslate"><span class="pre">pixels</span></code> 已含线性缩放。桥接保留它的精度，带小数斜率的 float32 输出与直接用 float64 解码可能有舍入差异。</p>
+<p>至少需要两张规则、等间距的单帧灰度切片。定位片、重复实例或位置、切片间距异常、机架倾斜及方向不一致会停止处理。等间距抽掉每隔一层的情况仅凭序列无法识别，应另核对完整性。RTSTRUCT 和 SEG 路径复用原有转换器，限受支持的未压缩经典 CT/MR，另核对 SOP 顺序、源图网格与强度。默认保留通过严格核对的标签网格。仅在确认是头文件舍入时才设置 <code class="docutils literal notranslate"><span class="pre">max_header_drift_mm</span></code>，例如 <code class="docutils literal notranslate"><span class="pre">0.001</span></code>。校正须小于最小体素间距的一半并保持每个标签不变。检查 <code class="docutils literal notranslate"><span class="pre">derived_affine_ras_mm</span></code>、<code class="docutils literal notranslate"><span class="pre">affine_ras_mm</span></code>、<code class="docutils literal notranslate"><span class="pre">header_drift_mm</span></code> 和 <code class="docutils literal notranslate"><span class="pre">mask_resampled</span></code> 可追溯实际网格。</p>
+<p>完整交接自测可运行 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">tools/check_ov_dicom.py</span> <span class="pre">--output</span> <span class="pre">ov-dicom-check</span></code>。脚本调用真实 OmicVerse 接口，对两套合成 CT、MR 分别走 NIfTI 掩膜和 RTSTRUCT，比较体素、仿射、ROI 真值、特征顺序及 107 项 Original 数值。成功后将 4 组共 428 项对照写入新目录的 <code class="docutils literal notranslate"><span class="pre">receipt.json</span></code>。这个自测只验证软件交接。</p>
 </section>
 <section id="id3">
 <h2>检查影像与标签<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
@@ -614,6 +672,7 @@
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">先排查单位和重复序列</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#omicverse-dicomseries">将 OmicVerse 的 DicomSeries 交给影像组学</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">检查影像与标签</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mri">MRI 偏置场与跨序列配准</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">多时间点和多模型对比</a></li>
@@ -665,8 +724,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

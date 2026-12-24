@@ -394,6 +394,9 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.backend_info.html">ov_radiomics.backend_info</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.training_folds.html">ov_radiomics.training_folds</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.settings.html">ov_radiomics.settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.tl.html">ov_radiomics.tl</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.errors.html">ov_radiomics.errors</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.image.html">ov_radiomics.image</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.mask.html">ov_radiomics.mask</a></li>
@@ -428,6 +431,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.validation.html">ov_radiomics.validation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.doctor.html">ov_radiomics.doctor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.read.html">ov_radiomics.read</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.match_images.html">ov_radiomics.match_images</a></li>
@@ -638,7 +642,7 @@ acceptance data. Scores are software demonstrations, not clinical evidence.</p>
 repository, without importing their reference implementations. See
 <a class="reference internal" href="interop.html"><span class="std std-doc">strict WSIData adaptation</span></a> for optional existing containers. The
 external-array lesson does not execute WSIData; separate
-<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064/docs/optional-interop-acceptance.md">optional-container acceptance</a> records the
+<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/docs/optional-interop-acceptance.md">optional-container acceptance</a> records the
 limited real pinned-container checks.</p>
 </section>
 <section id="training-and-persistence">
@@ -666,8 +670,11 @@ disaggregated. The CLI equivalent for training is <code class="docutils literal 
 <span class="n">predictions</span> <span class="o">=</span> <span class="n">bundle</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">external_without_outcome</span><span class="p">,</span> <span class="n">cohort</span><span class="o">=</span><span class="s1">'external_B'</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The compatibility defaults for training/selection/clinical functions retain the
-legacy Python path; specify <code class="docutils literal notranslate"><span class="pre">backend='rust'</span></code>. Native supported models are LR
+<p>Image checks, extraction, training, selection and clinical statistics default to
+<code class="docutils literal notranslate"><span class="pre">backend=&quot;rust&quot;</span></code>. Use <code class="docutils literal notranslate"><span class="pre">backend=&quot;python&quot;</span></code> for the
+<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/docs/legacy-python.md">optional reference workflow</a>. The <a class="reference internal" href="api.html"><span class="std std-doc">API comparison</span></a>
+summarizes differences in missing-data handling, model fitting and output columns.
+Native supported models are LR
 (binary/softmax), Linear and Ridge (regression), KNN, GaussianNB (classification),
 and RandomForest. Parameters follow the documented native objectives; sklearn
 <code class="docutils literal notranslate"><span class="pre">C</span></code> is not silently reinterpreted as a mean-loss lambda. Unknown models and
@@ -847,8 +854,8 @@ observed values without imputation and reject missing outcomes. <code class="doc
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
-  Build <code>fd2d32c</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
+  Build <code>07e009b</code>
 </p></div>
       
     </div>

@@ -82,12 +82,15 @@ retained. Unlabeled prediction is a normal successful state.
 
 ## Output and executable checks
 
-Existing output directories require explicit `--overwrite`. Only fixed known
-files for the current command are replaced; unrelated files remain untouched,
-and directories are never recursively cleared. Inputs/configurations and output
-destinations are checked before results are written. JSON/CSV publish through
-same-directory temporary files. Actual model serialization uses the core typed
-bundle implementation.
+Use a fresh output directory or pass `--overwrite` to update known command files.
+Evaluation preflights the output directory before loading tables and checks the
+data-dependent filenames before bootstrapping. Writers stage complete files
+under unique names on the destination filesystem. New output directories appear
+by rename. During an overwrite the CLI retains unrelated files, replaces files
+one at a time and attempts to restore prior contents on a publication error.
+Readers should wait for the command to finish. Avoid concurrent processes
+overwriting the same destination. Single-file creation without overwrite uses
+filesystem hard links to prevent a competing writer from losing a result.
 
 Integration tests execute the compiled CLI with PATH restricted to an empty
 directory. All three tasks train, save and predict from CSV and Parquet, with

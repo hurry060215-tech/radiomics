@@ -9,6 +9,7 @@
    .. autosummary::
    
       calibration
+      confusion_matrix
       dca
       distribution
       embedding
@@ -19,6 +20,7 @@
       pr
       radar
       raincloud
+      residuals
       risk_panel
       roc
       set_style
