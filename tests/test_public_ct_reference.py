@@ -50,6 +50,13 @@ def test_frozen_public_ct_protocol_and_source_headers_are_explicit():
         ).hexdigest()
         == manifest["generator_sha256"]
     )
+    redaction = manifest["readme_redaction"]
+    evidence = json.loads((ROOT / redaction["mapping"]).read_bytes())
+    [readme] = [
+        item for item in evidence["files"] if item["public_path"] == "golden/public_ct_v1/README.md"
+    ]
+    assert readme["original_sha256"] == redaction["original_sha256"]
+    assert readme["public_sha256"] == manifest["files_sha256"]["README.md"]
     for name, expected in manifest["files_sha256"].items():
         data = (PROFILE / name).read_bytes()
         assert b"\r\n" not in data

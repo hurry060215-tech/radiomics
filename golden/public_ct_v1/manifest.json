@@ -14,7 +14,7 @@
     "reference.json": "82d4b1e955fd7770135a318d09dc2c47219614c2780c2e8082bf93f3917ab84b",
     "requirements-reference.txt": "8779f23f842e2123eff666f99ae4615ea3a67000cf498a44c869fb99fa0de3a1",
     "LICENSE_NOTICE.md": "f3a131d01cb87362cf7cb12cb55fb27c0655758c130b7920c8e81089d26434ea",
-    "README.md": "b05d39190dc4dd380cb947eaa59cd3713ce9b3b1649cb08c97bd47aa663aae32",
+    "README.md": "a67b7675371dd72c0339ad83681083912ee00a82766d01b3ed1b1d2fe69dbeb8",
     ".gitattributes": "0a6e8a5bc16b7dbe5187a13cba575fa7003802fdb4633aff469c228c824ea0f3"
   },
   "scope": "Two full PAT1 3D explicit-bin25 numerical compatibility cases (55 features each), original morphology basic geometry, fixed 16x16x8 subgrid exact/sparse texture matrices; not IBSI CT configuration conformance or a performance measurement.",
@@ -25,6 +25,11 @@
     "existing_reference_output": "error; reviewed expected results are not overwritten",
     "changed_units_scaling_noninteger_input": "error; no guessed unit/rounding correction",
     "native_acceptance": "not run before candidate review"
+  },
+  "readme_redaction": {
+    "original_sha256": "b05d39190dc4dd380cb947eaa59cd3713ce9b3b1649cb08c97bd47aa663aae32",
+    "mapping": "docs/public-evidence-manifest.json",
+    "scope": "Only machine-local prefixes in README.md changed. Protocol, generator and numerical reference bytes are unchanged."
   },
   "text_encoding": "UTF-8 with explicit LF; Windows implicit newline translation forbidden",
   "pre_native_format_correction": "Initial candidate newline canonicalization corrected before native execution. All numerical values, matrices, effective parameters and tolerances unchanged; only protocol/file hash metadata and canonical text bytes updated.",
