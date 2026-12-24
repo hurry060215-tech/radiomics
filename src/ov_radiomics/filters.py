@@ -36,22 +36,13 @@ def _sha256(path):
     with Path(path).open("rb") as stream:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
-    if path.suffix.lower() in (".mhd", ".nrrd"):
-        with path.open("rb") as stream:
-            for line in stream:
-                if not line.strip():
-                    break
-                field, sep, value = line.partition(b"=" if path.suffix.lower() == ".mhd" else b":")
-                if sep and field.strip().lower() in (b"elementdatafile", b"data file", b"datafile"):
-                    name = value.strip().decode("utf8")
-                    if name.upper() == "LOCAL":
-                        break
-                    if name.upper().startswith("LIST") or "%" in name:
-                        raise ValueError("Detached image stacks require a single raw payload.")
-                    with (path.parent / name).open("rb") as raw:
-                        for block in iter(lambda: raw.read(1024 * 1024), b""):
-                            digest.update(block)
-                    break
+    from ._sidecar import payload
+
+    raw_path = payload(path)
+    if raw_path is not None:
+        with raw_path.open("rb") as raw:
+            for block in iter(lambda: raw.read(1024 * 1024), b""):
+                digest.update(block)
     return digest.hexdigest()
 
 
@@ -367,7 +358,11 @@ def extract(
                 sample, drift, resampled = _load_pair(metadata, paths, max_header_drift_mm)
             else:
                 sample = entry["sample"]
-                _, drift, resampled = align_mask(sample.image, sample.mask)
+                checked, drift, resampled = align_mask(
+                    sample.image, sample.mask, max_header_drift_mm
+                )
+                if resampled:
+                    sample = ImageSample(sample.metadata, sample.image, checked)
             detail.update(header_drift_mm=drift, mask_resampled=resampled)
             features, geometry = _extract_sample(sample, entry["label"], workflow)
             if any(_sha256(path) != hashes[key] for key, path in paths.items()):

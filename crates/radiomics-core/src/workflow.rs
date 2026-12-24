@@ -10,7 +10,7 @@ use sha2::{Digest, Sha256};
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs::{self, File, OpenOptions},
-    io::{Read, Write},
+    io::{BufReader, Read, Write},
     path::{Path, PathBuf},
     sync::atomic::{AtomicUsize, Ordering},
 };
@@ -266,16 +266,25 @@ pub fn prepare_sample(
     config: &ExtractConfig,
 ) -> RadResult<(ImageSample, Option<MaskVolume>, Vec<QualityRecord>)> {
     let effective = effective_extract_config(sample, config)?;
-    let config = &effective;
-    let mut image = imaging::read_nifti(&sample.image)?;
-    let source_mask = imaging::read_mask(&sample.mask)?;
-    image.geometry.aligned_with(&source_mask.geometry)?;
-    let mut mask = imaging::select_labels(&source_mask, &config.labels)?;
-    let mut organ = sample
+    let image = imaging::read_nifti(&sample.image)?;
+    let mask = imaging::read_mask(&sample.mask)?;
+    let organ = sample
         .organ_mask
         .as_ref()
         .map(imaging::read_mask)
         .transpose()?;
+    prepare_loaded(sample, &effective, image, mask, organ)
+}
+
+fn prepare_loaded(
+    sample: &CohortSample,
+    config: &ExtractConfig,
+    mut image: ImageVolume,
+    source_mask: MaskVolume,
+    mut organ: Option<MaskVolume>,
+) -> RadResult<(ImageSample, Option<MaskVolume>, Vec<QualityRecord>)> {
+    image.geometry.aligned_with(&source_mask.geometry)?;
+    let mut mask = imaging::select_labels(&source_mask, &config.labels)?;
     if let Some(organ) = &organ {
         image.geometry.aligned_with(&organ.geometry)?;
     }
@@ -401,21 +410,107 @@ fn payload_hash(payload: &ExtractedSample) -> RadResult<String> {
         Sha256::digest(serde_json::to_vec(payload)?)
     ))
 }
+// Hash the raw input, not its decompressed representation. For a cache lookup
+// keep small encoded inputs until we know whether decoding is needed. Larger
+// inputs and uncached runs stream through the decoder and hasher together.
+enum Captured {
+    Encoded(Vec<u8>),
+    Decoded(ImageVolume),
+}
+
+struct HashReader<'a> {
+    file: File,
+    hash: &'a mut Sha256,
+}
+
+impl Read for HashReader<'_> {
+    fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
+        let n = self.file.read(buffer)?;
+        self.hash.update(&buffer[..n]);
+        Ok(n)
+    }
+}
+
+impl Captured {
+    fn read(path: &Path, remaining: &mut usize) -> RadResult<(Self, String)> {
+        let file = File::open(path)?;
+        let mut hash = Sha256::new();
+        let size = file.metadata()?.len();
+        let mut reader = HashReader {
+            file,
+            hash: &mut hash,
+        };
+        let captured = if size > 0 && size <= *remaining as u64 {
+            let mut bytes = Vec::with_capacity(size as usize);
+            reader.take(size + 1).read_to_end(&mut bytes)?;
+            if bytes.len() as u64 != size {
+                return Err(invalid("Input size changed during cache lookup."));
+            }
+            *remaining -= bytes.len();
+            Self::Encoded(bytes)
+        } else {
+            let decoded =
+                imaging::read_nifti_from(path, BufReader::with_capacity(65536, &mut reader))?;
+            // Consume any file trailer outside the NIfTI array.
+            std::io::copy(&mut reader, &mut std::io::sink())?;
+            Self::Decoded(decoded)
+        };
+        Ok((captured, format!("{:x}", hash.finalize())))
+    }
+
+    fn decode(self, path: &Path) -> RadResult<ImageVolume> {
+        match self {
+            Self::Encoded(bytes) => imaging::read_nifti_from(path, bytes.as_slice()),
+            Self::Decoded(volume) => Ok(volume),
+        }
+    }
+}
+
+fn publish_cache(path: &Path, entry: &CacheEntry) -> RadResult<()> {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let (temporary, mut file) = loop {
+        let ordinal = NEXT.fetch_add(1, Ordering::Relaxed);
+        let temp = path.with_file_name(format!(".rad-cache-{}-{ordinal}.tmp", std::process::id()));
+        match OpenOptions::new().write(true).create_new(true).open(&temp) {
+            Ok(file) => break (temp, file),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e.into()),
+        }
+    };
+    let outcome = (|| -> RadResult<()> {
+        file.write_all(&serde_json::to_vec(entry)?)?;
+        file.sync_all()?;
+        drop(file);
+        // Concurrent writers have the same key. Readers see one complete
+        // entry, even while a rejected or truncated entry is being repaired.
+        fs::rename(&temporary, path)?;
+        Ok(())
+    })();
+    if outcome.is_err() {
+        let _ = fs::remove_file(&temporary);
+    }
+    outcome
+}
+
 fn extract_one(
     sample: &CohortSample,
     config: &ExtractConfig,
     cache: Option<&Path>,
     counters: &CacheCounters,
-    threads: usize,
+    pool: Option<&rayon::ThreadPool>,
 ) -> RadResult<ExtractedSample> {
     let effective = effective_extract_config(sample, config)?;
-    let mut hashes = BTreeMap::from([
-        ("image".into(), file_sha256(&sample.image)?),
-        ("mask".into(), file_sha256(&sample.mask)?),
-    ]);
-    if let Some(organ) = &sample.organ_mask {
-        hashes.insert("organ_mask".into(), file_sha256(organ)?);
-    }
+    let mut remaining = if cache.is_some() { 64 * 1024 * 1024 } else { 0 };
+    let (image, image_hash) = Captured::read(&sample.image, &mut remaining)?;
+    let (mask, mask_hash) = Captured::read(&sample.mask, &mut remaining)?;
+    let mut hashes = BTreeMap::from([("image".into(), image_hash), ("mask".into(), mask_hash)]);
+    let organ = if let Some(path) = &sample.organ_mask {
+        let (input, hash) = Captured::read(path, &mut remaining)?;
+        hashes.insert("organ_mask".into(), hash);
+        Some((input, path))
+    } else {
+        None
+    };
     let key = format!(
         "{:x}",
         Sha256::digest(serde_json::to_vec(&(
@@ -468,17 +563,17 @@ fn extract_one(
     if cache.is_some() {
         counters.misses.fetch_add(1, Ordering::Relaxed);
     }
-    let (prepared, intensity_mask, mut quality) = prepare_sample(sample, &effective)?;
-    if let Some(message) = cache_diagnostic {
-        quality.push(QualityRecord {
-            code: "cache_rejected".into(),
-            message,
-            severity: "warning".into(),
-            sample_id: Some(sample.metadata.sample_id.clone()),
-        });
-    }
-    let output = features::extract_families_with_threads(
-        &prepared.image,
+    let (prepared, intensity_mask, mut quality) = prepare_loaded(
+        sample,
+        &effective,
+        image.decode(&sample.image)?,
+        imaging::as_mask(mask.decode(&sample.mask)?)?,
+        organ
+            .map(|(input, path)| imaging::as_mask(input.decode(path)?))
+            .transpose()?,
+    )?;
+    let output = features::extract_families_in_pool(
+        (&prepared.image).into(),
         &prepared.mask,
         intensity_mask.as_ref(),
         1,
@@ -487,7 +582,7 @@ fn extract_one(
             .families
             .as_deref()
             .unwrap_or_else(|| features::default_families(&effective.extraction)),
-        threads,
+        pool,
     )?;
     let mut features = BTreeMap::new();
     for (name, value) in output {
@@ -526,13 +621,7 @@ fn extract_one(
             payload_sha256: payload_hash(&record)?,
             payload: record.clone(),
         };
-        let write = (|| -> RadResult<()> {
-            let mut f = OpenOptions::new().write(true).create_new(true).open(path)?;
-            f.write_all(&serde_json::to_vec(&entry)?)?;
-            f.sync_all()?;
-            Ok(())
-        })();
-        if let Err(e) = write {
+        if let Err(e) = publish_cache(&path, &entry) {
             counters.write_failures.fetch_add(1, Ordering::Relaxed);
             record.quality.push(QualityRecord {
                 code: "cache_write_failed".into(),
@@ -541,6 +630,15 @@ fn extract_one(
                 sample_id: Some(sample.metadata.sample_id.clone()),
             });
         }
+    }
+    // Transient I/O warnings belong to this attempt, never to future hits.
+    if let Some(message) = cache_diagnostic {
+        record.quality.push(QualityRecord {
+            code: "cache_rejected".into(),
+            message,
+            severity: "warning".into(),
+            sample_id: Some(sample.metadata.sample_id.clone()),
+        });
     }
     Ok(record)
 }
@@ -567,17 +665,34 @@ pub fn extract_batch_with_threads(
     if let Some(dir) = cache {
         fs::create_dir_all(dir)?;
     }
-    let pool = rayon::ThreadPoolBuilder::new()
-        .num_threads(n_jobs)
-        .build()
-        .map_err(|e| invalid(e.to_string()))?;
+    let workers = n_jobs.min(samples.len());
     let counters = CacheCounters::default();
-    let results: Vec<_> = pool.install(|| {
+    let results: Vec<_> = if workers == 1 {
+        let inner = features::feature_pool(threads)?;
         samples
-            .par_iter()
-            .map(|sample| extract_one(sample, config, cache, &counters, threads))
+            .iter()
+            .map(|s| extract_one(s, config, cache, &counters, inner.as_ref()))
             .collect()
-    });
+    } else {
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(workers)
+            .build()
+            .map_err(|e| invalid(e.to_string()))?;
+        let inner = (0..workers)
+            .map(|_| features::feature_pool(threads))
+            .collect::<RadResult<Vec<_>>>()?;
+        pool.install(|| {
+            samples
+                .par_iter()
+                .map(|s| {
+                    let i = pool
+                        .current_thread_index()
+                        .ok_or_else(|| invalid("Missing batch worker."))?;
+                    extract_one(s, config, cache, &counters, inner[i].as_ref())
+                })
+                .collect()
+        })
+    };
     let mut records = Vec::new();
     let mut failures = Vec::new();
     for (sample, result) in samples.iter().zip(results) {

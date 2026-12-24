@@ -61,7 +61,7 @@ fn rank_tree_agrees_with_direct_comparisons() {
             if event[i] == 1 && (time[i] < time[j] || (time[i] == time[j] && event[j] == 0)) {
                 count += 1;
                 let delta = risk[i] - risk[j];
-                if delta.abs() <= SCORE_TOLERANCE {
+                if delta == 0. {
                     credit += 0.5;
                 } else if delta > 0. {
                     credit += 1.;
@@ -85,8 +85,8 @@ fn reverse_km_is_trained_separately_and_unsupported_times_are_explicit() {
         2.,
     )
     .unwrap();
-    // Event weights 1 and 1.5. Only the first case outranks the control.
-    close(result.auc.unwrap(), 0.4);
+    // The event at t=2 precedes censoring. Both case weights are 1.
+    close(result.auc.unwrap(), 0.5);
     assert_eq!(
         (result.cases, result.controls, result.censored_by_horizon),
         (2, 1, 1)
@@ -102,6 +102,49 @@ fn reverse_km_is_trained_separately_and_unsupported_times_are_explicit() {
             time_dependent_roc(&[1., 3.], &[1, 0], &[1., 4.], &[1, 0], &[0., 1.], horizon).unwrap();
         assert_eq!(result.status, status);
         assert!(result.auc.is_none() && result.curve.is_empty());
+    }
+}
+
+#[test]
+fn ipcw_at_a_tied_event_preserves_the_kaplan_meier_incidence() {
+    let time = [1., 2., 2., 3., 4.];
+    let event = [1, 1, 0, 1, 1];
+    // Predict no event for everyone: the Brier loss is the estimated incidence.
+    let score = score_horizon(&time, &event, &time, &event, &[1.; 5], 2., &[0.5]).unwrap();
+    let km = kaplan_meier(&time, &event).unwrap();
+    close(score.brier.unwrap(), 1. - km[1].survival);
+    close(score.brier.unwrap(), 0.4);
+    close(score.curve[0].treat_all, -0.2);
+    // The last training observation is censored exactly at tau. No weights at tau
+    // are required for the strictly earlier events in Uno's statistic.
+    let uno = uno_c_index(
+        &time,
+        &[1, 1, 0, 1, 0],
+        &time,
+        &event,
+        &[5., 4., 3., 2., 1.],
+        4.,
+    )
+    .unwrap();
+    close(uno.c_index.unwrap(), 1.);
+}
+
+#[test]
+fn distinct_scores_are_never_collapsed_by_rescaling_or_chained_near_ties() {
+    let time: Vec<_> = (1..=1000).map(f64::from).collect();
+    let event = vec![1; time.len()];
+    for scale in [1., 1e-10, 1e-120] {
+        let risk: Vec<_> = time.iter().map(|t| -t * scale).collect();
+        let roc = time_dependent_roc(&time, &event, &time, &event, &risk, 500.).unwrap();
+        close(roc.auc.unwrap(), 1.);
+        assert_eq!(roc.curve.len(), time.len() + 1);
+        close(
+            concordance_index(&time, &event, &risk)
+                .unwrap()
+                .c_index
+                .unwrap(),
+            1.,
+        );
     }
 }
 
@@ -264,15 +307,14 @@ fn competing_risks_and_weighted_utility_have_observable_counts() {
     )
     .unwrap();
     let decision = &result.curve[0];
-    // G(2)=2/3. Observed cases have weights 1 and 1.5, the later control
-    // has weight 1.5. Early censoring contributes zero IPCW mass.
-    close(result.brier.unwrap(), (0.04 + 1.5 * (0.25 + 0.0625)) / 4.);
-    close(decision.net_benefit, 2.5 / 4.);
-    close(decision.treat_all, 1. / 4.);
+    // G(2-)=1 and G(2)=2/3. Early censoring contributes zero IPCW mass.
+    close(result.brier.unwrap(), (0.04 + 0.25 + 1.5 * 0.0625) / 4.);
+    close(decision.net_benefit, 2. / 4.);
+    close(decision.treat_all, 0.5 / 4.);
     assert_eq!(decision.predicted_high, 3);
     let uno = uno_c_index(&train, &train_event, &t, &event, &[0.7, 0.8, 0.1, 0.2], 3.).unwrap();
     assert_eq!(uno.comparable_pairs, 5);
-    close(uno.c_index.unwrap(), (2. + 2. * 2.25) / (3. + 2. * 2.25));
+    close(uno.c_index.unwrap(), 4. / 5.);
     assert_eq!(
         uno_c_index(&train, &train_event, &t, &event, &[0.; 4], 10.)
             .unwrap()

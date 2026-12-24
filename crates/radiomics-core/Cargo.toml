@@ -13,6 +13,7 @@ include = ["/src", "/tests", "/build.rs", "/package-assets"]
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 sha2 = "0.10"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 nifti = { version = "=0.17.0", default-features = false, features = ["nalgebra_affine"] }
 image = { version = "=0.25.6", default-features = false, features = ["png", "jpeg"] }
 tiff = "=0.9.1"

@@ -644,12 +644,7 @@ fn patches(args: PatchesCommand) -> RadResult<u8> {
                     .as_ref()
                     .map(|c| {
                         let source = texture_patch.as_ref().unwrap_or(&patch);
-                        pixels::texture_features(
-                            &source.image,
-                            patch.record.valid_pixels,
-                            tissue,
-                            c,
-                        )
+                        pixels::texture_features_for_tile(&source.image, &patch.record, tissue, c)
                     })
                     .transpose();
                 let texture = match texture {

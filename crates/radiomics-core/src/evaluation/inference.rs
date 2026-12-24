@@ -168,6 +168,20 @@ pub fn hosmer_lemeshow(y: &[u8], scores: &[f64], n_bins: usize) -> RadResult<Hos
             "Fewer than three nonempty probability bins; H-L is undefined.",
         ));
     }
+    // Membership addresses the returned, compact table rather than missing bins.
+    let mut compact = vec![0; counts.len()];
+    for (position, source) in counts
+        .iter()
+        .enumerate()
+        .filter(|(_, n)| **n > 0)
+        .map(|(i, _)| i)
+        .enumerate()
+    {
+        compact[source] = position;
+    }
+    for bin in &mut membership {
+        *bin = compact[*bin];
+    }
     let n: Vec<_> = table.iter().map(|b| b.n).collect();
     let o: Vec<_> = table.iter().map(|b| b.observed).collect();
     let e: Vec<_> = table.iter().map(|b| b.expected).collect();
@@ -183,4 +197,20 @@ pub fn hosmer_lemeshow(y: &[u8], scores: &[f64], n_bins: usize) -> RadResult<Hos
         bin_membership: membership,
         table,
     })
+}
+
+#[cfg(test)]
+mod compact_membership {
+    use super::*;
+    #[test]
+    fn each_row_links_to_a_nonempty_bin() {
+        let scores = [0.1, 0.25, 0.5, 0.7, 0.9];
+        let report = hosmer_lemeshow(&[0, 1, 0, 1, 0], &scores, 12).unwrap();
+        assert_eq!(report.table.len(), scores.len());
+        assert!(report.quantile_edges.len() > report.table.len() + 1);
+        for (&i, &score) in report.bin_membership.iter().zip(&scores) {
+            let bin = &report.table[i];
+            assert!(score >= bin.lower && score <= bin.upper);
+        }
+    }
 }

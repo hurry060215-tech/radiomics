@@ -63,8 +63,8 @@ FORBIDDEN = (
     "Onekey",
     "onekey",
     "OnekeyPlatfrom50",
-    "D:/Onekey",
-    "D:\\Onekey",
+    "D:" + "/Onekey",
+    "D:" + "\\Onekey",
     "audit_onekey",
 )
 
@@ -89,8 +89,14 @@ def test_public_tree_has_no_alignment_material():
 def test_public_evidence_manifest_matches_derived_bytes():
     root = Path(__file__).resolve().parents[1]
     manifest = json.loads((root / "docs/public-evidence-manifest.json").read_text())
+    sdist = not (root / ".git").exists() and (root / "PKG-INFO").is_file()
     for record in manifest["files"]:
-        data = (root / record["public_path"]).read_bytes()
+        path = root / record["public_path"]
+        if sdist and record.get("source_only"):
+            assert record["public_path"].startswith("golden/public_ct_v1/")
+            assert not path.exists(), "Noncommercial CT references must remain source-only."
+            continue
+        data = path.read_bytes()
         assert hashlib.sha256(data).hexdigest() == record["public_sha256"]
         assert len(data) == record["public_bytes"]
 

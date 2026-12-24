@@ -20,8 +20,8 @@ shape values, image/mask input digests and per-feature absolute differences.
 full reference SHA256. Rebuild into a new external candidate with:
 
 ```powershell
-E:/radiomics-build/golden/env-301/Scripts/python.exe tests/public_ct_bbox_reference.py `
-    --data-dir E:/radiomics-build/public-ct-v1/source --output E:/radiomics-build/public-ct-v1/fresh-bbox-candidate.json
+$WORKDIR/golden/env-301/Scripts/python.exe tests/public_ct_bbox_reference.py `
+    --data-dir $WORKDIR/public-ct-v1/source --output $WORKDIR/public-ct-v1/fresh-bbox-candidate.json
 ```
 
 This is a pre-native reference candidate requiring main-worker review. It is not

@@ -306,6 +306,9 @@ def analyze_survival(
         event_code=1,
         censor_code=0,
         ties="breslow",
+        ipcw_event="G(T-)",
+        ipcw_control="G(horizon)",
+        risk_ties="exact",
         risk_cutoff=model.risk_cutoff,
         km_grouping="prespecified" if group else "training_median",
         max_training_followup=model.max_followup,
@@ -447,6 +450,7 @@ def main(argv=None):
     extra.add_argument("--screen-k", type=int)
     extra.add_argument("--l1-ratio", type=float)
     extra.add_argument("--selection", choices=["min", "one_se"])
+    extra.add_argument("--cv-loss", choices=["grouped", "heldout"])
     extra.add_argument("--alphas", type=float, nargs="+")
     extra.add_argument("--fractions", type=float, nargs="+")
     extra.add_argument("--tau", type=float)

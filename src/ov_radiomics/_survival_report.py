@@ -305,7 +305,8 @@ th{{color:#176b75}}img{{margin:.8rem 0}}</style>
 {_image("kaplan_meier", "生存曲线和在险人数")}{groups}
 <a href="kaplan_meier.csv">各时点在险人数与生存率</a>
 <h2>时间依赖 ROC</h2>
-<p>以训练集估计删失权重。各时点将已观察到事件的患者与该时点后仍在随访且无事件的患者比较。</p>
+<p>以训练集估计删失分布。病例按事件前的 1/G(T−) 加权。
+对照为该时点后仍在随访且无事件者。相同评分记并列。</p>
 {roc_table}{roc_image}
 <p><a href="roc.csv">ROC 坐标</a></p>
 <h2>Cox 比例风险模型</h2>

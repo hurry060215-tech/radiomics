@@ -127,7 +127,9 @@ def _numeric(series):
         raise ValueError(f"Complex values in numeric predictor {series.name}.")
     try:
         values = pd.to_numeric(
-            series.replace(r"(?i)^\s*(na|nan|n/a)?\s*$", np.nan, regex=True),
+            series.mask(
+                series.astype("string").str.fullmatch(r"(?i)\s*(na|nan|n/a)?\s*", na=False)
+            ),
             errors="raise",
         )
         if pd.api.types.is_complex_dtype(values):

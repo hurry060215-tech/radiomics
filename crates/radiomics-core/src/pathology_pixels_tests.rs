@@ -413,6 +413,54 @@ fn gray16_texture_uses_shared_engine_without_8bit_mapping() {
     assert!(texture_features(&image, [0, 0, 3, 3], Some(&[false; 9]), &config).is_err());
 }
 #[test]
+fn extended_texture_uses_calibrated_patch_pixel_area_and_no_shape() {
+    let image = RasterImage {
+        width: 3,
+        height: 3,
+        pixels: RasterPixels::Gray8((1..=9).collect()),
+    };
+    let spec = TileSpec {
+        patch_size: [3, 3],
+        stride: [3, 3],
+        edge: EdgePolicy::Drop,
+        pad_value: 0,
+    };
+    let calibrated = SlideMetadata {
+        mpp_x_um: Some(0.5),
+        mpp_y_um: Some(0.25),
+        pixel_size0: [2., 3.],
+        ..metadata()
+    };
+    let tile = tile_image(&image, &spec, &calibrated)
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap();
+    let mut cfg = ExtractionConfig {
+        profile: "python_original93_v1".into(),
+        discretization: crate::contracts::Discretization::FixedWidth { width: 1. },
+        aggregation: crate::contracts::TextureAggregation::DirectionMean,
+        gldm_alpha: 0,
+        voxel_array_shift: 0.,
+    };
+    for name in ["python_original93_v1", "python_original_v1"] {
+        cfg.profile = name.into();
+        let no_units = texture_features(&image, [0, 0, 3, 3], None, &cfg).unwrap();
+        let physical = texture_features_for_tile(&image, &tile.record, None, &cfg).unwrap();
+        assert_eq!(physical.len(), 93);
+        assert!(physical.keys().all(|k| !k.starts_with("original_shape_")));
+        let key = "original_firstorder_TotalEnergy";
+        assert!(no_units[key].is_nan());
+        assert!((physical[key] - 285. * 0.75e-6).abs() < 1e-15);
+        for (name, v) in physical {
+            if name != key {
+                assert_eq!(no_units[&name], v, "{name}");
+            }
+        }
+    }
+}
+
+#[test]
 fn missing_qc_export_is_preserved_with_finite_tile_projection() {
     let image = RasterImage {
         width: 2,

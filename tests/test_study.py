@@ -183,6 +183,34 @@ def test_heldout_metrics_delong_utility_and_center_heterogeneity(demo):
         assert row.delta_auc == pytest.approx(row.auc - summary.loc[row.model, "auc"])
 
 
+def test_citl_and_joint_calibration_are_labeled_separately_in_report(demo):
+    metrics = _table(demo, "metrics")
+    assert metrics.citl_status.eq("ok").all()
+    assert np.isfinite(metrics.calibration_in_the_large).all()
+    report = (demo / "index.html").read_text(encoding="utf8")
+    assert "整体校准截距（CITL）" in report and "联合拟合截距" in report
+
+
+def test_citl_uses_an_offset_and_stays_identifiable_when_joint_fit_fails():
+    from ov_radiomics._study_stats import calibration
+
+    # Observed group prevalences are 1/4 and 3/4. Offset logit values
+    # [-log(8), 0] become symmetric about zero after adding log(8)/2.
+    y = np.array([1, 0, 0, 0, 1, 1, 1, 0])
+    p = np.repeat([1 / 9, 0.5], 4)
+    report = calibration(y, p, np.arange(8))
+    assert report["calibration_in_the_large"] == pytest.approx(np.log(8) / 2)
+    assert report["calibration_intercept"] == pytest.approx(np.log(3))
+    assert report["calibration_slope"] == pytest.approx(2 * np.log(3) / np.log(8))
+    assert report["citl_status"] == "ok"
+    constant = calibration(y, np.full(8, 0.25), np.arange(8))
+    assert constant["calibration_in_the_large"] == pytest.approx(np.log(3))
+    assert np.isnan(constant["calibration_slope"])
+    one_class = calibration(np.zeros(8), p, np.arange(8))
+    assert np.isnan(one_class["calibration_in_the_large"])
+    assert one_class["citl_status"] == "single_observed_class"
+
+
 def test_observed_tests_effect_sizes_or_intervals_and_calibration():
     pytest.importorskip("scipy")
     from scipy.stats import fisher_exact, mannwhitneyu, norm

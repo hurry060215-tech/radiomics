@@ -51,12 +51,15 @@ python -I -m pip --disable-pip-version-check install --no-index --no-deps --no-c
 
 可核查 [独立报告](../benchmarks/results/deployment-native-45140bff/report-redacted.json)、[14条原始观测](../benchmarks/results/deployment-native-45140bff/raw-observations.jsonl)、[单次安装记录](../benchmarks/results/deployment-native-45140bff/payload-install.json) 与 [artifact index](../benchmarks/results/deployment-native-45140bff/artifact-index.json)。外部完整目录为 `$WORKDIR/benchmark-v2/deployment-v3-1`，包含 fresh venv 和原始日志；归档不包含可执行构建产物或整个环境。
 
-Set `$BASE_PYTHON` to the matching isolated base interpreter. Use a new output directory:
+Set `$BASE_PYTHON` to the matching isolated interpreter. Review the public plan
+before running in a new directory. The command uses the SHA-256 of the
+[path-redacted plan](public-evidence.md). The historical digest above refers
+to the original run.
 
 ```powershell
 python tools/benchmark_deployment.py `
   --plan benchmarks/v2/deployment-plan.json `
-  --approved-plan-sha256 d807983caaee9bb95f6046327c014bb9a2b86c6e421e77e96b66e938c0c6bfa6 `
+  --approved-plan-sha256 ff049505e5b63a8a46b033854081674413a9cca9463f885d47280ecc71e5ab49 `
   --build-manifest "$WORKDIR/snapshot-native-v3/build-manifest.json" `
   --base-python "$BASE_PYTHON" `
   --output "$WORKDIR/fresh-deployment-evidence"

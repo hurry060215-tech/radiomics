@@ -10,7 +10,6 @@ import pandas as pd
 from ._native_common import request
 
 _Z95 = NormalDist().inv_cdf(0.975)
-_TIE_TOL = 1e-8
 
 
 def _native(backend, method, **fields):
@@ -122,10 +121,10 @@ def concordance_index(time, event, risk, *, backend="rust"):
     for i in np.flatnonzero(event):
         # An event precedes censoring at the same time. Two tied events do not compare.
         compare = (time > time[i]) | ((time == time[i]) & ~event)
-        delta = risk[i] - risk[compare]
-        pairs += len(delta)
-        concordant += np.count_nonzero(delta > _TIE_TOL)
-        tied += np.count_nonzero(np.abs(delta) <= _TIE_TOL)
+        other = risk[compare]
+        pairs += len(other)
+        concordant += np.count_nonzero(risk[i] > other)
+        tied += np.count_nonzero(risk[i] == other)
     return dict(
         status="ok" if pairs else "no_comparable_pairs",
         comparable_pairs=pairs,
@@ -133,12 +132,16 @@ def concordance_index(time, event, risk, *, backend="rust"):
     )
 
 
-def _step(times, values, at, initial):
-    return np.r_[initial, values][np.searchsorted(times, at, side="right")]
+def _step(times, values, at, initial, *, side="right"):
+    return np.r_[initial, values][np.searchsorted(times, at, side=side)]
 
 
 def time_dependent_roc(train_time, train_event, time, event, risk, horizon, *, backend="rust"):
-    """Cumulative/dynamic ROC with reverse-KM censoring weights fitted on training data."""
+    """Cumulative/dynamic ROC using 1/G(T-) for cases and exact score ties.
+
+    G is the reverse Kaplan–Meier estimate on training data. All controls at
+    the horizon have identical weight 1/G(h), which cancels from the FPR.
+    """
     _aligned(time, event, risk)
     train_time, train_event = _outcomes(train_time, train_event)
     time, event = _outcomes(time, event)
@@ -186,13 +189,13 @@ def time_dependent_roc(train_time, train_event, time, event, risk, horizon, *, b
     order = np.argsort(-risk[included], kind="stable")
     scores = risk[included][order]
     weights = np.zeros_like(time)
-    weights[case] = 1 / _step(times, g, time[case], 1.0)
+    weights[case] = 1 / _step(times, g, time[case], 1.0, side="left")
     if not np.isfinite(weights.sum()):
         raise ValueError("Censoring weights exceed numerical range.")
     positives = weights[included][order].cumsum()
     negatives = control[included][order].cumsum()
     # Emit one ROC vertex per distinct score, preserving half credit for tied pairs.
-    end = np.r_[np.diff(scores) < -_TIE_TOL, True]
+    end = np.r_[scores[:-1] != scores[1:], True]
     tpr = np.r_[0.0, positives[end] / positives[-1]]
     fpr = np.r_[0.0, negatives[end] / negatives[-1]]
     auc = float(np.dot(np.diff(fpr), (tpr[1:] + tpr[:-1]) / 2))
@@ -285,6 +288,10 @@ class CoxModel:
         return result
 
 
+class _UnstableTrial(ValueError):
+    """Cox trial step lost finite risk sets or derivatives."""
+
+
 def _partial_likelihood(x, event, at, deaths, beta):
     """Breslow partial log likelihood, score and negative Hessian in O(n p²)."""
     eta = x @ beta
@@ -292,7 +299,7 @@ def _partial_likelihood(x, event, at, deaths, beta):
     weight = np.exp(eta - shift)
     totals = weight[::-1].cumsum()[::-1][at]
     if np.any(totals < np.finfo(float).tiny):
-        raise ValueError("Numerically unstable Cox fit; check separation or extreme values.")
+        raise _UnstableTrial("Numerically unstable Cox fit; check separation or extreme values.")
     likelihood = eta[event].sum() - deaths @ (np.log(totals) + shift)
     wx = weight[:, None] * x
     means = wx[::-1].cumsum(axis=0)[::-1][at] / totals[:, None]
@@ -301,7 +308,13 @@ def _partial_likelihood(x, event, at, deaths, beta):
     increments = np.zeros_like(eta)
     increments[at] = deaths / totals
     info = x.T @ (wx * increments.cumsum()[:, None]) - means.T @ (deaths[:, None] * means)
-    return likelihood, score, info, (deaths / totals) * np.exp(-shift)
+    baseline = (deaths / totals) * np.exp(-shift)
+    if (
+        not all(np.isfinite(v).all() for v in (likelihood, score, info, baseline))
+        or (baseline <= 0).any()
+    ):
+        raise _UnstableTrial("Cox likelihood, derivatives or baseline are out of range.")
+    return likelihood, score, info, baseline
 
 
 def fit_cox(data, time, event, *, backend="rust"):
@@ -347,7 +360,12 @@ def fit_cox(data, time, event, *, backend="rust"):
             break
         # Step halving guards against overshooting on heavily censored samples.
         for _ in range(28):
-            next_state = _partial_likelihood(x, event, at, deaths, beta + delta)
+            try:
+                with np.errstate(over="raise", divide="raise", invalid="raise", under="ignore"):
+                    next_state = _partial_likelihood(x, event, at, deaths, beta + delta)
+            except (_UnstableTrial, FloatingPointError):
+                delta *= 0.5
+                continue
             if next_state[0] >= likelihood - 1e-11:
                 break
             delta *= 0.5

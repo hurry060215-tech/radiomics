@@ -56,10 +56,12 @@ def test_demo_independent_survival_references(backend, request):
     metrics = report.summary["validation"]
     assert metrics["logrank"]["chi_square"] == pytest.approx(6.602453546955501)
     assert metrics["concordance"]["c_index"] == pytest.approx(0.5995454545454546)
-    # scikit-survival 0.17.2, independent CoxPHSurvivalAnalysis + cumulative_dynamic_auc.
+    # Independent CoxPHSurvivalAnalysis and scikit-survival 0.25.0. Shift observed
+    # failures 0.25 earlier on this integer grid for IPCW only, preserving the
+    # original training fit and horizons while making G(T-) explicit.
     np.testing.assert_allclose(
         [m["auc"] for m in metrics["roc"]],
-        [0.6426837767517508, 0.6631799425151664, 0.6635574639082056],
+        [0.6427815977359825, 0.6637465946707437, 0.6658382077805862],
         rtol=1e-9,
     )
 
@@ -74,12 +76,12 @@ def test_ties_censoring_support_and_unavailable_metrics(native_backend):
     assert sur.concordance_index([1, 1], [1, 1], [1, 2])["c_index"] is None
     assert sur.concordance_index([1, 1], [1, 0], [3, 3])["c_index"] == 0.5
     # At t=2, one event precedes one censoring among four at risk.
-    # G(2)=2/3; the event weights are 1 and 1.5, and only the first beats the control.
+    # G(2-)=1. Both events have weight 1 and only the first beats the control.
     info, curve = sur.time_dependent_roc(
         [1, 2, 2, 3, 4], [1, 1, 0, 1, 1], [1, 2, 4, 2], [1, 1, 1, 0], [1, 0, 0.5, 3], 2
     )
-    assert info["auc"] == pytest.approx(0.4)
-    np.testing.assert_allclose(curve.tpr, [0, 0.4, 0.4, 1])
+    assert info["auc"] == pytest.approx(0.5)
+    np.testing.assert_allclose(curve.tpr, [0, 0.5, 0.5, 1])
     tied, _ = sur.time_dependent_roc([1, 3], [1, 1], [1, 2], [1, 1], [5, 5], 1)
     assert tied["auc"] == 0.5
     for horizon, reason in [
@@ -89,6 +91,45 @@ def test_ties_censoring_support_and_unavailable_metrics(native_backend):
     ]:
         info, curve = sur.time_dependent_roc([1, 3], [1, 0], [1, 4], [1, 0], [0, 1], horizon)
         assert info["status"] == reason and info["auc"] is None and curve.empty
+
+
+@pytest.mark.parametrize("backend", ["rust", "python"])
+def test_separate_score_levels_and_reverse_km_at_event_time(backend, request):
+    if backend == "rust":
+        request.getfixturevalue("native_backend")
+    time = np.arange(1, 1001, dtype=float)
+    event = np.ones(len(time), dtype=int)
+    # Below the historical tolerance every adjacent pair would have been merged.
+    for factor in (1.0, 1e-10, 1e-120):
+        risk = -factor * time
+        roc, curve = sur.time_dependent_roc(time, event, time, event, risk, 500, backend=backend)
+        assert len(curve) == 1001 and roc["auc"] == 1.0
+        assert sur.concordance_index(time, event, risk, backend=backend)["c_index"] == 1.0
+    data = ([1, 2, 2, 3, 4], [1, 1, 0, 1, 1], [1, 2, 4, 2], [1, 1, 1, 0], [1, 0, 0.5, 3])
+    info, curve = sur.time_dependent_roc(*data, 2.0, backend=backend)
+    assert info["auc"] == pytest.approx(0.5)
+    np.testing.assert_allclose(curve.tpr, [0.0, 0.5, 0.5, 1.0])
+
+
+def test_unstable_trial_in_python_cox_halves_the_step(monkeypatch):
+    from ov_radiomics import _survival_stats as stats
+
+    d = sur.demo_cohort().iloc[:160]
+    X = d[["score", "age"]]
+    before = sur.fit_cox(X, d.duration, d.event, backend="python")
+    original = stats._partial_likelihood
+    attempted = []
+
+    def reject_once(x, event, at, deaths, beta):
+        attempted.append(beta.copy())
+        if len(attempted) == 2:
+            raise stats._UnstableTrial("Rejected trial point.")
+        return original(x, event, at, deaths, beta)
+
+    monkeypatch.setattr(stats, "_partial_likelihood", reject_once)
+    after = sur.fit_cox(X, d.duration, d.event, backend="python")
+    np.testing.assert_array_equal(attempted[2], attempted[1] / 2)
+    np.testing.assert_allclose(before.effects.coefficient, after.effects.coefficient, atol=1e-9)
 
 
 def test_validation_values_and_outcomes_cannot_change_training(native_backend):

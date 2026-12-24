@@ -124,6 +124,9 @@ impl Training<'_> {
             });
         }
         if !likelihood.is_finite()
+            || baseline
+                .iter()
+                .any(|row| !row.cumulative_hazard.is_finite() || row.cumulative_hazard <= 0.)
             || score
                 .iter()
                 .chain(information.iter())
@@ -155,10 +158,14 @@ impl Training<'_> {
             let mut accepted = None;
             for _ in 0..28 {
                 let candidate = &beta + &step;
-                let next = self.evaluate(&candidate)?;
-                if next.likelihood >= state.likelihood - 1e-11 {
-                    accepted = Some((candidate, next));
-                    break;
+                match self.evaluate(&candidate) {
+                    Ok(next) if next.likelihood >= state.likelihood - 1e-11 => {
+                        accepted = Some((candidate, next));
+                        break;
+                    }
+                    Err(error) if error.code != ErrorCode::Convergence => return Err(error),
+                    // A nonfinite trial or a likelihood decrease only rejects this step.
+                    _ => {}
                 }
                 step *= 0.5;
             }

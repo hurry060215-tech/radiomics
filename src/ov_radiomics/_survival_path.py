@@ -53,9 +53,9 @@ def _folds(event, folds, seed):
         isinstance(folds, bool)
         or not isinstance(folds, Integral)
         or folds < 2
-        or folds > event.sum()
+        or 2 * folds > event.sum()
     ):
-        raise ValueError("Require at least two folds and one observed training event per fold.")
+        raise ValueError("Require at least two folds and two observed events per validation fold.")
     if isinstance(seed, bool) or not isinstance(seed, Integral) or seed < 0:
         raise ValueError("Seed must be a nonnegative integer.")
     rng = np.random.default_rng(seed)
@@ -66,13 +66,25 @@ def _folds(event, folds, seed):
     return membership
 
 
-def _loss(time, event, eta):
-    """Validation negative partial log likelihood per failure; ties use Breslow."""
+def _event_losses(time, event, eta):
+    """Breslow negative partial log likelihood contributions, in event row order."""
     order = np.argsort(time, kind="stable")
-    t, d, z = time[order], event[order], eta[order]
-    at = np.searchsorted(t, t[d])
-    denom = np.logaddexp.accumulate(z[::-1])[::-1]
-    return float(np.mean(denom[at] - z[d]))
+    denom = np.logaddexp.accumulate(eta[order][::-1])[::-1]
+    return denom[np.searchsorted(time[order], time[event])] - eta[event]
+
+
+def _loss(time, event, eta, valid, cv_loss):
+    """Compute the held-out loss or the grouped full-minus-training loss per held-out event."""
+    if cv_loss == "heldout":
+        return float(_event_losses(time[valid], event[valid], eta[valid]).mean())
+    # Evaluate both likelihoods at the SAME training-only coefficients, using
+    # the same training-fold median imputation, centering and feature set.
+    train = ~valid
+    full = _event_losses(time, event, eta)
+    restricted = _event_losses(time[train], event[train], eta[train])
+    # Difference before summation avoids subtracting two large totals.
+    full[train[event]] -= restricted
+    return float(full.sum() / event[valid].sum())
 
 
 def _path(x, time, event, columns, config):
@@ -214,13 +226,16 @@ def fit_penalized_cox(
     fractions=None,
     screen_k=None,
     selection="min",
+    cv_loss="grouped",
     tolerance=1e-7,
     max_iterations=12000,
 ):
     """Cross-validate and refit a native LASSO / elastic-net Cox model on development rows.
 
-    For relative grids, each fold calculates its own alpha_max. Validation loss
-    uses only held-out risk sets. Input row indexes identify patients unless an
+    For relative grids, each fold calculates its own alpha_max. The grouped
+    loss subtracts training from full partial likelihood contributions at the
+    training fit. Choose cv_loss="heldout" for validation-only risk sets.
+    Input row indexes identify patients unless an
     explicit aligned patient vector is supplied. Missing predictors are imputed
     using each training fold's observed medians.
     """
@@ -237,6 +252,8 @@ def fit_penalized_cox(
     ids = ids.astype(str).to_numpy()
     order = np.argsort(ids, kind="stable")
     x, time, event, ids = x[order], time[order], event[order], ids[order]
+    if cv_loss not in ("grouped", "heldout"):
+        raise ValueError("Choose cv_loss='grouped' or 'heldout'.")
     if selection not in ("min", "one_se"):
         raise ValueError("Choose selection='min' or 'one_se'.")
     if not 0 < l1_ratio <= 1 or isinstance(l1_ratio, bool):
@@ -277,11 +294,11 @@ def fit_penalized_cox(
         train = ~valid
         design, medians = _impute(x[train])
         path = _path(design, time[train], event[train], columns, config)
-        check = np.where(np.isnan(x[valid]), medians, x[valid])
+        check = np.where(np.isnan(x), medians, x)
         for i, point in enumerate(path["path"]):
             model = point["model"]
             risk = (check - model["center"]) @ np.asarray(model["coefficients"])
-            losses[i, f] = _loss(time[valid], event[valid], risk)
+            losses[i, f] = _loss(time, event, risk, valid, cv_loss)
             penalties[i, f] = point["alpha"]
     if not np.isfinite(losses).all():
         raise ValueError("Nonfinite survival CV loss. Review predictor ranges.")
@@ -297,6 +314,7 @@ def fit_penalized_cox(
         dict(
             alpha=[row["alpha"] for row in path],
             fraction=grid if alphas is None else np.nan,
+            cv_loss=cv_loss,
             mean_loss=mean,
             se_loss=se,
             selected=np.arange(len(grid)) == chosen,

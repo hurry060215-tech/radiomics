@@ -79,6 +79,7 @@ def test_auto_k_frozen_application_and_image_outputs(method, tmp_path):
     )
     assert 0.0 <= result.heterogeneity()["ith_score"] <= 1.0
     if method == "slic":
+        assert result.model.training["slic_scaling"] == "roi_zscore"
         np.testing.assert_array_equal(result.supervoxels > 0, result.labels > 0)
         for label in np.unique(result.supervoxels):
             assert len(np.unique(result.labels[result.supervoxels == label])) == 1
@@ -102,6 +103,31 @@ def test_auto_k_frozen_application_and_image_outputs(method, tmp_path):
     (dest / "model.json").write_text(json.dumps(payload))
     with pytest.raises(ValueError):
         habitat.SpatialModel.load(dest / "model.json")
+
+
+def test_slic_channels_have_unit_scale_and_original_group_means(monkeypatch):
+    module = pytest.importorskip("skimage.segmentation")
+    from ov_radiomics import _habitat_spatial as spatial
+
+    seen = []
+
+    def record(data, **kwargs):
+        foreground = kwargs["mask"]
+        seen.append(data[foreground])
+        return foreground.astype(int)
+
+    monkeypatch.setattr(module, "slic", record)
+    local = rad.voxel.maps(next(images()), features=("entropy", "intensity"))
+    raw = local.data.to_numpy().copy()
+    baseline = spatial._representation(local, "slic", 20, 0.1)[0]
+    np.testing.assert_allclose(baseline.iloc[0], raw.mean(axis=0))
+    local.data["intensity"] = local.data["intensity"] * 10000 + 4000
+    spatial._representation(local, "slic", 20, 0.1)
+    np.testing.assert_allclose(seen[0].std(axis=0), 1.0)
+    np.testing.assert_allclose(seen[0].mean(axis=0), 0.0, atol=1e-12)
+    np.testing.assert_allclose(seen[0], seen[1], atol=1e-11)
+    spatial._representation(local, "slic", 20, 0.1, standardize_slic=False)
+    np.testing.assert_array_equal(seen[-1], local.data.to_numpy())
 
 
 def test_gmm_new_observations_follow_training_scaler_and_reference_posteriors():

@@ -221,6 +221,101 @@ fn nifti_bytes(ndim: i16, datatype: i16, unit: u8, sform: bool, qform: bool) -> 
     bytes
 }
 #[test]
+fn upper_case_gzip_and_inactive_zero_pixdim_use_same_geometry() {
+    for (qform, extension) in [(false, "NII"), (true, "NiI.GZ")] {
+        let mut data = nifti_bytes(2, 64, 2, false, qform);
+        data[88..92].copy_from_slice(&0f32.to_le_bytes());
+        let file = TestFile::new(extension);
+        if qform {
+            let mut zipped = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+            zipped.write_all(&data).unwrap();
+            file.write(&zipped.finish().unwrap());
+        } else {
+            file.write(&data);
+        }
+        let grid = read_nifti_geometry(&file.0).unwrap();
+        assert_eq!(grid.ndim, 2);
+        assert_eq!(grid.spacing_mm().unwrap(), [2., 3., 1.]);
+        assert_eq!(grid, read_nifti(&file.0).unwrap().geometry);
+        assert_eq!(read_mask(&file.0).unwrap().labels, vec![1, 3, 5, 7, 9, 11]);
+        data[40..42].copy_from_slice(&3i16.to_le_bytes());
+        let volume = TestFile::new("nii");
+        volume.write(&data);
+        assert!(read_nifti_geometry(&volume.0).is_err());
+        assert!(read_nifti(&volume.0).is_err());
+    }
+}
+
+#[test]
+fn nearest_rounding_stays_inside_singleton_axes() {
+    let below = f64::from_bits(0.5f64.to_bits() - 1);
+    assert_eq!(below + 0.5, 1.);
+    for ndim in [2, 3] {
+        let mut source = image([1, 1, 1], ndim);
+        source.values[0] = 7.;
+        for (i, row) in source.geometry.affine.iter_mut().take(3).enumerate() {
+            row[3] = 0.;
+            row[i] = 1.;
+        }
+        let mask = MaskVolume {
+            geometry: source.geometry.clone(),
+            labels: vec![13],
+        };
+        for axis in 0..3 {
+            let mut target = source.geometry.clone();
+            for (location, inside) in [(below, true), (0.5, false), (-0.5, true), (-0.6, false)] {
+                target.affine[axis][3] = location;
+                let im = resample_like(&source, &target, Interpolation::Nearest, -1.).unwrap();
+                let roi = resample_mask_like(&mask, &target, 0).unwrap();
+                assert_eq!(im.values[0], if inside { 7. } else { -1. });
+                assert_eq!(roi.labels[0], if inside { 13 } else { 0 });
+            }
+        }
+    }
+}
+
+#[test]
+fn squared_distances_match_exhaustive_anisotropic_reference() {
+    for (shape, ndim) in [
+        ([3, 7, 1], 2),
+        ([4, 2, 5], 3),
+        ([1, 7, 2], 3),
+        ([3, 1, 1], 3),
+    ] {
+        let geometry = geometry(shape, ndim);
+        let spacing = [1.3, 2.2, 0.75];
+        for step in [1, 3, 8] {
+            let labels = (0..geometry.voxel_count().unwrap())
+                .map(|i| u32::from(i % step == 0))
+                .collect();
+            let mask = MaskVolume {
+                geometry: geometry.clone(),
+                labels,
+            };
+            for fore in [true, false] {
+                let actual = squared_distance_to(&mask, fore, spacing);
+                for (i, x) in actual.into_iter().enumerate() {
+                    let p = position(shape, i);
+                    let expected = mask
+                        .labels
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, y)| (**y > 0) == fore)
+                        .map(|(j, _)| {
+                            let q = position(shape, j);
+                            (0..3)
+                                .map(|k| ((p[k] as f64 - q[k] as f64) * spacing[k]).powi(2))
+                                .sum::<f64>()
+                        })
+                        .fold(f64::INFINITY, f64::min);
+                    assert!(x == expected || (x - expected).abs() < 1e-11);
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn nifti_preserves_buffer_affine_units_scaling_and_conflict() {
     let file = TestFile::new("nii");
     file.write(&nifti_bytes(2, 64, 2, true, true));

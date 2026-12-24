@@ -73,6 +73,10 @@ def _observations(data, target, id_col, patient_id, split, center):
 
 
 def _label(value):
+    from numpy import bool_
+
+    if isinstance(value, (bool, bool_)):
+        return "1" if value else "0"
     # pandas may promote the entire target column when only external labels become
     # missing. Preserve the training class identity of numerically equal 1 and 1.0.
     if isinstance(value, numbers.Real) and float(value).is_integer():

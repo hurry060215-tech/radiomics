@@ -314,8 +314,20 @@ pub fn baseline_table(
                                 )?)
                             }
                             ContinuousTest::KruskalWallis => {
-                                row.method = BaselineMethod::KruskalWallis;
-                                Some(crate::statistics::kruskal_wallis(&observed)?)
+                                // Summaries remain meaningful when all pooled observations
+                                // are equal, but the rank tie correction is then zero.
+                                let first = observed[0][0];
+                                if observed.iter().flatten().all(|&value| value == first) {
+                                    row.method = BaselineMethod::ConstantOrAbsentClass;
+                                    row.diagnostics.push(warning(
+                                        "constant_continuous",
+                                        "All observed values are tied. Kruskal-Wallis is undefined.",
+                                    ));
+                                    None
+                                } else {
+                                    row.method = BaselineMethod::KruskalWallis;
+                                    Some(crate::statistics::kruskal_wallis(&observed)?)
+                                }
                             }
                             ContinuousTest::StudentT | ContinuousTest::Welch => {
                                 row.method = if method == ContinuousTest::StudentT {
@@ -515,6 +527,41 @@ mod tests {
             assert!((a - b).abs() <= 1e-10 + 1e-8 * b.abs(), "{a} != {b}");
         }
     }
+    #[test]
+    fn a_constant_covariate_does_not_abort_a_multiclass_table() {
+        let fixture = fixture();
+        for case in fixture["datasets"].as_object().unwrap().values() {
+            let (mut data, classes, labels, _) = build(case);
+            for i in (0..data.numeric.values.len()).step_by(data.numeric.cols) {
+                if !data.numeric.missing[i] {
+                    data.numeric.values[i] = 42.;
+                }
+            }
+            let result = baseline_table(
+                &data,
+                &classes,
+                &labels,
+                &["a".into(), "b".into()],
+                None,
+                &BaselineConfig {
+                    continuous_test: if classes.len() > 2 {
+                        ContinuousTest::Auto
+                    } else {
+                        ContinuousTest::KruskalWallis
+                    },
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            let constant = &result.rows[0];
+            assert_eq!(constant.groups.len(), classes.len());
+            assert_eq!(constant.method, BaselineMethod::ConstantOrAbsentClass);
+            assert!(constant.statistic.is_nan() && constant.p_value.is_nan());
+            assert_eq!(constant.diagnostics[0].code, "constant_continuous");
+            assert!(result.rows[1].p_value.is_finite());
+        }
+    }
+
     #[test]
     fn observed_binary_and_multiclass_baselines_match_frozen_sample_reference() {
         let fixture = fixture();

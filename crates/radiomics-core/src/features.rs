@@ -340,39 +340,74 @@ pub fn discretize(
     roi_label: u32,
     method: &Discretization,
 ) -> RadResult<DiscretizedImage> {
-    discretize_view(image.into(), mask, roi_label, method)
+    validate_pair(image.into(), mask, roi_label)?;
+    Ok(discretize_region(image.into(), mask, roi_label, method, false, false)?.0)
 }
 
-fn discretize_view(
+/// Internal extraction may discard all-background margins, including for
+/// resegmented masks. This never changes the morphology grid, local maps or
+/// the public discretized-image dimensions. Traversal stays x-fastest.
+fn discretize_region(
     image: ImageView<'_>,
     mask: &MaskVolume,
     roi_label: u32,
     method: &Discretization,
-) -> RadResult<DiscretizedImage> {
-    validate_pair(image, mask, roi_label)?;
+    crop: bool,
+    collect_values: bool,
+) -> RadResult<(DiscretizedImage, Vec<f64>, usize)> {
+    let source = image.geometry.shape;
+    let mut lo = if crop { source } else { [0; 3] };
+    let mut end = if crop { [0; 3] } else { source };
     let mut minimum = f64::INFINITY;
     let mut maximum = f64::NEG_INFINITY;
-    for (&v, &m) in image.values.iter().zip(&mask.labels) {
+    let mut count = 0;
+    for (i, (&v, &m)) in image.values.iter().zip(&mask.labels).enumerate() {
         if m == roi_label {
             minimum = minimum.min(v);
             maximum = maximum.max(v);
+            count += 1;
+            if crop {
+                let p = coordinates(i, source);
+                for d in 0..3 {
+                    lo[d] = lo[d].min(p[d]);
+                    end[d] = end[d].max(p[d] + 1);
+                }
+            }
         }
     }
     let edges = BinEdges::new(minimum, maximum, method)?;
-    let mut values = vec![0; image.values.len()];
+    let shape = std::array::from_fn(|d| end[d] - lo[d]);
+    let mut values = Vec::with_capacity(shape.iter().product());
+    let mut intensities = Vec::with_capacity(if collect_values { count } else { 0 });
     let mut gray_levels = BTreeSet::new();
-    for (i, (&v, &m)) in image.values.iter().zip(&mask.labels).enumerate() {
-        if m != roi_label {
-            continue;
+    for z in lo[2]..end[2] {
+        for y in lo[1]..end[1] {
+            let offset = source[0] * (y + z * source[1]);
+            for x in lo[0]..end[0] {
+                let i = offset + x;
+                if mask.labels[i] == roi_label {
+                    let v = image.values[i];
+                    let value = edges.digitize(v)?;
+                    values.push(value);
+                    gray_levels.insert(value);
+                    if collect_values {
+                        intensities.push(v);
+                    }
+                } else {
+                    values.push(0);
+                }
+            }
         }
-        values[i] = edges.digitize(v)?;
-        gray_levels.insert(values[i]);
     }
-    Ok(DiscretizedImage {
-        shape: image.geometry.shape,
-        values,
-        gray_levels: gray_levels.into_iter().collect(),
-    })
+    Ok((
+        DiscretizedImage {
+            shape,
+            values,
+            gray_levels: gray_levels.into_iter().collect(),
+        },
+        intensities,
+        count,
+    ))
 }
 
 pub(crate) fn coordinates(index: usize, shape: [usize; 3]) -> [usize; 3] {
@@ -753,7 +788,13 @@ fn quantile(sorted: &[f64], p: f64) -> f64 {
     let position = (sorted.len() - 1) as f64 * p;
     let lower = position.floor() as usize;
     let upper = position.ceil() as usize;
-    sorted[lower] + (sorted[upper] - sorted[lower]) * (position - lower as f64)
+    let fraction = position - lower as f64;
+    let difference = sorted[upper] - sorted[lower];
+    if difference.is_finite() {
+        sorted[lower] + difference * fraction
+    } else {
+        sorted[lower] * (1. - fraction) + sorted[upper] * fraction
+    }
 }
 fn entropy(probabilities: impl Iterator<Item = f64>) -> f64 {
     -probabilities
@@ -1088,7 +1129,14 @@ fn insert_directional(
         } else {
             voxel_count
         };
-        let features = feature_fn(&merged, denominator)?;
+        let mut features = feature_fn(&merged, denominator)?;
+        // The frozen 55-column profile defines empty merged RunEntropy as 0.
+        // Extended profiles treat all descriptors of a missing direction as undefined.
+        if extended && merged.total() == 0. {
+            for (_, value) in &mut features {
+                *value = f64::NAN;
+            }
+        }
         insert_family(output, family, features);
     } else {
         let mut sums: BTreeMap<&'static str, (f64, usize)> = BTreeMap::new();
@@ -1181,29 +1229,35 @@ fn shape_basic(mask: &MaskVolume, label: u32) -> BTreeMap<String, f64> {
             world[d] * factor,
         );
     }
-    // Determinant/cross-product geometry is exact even for sheared grids; no
-    // Euclidean-distance algorithm or orthogonal approximation is used here.
-    let a = mask.geometry.affine;
-    if mask.geometry.ndim == 3 {
-        let det = a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1])
+    let (quantity, dimension) = if mask.geometry.ndim == 3 {
+        ("Volume", 3)
+    } else {
+        ("Area", 2)
+    };
+    output.insert(
+        format!("original_shape_basic_{quantity}_{unit}{dimension}"),
+        n * voxel_measure_native(&mask.geometry) * factor.powi(dimension),
+    );
+    output
+}
+
+/// Area of a pixel parallelogram, or volume of a voxel parallelepiped. Using
+/// the product of axis lengths would overestimate these on sheared grids.
+fn voxel_measure_native(geometry: &Geometry) -> f64 {
+    let a = &geometry.affine;
+    if geometry.ndim == 3 {
+        (a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1])
             - a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0])
-            + a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0]);
-        output.insert(
-            format!("original_shape_basic_Volume_{unit}3"),
-            n * det.abs() * factor.powi(3),
-        );
+            + a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0]))
+            .abs()
     } else {
         let cross = [
             a[1][0] * a[2][1] - a[2][0] * a[1][1],
             a[2][0] * a[0][1] - a[0][0] * a[2][1],
             a[0][0] * a[1][1] - a[1][0] * a[0][1],
         ];
-        output.insert(
-            format!("original_shape_basic_Area_{unit}2"),
-            n * cross.iter().map(|v| v * v).sum::<f64>().sqrt() * factor.powi(2),
-        );
+        cross.iter().map(|v| v * v).sum::<f64>().sqrt()
     }
-    output
 }
 
 /// Extract only the supported Original subset. Shape uses the morphology mask;
@@ -1326,23 +1380,39 @@ pub fn extract_families_view_with_threads(
     threads: usize,
 ) -> RadResult<BTreeMap<String, f64>> {
     validate_thread_budget(1, threads)?;
+    let pool = feature_pool(threads)?;
+    extract_families_in_pool(
+        image,
+        morphology_mask,
+        intensity_mask,
+        roi_label,
+        config,
+        families,
+        pool.as_ref(),
+    )
+}
+
+pub(crate) fn feature_pool(threads: usize) -> RadResult<Option<rayon::ThreadPool>> {
     if threads == 1 {
-        return extract_families_view_impl(
-            image,
-            morphology_mask,
-            intensity_mask,
-            roi_label,
-            config,
-            families,
-            false,
-            false,
-        );
+        return Ok(None);
     }
-    let pool = rayon::ThreadPoolBuilder::new()
+    rayon::ThreadPoolBuilder::new()
         .num_threads(threads)
         .build()
-        .map_err(|error| invalid(&error.to_string()))?;
-    pool.install(|| {
+        .map(Some)
+        .map_err(|e| invalid(&e.to_string()))
+}
+
+pub(crate) fn extract_families_in_pool(
+    image: ImageView<'_>,
+    morphology_mask: &MaskVolume,
+    intensity_mask: Option<&MaskVolume>,
+    roi_label: u32,
+    config: &ExtractionConfig,
+    families: &[FeatureFamily],
+    pool: Option<&rayon::ThreadPool>,
+) -> RadResult<BTreeMap<String, f64>> {
+    let work = || {
         extract_families_view_impl(
             image,
             morphology_mask,
@@ -1350,10 +1420,39 @@ pub fn extract_families_view_with_threads(
             roi_label,
             config,
             families,
-            true,
-            false,
+            pool.is_some(),
+            MeasurementGrid::Volume,
         )
-    })
+    };
+    if let Some(pool) = pool {
+        pool.install(work)
+    } else {
+        work()
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum MeasurementGrid {
+    Volume,
+    Planar,
+    Raster,
+}
+
+pub(crate) fn extract_patch_statistics(
+    image: &ImageVolume,
+    mask: &MaskVolume,
+    config: &ExtractionConfig,
+) -> RadResult<BTreeMap<String, f64>> {
+    extract_families_view_impl(
+        image.into(),
+        mask,
+        None,
+        1,
+        config,
+        &STATISTICS_FAMILIES,
+        false,
+        MeasurementGrid::Raster,
+    )
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1365,7 +1464,7 @@ fn extract_families_view_impl(
     config: &ExtractionConfig,
     families: &[FeatureFamily],
     parallel: bool,
-    in_plane: bool,
+    grid: MeasurementGrid,
 ) -> RadResult<BTreeMap<String, f64>> {
     config.validate()?;
     validate_profile_families(config, families)?;
@@ -1376,14 +1475,17 @@ fn extract_families_view_impl(
     let selected: BTreeSet<_> = families.iter().copied().collect();
     validate_pair(image, morphology_mask, roi_label)?;
     let mask = intensity_mask.unwrap_or(morphology_mask);
-    validate_pair(image, mask, roi_label)?;
+    if intensity_mask.is_some() {
+        validate_pair(image, mask, roi_label)?;
+    }
     // Resegmentation may remove ROI voxels, but may not add voxels outside the
     // morphology ROI; this catches swapped/misaligned intensity masks.
-    if mask
-        .labels
-        .iter()
-        .zip(&morphology_mask.labels)
-        .any(|(&i, &m)| i == roi_label && m != roi_label)
+    if intensity_mask.is_some()
+        && mask
+            .labels
+            .iter()
+            .zip(&morphology_mask.labels)
+            .any(|(&i, &m)| i == roi_label && m != roi_label)
     {
         return Err(invalid("Intensity ROI must be a subset of morphology ROI."));
     }
@@ -1404,19 +1506,27 @@ fn extract_families_view_impl(
     {
         return Ok(output);
     }
-    let discrete = discretize_view(image, mask, roi_label, &config.discretization)?;
-    let values: Vec<_> = image
-        .values
-        .iter()
-        .zip(&mask.labels)
-        .filter_map(|(&v, &m)| (m == roi_label).then_some(v))
-        .collect();
-    let n = values.len() as f64;
+    let (discrete, values, count) = discretize_region(
+        image,
+        mask,
+        roi_label,
+        &config.discretization,
+        true,
+        selected.contains(&FeatureFamily::FirstOrder),
+    )?;
+    let n = count as f64;
     if selected.contains(&FeatureFamily::FirstOrder) {
         output.extend(first_order(&values, &discrete, config.voxel_array_shift));
         if extended {
-            let spacing = image.geometry.spacing_mm()?;
-            let measure = spacing[..usize::from(image.geometry.ndim)].iter().product();
+            let measure = if grid == MeasurementGrid::Raster
+                && image.geometry.unit == SpatialUnit::Unknown
+            {
+                // An uncalibrated grayscale patch has no physical pixel area.
+                f64::NAN
+            } else {
+                let scale = image.geometry.unit.millimeter_factor()?;
+                voxel_measure_native(image.geometry) * scale.powi(i32::from(image.geometry.ndim))
+            };
             let energy = output["original_firstorder_Energy"];
             insert_family(
                 &mut output,
@@ -1433,7 +1543,7 @@ fn extract_families_view_impl(
     }) {
         return Ok(output);
     }
-    let matrices = if in_plane {
+    let matrices = if grid == MeasurementGrid::Planar {
         texture_matrices_in_plane(&discrete, config.gldm_alpha, &selected, false, true)?
     } else {
         texture_matrices_selected(&discrete, config.gldm_alpha, &selected, parallel)?
@@ -1766,6 +1876,132 @@ mod tests {
         let merged = extract(&image, &mask, None, 1, &merged_config).unwrap();
         assert_eq!(merged["original_glrlm_RunEntropy"], 0.0);
         assert!(merged["original_glrlm_RunPercentage"].is_nan());
+    }
+    #[test]
+    fn compact_texture_counts_match_full_volume_with_holes_and_singleton_axes() {
+        let shape = [11, 10, 7];
+        let n = shape.iter().product();
+        let source = (0..n).map(|i| (i * 7 % 5) as f64).collect::<Vec<_>>();
+        for (lo, end) in [
+            ([2, 3, 1], [9, 8, 5]),
+            ([0, 1, 2], [8, 7, 3]),
+            ([3, 0, 0], [4, 10, 7]),
+            ([4, 5, 1], [5, 6, 2]),
+        ] {
+            let labels = (0..n)
+                .map(|i| {
+                    let p = coordinates(i, shape);
+                    u32::from(
+                        (0..3).all(|d| p[d] >= lo[d] && p[d] < end[d]) && (i % 5 != 1 || p == lo),
+                    )
+                })
+                .collect();
+            let (image, mask) = sample(shape, source.clone(), labels, 3);
+            let full = discretize(&image, &mask, 1, &config().discretization).unwrap();
+            assert_eq!(full.shape, shape);
+            let (cropped, values, count) = discretize_region(
+                (&image).into(),
+                &mask,
+                1,
+                &config().discretization,
+                true,
+                true,
+            )
+            .unwrap();
+            assert_eq!(count, values.len());
+            assert_eq!(
+                values,
+                image
+                    .values
+                    .iter()
+                    .zip(&mask.labels)
+                    .filter_map(|(v, m)| (*m == 1).then_some(*v))
+                    .collect::<Vec<_>>()
+            );
+            assert!(cropped.values.len() < full.values.len());
+            for in_plane in [true, false] {
+                let matrices = |d: &DiscretizedImage| {
+                    let mut m = texture_matrices_in_plane(
+                        d,
+                        0,
+                        &ALL_FAMILIES.into_iter().collect(),
+                        false,
+                        in_plane,
+                    )
+                    .unwrap();
+                    m.glcm.retain(|item| item.matrix.total() > 0.);
+                    m.glrlm.retain(|item| item.matrix.total() > 0.);
+                    m
+                };
+                assert_eq!(matrices(&full), matrices(&cropped));
+            }
+        }
+    }
+
+    #[test]
+    fn empty_extended_run_matrix_flags_all_descriptors() {
+        let (image, mask) = sample(
+            [4, 4, 1],
+            vec![7.; 16],
+            (0..16).map(|i| u32::from(i == 1 || i == 15)).collect(),
+            2,
+        );
+        let mut cfg = config();
+        cfg.profile = "python_original93_v1".into();
+        for aggregation in [
+            TextureAggregation::MergeMatrices,
+            TextureAggregation::DirectionMean,
+        ] {
+            cfg.aggregation = aggregation;
+            let values =
+                extract_families(&image, &mask, None, 1, &cfg, &[FeatureFamily::Glrlm]).unwrap();
+            assert_eq!(values.len(), 16);
+            assert!(values.values().all(|x| x.is_nan()), "{values:?}");
+            let empty = CountMatrix {
+                row_values: vec![1],
+                column_values: vec![1],
+                counts: vec![0],
+            };
+            assert!(original::size_features(&empty, "glrlm")
+                .iter()
+                .all(|(_, v)| v.is_nan()));
+        }
+    }
+
+    #[test]
+    fn total_energy_respects_physical_sheared_volume_and_oblique_area() {
+        let mut cfg = config();
+        cfg.profile = "python_original93_v1".into();
+        for ndim in [2, 3] {
+            let (mut image, mut mask) = sample([3, 1, 1], vec![1., 2., 3.], vec![1; 3], ndim);
+            // c0 x c1 = (-12, 0, 9), determinant = -18.
+            image.geometry.affine = [
+                [3., 2., 0., 21.],
+                [0., 3., 1., 31.],
+                [4., 8. / 3., -2., 41.],
+                [0., 0., 0., 1.],
+            ];
+            for (unit, scale) in [
+                (SpatialUnit::Millimeter, 1_f64),
+                (SpatialUnit::Micron, 0.001),
+                (SpatialUnit::Meter, 1e3),
+            ] {
+                image.geometry.unit = unit;
+                mask.geometry = image.geometry.clone();
+                let values =
+                    extract_families(&image, &mask, None, 1, &cfg, &[FeatureFamily::FirstOrder])
+                        .unwrap();
+                let expected =
+                    14. * if ndim == 2 { 15. } else { 18. } * scale.powi(i32::from(ndim));
+                assert!((values["original_firstorder_TotalEnergy"] / expected - 1.).abs() < 1e-14);
+            }
+            image.geometry.unit = SpatialUnit::Unknown;
+            mask.geometry = image.geometry.clone();
+            assert!(
+                extract_families(&image, &mask, None, 1, &cfg, &[FeatureFamily::FirstOrder])
+                    .is_err()
+            );
+        }
     }
     #[test]
     fn empty_nonfinite_misaligned_and_resegmentation_errors() {

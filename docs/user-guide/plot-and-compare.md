@@ -60,6 +60,8 @@ rad.pl.stability(table).figure.savefig("frequency.svg", bbox_inches="tight")
 rad.pl.stability(table, matrix=True).figure.savefig("folds.svg", bbox_inches="tight")
 ```
 
+使用 `rad.evaluation.stability(method="lasso", ...)` 和 `rad.FeatureSelector(backend="rust", lasso=True).fit(...)` 时，二分类默认选择 L1 Logistic，多分类用逐类 L1 Logistic 的变量并集，回归使用平方损失 LASSO。结果的 `attrs["sparse_method"]` 和选择器的 `sparse_method_` 可核对实际求解器。复核旧二分类平方损失结果时显式指定 `sparse_method="squared_lasso"`。单独调用 `fit_path` 画系数路径仍按平方损失与折内均方误差选择及重拟合。
+
 筛选频率来自开发集反复分折，每次只在训练部分重拟合预处理和筛选器。模型评价仍应在隔离的外层验证或独立队列上进行。
 
 ## 导出研究成果

@@ -17,7 +17,7 @@
   "source_revision": "9732b3a4c9991343d9597bf27dcbe5f7be02b597",
   "core_implementation_sha256": "a39c66ee16dcf04aefd79f2b3996e1be5666b2903b0f40e991aaf5097d54c2a8",
   "build_manifest_sha256": "f60d5500710c969916ef54d8d054e825cff879a0dde3630814a9507f7d5e99be",
-  "installed_package": "E:\\radiomics-build\\native-env\\lib\\site-packages\\ov_radiomics",
+  "installed_package": "$WORKDIR/native-env/lib/site-packages/ov_radiomics",
   "installed_snapshot_files_verified": 25,
   "cli_sha256": "616342692392c95f92b1ecdb22cae5a3c071d095e74c2ec23e2fa49c08be010b",
   "python": "3.9.21 (main, Dec 11 2024, 16:35:24) [MSC v.1929 64 bit (AMD64)]",
@@ -5644,14 +5644,14 @@
   "commands": [
     {
       "argv": [
-        "E:\\radiomics-build\\snapshot-native-v1\\cli\\radiomics.exe",
+        "$WORKDIR/snapshot-native-v1/cli/radiomics.exe",
         "extract",
         "--cohort",
-        "E:\\radiomics-build\\public-ct-v1\\native-acceptance-v1\\PAT1_original_3d_bin25\\cohort.csv",
+        "$WORKDIR/public-ct-v1/native-acceptance-v1/PAT1_original_3d_bin25/cohort.csv",
         "--config",
-        "E:\\radiomics-build\\public-ct-v1\\native-acceptance-v1\\PAT1_original_3d_bin25\\config.json",
+        "$WORKDIR/public-ct-v1/native-acceptance-v1/PAT1_original_3d_bin25/config.json",
         "--output",
-        "E:\\radiomics-build\\public-ct-v1\\native-acceptance-v1\\PAT1_original_3d_bin25\\cli",
+        "$WORKDIR/public-ct-v1/native-acceptance-v1/PAT1_original_3d_bin25/cli",
         "--n-jobs",
         "1"
       ],
@@ -5661,14 +5661,14 @@
     },
     {
       "argv": [
-        "E:\\radiomics-build\\snapshot-native-v1\\cli\\radiomics.exe",
+        "$WORKDIR/snapshot-native-v1/cli/radiomics.exe",
         "extract",
         "--cohort",
-        "E:\\radiomics-build\\public-ct-v1\\native-acceptance-v1\\PAT1_resegmented_3d_bin25\\cohort.csv",
+        "$WORKDIR/public-ct-v1/native-acceptance-v1/PAT1_resegmented_3d_bin25/cohort.csv",
         "--config",
-        "E:\\radiomics-build\\public-ct-v1\\native-acceptance-v1\\PAT1_resegmented_3d_bin25\\config.json",
+        "$WORKDIR/public-ct-v1/native-acceptance-v1/PAT1_resegmented_3d_bin25/config.json",
         "--output",
-        "E:\\radiomics-build\\public-ct-v1\\native-acceptance-v1\\PAT1_resegmented_3d_bin25\\cli",
+        "$WORKDIR/public-ct-v1/native-acceptance-v1/PAT1_resegmented_3d_bin25/cli",
         "--n-jobs",
         "1"
       ],
@@ -5678,14 +5678,14 @@
     },
     {
       "argv": [
-        "E:\\radiomics-build\\snapshot-native-v1\\cli\\radiomics.exe",
+        "$WORKDIR/snapshot-native-v1/cli/radiomics.exe",
         "extract",
         "--cohort",
-        "E:\\radiomics-build\\public-ct-v1\\native-acceptance-v1\\PAT1_tight_bbox_3d_bin25\\cohort.csv",
+        "$WORKDIR/public-ct-v1/native-acceptance-v1/PAT1_tight_bbox_3d_bin25/cohort.csv",
         "--config",
-        "E:\\radiomics-build\\public-ct-v1\\native-acceptance-v1\\PAT1_tight_bbox_3d_bin25\\config.json",
+        "$WORKDIR/public-ct-v1/native-acceptance-v1/PAT1_tight_bbox_3d_bin25/config.json",
         "--output",
-        "E:\\radiomics-build\\public-ct-v1\\native-acceptance-v1\\PAT1_tight_bbox_3d_bin25\\cli",
+        "$WORKDIR/public-ct-v1/native-acceptance-v1/PAT1_tight_bbox_3d_bin25/cli",
         "--n-jobs",
         "1"
       ],

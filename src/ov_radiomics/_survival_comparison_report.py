@@ -283,7 +283,8 @@ def write_comparison(result, stage):
         f"<p>验证组为 {escape(label)}。Uno C 的截断时间为 {info['uno_tau']:g}，"
         "IBS 在指定时点之间按梯形法积分。横线表示当前数据无法估计，详见分时点评价及状态列。</p>",
         _table(metrics[headers], len(metrics)),
-        "<p>删失分布在训练组估计。校准点采用验证组内的 Kaplan–Meier 失败概率。"
+        "<p>删失分布在训练组估计。事件采用 G(T−)，无事件对照采用 G(h)，相同评分记并列。"
+        "校准点采用验证组内的 Kaplan–Meier 失败概率。"
         "决策曲线显示净获益大于 −0.1 的区间，虚线为全部干预，水平线为全部不干预。"
         "验证结果用于报告，不参与惩罚强度选择。点击图形可打开 SVG 矢量图。</p>",
     ]
@@ -307,8 +308,13 @@ def write_comparison(result, stage):
                 if method in ("lasso", "elastic_net"):
                     stem = f"path-{i}-{method}"
                     intro.append(f"<h3>{_TITLES[method]} · 训练过程</h3>")
+                    criterion = (
+                        "完整开发组与折内训练组的负偏对数似然差"
+                        if info["options"]["cv_loss"] == "grouped"
+                        else "仅折内验证组风险集的负偏对数似然"
+                    )
                     intro.append(
-                        f"<p>选定惩罚强度 {model.alpha:.5g}，"
+                        f"<p>每折按验证事件数平均{criterion}。选定惩罚强度 {model.alpha:.5g}，"
                         f"保留 {int(model.coefficients.selected.sum())} 项变量。"
                         "右图展示标准化系数绝对值最大的前 20 条路径。误差线表示折间标准误。</p>"
                     )

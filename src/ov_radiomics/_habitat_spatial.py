@@ -192,7 +192,12 @@ def _summarize(sample, labels, k, connectivity):
     return pd.DataFrame(output), metrics
 
 
-def _representation(local, method, n_segments, compactness):
+def _representation(local, method, n_segments, compactness, *, standardize_slic=True):
+    if not np.isfinite(local.data.to_numpy()).all():
+        raise ValueError(
+            "Habitat assignment requires finite measurements. Check pair_count and "
+            "increase radius or omit homogeneity for isolated voxels."
+        )
     """Return clustering observations, voxel-to-observation indices and SLIC label map."""
     if method != "slic":
         return local.data, None, None
@@ -208,6 +213,14 @@ def _representation(local, method, n_segments, compactness):
     foreground[index] = True
     data = local.data.to_numpy()
     values = np.zeros((*shape, data.shape[1]), dtype=float)
+    if standardize_slic:
+        # Normalize channel ranges within this ROI for supervoxel construction.
+        # Group features remain in native units for the stored cohort scaler.
+        scale = data.std(axis=0)
+        scale[scale == 0] = 1.0
+        data = (data - data.mean(axis=0)) / scale
+        if not np.isfinite(data).all():
+            raise ValueError("SLIC feature standardization overflowed.")
     values[index] = data
     segments = slic(
         values,
@@ -315,6 +328,11 @@ class SpatialModel:
             raise ValueError("Spatial model measurement columns or parameters disagree.")
         checked_label(protocol["roi_label"])
         _discretization(protocol["bin_width"], protocol["bin_count"])
+        if not isinstance(self.training, dict) or self.training.get("slic_scaling", "raw") not in (
+            "raw",
+            "roi_zscore",
+        ):
+            raise ValueError("Unknown supervoxel scaling protocol.")
         p = len(self.columns)
         if (
             self.method not in ("kmeans", "slic", "gmm")
@@ -512,6 +530,8 @@ def _fit(
     _, k, (means, var, weights) = best
     scores = pd.DataFrame(results)
     scores.loc[scores.k == k, "selected"] = True
+    if method == "slic":
+        training["slic_scaling"] = "roi_zscore"
     training.update(
         random_state=int(random_state), score_size=int(score_size), observations=len(data)
     )
@@ -829,7 +849,14 @@ def apply(sample, model, *, connectivity=None, n_jobs=1, cache=None, device="cpu
         raise TypeError("Supply a SpatialModel or a saved model.json path.")
     model._validate()
     local = voxel.maps(sample, n_jobs=n_jobs, cache=cache, device=device, **model.settings)
-    representation = _representation(local, model.method, model.n_segments, model.compactness)
+    # Models saved before channel standardization retain their original SLIC rule.
+    representation = _representation(
+        local,
+        model.method,
+        model.n_segments,
+        model.compactness,
+        standardize_slic=model.training.get("slic_scaling", "raw") == "roi_zscore",
+    )
     return _result(sample, model, local, representation, connectivity)
 
 

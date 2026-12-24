@@ -170,14 +170,15 @@ def hosmer_lemeshow(y_true, y_score, n_bins=10, positive_label=1, backend="auto"
     value = request("hosmer_lemeshow", y=y.tolist(), scores=p.tolist(), n_bins=int(n_bins))
     # Rust owns quantile edges and every numerical bin assignment. pandas only
     # formats the legacy categorical interval labels for display compatibility.
-    from pandas.core.reshape.tile import _format_labels
-
-    labels = _format_labels(
-        np.asarray(value["quantile_edges"]), precision=3, right=True, include_lowest=True
-    )
-    observed_bins = sorted(set(value["bin_membership"]))
+    edges = np.asarray(value["quantile_edges"], dtype=float)
+    labels = pd.cut(
+        np.empty(0, dtype=float), edges, precision=3, right=True, include_lowest=True
+    ).categories
+    # The compact membership indexes point into table. Keep the original
+    # interval categories for display, including gaps with no observations.
+    observed = np.searchsorted(edges, [row["lower"] for row in value["table"]])
     index = pd.CategoricalIndex(
-        pd.Categorical(labels.take(observed_bins), categories=labels, ordered=True), name="bin"
+        pd.Categorical(labels.take(observed), categories=labels, ordered=True), name="bin"
     )
     table = pd.DataFrame(
         {

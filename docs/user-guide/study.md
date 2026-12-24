@@ -93,7 +93,7 @@ python -m ov_radiomics.study --input cohort.csv --patient patient_id --outcome o
 
 - **临床统计**。`table1` 比较训练和留出组，`univariate` 在训练组内比较两种结局。连续变量报告中位数、四分位数、Mann–Whitney 检验和秩二列相关。分类变量报告人数、比例和 Cramér’s V，采用无连续性校正的卡方检验。当期望频数小于 5 时，2×2 表用双侧 Fisher 精确检验，更大列联表用固定边际的 10,000 次条件随机化检验。每张表内对可估计的 P 值单独做 Benjamini–Hochberg 调整。
 - **多因素回归**。`odds_ratios` 在训练组完整病例上用无惩罚 Logistic 估计 OR 和 95% Wald 区间，分类参照为完整病例中按字典序排列的第一项。事先确定的协变量传给 `adjust`。省略时使用筛选出的原始变量，推断仅供探索。分离、秩亏或估计失败时查看 `status`。[原生回归和分离诊断](../clinical-native.md)
-- **校准与区分度**。`metrics` 包含 AUC、Brier、固定阈值混淆矩阵以及联合拟合的校准截距和斜率。仅为校准回归将概率约束到 `[1e-10, 1-1e-10]`，调整例数见 `n_clipped`。留出组两类各至少 2 人时计算 AUC 的 DeLong 区间及模型间配对检验。仅有一类结局时仍报告病例流、Brier 和可计算的比例。
+- **校准与区分度**。`metrics` 包含 AUC、Brier、固定阈值混淆矩阵和两种校准估计。`calibration_in_the_large` 为固定斜率 1、将原预测对数优势作为偏置项估计的整体校准截距（CITL）。正值表示整体低估，负值表示整体高估。`calibration_intercept` 与 `calibration_slope` 为联合拟合的截距和斜率。固定风险预测可估计 CITL 时，联合模型的斜率仍可能无法估计，请分别查看 `citl_status` 和 `calibration_status`。详见[校准截距与斜率的计算定义](https://cran.r-project.org/web/packages/CalibrationCurves/vignettes/CalibrationCurves.html)。仅为校准回归将概率约束到 `[1e-10, 1-1e-10]`，调整例数见 `n_clipped`。留出组两类各至少 2 人时计算 AUC 的 DeLong 区间及模型间配对检验。仅有一类结局时仍报告病例流、Brier 和可计算的比例。
 - **临床效用**。`dca` 给出净获益及全部干预、均不干预两条参考线。`clinical_impact` 逐阈值列出预测高危、真阳性、假阳性例数及每千人的预测高危人数和真阳性人数。
 - **分中心评价**。`centers` 使用同一组冻结预测。`heterogeneity` 基于互斥的留出患者组，对中心 AUC 与 Brier 分别作逆方差固定效应汇总，报告 Cochran Q 及 I²。AUC 用 DeLong 方差，Brier 用逐例平方误差的样本方差除以人数。仅方差可估计且大于零的中心参与，至少需要两个。`sensitivity` 每次排除一个中心，计算相对整体留出组的变化，不重新拟合。中心名称本身无法证明独立性。
 - **模型解释**。`coefficients`、`nomogram` 和 `shap` 解释同一个预测 Logistic 模型。每个编码项的干预式线性 SHAP 等于原始尺度系数乘以该值与训练均值之差。逐项相加再加 `base_logit` 即可还原对数优势。列线图按训练取值范围给各项分配分值，多页图合并所有项后再读概率。[线性 SHAP 方法](https://shap.readthedocs.io/en/latest/generated/shap.LinearExplainer.html)
