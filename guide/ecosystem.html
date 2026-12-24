@@ -820,7 +820,7 @@ window.addEventListener("load", load);
 <ol class="arabic simple">
 <li><p>按<a class="reference internal" href="../installation.html"><span class="std std-doc">安装指南</span></a>安装独立 wheel。在只需要影像分析时可直接使用 <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">ov_radiomics</span> <span class="pre">as</span> <span class="pre">rad</span></code>。</p></li>
 <li><p>在相同环境中使用已包含该入口的 OmicVerse。本次核对使用了 <a class="reference external" href="https://github.com/omicverse/omicverse/tree/d8e106a6c00b60861884aad0535a0972cff2bb37">OmicVerse 源码 d8e106a</a>。无需改动当前稳定版环境，建议在独立环境中试用。</p></li>
-<li><p>检查模块、原生接口和示例数量。仅看 <code class="docutils literal notranslate"><span class="pre">0.1.0</span></code> 无法区分同版本的早期开发构建。</p></li>
+<li><p>检查模块、原生接口和示例数量。当前候选是 0.1.1，原生接口修订号为 6。早期部分 0.1.0 开发构建共用版本号，仍需核对制品摘要。</p></li>
 </ol>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">omicverse</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ov</span>
 
@@ -833,7 +833,51 @@ window.addEventListener("load", load);
 <p>如遇 <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>，先检查 <code class="docutils literal notranslate"><span class="pre">&quot;radiomics&quot;</span> <span class="pre">in</span> <span class="pre">dir(ov)</span></code>。若适配层能找到但缺少独立包或某项工作流，检查 wheel 来源与上面的运行结果。当前 OV 安装元数据尚未启用 <code class="docutils literal notranslate"><span class="pre">radiomics</span></code> 扩展依赖。完整演练见<a class="reference internal" href="../recipes/index.html"><span class="std std-doc">16 套研究课题</span></a>。</p>
 </section>
 <section id="id2">
-<h2>选择入口<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<h2>我的操作可以从哪里调用<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../reference/support-matrix.html"><span class="std std-doc">逐项功能对照</span></a>列出独立 API、已合并的 OV 入口、额外依赖、示例和核验边界。两种入口都用同一个独立 wheel 计算。下面的命令以独立包导入名 <code class="docutils literal notranslate"><span class="pre">rad</span></code> 和 OmicVerse 导入名 <code class="docutils literal notranslate"><span class="pre">ov</span></code> 为准。</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>操作</p></th>
+<th class="head"><p>独立包</p></th>
+<th class="head"><p>已合并的 OV 入口</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>从阅片序列接入影像和 ROI</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rad.io.from_dicom_series</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ov.radiomics.io.from_dicom_series</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>读取带有字段定义的特征表</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rad.read_study</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ov.radiomics.io.read_study</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>以明确的预测列训练</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rad.train_models</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ov.radiomics.Radiomics.train</span></code>，在队列实例上调用</p></td>
+</tr>
+<tr class="row-odd"><td><p>从已存队列恢复分析</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rad.read</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ov.radiomics.Radiomics.load</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>回读影像 H5AD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rad.Radiomics.from_anndata</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ov.radiomics.Radiomics.from_anndata</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>查看 LASSO 系数与折内损失</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rad.plot_lasso_path</span></code> 和 <code class="docutils literal notranslate"><span class="pre">rad.plot_lasso_cv</span></code></p></td>
+<td><p>同一环境直接导入独立包</p></td>
+</tr>
+<tr class="row-even"><td><p>病理图块分析</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rad.pathology</span></code></p></td>
+<td><p>图块表可用 <code class="docutils literal notranslate"><span class="pre">ov.radiomics.interop</span></code> 交接，病理计算直接用独立包</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>要从阅片开始，可运行<a class="reference internal" href="../reference/user-guide/physical-imaging.html"><span class="std std-doc">斜轴 CT 与 RTSTRUCT 示例</span></a>。保存和重载见<a class="reference internal" href="../reference/user-guide/cohort-views.html"><span class="std std-doc">影像研究对象与 H5AD</span></a>。<a class="reference external" href="https://github.com/omicverse/omicverse/pull/1156">上游 PR #1156</a> 单列检索、附加入口和报告支持。是否可用请以实际安装的 OV 版本为准。</p>
+</section>
+<section id="id3">
+<h2>选择入口<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>入口</p></th>
@@ -879,10 +923,9 @@ window.addEventListener("load", load);
 <p>原生、可选 Python 和明确暂缓的范围见<a class="reference internal" href="../reference/native-boundaries.html"><span class="std std-doc">能力边界</span></a>。
 共享核心不意味着所有旧 Python 结果对象都支持原生绘图或序列化。</p>
 </section>
-<section id="id3">
-<h2>文档版本与后续工作<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">latest/</span></code> 跟随维护分支。<code class="docutils literal notranslate"><span class="pre">v0.1.0/</span></code> 从实际发行 tag 构建并保留，tag 和部署尚未发生时
-明确记为待发布。页脚的提交号说明本次页面由哪个源码版本生成。</p>
+<section id="id4">
+<h2>文档版本与后续工作<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">latest/</span></code> 跟随维护分支，<code class="docutils literal notranslate"><span class="pre">v0.1.0/</span></code> 保留实际发行标签对应的历史文档。页脚的提交号说明本次页面由哪个源码版本生成。</p>
 <p>Read the Docs、conda-forge 和 Docker 发行均为后续事项，不属于本轮发布承诺。</p>
 </section>
 </section>
@@ -935,8 +978,9 @@ window.addEventListener("load", load);
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#omicverse">从 OmicVerse 进入影像组学</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">选择入口</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">文档版本与后续工作</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">我的操作可以从哪里调用</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">选择入口</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">文档版本与后续工作</a></li>
 </ul>
   </nav></div>
 
@@ -984,8 +1028,8 @@ window.addEventListener("load", load);
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="f3d511a67af33970ccb85d06eb5aa1346bcdf8ef">
-  Build <code>f3d511a</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="e53ba55d5ac82103d0f4c60de152100eedf84546">
+  Build <code>e53ba55</code>
 </p></div>
       
     </div>

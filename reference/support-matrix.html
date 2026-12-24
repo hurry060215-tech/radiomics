@@ -476,6 +476,283 @@
 <p>This matrix describes the implemented research-software scope. Evidence remains
 version scoped; neither a development build nor a performance result is a
 clinical validation or permission to publish a new package version.</p>
+<section id="standalone-and-omicverse-entry-points">
+<h2>Standalone and OmicVerse entry points<a class="headerlink" href="#standalone-and-omicverse-entry-points" title="Link to this heading">#</a></h2>
+<p>Use <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">ov_radiomics</span> <span class="pre">as</span> <span class="pre">rad</span></code> or <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">omicverse</span> <span class="pre">as</span> <span class="pre">ov</span></code>. The OV column
+is relative to <code class="docutils literal notranslate"><span class="pre">ov.radiomics</span></code> in the <a class="reference external" href="https://github.com/omicverse/omicverse/blob/d8e106a6c00b60861884aad0535a0972cff2bb37/omicverse/radiomics/__init__.py">merged adapter</a>.
+A dash means use the standalone function in the same environment. The
+<a class="reference external" href="https://github.com/omicverse/omicverse/pull/1156">upstream follow-up</a> tracks
+discovery, additional exports and report access separately. OV 2.5.0 predates
+this adapter. <code class="docutils literal notranslate"><span class="pre">base</span></code> means the independent wheel alone supports the stated
+operation. Other names are extras to request on the wheel or source checkout.</p>
+<!-- workflow-routes -->
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Research task</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">rad</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">ov.radiomics</span></code></p></th>
+<th class="head"><p>Extra</p></th>
+<th class="head"><p>Example</p></th>
+<th class="head"><p>What to check</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>First check · 环境</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">doctor</span></code></p></td>
+<td><p>—</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="../tutorials/12_ov_ct_study.html"><span class="std std-doc">Notebook</span></a></p></td>
+<td><p>107-column phantom and 16 recipes. Optional package discovery alone does not run those algorithms.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Load a study · 读表</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">read_study</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">io.read_study</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="user-guide/training.html"><span class="std std-doc">Guide</span></a></p></td>
+<td><p>Declare identifier, patient, feature and outcome roles.</p></td>
+</tr>
+<tr class="row-even"><td><p>Open results · 重载</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">read</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Radiomics.load</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="user-guide/cohort-views.html"><span class="std std-doc">Guide</span></a></p></td>
+<td><p>Use the cohort directory for fitted models. H5AD contains measurements and provenance.</p></td>
+</tr>
+<tr class="row-odd"><td><p>DICOM · 序列交接</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">io.from_dicom_series</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">io.from_dicom_series</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dicom</span></code></p></td>
+<td><p><a class="reference internal" href="user-guide/physical-imaging.html"><span class="std std-doc">Guide</span></a></p></td>
+<td><p>Single conventional CT or MR series, explicit study IDs and one ROI source.</p></td>
+</tr>
+<tr class="row-even"><td><p>Structures · 勾画</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">io.convert_rtstruct</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">io.convert_rtstruct</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dicom</span></code></p></td>
+<td><p><a class="reference internal" href="user-guide/dicom-rtstruct.html"><span class="std std-doc">Guide</span></a></p></td>
+<td><p>Referenced slices and supported planar contours. Check the overlay.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Masks · 分割</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">io.convert_seg</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">io.convert_seg</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dicom</span></code></p></td>
+<td><p><a class="reference internal" href="user-guide/dicom-rtstruct.html"><span class="std std-doc">Guide</span></a></p></td>
+<td><p>Supported uncompressed SEG with an explicit segment number.</p></td>
+</tr>
+<tr class="row-even"><td><p>Image pair · 影像与 ROI</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Radiomics.from_images</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Radiomics.from_images</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="../tutorials/01_extract.html"><span class="std std-doc">Notebook</span></a></p></td>
+<td><p>3D Original has 107 columns. Measurements require verified geometry.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Filters · 滤波</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">filters.extract</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">filters.extract</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">filters</span></code></p></td>
+<td><p><a class="reference internal" href="user-guide/filters.html"><span class="std std-doc">Guide</span></a></p></td>
+<td><p>Install this extra for Wavelet, LoG or LBP. The Original profile needs only the base wheel.</p></td>
+</tr>
+<tr class="row-even"><td><p>Registration · 配准</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pp.register</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pp.register</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">registration</span></code></p></td>
+<td><p><a class="reference internal" href="user-guide/physical-imaging.html"><span class="std std-doc">Guide</span></a></p></td>
+<td><p>Review alignment before comparing visits.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Rings · 瘤周</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">regions.extract</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">regions.extract</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="../recipes/07_layered_rings.html"><span class="std std-doc">Notebook</span></a></p></td>
+<td><p>Nonoverlapping shells use physical units. Check truncation.</p></td>
+</tr>
+<tr class="row-even"><td><p>Local texture · 体素图</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">voxel.maps</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">voxel.maps</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="user-guide/voxel.html"><span class="std std-doc">Guide</span></a></p></td>
+<td><p>Use the CPU backend without optional GPU packages.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Habitats · 生境</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">habitat.fit_cohort</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">habitat.fit_cohort</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="../recipes/11_habitats.html"><span class="std std-doc">Notebook</span></a></p></td>
+<td><p>Fit shared clusters on development cases only. GMM and SLIC use the habitat extra.</p></td>
+</tr>
+<tr class="row-even"><td><p>Change · 纵向</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">delta.analyze</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">delta.analyze</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="../recipes/10_delta.html"><span class="std std-doc">Notebook</span></a></p></td>
+<td><p>Match patients, lesions and observations by explicit keys.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Reader agreement · 一致性</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">reliability.feature_icc</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">reliability.feature_icc</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference download internal" download="" href="../_downloads/ce6296edccd0b243093f0499c1fc3e2e/repeated_roi_icc.py"><code class="xref download docutils literal notranslate"><span class="pre">Script</span></code></a></p></td>
+<td><p>Paired reader inputs. Repeated identical masks measure repeatability only.</p></td>
+</tr>
+<tr class="row-even"><td><p>Site correction · 中心校正</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">harmonization.ComBat</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">harmonization.ComBat</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="../recipes/15_combat.html"><span class="std std-doc">Notebook</span></a></p></td>
+<td><p>New sites require separate calibration rows.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Binary study · 二分类</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Radiomics.compare</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Radiomics.compare</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="../tutorials/12_ov_ct_study.html"><span class="std std-doc">Notebook</span></a></p></td>
+<td><p>Both cv and folds select the fold count. Choose the workflow explicitly when needed.</p></td>
+</tr>
+<tr class="row-even"><td><p>Model comparison · 模型比较</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ml.compare</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ml.compare</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="../recipes/04_multiclass_ovr.html"><span class="std std-doc">Notebook</span></a></p></td>
+<td><p>Grouped folds. Additional estimators have their own extras.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Native fit · 训练</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">train_models</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Radiomics.train</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="user-guide/python-cohort.html"><span class="std std-doc">Guide</span></a></p></td>
+<td><p>Use the study method with declared predictors or the standalone table function.</p></td>
+</tr>
+<tr class="row-even"><td><p>Fusion · 联合模型</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fit_fusion</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fit_fusion</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="../recipes/03_clinical_fusion.html"><span class="std std-doc">Notebook</span></a></p></td>
+<td><p>Only aligned training-fold predictions enter the meta model.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Lock predictions · 锁定</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">validation.freeze</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">validation.freeze</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="../recipes/02_external_validation.html"><span class="std std-doc">Notebook</span></a></p></td>
+<td><p>Use local identifiers and keep outcomes separate.</p></td>
+</tr>
+<tr class="row-even"><td><p>Follow-up · 接入结局</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">validation.score_site</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">validation.score_site</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference download internal" download="" href="../_downloads/fe115ed1055c774346cb470785765520/external_validation.py"><code class="xref download docutils literal notranslate"><span class="pre">Script</span></code></a></p></td>
+<td><p>Join one-to-one and record missing follow-up and unverified links.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Survival · 生存</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">survival.analyze_survival</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">survival.analyze_survival</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="../recipes/13_survival.html"><span class="std std-doc">Notebook</span></a></p></td>
+<td><p>Right censoring with a declared endpoint and time unit.</p></td>
+</tr>
+<tr class="row-even"><td><p>Penalized Cox · 高维预后</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">survival.compare_survival</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">survival.compare_survival</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="../recipes/14_lasso_cox.html"><span class="std std-doc">Notebook</span></a></p></td>
+<td><p>Optional survival ensembles need the survival-ml extra.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Study history · 研究历史</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">recipes.load</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">recipes.load</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="user-guide/cohort-views.html"><span class="std std-doc">Guide</span></a></p></td>
+<td><p>Reopen a checked research directory before replotting.</p></td>
+</tr>
+<tr class="row-even"><td><p>ROC · 区分度</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pl.roc</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pl.roc</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="user-guide/plot-and-compare.html"><span class="std std-doc">Guide</span></a></p></td>
+<td><p>Reuse held-out predictions. Select a target class for multiclass analysis.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Calibration · 校准</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pl.calibration</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pl.calibration</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="user-guide/plot-and-compare.html"><span class="std std-doc">Guide</span></a></p></td>
+<td><p>Keep the same patients when comparing models.</p></td>
+</tr>
+<tr class="row-even"><td><p>Clinical utility · 临床效用</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pl.dca</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pl.dca</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="user-guide/plot-and-compare.html"><span class="std std-doc">Guide</span></a></p></td>
+<td><p>Interpret net benefit within the selected threshold range.</p></td>
+</tr>
+<tr class="row-odd"><td><p>LASSO path · 系数路径</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">plot_lasso_path</span></code></p></td>
+<td><p>—</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="user-guide/python-cohort.html"><span class="std std-doc">Guide</span></a></p></td>
+<td><p>Use this function on a fitted path from the standalone package.</p></td>
+</tr>
+<tr class="row-even"><td><p>LASSO CV · 折内误差</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">plot_lasso_cv</span></code></p></td>
+<td><p>—</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="user-guide/python-cohort.html"><span class="std std-doc">Guide</span></a></p></td>
+<td><p>Requires the stored fold errors for a fitted path.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Explain · 解释</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">explain.tree_shap</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">explain.tree_shap</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">explain</span></code></p></td>
+<td><p><a class="reference internal" href="user-guide/explain.html"><span class="std std-doc">Guide</span></a></p></td>
+<td><p>Specify the supported fitted estimator and output scale.</p></td>
+</tr>
+<tr class="row-even"><td><p>Pathology · 病理</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pathology.aggregate</span></code></p></td>
+<td><p>—</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="../tutorials/05_patch_patient.html"><span class="std std-doc">Notebook</span></a></p></td>
+<td><p>Explicit tile, slide and patient IDs. Use the standalone pathology module.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Embeddings · 表征</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">interop.from_arrays</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">interop.from_arrays</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><a class="reference internal" href="../tutorials/06_embedding_overlay.html"><span class="std std-doc">Notebook</span></a></p></td>
+<td><p>Tile IDs must match the table exactly.</p></td>
+</tr>
+<tr class="row-even"><td><p>H5AD · 影像队列</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Radiomics.from_anndata</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Radiomics.from_anndata</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">anndata</span></code></p></td>
+<td><p><a class="reference internal" href="user-guide/cohort-views.html"><span class="std std-doc">Guide</span></a></p></td>
+<td><p>Dense in-memory measurements. Use interop.from_anndata for pathology tiles.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Reports · 报告</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">report.export</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">report.export</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">report</span></code></p></td>
+<td><p><a class="reference internal" href="user-guide/plot-and-compare.html"><span class="std std-doc">Guide</span></a></p></td>
+<td><p>Excel and Word require the report extra.</p></td>
+</tr>
+<tr class="row-even"><td><p>Public MRI · 公开研究</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">datasets.public_brain_mri</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">datasets.public_brain_mri</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">public-mri</span></code></p></td>
+<td><p><a class="reference internal" href="../tutorials/13_public_brain_mri.html"><span class="std std-doc">Notebook</span></a></p></td>
+<td><p>Independently obtain the paired public dataset. The five supplied folds assess internal validation only.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- /workflow-routes -->
+<p>All routes above are checked against the installed package and the pinned OV
+checkout. Object availability and actual study execution are recorded
+separately. See <a class="reference internal" href="../recipes/index.html"><span class="std std-doc">the 16 end-to-end examples</span></a> for
+the inputs, saved artifacts and limits of each study.</p>
+</section>
+<section id="numerical-methods-and-scope">
+<h2>Numerical methods and scope<a class="headerlink" href="#numerical-methods-and-scope" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Area</p></th>
@@ -579,6 +856,7 @@ clinical validation or permission to publish a new package version.</p>
 </tbody>
 </table>
 </div>
+</section>
 <section id="optional-external-adapters">
 <h2>Optional external adapters<a class="headerlink" href="#optional-external-adapters" title="Link to this heading">#</a></h2>
 <p>The legacy Python reference/extra-model path remains explicitly optional, with
@@ -586,7 +864,7 @@ lazy sklearn/SciPy/statsmodels/PyRadiomics/joblib imports. Their availability do
 not count as native implementation. Base native tests omit these packages.</p>
 <p>Actual pinned AnnData/WSIData dense, in-memory metadata/H5AD adaptation was
 tested with real containers, geometry, table IDs, historical snapshots and MPP.
-See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/docs/optional-interop-acceptance.md">the precise environment and limitations</a>.
+See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/e53ba55d5ac82103d0f4c60de152100eedf84546/docs/optional-interop-acceptance.md">the precise environment and limitations</a>.
 This is not complete WSIData dependency, backed/sparse, decoder or training
 coverage. Ordinary arrays and the basic pathology path work without these packages.</p>
 <p>External masks, registered images, filtered features and embeddings may enter
@@ -652,7 +930,7 @@ Fine–Gray regression and time-varying covariates; deep training/automatic segm
 automatic paper generation remains outside this round.</p>
 <p>Formal PyPI/crates.io publication and version changes
 require separate authorization. The six executable tutorials are documented in
-<a class="reference internal" href="python-native.html"><span class="std std-doc">native Python workflows</span></a>; the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/docs/completion-audit.md">completion audit</a>
+<a class="reference internal" href="python-native.html"><span class="std std-doc">native Python workflows</span></a>; the <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/e53ba55d5ac82103d0f4c60de152100eedf84546/docs/completion-audit.md">completion audit</a>
 tracks remaining delivery gates rather than redefining completion around this matrix.</p>
 </section>
 </section>
@@ -704,6 +982,8 @@ tracks remaining delivery gates rather than redefining completion around this ma
   </div>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#standalone-and-omicverse-entry-points">Standalone and OmicVerse entry points</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#numerical-methods-and-scope">Numerical methods and scope</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optional-external-adapters">Optional external adapters</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#standards-and-performance">Standards and performance</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optional-file-conversion">Optional file conversion</a></li>
@@ -756,8 +1036,8 @@ tracks remaining delivery gates rather than redefining completion around this ma
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
-  Build <code>07e009b</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="e53ba55d5ac82103d0f4c60de152100eedf84546">
+  Build <code>e53ba55</code>
 </p></div>
       
     </div>

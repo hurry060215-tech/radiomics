@@ -588,7 +588,7 @@ is <code class="docutils literal notranslate"><span class="pre">backend=&quot;ru
 capability. A missing extension or unsupported option raises an error.</p>
 <p>For a previous independent-row analysis, select <code class="docutils literal notranslate"><span class="pre">backend=&quot;python&quot;</span></code> on the
 selector and training call, and on any clinical and image calls that use
-reference libraries. Install the appropriate <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/docs/legacy-python.md">optional dependencies</a>.
+reference libraries. Install the appropriate <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/e53ba55d5ac82103d0f4c60de152100eedf84546/docs/legacy-python.md">optional dependencies</a>.
 <code class="docutils literal notranslate"><span class="pre">split_data</span></code> and <code class="docutils literal notranslate"><span class="pre">make_classifier</span></code> are Python-only helpers. Omitting the backend
 on these two helpers is deprecated. Evaluation and fusion infer the backend
 from the supplied result objects. Mixing native and reference components is rejected.</p>
@@ -625,6 +625,7 @@ order is negative then positive. The selector, model and split plan must agree.
 The default positive class is 1 when no order or label is supplied. Fit a direct
 selector only on development rows. For performance estimates pass an unfitted
 selector to <code class="docutils literal notranslate"><span class="pre">train_models</span></code> so preprocessing is refitted within each fold.</p>
+<p>See the <a class="reference internal" href="support-matrix.html"><span class="std std-doc">workflow comparison</span></a> for corresponding OV entry points, examples and dependencies.</p>
 <section id="current-native-interfaces">
 <h2>Current native interfaces<a class="headerlink" href="#current-native-interfaces" title="Link to this heading">#</a></h2>
 <p>Start with <a class="reference internal" href="user-guide/python-cohort.html"><span class="std std-doc">Radiomics and offline datasets</span></a>. The
@@ -734,7 +735,7 @@ python<span class="w"> </span>-m<span class="w"> </span>sphinx<span class="w"> <
 </div>
 <p>Native semantics, input roles, saved model contracts and known limitations remain
 in the linked native guides and <a class="reference internal" href="support-matrix.html"><span class="std std-doc">support matrix</span></a>. The
-<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/docs/legacy-python.md">legacy Python guide</a> describes optional estimator objects and
+<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/e53ba55d5ac82103d0f4c60de152100eedf84546/docs/legacy-python.md">legacy Python guide</a> describes optional estimator objects and
 its independent-row workflow; historical interfaces are not native promises.</p>
 </section>
 </section>
@@ -836,8 +837,8 @@ its independent-row workflow; historical interfaces are not native promises.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
-  Build <code>07e009b</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="e53ba55d5ac82103d0f4c60de152100eedf84546">
+  Build <code>e53ba55</code>
 </p></div>
       
     </div>

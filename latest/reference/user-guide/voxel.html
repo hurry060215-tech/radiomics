@@ -561,7 +561,7 @@
 <section id="cpu-gpu">
 <h2>CPU 和可选 GPU<a class="headerlink" href="#cpu-gpu" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">n_jobs</span></code> 控制 Rust 局部窗口的线程数。启用 CUDA 前，在当前环境安装与驱动匹配的 GPU 版 PyTorch，将 <code class="docutils literal notranslate"><span class="pre">device=&quot;cuda&quot;</span></code> 传给 <code class="docutils literal notranslate"><span class="pre">maps</span></code>、<code class="docutils literal notranslate"><span class="pre">habitat.analyze</span></code> 或 <code class="docutils literal notranslate"><span class="pre">habitat.apply</span></code>。灰阶边界仍用 Rust 生成，窗口通过分块张量在 GPU 计算。请求 CUDA 时如无可用设备，会报告环境错误。超大单窗口可选用 CPU 实现。</p>
-<p>验算包括三维、二维、按切片三种模式的逐窗口独立枚举，覆盖 ROI 孔洞、其他标签和图像边界。实际 CUDA 设备上，测试逐列对照全部 17 项，采用 <code class="docutils literal notranslate"><span class="pre">atol=1e-10,</span> <span class="pre">rtol=1e-10</span></code>。浮点运算次序会引入微小差异，临近聚类决策边界的样本应复核分区结果。<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/tests/test_voxel.py">测试代码</a> · <a class="reference internal" href="habitat.html"><span class="std std-doc">生境分区与 ITH</span></a></p>
+<p>验算包括三维、二维、按切片三种模式的逐窗口独立枚举，覆盖 ROI 孔洞、其他标签和图像边界。实际 CUDA 设备上，测试逐列对照全部 17 项，采用 <code class="docutils literal notranslate"><span class="pre">atol=1e-10,</span> <span class="pre">rtol=1e-10</span></code>。浮点运算次序会引入微小差异，临近聚类决策边界的样本应复核分区结果。<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/e53ba55d5ac82103d0f4c60de152100eedf84546/tests/test_voxel.py">测试代码</a> · <a class="reference internal" href="habitat.html"><span class="std std-doc">生境分区与 ITH</span></a></p>
 </section>
 </section>
 
@@ -663,8 +663,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
-  Build <code>07e009b</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="e53ba55d5ac82103d0f4c60de152100eedf84546">
+  Build <code>e53ba55</code>
 </p></div>
       
     </div>

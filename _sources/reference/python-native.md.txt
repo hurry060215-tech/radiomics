@@ -41,7 +41,7 @@ Tutorials 02/03/05/06 consume the versioned synthetic JSON fixtures in this
 repository, without importing their reference implementations. See
 [strict WSIData adaptation](interop.md) for optional existing containers. The
 external-array lesson does not execute WSIData; separate
-[optional-container acceptance](https://github.com/hurry060215-tech/radiomics/blob/f3d511a67af33970ccb85d06eb5aa1346bcdf8ef/docs/optional-interop-acceptance.md) records the
+[optional-container acceptance](https://github.com/hurry060215-tech/radiomics/blob/e53ba55d5ac82103d0f4c60de152100eedf84546/docs/optional-interop-acceptance.md) records the
 limited real pinned-container checks.
 
 ## Training and persistence
@@ -74,7 +74,7 @@ predictions = bundle.predict(external_without_outcome, cohort='external_B')
 
 Image checks, extraction, training, selection and clinical statistics default to
 `backend="rust"`. Use `backend="python"` for the
-[optional reference workflow](https://github.com/hurry060215-tech/radiomics/blob/f3d511a67af33970ccb85d06eb5aa1346bcdf8ef/docs/legacy-python.md). The [API comparison](api.md)
+[optional reference workflow](https://github.com/hurry060215-tech/radiomics/blob/e53ba55d5ac82103d0f4c60de152100eedf84546/docs/legacy-python.md). The [API comparison](api.md)
 summarizes differences in missing-data handling, model fitting and output columns.
 Native supported models are LR
 (binary/softmax), Linear and Ridge (regression), KNN, GaussianNB (classification),

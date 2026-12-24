@@ -478,6 +478,7 @@
                   
   <section id="ct-mr-dicom-rtstruct-seg">
 <h1>从 CT/MR DICOM 与 RTSTRUCT 或 SEG 生成研究输入<a class="headerlink" href="#ct-mr-dicom-rtstruct-seg" title="Link to this heading">#</a></h1>
+<p>如果已有 OmicVerse 读取的 <code class="docutils literal notranslate"><span class="pre">DicomSeries</span></code>，可以用<a class="reference internal" href="physical-imaging.html"><span class="std std-doc">序列交接示例</span></a>直接传入 NIfTI 掩膜、RTSTRUCT 或 SEG，查看切片和坐标核查记录。</p>
 <p>通过可选 Python 适配器把一个常规单帧 CT 或 MR 序列及明确选中的一个 ROI 转为同网格的 NIfTI 文件。该入口用于研究数据准备。先核对序列、勾画和导出叠加图，再将结果送入影像特征提取。</p>
 <p>在源码根目录运行 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;.[dicom]&quot;</span></code>，或用 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;./已下载的完整文件名.whl[dicom]&quot;</span></code> 安装匹配平台的 wheel。可选依赖为 pydicom 和 nibabel。下列命令可从任意目录调用。</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>ov_radiomics.dicom<span class="w"> </span>--series-dir<span class="w"> </span>images<span class="w"> </span>--rtstruct<span class="w"> </span>contours.dcm<span class="w"> </span>--roi-number<span class="w"> </span><span class="m">1</span><span class="w"> </span>--sample-id<span class="w"> </span>S001<span class="w"> </span>--patient-id<span class="w"> </span>P001<span class="w"> </span>--output<span class="w"> </span>converted
@@ -637,8 +638,8 @@ python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> <
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
-  Build <code>07e009b</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="e53ba55d5ac82103d0f4c60de152100eedf84546">
+  Build <code>e53ba55</code>
 </p></div>
       
     </div>

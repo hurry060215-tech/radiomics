@@ -8,6 +8,63 @@ This matrix describes the implemented research-software scope. Evidence remains
 version scoped; neither a development build nor a performance result is a
 clinical validation or permission to publish a new package version.
 
+## Standalone and OmicVerse entry points
+
+Use `import ov_radiomics as rad` or `import omicverse as ov`. The OV column
+is relative to `ov.radiomics` in the [merged adapter](https://github.com/omicverse/omicverse/blob/d8e106a6c00b60861884aad0535a0972cff2bb37/omicverse/radiomics/__init__.py).
+A dash means use the standalone function in the same environment. The
+[upstream follow-up](https://github.com/omicverse/omicverse/pull/1156) tracks
+discovery, additional exports and report access separately. OV 2.5.0 predates
+this adapter. `base` means the independent wheel alone supports the stated
+operation. Other names are extras to request on the wheel or source checkout.
+
+<!-- workflow-routes -->
+| Research task | `rad` | `ov.radiomics` | Extra | Example | What to check |
+|---|---|---|---|---|---|
+| First check · 环境 | `doctor` | — | `base` | [Notebook](../tutorials/12_ov_ct_study.ipynb) | 107-column phantom and 16 recipes. Optional package discovery alone does not run those algorithms. |
+| Load a study · 读表 | `read_study` | `io.read_study` | `base` | [Guide](user-guide/training.md) | Declare identifier, patient, feature and outcome roles. |
+| Open results · 重载 | `read` | `Radiomics.load` | `base` | [Guide](user-guide/cohort-views.md) | Use the cohort directory for fitted models. H5AD contains measurements and provenance. |
+| DICOM · 序列交接 | `io.from_dicom_series` | `io.from_dicom_series` | `dicom` | [Guide](user-guide/physical-imaging.md) | Single conventional CT or MR series, explicit study IDs and one ROI source. |
+| Structures · 勾画 | `io.convert_rtstruct` | `io.convert_rtstruct` | `dicom` | [Guide](user-guide/dicom-rtstruct.md) | Referenced slices and supported planar contours. Check the overlay. |
+| Masks · 分割 | `io.convert_seg` | `io.convert_seg` | `dicom` | [Guide](user-guide/dicom-rtstruct.md) | Supported uncompressed SEG with an explicit segment number. |
+| Image pair · 影像与 ROI | `Radiomics.from_images` | `Radiomics.from_images` | `base` | [Notebook](../tutorials/01_extract.ipynb) | 3D Original has 107 columns. Measurements require verified geometry. |
+| Filters · 滤波 | `filters.extract` | `filters.extract` | `filters` | [Guide](user-guide/filters.md) | Install this extra for Wavelet, LoG or LBP. The Original profile needs only the base wheel. |
+| Registration · 配准 | `pp.register` | `pp.register` | `registration` | [Guide](user-guide/physical-imaging.md) | Review alignment before comparing visits. |
+| Rings · 瘤周 | `regions.extract` | `regions.extract` | `base` | [Notebook](../recipes/07_layered_rings.ipynb) | Nonoverlapping shells use physical units. Check truncation. |
+| Local texture · 体素图 | `voxel.maps` | `voxel.maps` | `base` | [Guide](user-guide/voxel.md) | Use the CPU backend without optional GPU packages. |
+| Habitats · 生境 | `habitat.fit_cohort` | `habitat.fit_cohort` | `base` | [Notebook](../recipes/11_habitats.ipynb) | Fit shared clusters on development cases only. GMM and SLIC use the habitat extra. |
+| Change · 纵向 | `delta.analyze` | `delta.analyze` | `base` | [Notebook](../recipes/10_delta.ipynb) | Match patients, lesions and observations by explicit keys. |
+| Reader agreement · 一致性 | `reliability.feature_icc` | `reliability.feature_icc` | `base` | {download}`Script <../../examples/real/repeated_roi_icc.py>` | Paired reader inputs. Repeated identical masks measure repeatability only. |
+| Site correction · 中心校正 | `harmonization.ComBat` | `harmonization.ComBat` | `base` | [Notebook](../recipes/15_combat.ipynb) | New sites require separate calibration rows. |
+| Binary study · 二分类 | `Radiomics.compare` | `Radiomics.compare` | `base` | [Notebook](../tutorials/12_ov_ct_study.ipynb) | Both cv and folds select the fold count. Choose the workflow explicitly when needed. |
+| Model comparison · 模型比较 | `ml.compare` | `ml.compare` | `base` | [Notebook](../recipes/04_multiclass_ovr.ipynb) | Grouped folds. Additional estimators have their own extras. |
+| Native fit · 训练 | `train_models` | `Radiomics.train` | `base` | [Guide](user-guide/python-cohort.md) | Use the study method with declared predictors or the standalone table function. |
+| Fusion · 联合模型 | `fit_fusion` | `fit_fusion` | `base` | [Notebook](../recipes/03_clinical_fusion.ipynb) | Only aligned training-fold predictions enter the meta model. |
+| Lock predictions · 锁定 | `validation.freeze` | `validation.freeze` | `base` | [Notebook](../recipes/02_external_validation.ipynb) | Use local identifiers and keep outcomes separate. |
+| Follow-up · 接入结局 | `validation.score_site` | `validation.score_site` | `base` | {download}`Script <../../examples/real/external_validation.py>` | Join one-to-one and record missing follow-up and unverified links. |
+| Survival · 生存 | `survival.analyze_survival` | `survival.analyze_survival` | `base` | [Notebook](../recipes/13_survival.ipynb) | Right censoring with a declared endpoint and time unit. |
+| Penalized Cox · 高维预后 | `survival.compare_survival` | `survival.compare_survival` | `base` | [Notebook](../recipes/14_lasso_cox.ipynb) | Optional survival ensembles need the survival-ml extra. |
+| Study history · 研究历史 | `recipes.load` | `recipes.load` | `base` | [Guide](user-guide/cohort-views.md) | Reopen a checked research directory before replotting. |
+| ROC · 区分度 | `pl.roc` | `pl.roc` | `base` | [Guide](user-guide/plot-and-compare.md) | Reuse held-out predictions. Select a target class for multiclass analysis. |
+| Calibration · 校准 | `pl.calibration` | `pl.calibration` | `base` | [Guide](user-guide/plot-and-compare.md) | Keep the same patients when comparing models. |
+| Clinical utility · 临床效用 | `pl.dca` | `pl.dca` | `base` | [Guide](user-guide/plot-and-compare.md) | Interpret net benefit within the selected threshold range. |
+| LASSO path · 系数路径 | `plot_lasso_path` | — | `base` | [Guide](user-guide/python-cohort.md) | Use this function on a fitted path from the standalone package. |
+| LASSO CV · 折内误差 | `plot_lasso_cv` | — | `base` | [Guide](user-guide/python-cohort.md) | Requires the stored fold errors for a fitted path. |
+| Explain · 解释 | `explain.tree_shap` | `explain.tree_shap` | `explain` | [Guide](user-guide/explain.md) | Specify the supported fitted estimator and output scale. |
+| Pathology · 病理 | `pathology.aggregate` | — | `base` | [Notebook](../tutorials/05_patch_patient.ipynb) | Explicit tile, slide and patient IDs. Use the standalone pathology module. |
+| Embeddings · 表征 | `interop.from_arrays` | `interop.from_arrays` | `base` | [Notebook](../tutorials/06_embedding_overlay.ipynb) | Tile IDs must match the table exactly. |
+| H5AD · 影像队列 | `Radiomics.from_anndata` | `Radiomics.from_anndata` | `anndata` | [Guide](user-guide/cohort-views.md) | Dense in-memory measurements. Use interop.from_anndata for pathology tiles. |
+| Reports · 报告 | `report.export` | `report.export` | `report` | [Guide](user-guide/plot-and-compare.md) | Excel and Word require the report extra. |
+| Public MRI · 公开研究 | `datasets.public_brain_mri` | `datasets.public_brain_mri` | `public-mri` | [Notebook](../tutorials/13_public_brain_mri.ipynb) | Independently obtain the paired public dataset. The five supplied folds assess internal validation only. |
+<!-- /workflow-routes -->
+
+All routes above are checked against the installed package and the pinned OV
+checkout. Object availability and actual study execution are recorded
+separately. See [the 16 end-to-end examples](../recipes/index.md) for
+the inputs, saved artifacts and limits of each study.
+
+## Numerical methods and scope
+
 | Area | Native support | Evidence / boundary |
 |---|---|---|
 | Image input | Scalar 2D/3D NIfTI, `.nii/.nii.gz`, full affine and units | Geometry/round-trip/invalid-input tests; public CT compatibility. Unsliced 4D, complex and multichannel NIfTI are errors. |
@@ -42,7 +99,7 @@ not count as native implementation. Base native tests omit these packages.
 
 Actual pinned AnnData/WSIData dense, in-memory metadata/H5AD adaptation was
 tested with real containers, geometry, table IDs, historical snapshots and MPP.
-See [the precise environment and limitations](https://github.com/hurry060215-tech/radiomics/blob/f3d511a67af33970ccb85d06eb5aa1346bcdf8ef/docs/optional-interop-acceptance.md).
+See [the precise environment and limitations](https://github.com/hurry060215-tech/radiomics/blob/e53ba55d5ac82103d0f4c60de152100eedf84546/docs/optional-interop-acceptance.md).
 This is not complete WSIData dependency, backed/sparse, decoder or training
 coverage. Ordinary arrays and the basic pathology path work without these packages.
 
@@ -114,5 +171,5 @@ automatic paper generation remains outside this round.
 
 Formal PyPI/crates.io publication and version changes
 require separate authorization. The six executable tutorials are documented in
-[native Python workflows](python-native.md); the [completion audit](https://github.com/hurry060215-tech/radiomics/blob/f3d511a67af33970ccb85d06eb5aa1346bcdf8ef/docs/completion-audit.md)
+[native Python workflows](python-native.md); the [completion audit](https://github.com/hurry060215-tech/radiomics/blob/e53ba55d5ac82103d0f4c60de152100eedf84546/docs/completion-audit.md)
 tracks remaining delivery gates rather than redefining completion around this matrix.

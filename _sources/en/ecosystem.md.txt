@@ -14,7 +14,7 @@ OmicVerse merged [the optional adapter in PR #1096](https://github.com/omicverse
 
 1. Follow the [installation guide](installation.md) to install a matching standalone wheel. Use `import ov_radiomics as rad` for independent analysis.
 2. To use the adapter, select an OmicVerse build containing it in the same environment. The tested [upstream source revision](https://github.com/omicverse/omicverse/tree/d8e106a6c00b60861884aad0535a0972cff2bb37) can be evaluated in a separate environment.
-3. Check the actual backend and catalog. Different development wheels can share version `0.1.0`.
+3. Check the actual backend and catalog. The 0.1.1 candidate uses native API revision 6. Earlier 0.1.0 builds share a version number, so also verify the artifact digest.
 
 ```python
 import omicverse as ov
@@ -49,6 +49,14 @@ radiomics feature or transform CT voxels into an AnnData expression matrix.
 Existing arrays and external embeddings enter only through their documented,
 identified contracts. Optional interoperation does not add an OmicVerse runtime
 dependency to the independent package.
+
+Use the [workflow comparison](../reference/support-matrix.md) to find a function,
+an example and the optional packages needed for a specific task. Start with
+the [oblique CT and RTSTRUCT handoff](../reference/user-guide/physical-imaging.md)
+or [reopen an imaging cohort](../reference/user-guide/cohort-views.md). The
+[additional upstream work](https://github.com/omicverse/omicverse/pull/1156)
+covers search, additional exports and report access. Verify that your installed
+OV contains these capabilities before relying on them.
 
 The adapter exposes an [explicit set of public names](https://github.com/omicverse/omicverse/blob/d8e106a6c00b60861884aad0535a0972cff2bb37/omicverse/radiomics/__init__.py). Use `rad.io.read_study` and `rad.io.convert_rtstruct` with either entry point. Some standalone functions require a direct import. OmicVerse loads the external package only when an exported workflow is accessed.
 

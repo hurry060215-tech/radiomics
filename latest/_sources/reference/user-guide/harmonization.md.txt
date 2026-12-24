@@ -54,4 +54,4 @@ print(adapted.diagnostics)
 
 ## 参考验算
 
-冻结用例按三个站点的固定模拟矩阵核对有无参考中心及三种算法。另在 8 个种子、6 种设置共 48 个模拟设计上与 neuroCombat 0.2.12 对照，最大绝对差约 6.76 × 10⁻⁶。参考实现的连续变量精度与迭代终止条件不同。验证范围与误差见[回归测试](https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/tests/test_harmonization.py)。算法参考 [neuroCombat](https://github.com/Jfortin1/neuroCombat)。
+冻结用例按三个站点的固定模拟矩阵核对有无参考中心及三种算法。另在 8 个种子、6 种设置共 48 个模拟设计上与 neuroCombat 0.2.12 对照，最大绝对差约 6.76 × 10⁻⁶。参考实现的连续变量精度与迭代终止条件不同。验证范围与误差见[回归测试](https://github.com/hurry060215-tech/radiomics/blob/e53ba55d5ac82103d0f4c60de152100eedf84546/tests/test_harmonization.py)。算法参考 [neuroCombat](https://github.com/Jfortin1/neuroCombat)。

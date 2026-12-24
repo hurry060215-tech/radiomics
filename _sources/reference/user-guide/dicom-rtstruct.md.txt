@@ -4,6 +4,8 @@ orphan: true
 
 # 从 CT/MR DICOM 与 RTSTRUCT 或 SEG 生成研究输入
 
+如果已有 OmicVerse 读取的 `DicomSeries`，可以用[序列交接示例](physical-imaging.md)直接传入 NIfTI 掩膜、RTSTRUCT 或 SEG，查看切片和坐标核查记录。
+
 通过可选 Python 适配器把一个常规单帧 CT 或 MR 序列及明确选中的一个 ROI 转为同网格的 NIfTI 文件。该入口用于研究数据准备。先核对序列、勾画和导出叠加图，再将结果送入影像特征提取。
 
 在源码根目录运行 `python -m pip install ".[dicom]"`，或用 `python -m pip install "./已下载的完整文件名.whl[dicom]"` 安装匹配平台的 wheel。可选依赖为 pydicom 和 nibabel。下列命令可从任意目录调用。
