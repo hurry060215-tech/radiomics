@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from ._validation import verified_index
 from .clinical import icc
 
 KINDS = ("ICC(2,1)", "ICC(3,1)")
@@ -80,7 +81,7 @@ def _reader(path, key, features):
     frame = pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8-sig")
     if key not in frame or key in features or not set(features).issubset(frame):
         raise ValueError("Specify an ID and matching feature columns in both reader tables.")
-    return frame.set_index(key, verify_integrity=True)[features].replace("", np.nan)
+    return verified_index(frame, key)[features].replace("", np.nan)
 
 
 def main(argv=None):

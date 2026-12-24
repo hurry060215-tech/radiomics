@@ -14,12 +14,14 @@ from ._native_common import measurement_protocol, string_value
 from ._recipe_data import NAMES, NOTES, SEQUENCES, RecipeInputs, patient_columns, prepare
 from ._recipe_measurements import Measurements, measure
 from ._region_io import new_directory, write_json
+from ._validation import verified_index
 from .cohort import Radiomics
 from .harmonization import ComBat
 from .inference import load_inference
 
 __all__ = [
     "catalog",
+    "load",
     "templates",
     "prepare",
     "measure",
@@ -104,8 +106,53 @@ class Run:
     def metrics(self):
         return self.tables["metrics"]
 
+    @property
+    def predictions(self):
+        """Per-record predictions, including a stage or split for analysis."""
+        return self.tables["predictions"]
+
+    @property
+    def models(self):
+        """Paths to local model artifacts. Clinical outcomes stay in the study directory."""
+        names = (
+            "development/model.rad",
+            "recipient/model.rad-inference",
+            "model.rad-inference",
+            "stacked.rad",
+            "model/model.json",
+            "model/models.json",
+            "model/manifest.json",
+            "combat.json",
+            "habitat.json",
+            "clinical-model/model.json",
+            "unadjusted-model/model.json",
+        )
+        result = {n: self.path / n for n in names if (self.path / n).is_file()}
+        for p in self.path.glob("view-*.rad"):
+            result[p.name] = p
+        return result
+
+    def patient_scores(self, group=None, target_class=None):
+        """Return paired predictions by patient without re-fitting or reading new outcomes."""
+        from ._result_io import patient_scores
+
+        return patient_scores(self, group, target_class)
+
     def predict(self, data):
         return predict(self.path, data)
+
+    def save(self, output):
+        """Copy the complete verified study into a new directory."""
+        from ._result_io import copy_run
+
+        return copy_run(self.path, output)
+
+
+def load(folder, *, expected_sha256=None):
+    """Open a completed study without refitting. Verify the independent digest if supplied."""
+    from ._result_io import restore
+
+    return restore(folder, expected_sha256)
 
 
 def _blank(frame, names):
@@ -174,6 +221,7 @@ def _external(m, folder, study_type):
         recipient / "predictions/predictions.csv", dtype={"ID": str}, keep_default_na=False
     ).rename(columns={"ID": "patient_id"})
     merged = scores.merge(site[["patient_id", "outcome"]], validate="one_to_one", on="patient_id")
+    m.tables["predictions"] = merged.copy()
     known = merged.loc[merged.outcome.notna()]
     if len(known) and known.outcome.nunique() == 2:
         truth = known.outcome.map(string_value).eq(report["positive_class"]).astype(int)
@@ -266,6 +314,9 @@ def _time_to_event(m, folder, models, horizons, endpoint, unit):
     result.save(folder / "model")
     m.tables.update(
         metrics=result.metrics,
+        predictions=result.predictions,
+        km=result.km,
+        roc=result.roc,
         coefficients=result.coefficients,
         diagnostics=result.diagnostics,
         cv=result.cv,
@@ -384,8 +435,8 @@ def _binary(m, folder):
 
 def _check_predictions(expected, actual):
     keys = [k for k in ("patient_id", "feature_set", "model") if k in expected]
-    left = expected.set_index(keys, verify_integrity=True).sort_index()
-    right = actual.set_index(keys, verify_integrity=True).sort_index()
+    left = verified_index(expected, keys).sort_index()
+    right = verified_index(actual, keys).sort_index()
     if not left.index.equals(right.index):
         raise ValueError("Reloaded model returned different patients or model IDs.")
     x = left.to_numpy(dtype=float)
@@ -597,6 +648,9 @@ def run(
             encoding="utf8",
         )
         _index(folder, summary, m.tables, m.figures)
+        from ._result_io import freeze_results
+
+        freeze_results(folder, m.tables, m.figures)
     return Run(output, summary, m.tables, m.figures)
 
 

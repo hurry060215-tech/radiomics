@@ -114,6 +114,10 @@ class Comparison:
         results.attrs["input_protocol_report"] = pipeline.check_input_protocol(protocol)
         return results
 
+    def patient_scores(self, group=None, target_class=None):
+        """Return aligned, paired patient scores for a chosen class and validation group."""
+        return self._view(group, target_class)
+
     def _view(self, group, target_class):
         if group == "oof" or (group is None and self.predictions.empty):
             rows = self.pooled_oof

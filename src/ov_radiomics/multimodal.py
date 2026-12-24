@@ -11,7 +11,7 @@ from . import filters, pp
 from ._native_common import measurement_protocol
 from ._sequence_qc import audit as audit
 from ._types import ImageSample
-from ._validation import join_data
+from ._validation import join_data, verified_index
 from .cohort import Radiomics
 from .modeling import evaluate, fit_fusion
 
@@ -141,7 +141,7 @@ def combine(tables, *, sample="ID", patient="patient_id"):
                 {renamed[c]: v for c, v in inputs["features"].items() if c in cols}
             )
         data = frame.rename(columns=renamed)
-        data.set_index(sample, verify_integrity=True)
+        verified_index(data, sample)
         if data[sample].isna().any():
             raise ValueError("Missing sample ID.")
         if combined is None:

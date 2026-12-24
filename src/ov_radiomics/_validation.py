@@ -26,6 +26,14 @@ def probabilities(y, scores, positive_label=1):
     return target, values
 
 
+def verified_index(data, keys):
+    """Build a lookup index with explicit uniqueness on all pandas versions."""
+    frame = data.set_index(keys)
+    if not frame.index.is_unique:
+        raise ValueError("Index has duplicate keys. Resolve record identities before analysis.")
+    return frame
+
+
 def unique_ids(data, id_col="ID"):
     if id_col not in data or data[id_col].isna().any() or data[id_col].duplicated().any():
         raise ValueError(f"{id_col} must exist and contain unique non-missing IDs.")

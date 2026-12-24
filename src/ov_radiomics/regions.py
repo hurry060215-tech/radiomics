@@ -19,6 +19,7 @@ from ._region_io import (
     write_volume,
 )
 from ._types import ImageSample, MaskVolume
+from ._validation import verified_index
 from .filters import _discretization, _roi_crop
 
 
@@ -112,7 +113,7 @@ class RegionResult:
 
     def wide(self):
         """Return one record per sample, using a distinct region prefix per column."""
-        frame = self.features.set_index(["ID", "patient_id", "region"], verify_integrity=True)
+        frame = verified_index(self.features, ["ID", "patient_id", "region"])
         if frame.shape[1] == 0:
             return self.features[["ID", "patient_id"]].drop_duplicates().reset_index(drop=True)
         pieces = []

@@ -22,6 +22,7 @@ from ._region_io import (
     write_volume,
 )
 from ._types import ImageSample, MaskVolume
+from ._validation import verified_index
 from .filters import _discretization
 
 _SCHEMA = "ov-radiomics.spatial-habitat.v1"
@@ -766,7 +767,7 @@ def fit_cohort(
         )
         if set(roles.sample_id) != set(samples.ID):
             raise ValueError("Cohort identifiers changed while reading split assignments.")
-        roles = roles.set_index("sample_id", verify_integrity=True)
+        roles = verified_index(roles, "sample_id")
         for key in roles:
             if key in samples:
                 raise ValueError("The split field must be separate from image roles.")
