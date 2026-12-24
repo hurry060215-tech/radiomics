@@ -82,6 +82,7 @@ class InferenceBundle:
             patient_id=patient_id,
             split=split,
             default_cohort=cohort,
+            typed=True,
             input_protocol=input_protocol,
         )
         return self.predict_study(converted)

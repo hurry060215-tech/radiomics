@@ -5,6 +5,7 @@ use pyo3::prelude::*;
 mod gateway;
 mod habitat_arrays;
 mod image_arrays;
+mod matrix_arrays;
 mod metric_arrays;
 mod pathology;
 mod typed_arrays;
@@ -48,6 +49,9 @@ fn input_error(error: core::InputError) -> PyErr {
 #[pymodule]
 mod _native {
     use super::*;
+
+    #[pymodule_export]
+    use crate::matrix_arrays::{fit_fusion_typed, matrix_request};
 
     #[pymodule_export]
     use crate::habitat_arrays::{habitat_components, local_maps, planar_features};

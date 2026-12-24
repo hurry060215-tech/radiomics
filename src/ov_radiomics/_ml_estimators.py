@@ -184,7 +184,7 @@ def fit_transformer(x, y, config):
     target = _target(y, config)
     return request(
         "selector_fit",
-        data=tabular(x, categorical=config["categorical"]),
+        data=tabular(x, categorical=config["categorical"], typed=True),
         target=target,
         preprocessing=preprocessing,
         selection=filters[0],
@@ -224,7 +224,7 @@ def design(state, frame, *, fold_audit=None):
             # Reuse the mode of this training subset. Never add a held-out level
             # to the learned vocabulary or inspect outcomes to choose a level.
             x.loc[novel, name] = item["mode"]
-    inputs = tabular(x, categorical=categories)
+    inputs = tabular(x, categorical=categories, typed=True)
     if selected is None:
         result = request("preprocess_transform", state=prep, data=inputs)
         names = prep["output_names"]
@@ -337,8 +337,8 @@ def train_one(name, backend, x, y, evaluation, config, params, seed, keep, calib
     if backend == "rust":
         prediction, model = request(
             "fit_predict",
-            data=numeric_buffer(x),
-            evaluation=numeric_buffer(evaluation),
+            data=numeric_buffer(x, typed=True),
+            evaluation=numeric_buffer(evaluation, typed=True),
             target=_target(y, config),
             spec=_model_spec(name, task, params, seed),
             include_fit=keep,
@@ -389,7 +389,9 @@ class FittedModel:
 
     def _apply(self, x: pd.DataFrame) -> np.ndarray:
         if self.backend == "rust":
-            prediction = request("predict_fitted", model=self.estimator, data=numeric_buffer(x))
+            prediction = request(
+                "predict_fitted", model=self.estimator, data=numeric_buffer(x, typed=True)
+            )
             output = _output(prediction, self.task)
         else:
             output = _python_output(self.estimator, x, self.task)

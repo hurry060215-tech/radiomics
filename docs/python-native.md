@@ -159,3 +159,29 @@ independence. Logistic uses complete cases and reports exclusions, unpenalized
 OR/Wald intervals, separation/rank/convergence diagnostics. Baselines summarize
 observed values without imputation and reject missing outcomes. `rad.icc(matrix,
 kind='ICC(2,1)')` or `ICC(3,1)` requires a complete balanced subject×reader matrix.
+
+
+## In-memory arrays and portable records
+
+The base wheel uses the same Rust kernels for NumPy inputs and serialized
+commands. For training, prediction, feature screening, preprocessing, clinical
+tables, ComBat and habitat fitting, numerical matrices cross as named float64
+arrays and Boolean missing flags. The bridge takes an owned snapshot before
+releasing Python. Standardization, selection and ComBat also return arrays.
+The transport checks both axes, rejects duplicate inputs and binds fusion
+views by name. A missing entry must carry zero and an explicit flag.
+
+A live training result keeps an immutable native snapshot for out-of-fold
+fusion. Saving a study records the portable model and discards the process-
+specific handle. Reloaded and mixed-source fits use the validated serialized
+input path. Neither route requires changing your Python call. JSON still carries
+row identities, categorical columns, outcomes, training settings, model
+records, audit summaries and the external file format. Fitted state can be
+large, especially for models retaining training observations. Such models
+remain ineligible for the inference-only export.
+
+For error handling, use the domain subclasses in `ov_radiomics.errors`,
+including `AlignmentError`, `LeakageError`, `GeometryError` and
+`ConvergenceError`. Native domain errors also derive from `ValueError`.
+The base `RadiomicsError` exposes a stable `code`. Invalid Python argument
+types may raise `TypeError` before the numerical kernel runs.

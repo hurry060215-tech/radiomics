@@ -5,6 +5,7 @@
 - Prepare the 0.1.1 candidate, retaining the stable 0.1 adapter series. Native extraction, selection, clinical inference and training now default to Rust. Use explicit `backend="python"` for legacy reference workflows.
 - Add cohort archives, optional H5AD views, unified fold arguments and saved-curve replay. Connect DICOM series from the OmicVerse imaging module and add an opt-in public MRI study with patient-level validation.
 - Fix tied event weights, calibration-in-the-large, degenerate texture and geometry cases, cache recovery and artifact publication. Screen detached image references and restrict the training information in new inference packages.
+- Send dense learning, image, metric and pathology inputs through typed arrays. Hand live training snapshots to fusion by component name. Keep archived fits compatible.
 - Add digest-locked offline wizard installations, a read-only environment check and broader architecture checks. No registry publication is implied.
 
 - Inspect NIfTI headers without decoding voxel buffers. Report undeclared units,

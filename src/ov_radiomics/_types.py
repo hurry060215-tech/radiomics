@@ -705,6 +705,7 @@ class ModelBundle:
             id_col=id_col,
             patient_id=patient_id,
             default_cohort=cohort,
+            typed=True,
             input_protocol=input_protocol,
         )
         return self.predict_study(converted)
@@ -723,7 +724,7 @@ class ModelBundle:
         result = request(
             "predict_matrix",
             model=self.to_dict(),
-            features=tabular(data, numeric + categorical, categorical),
+            features=tabular(data, numeric + categorical, categorical, typed=True),
             input_protocol=input_protocol
             if input_protocol is not None
             else measurement_protocol(data),

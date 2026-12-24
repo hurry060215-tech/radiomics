@@ -47,7 +47,7 @@ def _matrix(data, ids=None, feature_names=None):
             raise ValueError("Array habitats require explicit observation IDs and feature names.")
         values = np.asarray(data)
     return (
-        numeric_buffer(values),
+        numeric_buffer(values, typed=True),
         [string_value(value) for value in ids],
         [str(value) for value in feature_names],
     )

@@ -60,20 +60,39 @@ def encode_json(value):
         )
 
 
-def request(operation, **values):
+def request(operation, *, _keep_training=False, **values):
     native = resolve_backend("rust")
     if not hasattr(native, "request_json"):
         raise ImportError("The native extension predates this API; rebuild the current checkout.")
-    envelope = dict(schema_version=1, request=dict(operation=operation, **values))
+    envelope: dict[str, Any] = dict(schema_version=1, request=dict(operation=operation, **values))
     # Nonfinite image/statistic states have explicit string encodings in Rust.
     # Numeric feature buffers below instead use finite zero + missing flags.
     try:
-        response = native.request_json(encode_json(envelope))
+        fit = None
+        matrices = None
+        if hasattr(native, "matrix_request"):
+            from ._matrix_transport import split_matrices
+
+            matrices = split_matrices(operation, envelope["request"])
+        if matrices is None:
+            response = native.request_json(encode_json(envelope))
+        else:
+            envelope["request"], buffers = matrices
+            response, output, fit = native.matrix_request(encode_json(envelope), buffers)
+            if output is not None:
+                numbers, missing = output
+                return dict(
+                    rows=numbers.shape[0],
+                    cols=numbers.shape[1],
+                    values=numbers.ravel(),
+                    missing=missing.ravel(),
+                )
     except ValueError as error:
         if "unknown field" in str(error) or f"unknown variant `{operation}`" in str(error):
             raise ValueError(f"{REBUILD_MESSAGE} Native schema error: {error}") from error
         raise
-    return json.loads(response)
+    decoded = json.loads(response)
+    return (decoded, fit) if _keep_training else decoded
 
 
 def array_features_typed_or_json(
@@ -149,7 +168,7 @@ def array_features_typed_or_json(
     )
 
 
-def numeric_buffer(values):
+def numeric_buffer(values, *, typed=False):
     raw = np.asarray(values)
     if np.iscomplexobj(raw):
         raise ValueError(
@@ -161,17 +180,22 @@ def numeric_buffer(values):
     if np.isinf(matrix).any():
         raise ValueError("Numeric feature values contain infinity.")
     missing = np.isnan(matrix)
+    values = np.where(missing, 0.0, matrix).ravel(order="C")
+    flags = missing.ravel(order="C")
     return dict(
         rows=matrix.shape[0],
         cols=matrix.shape[1],
-        values=np.where(missing, 0.0, matrix).ravel(order="C").tolist(),
-        missing=missing.ravel(order="C").tolist(),
+        values=values if typed else values.tolist(),
+        missing=flags if typed else flags.tolist(),
     )
 
 
 def buffer_array(buffer):
     values = np.asarray(buffer["values"], dtype=float).reshape(buffer["rows"], buffer["cols"])
-    values[np.asarray(buffer["missing"], dtype=bool).reshape(values.shape)] = np.nan
+    flags = np.asarray(buffer["missing"], dtype=bool).reshape(values.shape)
+    if flags.any():
+        values = values.copy()
+        values[flags] = np.nan
     return values
 
 
@@ -183,7 +207,7 @@ def string_value(value):
     return _label(value)
 
 
-def tabular(data, features=None, categorical=None):
+def tabular(data, features=None, categorical=None, *, typed=False):
     frame = data.copy(deep=False) if isinstance(data, pd.DataFrame) else pd.DataFrame(data)
     # The caller carries the measurement protocol separately. Pandas propagates
     # attrs on slicing, which would copy a whole wide manifest for each Series.
@@ -224,7 +248,7 @@ def tabular(data, features=None, categorical=None):
     return dict(
         rows=len(frame),
         numeric_names=numeric,
-        numeric=numeric_buffer(values),
+        numeric=numeric_buffer(values, typed=typed),
         categorical_names=categorical,
         categorical_values=[v for row in categories for v in row],
     )
@@ -287,6 +311,7 @@ def study(
     fit_unit="sample",
     default_cohort=None,
     input_protocol=None,
+    typed=False,
 ):
     frame = data.copy(deep=False)
     if input_protocol is None:
@@ -340,7 +365,7 @@ def study(
         dict(
             samples=samples,
             cohorts=[str(c) for c in cohorts],
-            features=tabular(frame, features, categorical),
+            features=tabular(frame, features, categorical, typed=typed),
             outcome=outcome,
             **({"input_protocol": input_protocol} if input_protocol is not None else {}),
         ),

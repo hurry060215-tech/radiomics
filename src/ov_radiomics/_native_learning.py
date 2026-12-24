@@ -9,7 +9,8 @@ from typing import Any, Mapping, Optional, Sequence, Union
 import numpy as np
 import pandas as pd
 
-from ._native_common import prediction_frame, request, string_value, study
+from ._backend import resolve_backend
+from ._native_common import encode_json, prediction_frame, request, string_value, study
 from ._native_selection import NativeFeatureSelector
 from ._types import ModelBundle, PredictionTable
 from .modeling import _training_roles
@@ -69,7 +70,8 @@ def _model_spec(name: str, task: str, params: Mapping[str, object], seed: int) -
 
 
 class NativeTrainingResult:
-    def __init__(self, payload, study_data=None, api_config=None):
+    def __init__(self, payload, study_data=None, api_config=None, *, snapshot=None):
+        self._snapshot = snapshot
         self._payload = payload
         self._study = study_data
         self.config = deepcopy(api_config or {})
@@ -104,6 +106,11 @@ class NativeTrainingResult:
                 for f in run["outer_folds"]
             ]
         )
+
+    def __getstate__(self):
+        # The immutable Rust snapshot is only a local optimization. Persist
+        # the portable training record, just as for saved cohort directories.
+        return dict(self.__dict__, _snapshot=None)
 
     def to_dict(self) -> dict[str, Any]:
         return deepcopy(self._payload)
@@ -142,6 +149,7 @@ class NativeTrainingResult:
             id_col=self.config.get("id_col", "ID"),
             patient_id=self.config.get("patient_id"),
             default_cohort=cohort,
+            typed=True,
             input_protocol=input_protocol,
         )
         return bundle.predict_study(converted)
@@ -271,6 +279,7 @@ def train_models(
         split=split,
         id_col=id_col,
         patient_id=patient_id,
+        typed=True,
         input_protocol=input_protocol,
     )
     if continuous is not None and (
@@ -330,8 +339,13 @@ def train_models(
         )
     else:
         native_config = deepcopy(native_config)
-    payload = request(
-        "train", study=converted, plan=plan.to_dict(), config=native_config, n_jobs=n_jobs
+    payload, snapshot = request(
+        "train",
+        study=converted,
+        plan=plan.to_dict(),
+        config=native_config,
+        n_jobs=n_jobs,
+        _keep_training=True,
     )
     return NativeTrainingResult(
         payload,
@@ -348,6 +362,7 @@ def train_models(
             sparse_grid_metric="whole_pipeline_task_metric",
             positive_label=string_value(positive_label),
         ),
+        snapshot=snapshot,
     )
 
 
@@ -527,14 +542,22 @@ def fit_fusion(
     else:
         raise ValueError("Fusion method must be logistic or weighted.")
     first = next(iter(sources.values()))
-    payload = request(
-        "fit_fusion",
-        inputs=[
-            dict(name=name, training=result.to_dict(), model_name=base_name)
-            for name, result in sources.items()
-        ],
-        config=dict(method=specification, threshold=threshold if first.task == "binary" else None),
-    )
+    config = dict(method=specification, threshold=threshold if first.task == "binary" else None)
+    native = resolve_backend("rust")
+    if hasattr(native, "fit_fusion_typed") and all(
+        getattr(result, "_snapshot", None) is not None for result in sources.values()
+    ):
+        components = [(name, result._snapshot, base_name) for name, result in sources.items()]
+        payload = json.loads(native.fit_fusion_typed(components, encode_json(config)))
+    else:
+        payload = request(
+            "fit_fusion",
+            inputs=[
+                dict(name=name, training=result.to_dict(), model_name=base_name)
+                for name, result in sources.items()
+            ],
+            config=config,
+        )
     return NativeFusionResult(payload, sources)
 
 

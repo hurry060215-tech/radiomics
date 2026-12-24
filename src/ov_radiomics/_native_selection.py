@@ -205,7 +205,7 @@ class NativeFeatureSelector:
         )
         self._state = request(
             "selector_fit",
-            data=tabular(frame),
+            data=tabular(frame, typed=True),
             target=target,
             preprocessing=preprocessing,
             selection=configurations[0],
@@ -265,7 +265,7 @@ class NativeFeatureSelector:
         if not hasattr(self, "_state"):
             raise ValueError("The selector is not fitted.")
         frame = X if isinstance(X, pd.DataFrame) else pd.DataFrame(X)
-        output = request("selector_transform", state=self._state, data=tabular(frame))
+        output = request("selector_transform", state=self._state, data=tabular(frame, typed=True))
         return pd.DataFrame(
             buffer_array(output), index=frame.index, columns=self.selected_features_
         )
@@ -319,7 +319,7 @@ class NativeFeatureSelector:
             transformed = screen.fit_transform(frame.iloc[positions], response[positions])
             fits = request(
                 "lasso_path",
-                data=numeric_buffer(transformed),
+                data=numeric_buffer(transformed, typed=True),
                 target=model_target(response[positions], self.task)[0],
                 alphas=grid,
             )
