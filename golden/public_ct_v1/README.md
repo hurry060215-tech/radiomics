@@ -40,9 +40,9 @@ sums and deterministic features use `atol=1e-10, rtol=1e-8`; geometry uses absol
 1e-6 mm. No tolerance may be relaxed after seeing native output.
 
 ```powershell
-E:/radiomics-build/golden/env-301/Scripts/python.exe tools/validate_public_ct.py `
-    reference --data-dir E:/radiomics-build/public-ct-v1/source `
-    --output E:/radiomics-build/public-ct-v1/fresh-reference-candidate.json
+$WORKDIR/golden/env-301/Scripts/python.exe tools/validate_public_ct.py `
+    reference --data-dir $WORKDIR/public-ct-v1/source `
+    --output $WORKDIR/public-ct-v1/fresh-reference-candidate.json
 ```
 
 Existing candidate outputs are refused. Cached downloads are reused only after

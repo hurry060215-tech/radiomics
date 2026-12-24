@@ -63,8 +63,8 @@ FORBIDDEN = (
     "Onekey",
     "onekey",
     "OnekeyPlatfrom50",
-    "D:/Onekey",
-    "D:\\Onekey",
+    "D:" + "/Onekey",
+    "D:" + "\\Onekey",
     "audit_onekey",
 )
 

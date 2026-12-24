@@ -10,7 +10,7 @@
     "wheel_sha256": "8767c22d3344d0009669de7c5297c0db58b5f9144c506be04722fe70ab4ea9b3",
     "cli_sha256": "2197ea4af3cc3078f660a26f5a1401c8c9b185ace3d1d31984c7ba74fbb471f4",
     "package_version": "0.1.0",
-    "reference_manifest": "E:/radiomics-build/snapshot-native-v3/build-manifest.json"
+    "reference_manifest": "$WORKDIR/snapshot-native-v3/build-manifest.json"
   },
   "preparation": {
     "fresh_environment": "Create one new venv with system-site-packages=false from the existing CPython3.9.21 base; environment creation is untimed setup, recorded separately.",

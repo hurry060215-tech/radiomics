@@ -14,7 +14,7 @@
     "uncompressed_sha256": "d07efc26d21dd4138c408fbfe89a9ef7252a83e53971d06483bc04aec627355a"
   },
   "earlier_metadata_only_failed_attempt": {
-    "directory": "E:/radiomics-build/benchmark-v2/radiomics-full-v2-60case-1",
+    "directory": "$WORKDIR/benchmark-v2/radiomics-full-v2-60case-1",
     "raw_observations": 0,
     "reason": "Localized Windows powercfg stdout decoding failed before case1; metadata-only correction ad10b72; no performance observations discarded."
   },
@@ -39,7 +39,7 @@
   "native_wheel_sha256": "f2c8e0cbf55bfdf56ee4efb7b4d664112028618cb6bf03e0761170730214c160",
   "protocol_wall_seconds_from_file_timestamps": 1317.4071259498596,
   "report_written_utc_from_filesystem": "2026-11-14T15:26:47.333744+00:00",
-  "run_directory": "E:\\radiomics-build\\benchmark-v2\\radiomics-full-v2-60case-2",
+  "run_directory": "$WORKDIR/benchmark-v2/radiomics-full-v2-60case-2",
   "runner_source_revision": "ad10b726aea39232a332c937ff09b52880d13a80",
   "schema": "radiomics.benchmark.v2.artifact-index.v1",
   "suite": "radiomics",

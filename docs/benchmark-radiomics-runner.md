@@ -132,6 +132,10 @@ three-slot crop API requires inactive z=0. The binding keeps the intended xy
 one-pixel margin and maps only the two 2D L3 states to `[1,1,0]`; 3D remains
 `[1,1,1]`, CT remains `[0,0,0]`, and the reference's actual active-axis crop is
 unchanged. The original plan bytes and failed untimed evidence are retained.
+The historical SHA-256 for the dimension binding starts with `36730dda`.
+The current [public view](public-evidence.md) uses
+`2efe2d2000c1fda2c5ceffebab4cc6ed40854280ad944648fd7a7edce705596b`.
+Review that exact file before authorizing a new measurement.
 Without this reviewed binding, no implicit adaptation is performed. Tests require
 all other60-case fields and every other effective-config SHA to remain unchanged.
 
