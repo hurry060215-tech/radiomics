@@ -1,12 +1,65 @@
 """Distribution, workspace and import versions must describe the same release."""
 
 import ast
+import importlib.util
+import shutil
 from pathlib import Path
+
+import pytest
 
 try:
     import tomllib
 except ModuleNotFoundError:
     import tomli as tomllib
+
+
+def release_check():
+    path = Path(__file__).resolve().parents[1] / "tools/check_release_version.py"
+    spec = importlib.util.spec_from_file_location("check_release", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize("target", ["constraint", "local_lock", "member", "path"])
+def test_release_preflight_rejects_internal_rust_drift(tmp_path, target):
+    root = Path(__file__).resolve().parents[1]
+    files = [
+        "Cargo.toml",
+        "Cargo.lock",
+        "pyproject.toml",
+        "CITATION.cff",
+        "src/ov_radiomics/__init__.py",
+    ]
+    members = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf8"))["workspace"][
+        "members"
+    ]
+    if (root / "PKG-INFO").exists():
+        files.append("PKG-INFO")
+    for rel in [*files, *[m + "/Cargo.toml" for m in members]]:
+        dst = tmp_path / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(root / rel, dst)
+    checker = release_check()
+    current = checker.versions(tmp_path)["Cargo.toml"]
+    checker.check(tmp_path, current)
+    core = "ov-radiomics-core"
+    if target == "local_lock":
+        path = tmp_path / "Cargo.lock"
+        old = f'name = "{core}"\nversion = "{current}"'
+        new = f'name = "{core}"\nversion = "98.0.0"'
+    else:
+        path = tmp_path / "crates/radiomics-python/Cargo.toml"
+        old, new = {
+            "constraint": (f'version = "{current}"', 'version = "98.0.0"'),
+            "member": ("version.workspace = true", 'version = "98.0.0"'),
+            "path": ("../radiomics-core", "../another-core"),
+        }[target]
+    text = path.read_text(encoding="utf8")
+    assert old in text
+    path.write_text(text.replace(old, new), encoding="utf8")
+    with pytest.raises(ValueError, match="version mismatch|core dependency"):
+        checker.check(tmp_path, current)
 
 
 def test_python_rust_and_import_versions_are_consistent():

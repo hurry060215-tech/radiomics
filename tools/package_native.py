@@ -287,6 +287,50 @@ def logged(argv, cwd, output, label, report):
     return result.stdout
 
 
+def compiled_core_id(data):
+    """Read the identity emitted by the core's actual build script."""
+    signatures = {
+        field[1]
+        for line in data.splitlines()
+        if line.lstrip().startswith(b"{")
+        for message in [json.loads(line)]
+        if message.get("reason") == "build-script-executed"
+        for field in message.get("env", [])
+        if field[0] == "RAD_IMPLEMENTATION_SHA256"
+    }
+    if len(signatures) != 1 or not re.fullmatch("[0-9a-f]{64}", next(iter(signatures))):
+        raise ValueError("Missing or conflicting compiled core identity.")
+    return next(iter(signatures))
+
+
+def verify_core_ids(cargo, root, source_root, output, target, report):
+    identities = {}
+    for label, base in [("workspace", root), ("sdist", source_root)]:
+        proc = logged(
+            cargo
+            + [
+                "check",
+                "--lib",
+                "--locked",
+                "--offline",
+                "-p",
+                "ov-radiomics-core",
+                "--message-format=json",
+                "--quiet",
+                "--target-dir",
+                str(target),
+            ],
+            base,
+            output,
+            label + "-core-identity",
+            report,
+        )
+        identities[label] = compiled_core_id(proc)
+    if len(set(identities.values())) != 1:
+        raise ValueError("The packaged source core differs from the original implementation.")
+    return identities
+
+
 def derive_sdist(root, output, cargo, target, report):
     """Prune only artifact-local unused workspace nodes and verify locked builds."""
     root_lock = (root / "Cargo.lock").read_bytes()
@@ -398,6 +442,9 @@ def derive_sdist(root, output, cargo, target, report):
         report,
     )
     result["locked_check"] = "passed"
+    result["compiled_core_identity"] = verify_core_ids(
+        cargo, root, source_root, output, target, report
+    )
     # rustup run selects the requested toolchain only for this subprocess.
     command = ["rustup", "run", cargo[1][1:]] if len(cargo) > 1 and cargo[1].startswith("+") else []
     wheels = output / "sdist-wheels"
@@ -501,8 +548,12 @@ def main():
     ).resolve()
     package_cargo = list(cargo)
     standalone_cargo = list(cargo)
-    if args.local_core:
-        local = args.local_core.resolve()
+    if args.local_core or (args.package and any(k != "core" for k in kinds)):
+        # Package preparation checks the current workspace path dependency. This
+        # explicit override only substitutes the unpublished core on this command.
+        local = (
+            args.local_core.resolve() if args.local_core else contained(root, PACKAGES["core"][1])
+        )
         if not (local / "Cargo.toml").is_file():
             raise ValueError("Local core override must be an actual crate directory.")
         workspace_core = contained(root, PACKAGES["core"][1])
@@ -516,6 +567,7 @@ def main():
         ]
         report["development_dependency_override"] = dict(
             package_preparation_core_path=str(workspace_core),
+            standalone_source="explicit-local-core" if args.local_core else "workspace",
             standalone_core_path=str(local),
             manifest_sha256=digest((local / "Cargo.toml").read_bytes()),
             scope=(
@@ -536,7 +588,7 @@ def main():
             name = PACKAGES[kind][0]
             for action, extra in [("list", ["--list"]), ("build", [])]:
                 argv = (
-                    package_cargo
+                    (cargo if kind == "core" else package_cargo)
                     + ["package", "-p", name, "--locked", "--target-dir", str(target)]
                     + extra
                     + (["--allow-dirty"] if args.allow_dirty else [])
@@ -591,7 +643,7 @@ def main():
                 )
             )
             if args.test:
-                argv = standalone_cargo + [
+                argv = (cargo if kind == "core" else standalone_cargo) + [
                     "test",
                     "--manifest-path",
                     str(target / "package" / stem / "Cargo.toml"),

@@ -11,6 +11,58 @@ except ModuleNotFoundError:
     import tomli as tomllib
 
 
+def _toml(path):
+    with path.open("rb") as stream:
+        return tomllib.load(stream)
+
+
+def native_versions(root):
+    """Check every workspace member, local core constraint and local lock entry."""
+    workspace = _toml(root / "Cargo.toml")["workspace"]
+    version = workspace["package"]["version"]
+    result = {"Cargo.toml": version}
+    packages = {}
+    for member in workspace["members"]:
+        manifest = Path(member) / "Cargo.toml"
+        data = _toml(root / manifest)
+        package = data["package"]
+        declared = package["version"]
+        if declared == {"workspace": True}:
+            declared = version
+        name = package["name"]
+        if name in packages:
+            raise ValueError("Duplicate local crate: " + name)
+        packages[name] = (root / member).resolve()
+        result[manifest.as_posix()] = declared
+        if name != "ov-radiomics-core":
+            dependency = data.get("dependencies", {}).get("ov-radiomics-core", {})
+            if (
+                not isinstance(dependency, dict)
+                or not dependency.get("path")
+                or (root / member / dependency["path"]).resolve()
+                != (root / "crates/radiomics-core").resolve()
+            ):
+                raise ValueError("Missing local core dependency in " + manifest.as_posix())
+            result[f"{manifest.as_posix()} -> ov-radiomics-core"] = dependency.get("version")
+    expected = {"ov-radiomics-core", "ov-radiomics-python"}
+    # Maturin omits the independent CLI from its workspace.
+    if not (root / "PKG-INFO").is_file() or (root / "crates/radiomics-cli/Cargo.toml").exists():
+        expected.add("ov-radiomics-cli")
+    if not expected.issubset(packages):
+        raise ValueError("Missing workspace package: " + str(sorted(expected - set(packages))))
+    lock = _toml(root / "Cargo.lock")["package"]
+    local = {}
+    for entry in lock:
+        name = entry["name"]
+        if name.startswith("ov-radiomics-") and "source" not in entry:
+            if name in local:
+                raise ValueError("Duplicate local Cargo.lock entry: " + name)
+            local[name] = entry.get("version")
+    for name in sorted(set(packages) | set(local)):
+        result[f"Cargo.lock -> {name}"] = local.get(name)
+    return result
+
+
 def versions(root):
     root = Path(root)
     python = ast.parse((root / "src/ov_radiomics/__init__.py").read_text(encoding="utf-8"))
@@ -26,12 +78,8 @@ def versions(root):
         re.MULTILINE,
     )
     return {
-        "pyproject.toml": tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))[
-            "project"
-        ]["version"],
-        "Cargo.toml": tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))["workspace"][
-            "package"
-        ]["version"],
+        "pyproject.toml": _toml(root / "pyproject.toml")["project"]["version"],
+        **native_versions(root),
         "__init__.py": python_version,
         "CITATION.cff": citation.group(1) if citation else None,
     }

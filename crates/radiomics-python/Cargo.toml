@@ -2,7 +2,7 @@
 name = "ov-radiomics-python"
 description = "PyO3 bindings for the independent ov-radiomics numerical core"
 readme = "README.md"
-include = ["/src", "/tests", "/build.rs", "/README.md", "/package-assets"]
+include = ["/src", "/tests", "/build.rs", "/README.md", "/LICENSE", "/package-assets"]
 version.workspace = true
 edition.workspace = true
 license.workspace = true

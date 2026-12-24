@@ -8,9 +8,21 @@ except ModuleNotFoundError:
     import tomli as tomllib
 
 
-def test_binding_readme_exists_in_the_source_and_is_included():
+def test_members_have_readme_and_license_without_generated_assets():
     root = Path(__file__).resolve().parents[1]
-    crate = root / "crates" / "radiomics-python"
+    members = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))["workspace"][
+        "members"
+    ]
+    assert "crates/radiomics-core" in members and "crates/radiomics-python" in members
+    for member in members:
+        crate = root / member
+        assert (crate / "LICENSE").read_text(encoding="utf8") == (root / "LICENSE").read_text(
+            encoding="utf8"
+        )
+        check_crate(crate)
+
+
+def check_crate(crate):
     with (crate / "Cargo.toml").open("rb") as handle:
         package = tomllib.load(handle)["package"]
     relative = Path(package["readme"])
@@ -19,3 +31,7 @@ def test_binding_readme_exists_in_the_source_and_is_included():
     assert "package-assets" not in relative.parts
     assert (crate / relative).is_file()
     assert "/" + relative.as_posix() in package["include"]
+    assert "/LICENSE" in package["include"]
+    assert not (crate / relative).is_symlink()
+    if package["name"] == "ov-radiomics-core":
+        assert "/lock_identity.rs" in package["include"]

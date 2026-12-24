@@ -96,6 +96,37 @@ def test_manifest_traversal_is_rejected_before_reading_outside_sources(tmp_path)
         package.prepare(root, ["core"])
 
 
+def test_compiled_identity_uses_build_script_values_and_rejects_conflicts():
+    def output(identity):
+        return (
+            json.dumps(
+                dict(reason="build-script-executed", env=[["RAD_IMPLEMENTATION_SHA256", identity]])
+            ).encode()
+            + b"\n"
+        )
+
+    sample = b"Compiler progress\n" + output("a" * 64)
+    assert package.compiled_core_id(sample + sample) == "a" * 64
+    for incorrect in (b"", output("invalid"), sample + output("b" * 64)):
+        with pytest.raises(ValueError, match="identity"):
+            package.compiled_core_id(incorrect)
+
+
+def test_sdist_checks_the_real_compiled_identity_not_just_files(monkeypatch, tmp_path):
+    def fake_log(args, cwd, *other):
+        assert "--message-format=json" in args and "--locked" in args
+        value = "a" if cwd == tmp_path else "b"
+        return json.dumps(
+            dict(reason="build-script-executed", env=[["RAD_IMPLEMENTATION_SHA256", value * 64]])
+        ).encode()
+
+    monkeypatch.setattr(package, "logged", fake_log)
+    with pytest.raises(ValueError, match="implementation"):
+        package.verify_core_ids(["cargo"], tmp_path, tmp_path / "sdist", tmp_path, tmp_path, {})
+    same = package.verify_core_ids(["cargo"], tmp_path, tmp_path, tmp_path, tmp_path, {})
+    assert same == {"workspace": "a" * 64, "sdist": "a" * 64}
+
+
 def test_artifact_only_lock_pruning_rejects_any_dependency_identity_drift():
     original = (
         b'[[package]]\nname = "core"\nversion = "0.1.0"\n\n[[package]]\nname = "serde"\nversion ='
