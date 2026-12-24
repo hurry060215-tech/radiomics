@@ -104,8 +104,8 @@ def _matrix(data, batch, features, terms, sites, *, fit=False):
     design, penalties = _basis(data, terms, fit=fit)
     codes = {name: i for i, name in enumerate(sites)}
     inputs = dict(
-        data=numeric_buffer(_numeric(data, features)),
-        design=numeric_buffer(design),
+        data=numeric_buffer(_numeric(data, features), typed=True),
+        design=numeric_buffer(design, typed=True),
         batch=[codes[label] for label in labels],
     )
     return inputs, penalties

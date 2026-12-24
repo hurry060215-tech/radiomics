@@ -23,7 +23,7 @@ def multivariable_logistic(
 ):
     fitted = request(
         "clinical_logistic",
-        data=tabular(data, features, categorical),
+        data=tabular(data, features, categorical, typed=True),
         target=y,
         features=features,
         reference=reference,
@@ -73,7 +73,7 @@ def baseline_table(
 ):
     fitted = request(
         "baseline",
-        data=tabular(data, features, categorical),
+        data=tabular(data, features, categorical, typed=True),
         classes=classes,
         labels=labels,
         features=features,
@@ -108,4 +108,4 @@ def baseline_table(
 
 def icc(data, *, kind, confidence=0.95):
     """Complete balanced subject×reader matrix, explicit ICC(2,1) or ICC(3,1)."""
-    return request("icc", data=numeric_buffer(data), kind=kind, confidence=confidence)
+    return request("icc", data=numeric_buffer(data, typed=True), kind=kind, confidence=confidence)

@@ -18,21 +18,21 @@ struct Envelope {
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct NamedTraining {
+pub(crate) struct NamedTraining {
     name: String,
     training: TrainingResult,
     model_name: String,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct SelectorState {
+pub(crate) struct SelectorState {
     preprocessing: FittedPreprocessor,
     selection: FittedSelector,
 }
 
 #[derive(Deserialize)]
 #[serde(tag = "operation", rename_all = "snake_case", deny_unknown_fields)]
-enum Request {
+pub(crate) enum Request {
     Increment {
         labels: Vec<u8>,
         base: Vec<f64>,
@@ -413,10 +413,32 @@ enum Request {
 fn one_thread() -> usize {
     1
 }
-fn encoded<T: Serialize>(value: &T) -> RadResult<String> {
+pub(crate) fn encoded<T: Serialize>(value: &T) -> RadResult<String> {
     Ok(serde_json::to_string(value)?)
 }
+pub(crate) fn selector_transform(
+    state: SelectorState,
+    data: TabularData,
+) -> RadResult<NumericBuffer> {
+    state.preprocessing.validate()?;
+    state.selection.validate()?;
+    if state.selection.feature_names != state.preprocessing.output_names {
+        return Err(RadiomicsError::new(
+            ErrorCode::Alignment,
+            "Saved selector input schema differs from preprocessing.",
+        ));
+    }
+    let x = state.preprocessing.transform(&data)?;
+    state
+        .selection
+        .transform(&x, &state.preprocessing.output_names)
+}
+
 pub fn execute(payload: &str) -> RadResult<String> {
+    dispatch(decode(payload)?)
+}
+
+pub(crate) fn decode(payload: &str) -> RadResult<Request> {
     let envelope: Envelope = serde_json::from_str(payload)?;
     if envelope.schema_version != 1 {
         return Err(RadiomicsError::new(
@@ -424,7 +446,11 @@ pub fn execute(payload: &str) -> RadResult<String> {
             "Unknown native request schema version.",
         ));
     }
-    match envelope.request {
+    Ok(envelope.request)
+}
+
+pub(crate) fn dispatch(request: Request) -> RadResult<String> {
+    match request {
         Request::ResearchConcat { sources, config } => {
             encoded(&core::research::concat(&sources, &config)?)
         }
@@ -572,22 +598,7 @@ pub fn execute(payload: &str) -> RadResult<String> {
                 selection,
             })
         }
-        Request::SelectorTransform { state, data } => {
-            state.preprocessing.validate()?;
-            state.selection.validate()?;
-            if state.selection.feature_names != state.preprocessing.output_names {
-                return Err(RadiomicsError::new(
-                    ErrorCode::Alignment,
-                    "Saved selector input schema differs from preprocessing.",
-                ));
-            }
-            let x = state.preprocessing.transform(&data)?;
-            encoded(
-                &state
-                    .selection
-                    .transform(&x, &state.preprocessing.output_names)?,
-            )
-        }
+        Request::SelectorTransform { state, data } => encoded(&selector_transform(state, data)?),
         Request::AggregatePatientPredictions { predictions } => {
             encoded(&aggregate_patient_predictions(&predictions)?)
         }

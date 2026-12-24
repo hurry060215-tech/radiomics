@@ -141,8 +141,8 @@ def fit_comparison(train, holdout, y, numeric, categorical, options):
         stage = "holdout" if final_fit else "oof"
         selections.extend(dict(stage=stage, fold=None if final_fit else fold, **r) for r in audit)
         inputs = dict(
-            data=numeric_buffer(x),
-            evaluation=numeric_buffer(z),
+            data=numeric_buffer(x, typed=True),
+            evaluation=numeric_buffer(z, typed=True),
             target=model_target(y[fit], "binary")[0],
         )
         logistic, fitted = request(

@@ -38,7 +38,7 @@ def rank_features(
     target, _ = model_target(y, task, positive_label=positive_label)
     rows = request(
         "rank_features",
-        data=numeric_buffer(frame),
+        data=numeric_buffer(frame, typed=True),
         target=target,
         config=dict(method=method, top_k=top_k),
     )
