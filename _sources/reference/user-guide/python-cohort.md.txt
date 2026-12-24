@@ -123,7 +123,7 @@ rad.plot_lasso_cv(selector).figure.savefig("cv.pdf", bbox_inches="tight")
 
 ## 通过 OmicVerse 访问
 
-安装本包并使用包含[适配 PR](https://github.com/omicverse/omicverse/pull/1096) 的 OmicVerse 工作树时：
+[适配层 #1096](https://github.com/omicverse/omicverse/pull/1096) 已合并。请在同一环境安装独立 wheel 和包含该入口的 OmicVerse。OmicVerse 2.5.0 用户可直接使用本页的 `import ov_radiomics as rad`。若 `"radiomics" in dir(ov)` 为真，可以用下列代码验证实际提取。
 
 ```python
 import omicverse as ov

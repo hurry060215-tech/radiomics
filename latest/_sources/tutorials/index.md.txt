@@ -43,6 +43,8 @@
 
 01–06 是离线软件演示，不能作为真实临床效能证据。07 没有临床结局，不训练诊断模型。08 的细胞核测量不是本包提取的 radiomics；唯一 source ID 不证明患者独立，留出分数不构成外部临床验证。来源、署名和使用限制见[数据与许可](../datasets.md)。
 
+[12 · 两种入口完成同一个 CT 课题](12_ov_ct_study.ipynb)展示独立安装、OmicVerse 适配、图表与模型重放。在同一内核中操作，无需下载影像。
+
 ## 下载与替换数据
 
 01–08 展示当前教程代码生成的图与表，发布副本用 `$TUTORIAL_RUN` 表示本机结果目录。真实数据来源、类别和数值按执行结果保留。历史验收记录对应其标注的源码快照。
@@ -59,6 +61,7 @@
 {download}`08 公开表格 <08_public_tabular.ipynb>` ·
 {download}`09 本地图像 <09_local_image_features.ipynb>` ·
 {download}`10 本地建模 <10_local_modeling.ipynb>` ·
-{download}`11 独立包研究流程 <11_python_study.ipynb>`
+{download}`11 独立包研究流程 <11_python_study.ipynb>` ·
+{download}`12 OmicVerse 与独立入口 <12_ov_ct_study.ipynb>`
 
 换用自有数据时，按[用户指南](../user-guide/index.md)准备文件、列角色、患者单位和坐标。`examples/real/` 入口读取提供的身份与结局，不生成临床标签。

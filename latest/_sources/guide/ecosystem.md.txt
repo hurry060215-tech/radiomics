@@ -5,10 +5,28 @@
 独立包负责明确范围内的特征提取和建模。OmicVerse 的可选适配层提供命名空间入口，
 保留独立安装、计算核心和许可证边界。用户可以直接使用独立包或 CLI。
 
-本轮的 `ov.radiomics` 是[上游 PR #1096](https://github.com/omicverse/omicverse/pull/1096)
-中的候选适配器，仍待上游维护者合并和发行。公共 registry extra 目前保持注释占位；
-评估该接口时，应先安装已验收的本地 wheel，并使用包含该 PR 的可导入 OmicVerse
-工作树。它尚不构成已发行 OmicVerse 的一条命令安装承诺。
+## 从 OmicVerse 进入影像组学
+
+从[双入口 Notebook](../tutorials/12_ov_ct_study.ipynb)开始。先运行 `ov-radiomics doctor`，需强制检查 OV 时运行 `ov-radiomics doctor --require-ov --json`。
+
+OmicVerse 于 2026 年 12 月 20 日合并了[可选适配层 #1096](https://github.com/omicverse/omicverse/pull/1096)。[OmicVerse 2.5.0](https://github.com/omicverse/omicverse/releases/tag/v2.5.0) 发布在合并之前，该版本没有 `ov.radiomics`。是否可用取决于当前解释器中实际安装的两个包。
+
+1. 按[安装指南](../installation.md)安装独立 wheel。在只需要影像分析时可直接使用 `import ov_radiomics as rad`。
+2. 在相同环境中使用已包含该入口的 OmicVerse。本次核对使用了 [OmicVerse 源码 d8e106a](https://github.com/omicverse/omicverse/tree/d8e106a6c00b60861884aad0535a0972cff2bb37)。无需改动当前稳定版环境，建议在独立环境中试用。
+3. 检查模块、原生接口和示例数量。仅看 `0.1.0` 无法区分同版本的早期开发构建。
+
+```python
+import omicverse as ov
+
+rad = ov.radiomics
+print(rad.backend_info())
+print(len(rad.Radiomics.from_images(rad.datasets.phantom()).features))  # 107
+print(len(rad.recipes.catalog()))  # 16
+```
+
+如遇 `AttributeError`，先检查 `"radiomics" in dir(ov)`。若适配层能找到但缺少独立包或某项工作流，检查 wheel 来源与上面的运行结果。当前 OV 安装元数据尚未启用 `radiomics` 扩展依赖。完整演练见[16 套研究课题](../recipes/index.md)。
+
+## 选择入口
 
 | 入口 | 主要职责 | 维护与依赖边界 |
 |---|---|---|
@@ -18,7 +36,7 @@
 | `radiomics` CLI | 文件驱动提取、训练和预测 | 调用共享 Rust 核心，不需要 Python |
 
 在安装了独立 wheel 的环境中可以直接使用 `import ov_radiomics as rad`。
-使用已包含适配层的 OV 工作树时也可以使用 `from omicverse import radiomics as rad`。
+当前 OmicVerse 环境包含适配层时也可以使用 `from omicverse import radiomics as rad`。
 两者共用 `rad.datasets.phantom()`、`rad.Radiomics.from_images(...)`、
 `rad.study` 和 `rad.survival`。[独立包研究示例](../tutorials/11_python_study.ipynb)
 
@@ -33,9 +51,7 @@ flowchart TD
 独立包使用可选 DICOM 适配器导入受支持的影像与勾画。若需 AnnData 视图，
 `cohort.to_anndata()` 以样本为行、数值特征为列，保留样本编号和测量协议。
 
-适配层只在访问属性时加载独立包；`import omicverse` 不应新增影像后端或原生扩展
-的即时导入。只有兼容 wheel 和相应 OmicVerse extra 实际发布后，才能把该入口写成
-公开安装承诺。独立包不会反向依赖 OmicVerse。
+适配层按需加载独立包，独立包无需依赖 OmicVerse。接入范围以[公开导出列表](https://github.com/omicverse/omicverse/blob/d8e106a6c00b60861884aad0535a0972cff2bb37/omicverse/radiomics/__init__.py)为准。在两种入口之间切换时，可统一使用 `rad.io.read_study` 和 `rad.io.convert_rtstruct`。部分独立包顶层函数只可通过独立包访问。
 
 独立包使用 MIT；OmicVerse 使用 GPL-3.0。GPL 项目可引用 MIT 包；不能把 GPL 实现
 复制回独立包后按 MIT 发布。详情见[贡献政策](../contributing.md)。

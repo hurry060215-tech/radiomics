@@ -463,6 +463,8 @@ binary analysis and survival. Append <code class="docutils literal notranslate">
 LoG and LBP, <code class="docutils literal notranslate"><span class="pre">[dicom]</span></code> for DICOM/RTSTRUCT or <code class="docutils literal notranslate"><span class="pre">[desktop]</span></code> for Excel input in the
 wizard. Run <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">--help</span></code> for the installed console commands.</p>
 <p>The default <a class="reference internal" href="../recipes/index.html"><span class="std std-doc">16 research examples</span></a> use the base wheel. Add <code class="docutils literal notranslate"><span class="pre">[registration]</span></code> for N4, registration and MetaImage/NRRD, <code class="docutils literal notranslate"><span class="pre">[habitat]</span></code> for GMM, SLIC and NIfTI export, or <code class="docutils literal notranslate"><span class="pre">[survival-ml]</span></code> for survival ensembles. Additional estimators, tuning, reporting and interpretation use the optional <code class="docutils literal notranslate"><span class="pre">ml</span></code>, <code class="docutils literal notranslate"><span class="pre">boost</span></code>, <code class="docutils literal notranslate"><span class="pre">smote</span></code>, <code class="docutils literal notranslate"><span class="pre">optimize</span></code>, <code class="docutils literal notranslate"><span class="pre">report</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding</span></code> and <code class="docutils literal notranslate"><span class="pre">explain</span></code> extras. Run <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">recipe</span></code> for the installed catalog.</p>
+<p>For use with OmicVerse, see <a class="reference internal" href="ecosystem.html"><span class="std std-doc">the entry point and compatibility check</span></a>. Use <code class="docutils literal notranslate"><span class="pre">SOURCE_REVISION</span></code>, <code class="docutils literal notranslate"><span class="pre">SHA256SUMS</span></code> and <code class="docutils literal notranslate"><span class="pre">rad.backend_info()</span></code> to distinguish development builds sharing version 0.1.0.</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">doctor</span></code> for an offline phantom test. Use <code class="docutils literal notranslate"><span class="pre">--require-ov</span></code> for mandatory adapter verification, <code class="docutils literal notranslate"><span class="pre">--gpu</span></code> to query CUDA, <code class="docutils literal notranslate"><span class="pre">--json</span></code> for automation and <code class="docutils literal notranslate"><span class="pre">--demo</span> <span class="pre">NEW_DIR</span></code> for held-out model replay. Optional dependencies are listed by module discovery. Exit codes 1, 2 and 3 identify a failed standalone check, missing required OV access and an unsuccessful demonstration.</p>
 <section id="supported-first-release-platforms">
 <h2>Supported first-release platforms<a class="headerlink" href="#supported-first-release-platforms" title="Link to this heading">#</a></h2>
 <p>The release matrix covers x86-64 Linux (manylinux wheels) and Windows with
@@ -645,8 +647,8 @@ support. Read the <a class="reference internal" href="../datasets.html"><span cl
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="3676780afec2af3590e39ff9b4f09e19d39e6420">
-  Build <code>3676780</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="a400d06e4136866565487bfb5edf66324305737b">
+  Build <code>a400d06</code>
 </p></div>
       
     </div>

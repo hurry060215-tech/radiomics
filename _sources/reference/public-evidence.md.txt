@@ -10,7 +10,7 @@ provides separately named `*-redacted.json` and `*-redacted.jsonl.gz` derivative
 of those receipts, while the original files are preserved byte for byte in an
 external evidence archive outside every Git repository.
 
-The [public evidence manifest](https://github.com/hurry060215-tech/radiomics/blob/3676780afec2af3590e39ff9b4f09e19d39e6420/docs/public-evidence-manifest.json) records each
+The [public evidence manifest](https://github.com/hurry060215-tech/radiomics/blob/a400d06e4136866565487bfb5edf66324305737b/docs/public-evidence-manifest.json) records each
 original repository-relative filename, original SHA256 and byte count, and its
 public derivative's filename, SHA256 and byte count. The external archive's
 `MANIFEST.json` also records the source paths and archival timestamps.

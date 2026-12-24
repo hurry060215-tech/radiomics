@@ -13,6 +13,10 @@ wizard. Run `ov-radiomics --help` for the installed console commands.
 
 The default [16 research examples](../recipes/index.md) use the base wheel. Add `[registration]` for N4, registration and MetaImage/NRRD, `[habitat]` for GMM, SLIC and NIfTI export, or `[survival-ml]` for survival ensembles. Additional estimators, tuning, reporting and interpretation use the optional `ml`, `boost`, `smote`, `optimize`, `report`, `embedding` and `explain` extras. Run `ov-radiomics recipe` for the installed catalog.
 
+For use with OmicVerse, see [the entry point and compatibility check](ecosystem.md). Use `SOURCE_REVISION`, `SHA256SUMS` and `rad.backend_info()` to distinguish development builds sharing version 0.1.0.
+
+Run `ov-radiomics doctor` for an offline phantom test. Use `--require-ov` for mandatory adapter verification, `--gpu` to query CUDA, `--json` for automation and `--demo NEW_DIR` for held-out model replay. Optional dependencies are listed by module discovery. Exit codes 1, 2 and 3 identify a failed standalone check, missing required OV access and an unsuccessful demonstration.
+
 ## Supported first-release platforms
 
 The release matrix covers x86-64 Linux (manylinux wheels) and Windows with

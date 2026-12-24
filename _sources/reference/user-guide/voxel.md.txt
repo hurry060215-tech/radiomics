@@ -67,4 +67,4 @@ assert second.cache_hit
 
 `n_jobs` 控制 Rust 局部窗口的线程数。启用 CUDA 前，在当前环境安装与驱动匹配的 GPU 版 PyTorch，将 `device="cuda"` 传给 `maps`、`habitat.analyze` 或 `habitat.apply`。灰阶边界仍用 Rust 生成，窗口通过分块张量在 GPU 计算。请求 CUDA 时如无可用设备，会报告环境错误。超大单窗口可选用 CPU 实现。
 
-验算包括三维、二维、按切片三种模式的逐窗口独立枚举，覆盖 ROI 孔洞、其他标签和图像边界。实际 CUDA 设备上，测试逐列对照全部 17 项，采用 `atol=1e-10, rtol=1e-10`。浮点运算次序会引入微小差异，临近聚类决策边界的样本应复核分区结果。[测试代码](https://github.com/hurry060215-tech/radiomics/blob/3676780afec2af3590e39ff9b4f09e19d39e6420/tests/test_voxel.py) · [生境分区与 ITH](habitat.md)
+验算包括三维、二维、按切片三种模式的逐窗口独立枚举，覆盖 ROI 孔洞、其他标签和图像边界。实际 CUDA 设备上，测试逐列对照全部 17 项，采用 `atol=1e-10, rtol=1e-10`。浮点运算次序会引入微小差异，临近聚类决策边界的样本应复核分区结果。[测试代码](https://github.com/hurry060215-tech/radiomics/blob/a400d06e4136866565487bfb5edf66324305737b/tests/test_voxel.py) · [生境分区与 ITH](habitat.md)

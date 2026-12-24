@@ -395,6 +395,15 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.training_folds.html">ov_radiomics.training_folds</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.image.html">ov_radiomics.image</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.mask.html">ov_radiomics.mask</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.selection.html">ov_radiomics.selection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.plotting.html">ov_radiomics.plotting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.clinical.html">ov_radiomics.clinical</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.table.html">ov_radiomics.table</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.research.html">ov_radiomics.research</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.pathology.html">ov_radiomics.pathology</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.interop.html">ov_radiomics.interop</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.dicom.html">ov_radiomics.dicom</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.datasets.html">ov_radiomics.datasets</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.filters.html">ov_radiomics.filters</a></li>
@@ -417,6 +426,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.report.html">ov_radiomics.report</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.recipes.html">ov_radiomics.recipes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.validation.html">ov_radiomics.validation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.doctor.html">ov_radiomics.doctor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
@@ -605,7 +615,7 @@ For fusion, pass the same named component study map used by the full model. Both
 the same transform, logistic, aggregation and fusion kernels. This export accepts fitted
 Logistic components, including categorical transforms and selected features. A package cannot
 check whether an externally named patient actually occurred in training; that check belongs to
-the originating institution. See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/3676780afec2af3590e39ff9b4f09e19d39e6420/SECURITY.md">data handling</a> before sharing.</p>
+the originating institution. See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/a400d06e4136866565487bfb5edf66324305737b/SECURITY.md">data handling</a> before sharing.</p>
 <p><code class="docutils literal notranslate"><span class="pre">learning::train</span></code> and <code class="docutils literal notranslate"><span class="pre">learning::predict</span></code> use the same Rust preprocessing,
 selection, model and metric implementations. Python and CLI call this shared
 workflow; executable user entry points are described in the <a class="reference internal" href="user-guide/file-workflows.html"><span class="std std-doc">file guide</span></a>.
@@ -669,7 +679,7 @@ without outcomes. These are software acceptance data, not clinical performance.<
 <p>Outer CV scores used for model comparison have selection uncertainty. Training
 predictions are apparent. A final held-out cohort remains necessary for evaluation;
 this workflow does not turn OOF scores used to fit a fusion model into unbiased
-validation of that fusion model. See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/3676780afec2af3590e39ff9b4f09e19d39e6420/docs/benchmark-v2.md">Benchmark v2</a> for separate
+validation of that fusion model. See <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/a400d06e4136866565487bfb5edf66324305737b/docs/benchmark-v2.md">Benchmark v2</a> for separate
 correctness/deployment gates and performance reporting.</p>
 <p><code class="docutils literal notranslate"><span class="pre">learning::fit_fusion</span></code> supports explicit weighted probability averaging and a
 native Logistic/softmax meta model. Named components must share the full validated
@@ -786,8 +796,8 @@ disjoint as well as disjoint from fitted training patients.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="3676780afec2af3590e39ff9b4f09e19d39e6420">
-  Build <code>3676780</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="a400d06e4136866565487bfb5edf66324305737b">
+  Build <code>a400d06</code>
 </p></div>
       
     </div>

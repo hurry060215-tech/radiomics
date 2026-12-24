@@ -823,12 +823,27 @@ window.addEventListener("load", load);
 <p>The independent package owns feature extraction and modeling through its Rust
 core. An optional OmicVerse adapter provides a convenient namespace while
 retaining separate installation and licensing boundaries.</p>
-<p>At this publication checkpoint, <code class="docutils literal notranslate"><span class="pre">ov.radiomics</span></code> is the candidate adapter in
-<a class="reference external" href="https://github.com/omicverse/omicverse/pull/1096">upstream PR #1096</a>, awaiting
-maintainer merge and a release. The public-registry extra remains an inactive
-commented placeholder. To evaluate it, install an accepted local wheel and use
-an importable OmicVerse checkout containing that PR; a released OmicVerse
-registry-install command is not yet promised.</p>
+<section id="use-the-omicverse-entry-point">
+<h2>Use the OmicVerse entry point<a class="headerlink" href="#use-the-omicverse-entry-point" title="Link to this heading">#</a></h2>
+<p>Try the <a class="reference internal" href="../tutorials/12_ov_ct_study.html"><span class="std std-doc">dual-entry notebook</span></a>. Run <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">doctor</span></code> to check a standalone wheel. Add <code class="docutils literal notranslate"><span class="pre">--require-ov</span> <span class="pre">--json</span></code> to require the adapter.</p>
+<p>OmicVerse merged <a class="reference external" href="https://github.com/omicverse/omicverse/pull/1096">the optional adapter in PR #1096</a> on December 20, 2026. <a class="reference external" href="https://github.com/omicverse/omicverse/releases/tag/v2.5.0">OmicVerse 2.5.0</a> predates the merge and lacks <code class="docutils literal notranslate"><span class="pre">ov.radiomics</span></code>. Check both packages in the active interpreter.</p>
+<ol class="arabic simple">
+<li><p>Follow the <a class="reference internal" href="installation.html"><span class="std std-doc">installation guide</span></a> to install a matching standalone wheel. Use <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">ov_radiomics</span> <span class="pre">as</span> <span class="pre">rad</span></code> for independent analysis.</p></li>
+<li><p>To use the adapter, select an OmicVerse build containing it in the same environment. The tested <a class="reference external" href="https://github.com/omicverse/omicverse/tree/d8e106a6c00b60861884aad0535a0972cff2bb37">upstream source revision</a> can be evaluated in a separate environment.</p></li>
+<li><p>Check the actual backend and catalog. Different development wheels can share version <code class="docutils literal notranslate"><span class="pre">0.1.0</span></code>.</p></li>
+</ol>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">omicverse</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ov</span>
+
+<span class="n">rad</span> <span class="o">=</span> <span class="n">ov</span><span class="o">.</span><span class="n">radiomics</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rad</span><span class="o">.</span><span class="n">backend_info</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rad</span><span class="o">.</span><span class="n">Radiomics</span><span class="o">.</span><span class="n">from_images</span><span class="p">(</span><span class="n">rad</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">phantom</span><span class="p">())</span><span class="o">.</span><span class="n">features</span><span class="p">))</span>  <span class="c1"># 107</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">catalog</span><span class="p">()))</span>  <span class="c1"># 16</span>
+</pre></div>
+</div>
+<p>If the namespace is missing, check <code class="docutils literal notranslate"><span class="pre">&quot;radiomics&quot;</span> <span class="pre">in</span> <span class="pre">dir(ov)</span></code>. For missing workflows or a backend import error, check the wheel source and active environment. The optional <code class="docutils literal notranslate"><span class="pre">radiomics</span></code> dependency group is still inactive in OmicVerse. Try the <a class="reference internal" href="../recipes/index.html"><span class="std std-doc">16 executable studies</span></a>.</p>
+</section>
+<section id="choosing-an-entry-point">
+<h2>Choosing an entry point<a class="headerlink" href="#choosing-an-entry-point" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Entry point</p></th>
@@ -867,9 +882,7 @@ radiomics feature or transform CT voxels into an AnnData expression matrix.
 Existing arrays and external embeddings enter only through their documented,
 identified contracts. Optional interoperation does not add an OmicVerse runtime
 dependency to the independent package.</p>
-<p>The adapter becomes an installation promise only when a compatible independent
-wheel and the corresponding OmicVerse extra are actually released. Importing
-OmicVerse must not eagerly import that optional package or new imaging backends.</p>
+<p>The adapter exposes an <a class="reference external" href="https://github.com/omicverse/omicverse/blob/d8e106a6c00b60861884aad0535a0972cff2bb37/omicverse/radiomics/__init__.py">explicit set of public names</a>. Use <code class="docutils literal notranslate"><span class="pre">rad.io.read_study</span></code> and <code class="docutils literal notranslate"><span class="pre">rad.io.convert_rtstruct</span></code> with either entry point. Some standalone functions require a direct import. OmicVerse loads the external package only when an exported workflow is accessed.</p>
 <p>The independent package is MIT licensed; OmicVerse is GPL-3.0. The GPL project
 may depend on MIT code. GPL implementations must not be copied back and
 redistributed as MIT code. See the <a class="reference internal" href="../contributing.html"><span class="std std-doc">contribution policy</span></a>.</p>
@@ -877,6 +890,7 @@ redistributed as MIT code. See the <a class="reference internal" href="../contri
 Python paths, unsupported adapters and explicitly deferred capabilities.
 Read the <a class="reference internal" href="installation.html"><span class="std std-doc">English installation guide</span></a> for candidate wheels and
 the separate CLI.</p>
+</section>
 </section>
 
 
@@ -917,6 +931,19 @@ the separate CLI.</p>
                 <dialog id="pst-secondary-sidebar-modal"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 当前页面
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#use-the-omicverse-entry-point">Use the OmicVerse entry point</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-an-entry-point">Choosing an entry point</a></li>
+</ul>
+  </nav></div>
 
   <div class="sidebar-secondary-item">
   <div role="note" aria-label="source link">
@@ -962,8 +989,8 @@ the separate CLI.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="3676780afec2af3590e39ff9b4f09e19d39e6420">
-  Build <code>3676780</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="a400d06e4136866565487bfb5edf66324305737b">
+  Build <code>a400d06</code>
 </p></div>
       
     </div>

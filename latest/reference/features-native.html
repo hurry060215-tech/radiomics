@@ -395,6 +395,15 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.SplitPlan.html">ov_radiomics.SplitPlan</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.training_folds.html">ov_radiomics.training_folds</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.plot_style.html">ov_radiomics.plot_style</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.image.html">ov_radiomics.image</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.mask.html">ov_radiomics.mask</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.selection.html">ov_radiomics.selection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.plotting.html">ov_radiomics.plotting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.clinical.html">ov_radiomics.clinical</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.table.html">ov_radiomics.table</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.research.html">ov_radiomics.research</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.pathology.html">ov_radiomics.pathology</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.interop.html">ov_radiomics.interop</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.dicom.html">ov_radiomics.dicom</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.datasets.html">ov_radiomics.datasets</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.filters.html">ov_radiomics.filters</a></li>
@@ -417,6 +426,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.report.html">ov_radiomics.report</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.recipes.html">ov_radiomics.recipes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.validation.html">ov_radiomics.validation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.doctor.html">ov_radiomics.doctor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.Radiomics.html">ov_radiomics.Radiomics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.InferenceBundle.html">ov_radiomics.InferenceBundle</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generated/ov_radiomics.load_inference.html">ov_radiomics.load_inference</a></li>
@@ -716,8 +726,8 @@ iteration on rank-deficient directional matrices.
 Reference comparisons cover irregular anisotropic, disconnected sparse-gray
 and constant synthetic 3D ROIs, including shifted intensities and low-rank
 directional GLCMs. They check every
-name and scalar at <code class="docutils literal notranslate"><span class="pre">atol=1e-10,</span> <span class="pre">rtol=1e-8</span></code>. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/3676780afec2af3590e39ff9b4f09e19d39e6420/golden/original_v1/statistics-reference.json">frozen values</a> come from
-<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/3676780afec2af3590e39ff9b4f09e19d39e6420/tools/golden_original_v1.py">the independent generator</a> running public
+name and scalar at <code class="docutils literal notranslate"><span class="pre">atol=1e-10,</span> <span class="pre">rtol=1e-8</span></code>. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/a400d06e4136866565487bfb5edf66324305737b/golden/original_v1/statistics-reference.json">frozen values</a> come from
+<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/a400d06e4136866565487bfb5edf66324305737b/tools/golden_original_v1.py">the independent generator</a> running public
 PyRadiomics 3.0.1, NumPy 1.23.0 and SimpleITK 2.4.1. The separate IBSI
 digital-phantom track keeps its original scope.</p>
 </section>
@@ -765,18 +775,18 @@ The area and vertex distances use millimeter spacing. A single static triangle
 connectivity table comes from public PyRadiomics 3.0.1 under BSD-3-Clause;
 the Rust mesh traversal, volume accumulation, planar hulls, diameters and
 covariance implementation run without an external imaging backend. The
-<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/3676780afec2af3590e39ff9b4f09e19d39e6420/crates/radiomics-core/src/features/MESH_TABLE_LICENSE.txt">third-party notice</a>
+<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/a400d06e4136866565487bfb5edf66324305737b/crates/radiomics-core/src/features/MESH_TABLE_LICENSE.txt">third-party notice</a>
 also ships in the software license and is accessible with <code class="docutils literal notranslate"><span class="pre">radiomics</span> <span class="pre">licenses</span></code>.</p>
 <p>Use <code class="docutils literal notranslate"><span class="pre">families=[&quot;shape&quot;]</span></code> to select the 14 mesh/PCA columns. For a true 2D
 image, choose a statistics-only profile or feature families; 3D mesh shape
 requires explicit 3D geometry. Unknown units or sheared grids require resolution
 before 3D shape measurements. Translation and orthogonal orientation preserve
-these scalar shape measurements. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/3676780afec2af3590e39ff9b4f09e19d39e6420/golden/original_v1/shape-reference.json">shape references</a>
+these scalar shape measurements. The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/a400d06e4136866565487bfb5edf66324305737b/golden/original_v1/shape-reference.json">shape references</a>
 include anisotropy, disconnected components, a planar lesion, a boundary lesion
 with a cavity, and the surface, volume and four diameter values for every
 nonempty binary 2×2×2 pattern. These are synthetic comparisons to public
 PyRadiomics 3.0.1, using the same tolerances as the 93-column track.</p>
-<p>The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/3676780afec2af3590e39ff9b4f09e19d39e6420/golden/original_v1/schema.json">ordered 107-column schema</a> lists each exact
+<p>The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/a400d06e4136866565487bfb5edf66324305737b/golden/original_v1/schema.json">ordered 107-column schema</a> lists each exact
 public feature name. Existing versioned <code class="docutils literal notranslate"><span class="pre">python_golden_v1</span></code> output retains its
 previous schema. An older binary rejects a newer profile explicitly.</p>
 </section>
@@ -881,8 +891,8 @@ previous schema. An older binary rejects a newer profile explicitly.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="3676780afec2af3590e39ff9b4f09e19d39e6420">
-  Build <code>3676780</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="a400d06e4136866565487bfb5edf66324305737b">
+  Build <code>a400d06</code>
 </p></div>
       
     </div>

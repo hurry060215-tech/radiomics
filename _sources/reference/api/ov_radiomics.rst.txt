@@ -13,6 +13,15 @@ This reference is generated from ``ov_radiomics.__all__``. It does not discover 
    SplitPlan
    training_folds
    plot_style
+   image
+   mask
+   selection
+   plotting
+   clinical
+   table
+   research
+   pathology
+   interop
    dicom
    datasets
    filters
@@ -35,6 +44,7 @@ This reference is generated from ``ov_radiomics.__all__``. It does not discover 
    report
    recipes
    validation
+   doctor
    Radiomics
    InferenceBundle
    load_inference

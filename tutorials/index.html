@@ -397,6 +397,7 @@
 <li class="toctree-l2"><a class="reference internal" href="02_image_clinical_binary.html">影像与临床二分类</a></li>
 <li class="toctree-l2"><a class="reference internal" href="03_multiclass_regression.html">多分类与连续值回归</a></li>
 <li class="toctree-l2"><a class="reference internal" href="11_python_study.html">11 · 用独立 Python 包完成影像测量、模型比较和随访分析</a></li>
+<li class="toctree-l2"><a class="reference internal" href="12_ov_ct_study.html">在 OmicVerse 和独立包里运行同一项 CT 研究</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="pathology.html">轻量病理</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -546,6 +547,7 @@
 </table>
 </div>
 <p>01–06 是离线软件演示，不能作为真实临床效能证据。07 没有临床结局，不训练诊断模型。08 的细胞核测量不是本包提取的 radiomics；唯一 source ID 不证明患者独立，留出分数不构成外部临床验证。来源、署名和使用限制见<a class="reference internal" href="../datasets.html"><span class="std std-doc">数据与许可</span></a>。</p>
+<p><a class="reference internal" href="12_ov_ct_study.html"><span class="std std-doc">12 · 两种入口完成同一个 CT 课题</span></a>展示独立安装、OmicVerse 适配、图表与模型重放。在同一内核中操作，无需下载影像。</p>
 </section>
 <section id="id4">
 <h2>下载与替换数据<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
@@ -561,7 +563,8 @@
 <a class="reference download internal" download="" href="../_downloads/48300a9ef749e75be1b5f00256f7513c/08_public_tabular.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">08</span> <span class="pre">公开表格</span></code></a> ·
 <a class="reference download internal" download="" href="../_downloads/c5da5a5d23e8ea5e1c0ca3c891103de4/09_local_image_features.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">09</span> <span class="pre">本地图像</span></code></a> ·
 <a class="reference download internal" download="" href="../_downloads/acc5c4799901d2018042bd5e7b1526f2/10_local_modeling.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">10</span> <span class="pre">本地建模</span></code></a> ·
-<a class="reference download internal" download="" href="../_downloads/7e592c46b36f757d5d65aaf28b7986d5/11_python_study.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">11</span> <span class="pre">独立包研究流程</span></code></a></p>
+<a class="reference download internal" download="" href="../_downloads/7e592c46b36f757d5d65aaf28b7986d5/11_python_study.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">11</span> <span class="pre">独立包研究流程</span></code></a> ·
+<a class="reference download internal" download="" href="../_downloads/3ea08940e890f6e1a6a8cc58def844fd/12_ov_ct_study.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">12</span> <span class="pre">OmicVerse</span> <span class="pre">与独立入口</span></code></a></p>
 <p>换用自有数据时，按<a class="reference internal" href="../user-guide/index.html"><span class="std std-doc">用户指南</span></a>准备文件、列角色、患者单位和坐标。<code class="docutils literal notranslate"><span class="pre">examples/real/</span></code> 入口读取提供的身份与结局，不生成临床标签。</p>
 </section>
 </section>
@@ -663,8 +666,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="3676780afec2af3590e39ff9b4f09e19d39e6420">
-  Build <code>3676780</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="a400d06e4136866565487bfb5edf66324305737b">
+  Build <code>a400d06</code>
 </p></div>
       
     </div>

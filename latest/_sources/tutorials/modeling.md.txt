@@ -16,6 +16,7 @@
 02_image_clinical_binary
 03_multiclass_regression
 11_python_study
+12_ov_ct_study
 ```
 
 没有影像但想检查真实文件建模，可读[公开 UCI 数值表教程](08_public_tabular.ipynb)及其记录身份限制。临床推断、统计定义与原生模型约定见 [API 参考](../reference.md)；患者泄漏控制和性能实验见[验证与开发](../development/index.md)。

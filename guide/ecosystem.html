@@ -813,10 +813,27 @@ window.addEventListener("load", load);
 <p><a class="reference internal" href="../en/ecosystem.html"><span class="std std-doc">English</span></a> · <a class="reference internal" href="../installation.html"><span class="std std-doc">安装</span></a></p>
 <p>独立包负责明确范围内的特征提取和建模。OmicVerse 的可选适配层提供命名空间入口，
 保留独立安装、计算核心和许可证边界。用户可以直接使用独立包或 CLI。</p>
-<p>本轮的 <code class="docutils literal notranslate"><span class="pre">ov.radiomics</span></code> 是<a class="reference external" href="https://github.com/omicverse/omicverse/pull/1096">上游 PR #1096</a>
-中的候选适配器，仍待上游维护者合并和发行。公共 registry extra 目前保持注释占位；
-评估该接口时，应先安装已验收的本地 wheel，并使用包含该 PR 的可导入 OmicVerse
-工作树。它尚不构成已发行 OmicVerse 的一条命令安装承诺。</p>
+<section id="omicverse">
+<h2>从 OmicVerse 进入影像组学<a class="headerlink" href="#omicverse" title="Link to this heading">#</a></h2>
+<p>从<a class="reference internal" href="../tutorials/12_ov_ct_study.html"><span class="std std-doc">双入口 Notebook</span></a>开始。先运行 <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">doctor</span></code>，需强制检查 OV 时运行 <code class="docutils literal notranslate"><span class="pre">ov-radiomics</span> <span class="pre">doctor</span> <span class="pre">--require-ov</span> <span class="pre">--json</span></code>。</p>
+<p>OmicVerse 于 2026 年 12 月 20 日合并了<a class="reference external" href="https://github.com/omicverse/omicverse/pull/1096">可选适配层 #1096</a>。<a class="reference external" href="https://github.com/omicverse/omicverse/releases/tag/v2.5.0">OmicVerse 2.5.0</a> 发布在合并之前，该版本没有 <code class="docutils literal notranslate"><span class="pre">ov.radiomics</span></code>。是否可用取决于当前解释器中实际安装的两个包。</p>
+<ol class="arabic simple">
+<li><p>按<a class="reference internal" href="../installation.html"><span class="std std-doc">安装指南</span></a>安装独立 wheel。在只需要影像分析时可直接使用 <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">ov_radiomics</span> <span class="pre">as</span> <span class="pre">rad</span></code>。</p></li>
+<li><p>在相同环境中使用已包含该入口的 OmicVerse。本次核对使用了 <a class="reference external" href="https://github.com/omicverse/omicverse/tree/d8e106a6c00b60861884aad0535a0972cff2bb37">OmicVerse 源码 d8e106a</a>。无需改动当前稳定版环境，建议在独立环境中试用。</p></li>
+<li><p>检查模块、原生接口和示例数量。仅看 <code class="docutils literal notranslate"><span class="pre">0.1.0</span></code> 无法区分同版本的早期开发构建。</p></li>
+</ol>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">omicverse</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ov</span>
+
+<span class="n">rad</span> <span class="o">=</span> <span class="n">ov</span><span class="o">.</span><span class="n">radiomics</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rad</span><span class="o">.</span><span class="n">backend_info</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rad</span><span class="o">.</span><span class="n">Radiomics</span><span class="o">.</span><span class="n">from_images</span><span class="p">(</span><span class="n">rad</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">phantom</span><span class="p">())</span><span class="o">.</span><span class="n">features</span><span class="p">))</span>  <span class="c1"># 107</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rad</span><span class="o">.</span><span class="n">recipes</span><span class="o">.</span><span class="n">catalog</span><span class="p">()))</span>  <span class="c1"># 16</span>
+</pre></div>
+</div>
+<p>如遇 <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>，先检查 <code class="docutils literal notranslate"><span class="pre">&quot;radiomics&quot;</span> <span class="pre">in</span> <span class="pre">dir(ov)</span></code>。若适配层能找到但缺少独立包或某项工作流，检查 wheel 来源与上面的运行结果。当前 OV 安装元数据尚未启用 <code class="docutils literal notranslate"><span class="pre">radiomics</span></code> 扩展依赖。完整演练见<a class="reference internal" href="../recipes/index.html"><span class="std std-doc">16 套研究课题</span></a>。</p>
+</section>
+<section id="id2">
+<h2>选择入口<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>入口</p></th>
@@ -845,7 +862,7 @@ window.addEventListener("load", load);
 </table>
 </div>
 <p>在安装了独立 wheel 的环境中可以直接使用 <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">ov_radiomics</span> <span class="pre">as</span> <span class="pre">rad</span></code>。
-使用已包含适配层的 OV 工作树时也可以使用 <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">omicverse</span> <span class="pre">import</span> <span class="pre">radiomics</span> <span class="pre">as</span> <span class="pre">rad</span></code>。
+当前 OmicVerse 环境包含适配层时也可以使用 <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">omicverse</span> <span class="pre">import</span> <span class="pre">radiomics</span> <span class="pre">as</span> <span class="pre">rad</span></code>。
 两者共用 <code class="docutils literal notranslate"><span class="pre">rad.datasets.phantom()</span></code>、<code class="docutils literal notranslate"><span class="pre">rad.Radiomics.from_images(...)</span></code>、
 <code class="docutils literal notranslate"><span class="pre">rad.study</span></code> 和 <code class="docutils literal notranslate"><span class="pre">rad.survival</span></code>。<a class="reference internal" href="../tutorials/11_python_study.html"><span class="std std-doc">独立包研究示例</span></a></p>
 <pre  class="mermaid">
@@ -856,15 +873,14 @@ window.addEventListener("load", load);
     E[独立 radiomics CLI] --&gt; D
     </pre><p>独立包使用可选 DICOM 适配器导入受支持的影像与勾画。若需 AnnData 视图，
 <code class="docutils literal notranslate"><span class="pre">cohort.to_anndata()</span></code> 以样本为行、数值特征为列，保留样本编号和测量协议。</p>
-<p>适配层只在访问属性时加载独立包；<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">omicverse</span></code> 不应新增影像后端或原生扩展
-的即时导入。只有兼容 wheel 和相应 OmicVerse extra 实际发布后，才能把该入口写成
-公开安装承诺。独立包不会反向依赖 OmicVerse。</p>
+<p>适配层按需加载独立包，独立包无需依赖 OmicVerse。接入范围以<a class="reference external" href="https://github.com/omicverse/omicverse/blob/d8e106a6c00b60861884aad0535a0972cff2bb37/omicverse/radiomics/__init__.py">公开导出列表</a>为准。在两种入口之间切换时，可统一使用 <code class="docutils literal notranslate"><span class="pre">rad.io.read_study</span></code> 和 <code class="docutils literal notranslate"><span class="pre">rad.io.convert_rtstruct</span></code>。部分独立包顶层函数只可通过独立包访问。</p>
 <p>独立包使用 MIT；OmicVerse 使用 GPL-3.0。GPL 项目可引用 MIT 包；不能把 GPL 实现
 复制回独立包后按 MIT 发布。详情见<a class="reference internal" href="../contributing.html"><span class="std std-doc">贡献政策</span></a>。</p>
 <p>原生、可选 Python 和明确暂缓的范围见<a class="reference internal" href="../reference/native-boundaries.html"><span class="std std-doc">能力边界</span></a>。
 共享核心不意味着所有旧 Python 结果对象都支持原生绘图或序列化。</p>
-<section id="id2">
-<h2>文档版本与后续工作<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+</section>
+<section id="id3">
+<h2>文档版本与后续工作<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">latest/</span></code> 跟随维护分支。<code class="docutils literal notranslate"><span class="pre">v0.1.0/</span></code> 从实际发行 tag 构建并保留，tag 和部署尚未发生时
 明确记为待发布。页脚的提交号说明本次页面由哪个源码版本生成。</p>
 <p>Read the Docs、conda-forge 和 Docker 发行均为后续事项，不属于本轮发布承诺。</p>
@@ -918,7 +934,9 @@ window.addEventListener("load", load);
   </div>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">文档版本与后续工作</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#omicverse">从 OmicVerse 进入影像组学</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">选择入口</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">文档版本与后续工作</a></li>
 </ul>
   </nav></div>
 
@@ -966,8 +984,8 @@ window.addEventListener("load", load);
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="3676780afec2af3590e39ff9b4f09e19d39e6420">
-  Build <code>3676780</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="a400d06e4136866565487bfb5edf66324305737b">
+  Build <code>a400d06</code>
 </p></div>
       
     </div>
