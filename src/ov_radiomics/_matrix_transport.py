@@ -3,6 +3,7 @@
 from typing import Any, Optional
 
 import numpy as np
+from numpy.typing import NDArray
 
 from .errors import InvalidInputError
 
@@ -20,7 +21,7 @@ _ARRAY_OPS = frozenset(
     {"predict_fitted", "lasso_path", "rank_features", "habitat_fit", "habitat_predict", "icc"}
 )
 _COMBAT_OPS = frozenset({"combat_fit", "combat_transform", "combat_extend"})
-_Input = tuple[str, np.ndarray, np.ndarray]
+_Input = tuple[str, NDArray[np.float64], NDArray[np.bool_]]
 
 
 def _paths(operation: str, request: dict[str, Any]) -> list[tuple[str, ...]]:

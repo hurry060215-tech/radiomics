@@ -84,7 +84,7 @@ pythonpath = ["src"]
 [tool.ruff]
 target-version = "py39"
 line-length = 100
-extend-exclude = ["*.ipynb", "src/ov_radiomics/_reference*.py", "tools/golden_*.py", "tools/validate_public_ct.py", "golden", "benchmarks/v2", "benchmarks/results"]
+extend-exclude = ["*.ipynb", "tools/golden_*.py", "tools/validate_public_ct.py", "golden", "benchmarks/v2", "benchmarks/results"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]
@@ -115,7 +115,7 @@ extra_checks = true
 module = [
     "ov_radiomics", "ov_radiomics._backend", "ov_radiomics.interop",
     "ov_radiomics._doctor", "ov_radiomics.settings", "ov_radiomics.tl",
-    "ov_radiomics._sidecar",
+    "ov_radiomics._sidecar", "ov_radiomics._matrix_transport",
 ]
 disallow_untyped_defs = true
 disallow_incomplete_defs = true

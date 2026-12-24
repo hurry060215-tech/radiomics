@@ -133,22 +133,17 @@ pre-commit install
 python -m mypy
 ```
 
-The two pre-commit hooks check staged Python files with Ruff E/F/I rules and
-`ruff format --check`. They do not rewrite existing files or initiate a repository
-wide formatting pass. Frozen reference implementations, Golden assets and
-historical benchmark evidence are excluded.
+Ruff checks E, F and I rules and formatting across all package modules,
+including the optional Python reference paths. The pre-commit hooks check
+staged files without changing them. Golden data, historic benchmark records,
+their generators and notebooks are outside this formatting pass.
 
-`pre-commit install` is recommended locally. The `lint` CI job is mandatory:
-it checks all maintained Python sources with the same pinned Ruff version,
-including formatting, and runs the three strict Mypy entry points. The maintained
-backlog was cleaned in separate tools/examples, tests and package commits, so CI
-can check the full scope rather than allowing old errors through a diff-only gate.
-
-Mypy strict checking is limited to the package entry point, `_backend.py` and
-`interop.py`; other modules keep `ignore_errors = true` during gradual adoption.
-Unannotated imported implementation modules are treated as external boundaries.
-The three checked files retain explicit annotations for their dynamic external
-objects. The future OmicVerse adapter is checked in its own repository.
+CI runs mypy on the full `src/ov_radiomics` tree and checks bodies of functions
+that still lack annotations. The package entry point, backend selection,
+interop, doctor, settings, task functions, sidecar resolution and numeric
+transport have stricter checks for typed definitions and calls. Optional
+third-party packages may be absent from the lint environment. Keep direct
+imports lazy and test each integration in its corresponding job.
 
 Published documentation uses `latest/` for maintained sources and preserves a
 `v0.1.0/` snapshot built from the actual release tag. Until that tag and publication
