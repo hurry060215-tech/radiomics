@@ -68,8 +68,11 @@ bundle = rad.load_model('fresh-results/model-000.rad')
 predictions = bundle.predict(external_without_outcome, cohort='external_B')
 ```
 
-The compatibility defaults for training/selection/clinical functions retain the
-legacy Python path; specify `backend='rust'`. Native supported models are LR
+Image checks, extraction, training, selection and clinical statistics default to
+`backend="rust"`. Use `backend="python"` for the
+[optional reference workflow](legacy-python.md). The [API comparison](api.md)
+summarizes differences in missing-data handling, model fitting and output columns.
+Native supported models are LR
 (binary/softmax), Linear and Ridge (regression), KNN, GaussianNB (classification),
 and RandomForest. Parameters follow the documented native objectives; sklearn
 `C` is not silently reinterpreted as a mean-loss lambda. Unknown models and

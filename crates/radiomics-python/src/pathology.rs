@@ -1,11 +1,11 @@
 //! Thin owned-buffer/iterator boundary to the common pathology core.
 use ov_radiomics_core as core;
-use pyo3::exceptions::PyValueError;
+
 use pyo3::prelude::*;
 use serde::{Deserialize, Serialize};
 
 fn error(e: core::errors::RadiomicsError) -> PyErr {
-    PyValueError::new_err(e.to_string())
+    crate::native_error(e)
 }
 fn encode<T: Serialize>(value: &T) -> core::errors::RadResult<String> {
     Ok(serde_json::to_string(value)?)

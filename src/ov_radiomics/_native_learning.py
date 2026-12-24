@@ -11,6 +11,8 @@ import pandas as pd
 from ._native_common import prediction_frame, request, string_value, study
 from ._native_selection import NativeFeatureSelector
 from ._types import ModelBundle, PredictionTable
+from .modeling import _training_roles
+from .selection import _resolve_positive
 from .split import SplitPlan
 
 
@@ -193,6 +195,11 @@ def train_models(
     native_config=None,
     input_protocol=None,
 ):
+    features = _training_roles(data, target, features, split, id_col, patient_id, classes)
+    if task == "binary":
+        positive_label = _resolve_positive(positive_label, selector)
+    elif getattr(selector, "positive_label", None) is not None:
+        raise ValueError("A selector positive_label requires a binary task.")
     if smote:
         raise ValueError(
             "SMOTE is an explicit optional Python backend, not part of native training."
@@ -211,10 +218,11 @@ def train_models(
         )
     if split_plan is not None:
         plan = split_plan if isinstance(split_plan, SplitPlan) else SplitPlan.from_dict(split_plan)
-        classes = plan.to_dict()["classes"]
+        planned = plan.to_dict()["classes"]
+        if classes is not None and [string_value(c) for c in classes] != planned:
+            raise ValueError("Explicit class order must agree with the SplitPlan.")
+        classes = planned
     else:
-        if split not in data:
-            raise ValueError("Native training requires explicit patient-level cohort assignments.")
         training = data.loc[data[split] == "train", target]
         if training.isna().any():
             raise ValueError("Training outcomes must be observed.")

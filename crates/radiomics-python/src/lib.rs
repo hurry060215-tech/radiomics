@@ -4,11 +4,43 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 mod gateway;
 mod habitat_arrays;
+mod image_arrays;
 mod pathology;
 mod typed_arrays;
 
+fn exception(name: &str, value: String) -> PyErr {
+    // Import Python classes on the error path only. All retain ValueError
+    // compatibility for existing callers and include a stable code attribute.
+    Python::attach(|py| {
+        let ty = py
+            .import("ov_radiomics.errors")
+            .and_then(|module| module.getattr(name))
+            .and_then(|v| v.cast_into::<pyo3::types::PyType>().map_err(Into::into));
+        match ty {
+            Ok(ty) => PyErr::from_type(ty, (value,)),
+            Err(_) => PyValueError::new_err(value),
+        }
+    })
+}
+
+pub(crate) fn native_error(error: core::errors::RadiomicsError) -> PyErr {
+    use core::errors::ErrorCode;
+    let name = match error.code {
+        ErrorCode::InvalidInput => "InvalidInputError",
+        ErrorCode::Geometry => "GeometryError",
+        ErrorCode::Unsupported => "UnsupportedError",
+        ErrorCode::Io => "InputOutputError",
+        ErrorCode::Schema => "SchemaError",
+        ErrorCode::Alignment => "AlignmentError",
+        ErrorCode::Leakage => "LeakageError",
+        ErrorCode::Convergence => "ConvergenceError",
+        ErrorCode::EmptyResult => "EmptyResultError",
+    };
+    exception(name, error.to_string())
+}
+
 fn input_error(error: core::InputError) -> PyErr {
-    PyValueError::new_err(error.to_string())
+    exception("InvalidInputError", error.to_string())
 }
 
 #[pymodule]
@@ -19,6 +51,9 @@ mod _native {
     use crate::habitat_arrays::{habitat_components, local_maps, planar_features};
 
     #[pymodule_export]
+    use crate::image_arrays::{image_operation_typed, read_nifti_typed};
+
+    #[pymodule_export]
     use crate::typed_arrays::{
         array_features_typed, header_alignment, intensity_transform, validate_array_geometry,
         OwnedArraySample,
@@ -27,13 +62,13 @@ mod _native {
     #[pyfunction]
     fn request_json(py: Python<'_>, payload: String) -> PyResult<String> {
         py.detach(|| crate::gateway::execute(&payload))
-            .map_err(|e| PyValueError::new_err(e.to_string()))
+            .map_err(native_error)
     }
 
     #[pyfunction]
     fn pathology_json(py: Python<'_>, payload: String) -> PyResult<String> {
         py.detach(|| crate::pathology::execute(&payload))
-            .map_err(|e| PyValueError::new_err(e.to_string()))
+            .map_err(native_error)
     }
 
     #[pyfunction]
@@ -42,7 +77,7 @@ mod _native {
         payload: String,
     ) -> PyResult<crate::pathology::PatchIterator> {
         py.detach(|| crate::pathology::tiles(&payload))
-            .map_err(|e| PyValueError::new_err(e.to_string()))
+            .map_err(native_error)
     }
 
     #[pyfunction]
@@ -51,7 +86,7 @@ mod _native {
         payload: String,
     ) -> PyResult<crate::pathology::OverlayIterator> {
         py.detach(|| crate::pathology::overlay(&payload))
-            .map_err(|e| PyValueError::new_err(e.to_string()))
+            .map_err(native_error)
     }
 
     #[pyfunction]
@@ -62,7 +97,7 @@ mod _native {
                 &input,
             )?)?)
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
     #[pyfunction]
@@ -74,7 +109,7 @@ mod _native {
                 &input, &buffer,
             )?)?)
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
     #[pyfunction]
@@ -84,7 +119,7 @@ mod _native {
             table.validate()?;
             Ok(serde_json::to_string(&table)?)
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
     #[pyfunction]
@@ -102,7 +137,7 @@ mod _native {
                 core::pathology_aggregate::align_embeddings(&table, &ids, &buffer, &feature_names)?;
             Ok(serde_json::to_string(&aligned)?)
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
     #[pyfunction]
@@ -132,7 +167,7 @@ mod _native {
                 core::split::SplitPlan::from_cohorts(&rows, task, classes, outer_k, inner_k, seed)?;
             Ok(serde_json::to_string(&plan)?)
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
     #[pyfunction]
@@ -141,7 +176,7 @@ mod _native {
             let plan: core::split::SplitPlan = serde_json::from_str(&plan)?;
             plan.fingerprint()
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
     #[pyfunction]
@@ -155,7 +190,7 @@ mod _native {
             let rows: Vec<core::split::SplitObservation> = serde_json::from_str(&observations)?;
             plan.validate_observations(&rows)
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
     #[pyfunction]
@@ -165,7 +200,7 @@ mod _native {
             let second: core::split::SplitPlan = serde_json::from_str(&second)?;
             first.assert_shared(&second)
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
     #[pymodule_export]
@@ -187,7 +222,7 @@ mod _native {
             let samples = core::workflow::read_cohort(path)?;
             Ok(serde_json::to_string(&samples)?)
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
     #[pyfunction]
@@ -212,7 +247,7 @@ mod _native {
             )?;
             Ok(serde_json::to_string(&batch)?)
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
     #[pyfunction]

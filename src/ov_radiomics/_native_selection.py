@@ -39,6 +39,7 @@ class NativeFeatureSelector:
         backend="rust",
         ranking=None,
         top_k=None,
+        positive_label=None,
     ):
         for key, value in locals().copy().items():
             if key != "self":
@@ -66,6 +67,7 @@ class NativeFeatureSelector:
             "backend",
             "ranking",
             "top_k",
+            "positive_label",
         )
         return {name: getattr(self, name) for name in names}
 
@@ -146,7 +148,7 @@ class NativeFeatureSelector:
             )
         return preprocessing, configurations
 
-    def fit(self, X, y, **kwargs):
+    def fit(self, X, y, *, positive_label=None, **kwargs):
         if kwargs:
             raise ValueError(
                 "Use train_models with SplitPlan for grouped alpha tuning; direct fixed-alpha fit"
@@ -161,7 +163,14 @@ class NativeFeatureSelector:
         frame = X if isinstance(X, pd.DataFrame) else pd.DataFrame(X)
         if isinstance(y, (pd.Series, pd.DataFrame)) and not frame.index.equals(y.index):
             raise ValueError("Feature and target indices must have identical labels and order.")
-        target, self.classes_ = model_target(y, self.task)
+        from .selection import _resolve_positive
+
+        positive = _resolve_positive(positive_label, self)
+        if self.task != "binary" and positive is not None:
+            raise ValueError("positive_label is only defined for binary selectors.")
+        target, self.classes_ = model_target(
+            y, self.task, positive_label=1 if positive is None else positive
+        )
         self._state = request(
             "selector_fit",
             data=tabular(frame),
@@ -259,10 +268,15 @@ class NativeFeatureSelector:
         ):
             raise ValueError("Provide at least two distinct positive finite alpha values.")
         grid = np.sort(grid)[::-1]
-        target, _ = model_target(y, self.task)
+        positive = 1 if self.positive_label is None else self.positive_label
+        target, _ = model_target(y, self.task, positive_label=positive)
         response = np.asarray(target.get("labels", target.get("values")))
-        folds = training_folds(patients, y, cv=self.cv, seed=self.random_state, task=self.task)
-        params = dict(self.get_params(), alphas=None, lasso=False, sparse_method=None)
+        folds = training_folds(
+            patients, y, cv=self.cv, seed=self.random_state, task=self.task, positive_label=positive
+        )
+        params = dict(
+            self.get_params(), alphas=None, lasso=False, sparse_method=None, positive_label=None
+        )
 
         def path(positions):
             screen = NativeFeatureSelector(**params)

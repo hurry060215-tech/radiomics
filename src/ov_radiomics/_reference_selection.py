@@ -7,7 +7,8 @@ from sklearn.linear_model import Lasso, lasso_path
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
 from sklearn.pipeline import Pipeline
 from statsmodels.stats.multitest import multipletests
-from ._validation import numeric_frame, binary_target
+
+from ._validation import binary_target, numeric_frame
 
 
 class _Filter(BaseEstimator, TransformerMixin):
@@ -87,21 +88,57 @@ class FeatureSelector(_Filter):
     Outer model CV clones this selector, preventing held-out feature-selection leakage.
     The LASSO linear score is not a probability or a logistic model.
     """
-    def __init__(self, scale='standard', missing='drop', univariate='mannwhitney',
-                 p_threshold=0.05, p_adjust=None, corr_method='pearson', corr_threshold=0.9,
-                 lasso=True, alpha='cv', cv=5, coef_threshold=1e-6, random_state=0,
-                 alphas=None):
-        super().__init__(scale, missing, univariate, p_threshold, p_adjust, corr_method, corr_threshold)
+
+    # Preserve get_params() and cloning of legacy joblib selector objects.
+    positive_label = None
+    task = "binary"
+
+    def __init__(
+        self,
+        scale='standard',
+        missing='drop',
+        univariate='mannwhitney',
+        p_threshold=0.05,
+        p_adjust=None,
+        corr_method='pearson',
+        corr_threshold=0.9,
+        lasso=True,
+        alpha='cv',
+        cv=5,
+        coef_threshold=1e-6,
+        random_state=0,
+        alphas=None,
+        positive_label=None,
+        task='binary',
+    ):
+        super().__init__(
+            scale, missing, univariate, p_threshold, p_adjust, corr_method, corr_threshold
+        )
         self.lasso = lasso
         self.alpha = alpha
         self.cv = cv
         self.coef_threshold = coef_threshold
         self.random_state = random_state
         self.alphas = alphas
+        self.positive_label = positive_label
+        self.task = task
 
-    def fit(self, X, y):
+    def fit(self, X, y, *, positive_label=None):
+        from ._native_common import model_target
+        from .selection import _resolve_positive
+
+        if self.task != "binary":
+            raise ValueError("The Python reference selector supports task='binary' only.")
         X = numeric_frame(X)
-        y = binary_target(y)
+        if isinstance(y, pd.Series) and not X.index.equals(y.index):
+            raise ValueError("Feature and target indices must have identical labels and order.")
+        positive = _resolve_positive(positive_label, self)
+        target, self.classes_ = model_target(
+            y, "binary", positive_label=1 if positive is None else positive
+        )
+        y = np.asarray(target["labels"], dtype=int)
+        if len(y) != len(X):
+            raise ValueError("Expected one target per feature row.")
         params = {key: getattr(self, key) for key in _Filter().get_params()}
         self.lasso_model_ = None
         self.lasso_cv_results_ = pd.DataFrame()

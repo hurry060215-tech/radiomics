@@ -17,11 +17,12 @@ def prepare_sample(sample, roi_label, preparation):
             labels = mask.resample_like(labels, volume)
         elif operation == "clip_range":
             volume = image.clip_range(volume, **args)
-        elif operation == "normalize":
+        elif operation in {"normalize", "clip_percentile"}:
             selected = (
                 mask.select_labels(labels, [roi_label]) if args.get("statistics") == "roi" else None
             )
-            volume = image.normalize(volume, mask=selected, **args)
+            function = image.normalize if operation == "normalize" else image.clip_percentile
+            volume = function(volume, mask=selected, **args)
         else:
             raise ValueError(f"Unsupported filtered-image preparation operation: {operation}")
     return ImageSample(sample.metadata, volume, labels)

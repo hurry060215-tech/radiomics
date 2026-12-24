@@ -162,17 +162,45 @@ class MaskVolume(ImageVolume):
     _buffer_name, _dtype = "labels", "uint32"
 
 
+def _standard_volume(value, volume_type):
+    """Honor explicit to_dict overrides on instances, classes and subclasses."""
+    if type(value) is volume_type:
+        serializer = _CANONICAL_VOLUME_TO_DICT
+    elif type(value) is (_SharedSampleMask if volume_type is MaskVolume else _SharedSampleVolume):
+        serializer = _SHARED_VOLUME_TO_DICT
+    else:
+        return False
+    return "to_dict" not in vars(value) and type(value).to_dict is serializer
+
+
 def _sample_volume_payload(value, volume_type):
-    # This is a synchronous input borrow only. The unchanged native validation
-    # request serializes the input and returns a newly decoded owned payload.
-    # Preserve explicit serializers on instances, subclasses and patched classes.
-    if (
-        type(value) is volume_type
-        and "to_dict" not in vars(value)
-        and volume_type.to_dict is _CANONICAL_VOLUME_TO_DICT
-    ):
-        return value._payload
+    if _standard_volume(value, volume_type):
+        if type(value) is volume_type:
+            return value._payload
+        # A read-only view pins its Rust owner during the synchronous call.
+        return {"geometry": value.geometry, volume_type._buffer_name: value.array.reshape(-1)}
     return value.to_dict() if hasattr(value, "to_dict") else value
+
+
+def _volume_buffer(value, volume_type):
+    """Return a typed x-fastest input, or None for a legacy dictionary/serializer."""
+    import numpy as np
+
+    if not _standard_volume(value, volume_type):
+        return None
+    payload = _sample_volume_payload(value, volume_type)
+    key = volume_type._buffer_name
+    if not isinstance(payload, dict) or set(payload) != {"geometry", key}:
+        return None
+    raw = payload[key]
+    if not (
+        isinstance(raw, np.ndarray)
+        and raw.dtype == np.dtype(volume_type._dtype)
+        and raw.flags.c_contiguous
+        and raw.flags.aligned
+    ):
+        return None
+    return payload["geometry"], raw.reshape(tuple(reversed(payload["geometry"]["shape"])))
 
 
 class ImageSample(_NativeObject):
@@ -191,13 +219,8 @@ class ImageSample(_NativeObject):
         return sample, drift, corrected
 
     def __init__(self, metadata, image=None, mask=None):
-        canonical_wrappers = (
-            type(image) is ImageVolume
-            and type(mask) is MaskVolume
-            and "to_dict" not in vars(image)
-            and "to_dict" not in vars(mask)
-            and ImageVolume.to_dict is _CANONICAL_VOLUME_TO_DICT
-            and MaskVolume.to_dict is _CANONICAL_VOLUME_TO_DICT
+        canonical_wrappers = _standard_volume(image, ImageVolume) and _standard_volume(
+            mask, MaskVolume
         )
         if image is None and mask is None:
             payload = metadata
@@ -300,33 +323,36 @@ class ImageSample(_NativeObject):
 
         from ._native_common import request
 
-        intensity = None if intensity_mask is None else intensity_mask.to_dict()
+        extra = _volume_buffer(intensity_mask, MaskVolume)
+        typed = (
+            extra is not None
+            and self._owned_arrays is not None
+            and hasattr(resolve_backend("rust"), "image_operation_typed")
+        )
+        if intensity_mask is None or typed:
+            intensity = None
+        else:
+            intensity = (
+                intensity_mask.to_dict() if hasattr(intensity_mask, "to_dict") else intensity_mask
+            )
+        parameters = dict(
+            config=config,
+            roi_label=roi_label,
+            families=families,
+            intensity_mask=intensity,
+            threads=threads,
+        )
         if self._owned_arrays is not None:
             from ._native_common import encode_json
 
-            output = json.loads(
-                self._owned_arrays.extract(
-                    encode_json(
-                        dict(
-                            config=config,
-                            roi_label=roi_label,
-                            families=families,
-                            intensity_mask=intensity,
-                            threads=threads,
-                        )
-                    )
-                )
-            )
+            args = (extra[1], encode_json(extra[0])) if typed else ()
+            output = json.loads(self._owned_arrays.extract(encode_json(parameters), *args))
         else:
             output = request(
                 "array_features",
                 image=self._json_payload["image"],
                 morphology_mask=self._json_payload["mask"],
-                intensity_mask=intensity,
-                roi_label=roi_label,
-                config=config,
-                families=families,
-                threads=threads,
+                **parameters,
             )
         names = list(output)
         values = np.asarray([output[name] for name in names], dtype=float)
@@ -404,6 +430,9 @@ class _SharedSampleVolume(ImageVolume):
 
 class _SharedSampleMask(_SharedSampleVolume, MaskVolume):
     pass
+
+
+_SHARED_VOLUME_TO_DICT = _SharedSampleVolume.to_dict
 
 
 class FeatureTable(_NativeObject):

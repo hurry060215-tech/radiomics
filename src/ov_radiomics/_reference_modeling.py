@@ -1,19 +1,24 @@
 """Shared radiomics/clinical training with fixed holdout and out-of-fold predictions."""
+import json
 from dataclasses import dataclass
 from pathlib import Path
-import json
+
 import joblib
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
+from sklearn.metrics import roc_auc_score
+from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from sklearn.model_selection import StratifiedKFold, train_test_split
-from sklearn.metrics import roc_auc_score
+
+from ._native_common import string_value
 from ._validation import binary_target, unique_ids
 from .metrics import binary_metrics
+from .modeling import _training_roles
+from .selection import _resolve_positive
 
 
 def _independent_patients(data, id_col, patient_id):
@@ -26,20 +31,41 @@ def _independent_patients(data, id_col, patient_id):
             'patient; use SplitPlan and train_models(backend="rust") for grouped modeling.'
         )
     unique_ids(data, patient_id)
+    for name in dict.fromkeys((id_col, patient_id)):
+        ids = data[name].map(string_value)
+        if ids.duplicated().any() or any(not v or v != v.strip() for v in ids):
+            raise ValueError("Require nonempty unique IDs without surrounding whitespace.")
     return patient_id
 
 
-def split_data(data, target, id_col='ID', test_size=0.2, stratify=True, random_state=0, split='group',
-               *, patient_id=None):
+def split_data(
+    data,
+    target,
+    id_col='ID',
+    test_size=0.2,
+    stratify=True,
+    random_state=0,
+    split='group',
+    *,
+    patient_id=None,
+    positive_label=1,
+):
     """One row per independent patient. Retain a supplied split instead of calling this."""
-    _independent_patients(data, id_col, patient_id)
+    patient_id = _independent_patients(data, id_col, patient_id)
+    if target in (id_col, patient_id, "patient_id") or target not in data:
+        raise ValueError("Specify a target column separate from patient and sample IDs.")
     if split in data:
         raise ValueError(f'{split} already exists; preserve it or explicitly remove it first.')
     if not 0 < test_size < 1:
         raise ValueError('test_size must be between 0 and 1.')
-    binary_target(data[target])
-    train, test = train_test_split(np.arange(len(data)), test_size=test_size,
-        stratify=data[target] if stratify else None, random_state=random_state)
+    labels = data[target].map(string_value)
+    binary_target(labels, string_value(positive_label))
+    train, test = train_test_split(
+        np.arange(len(data)),
+        test_size=test_size,
+        stratify=labels if stratify else None,
+        random_state=random_state,
+    )
     result = data.copy()
     result[split] = 'train'
     result.iloc[test, result.columns.get_loc(split)] = 'test'
@@ -48,11 +74,11 @@ def split_data(data, target, id_col='ID', test_size=0.2, stratify=True, random_s
 
 def make_classifier(model='LR', random_state=0, **model_params):
     """Create an estimator. XGBoost and LightGBM import only when requested."""
+    from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier
     from sklearn.linear_model import LogisticRegression
-    from sklearn.svm import SVC
     from sklearn.neighbors import KNeighborsClassifier
-    from sklearn.ensemble import RandomForestClassifier, ExtraTreesClassifier
     from sklearn.neural_network import MLPClassifier
+    from sklearn.svm import SVC
     factories = {
         'LR': (LogisticRegression, {'max_iter': 2000, 'random_state': random_state}),
         'SVM': (SVC, {'probability': True, 'random_state': random_state}),
@@ -122,32 +148,69 @@ class TrainingResult:
         joblib.dump(self, path / 'training.joblib')
         for name in ('cv_results', 'oof_predictions', 'predictions'):
             getattr(self, name).to_csv(path / f'{name}.csv', index=False)
-        (path / 'config.json').write_text(json.dumps(self.config, indent=2, default=str), encoding='utf-8')
+        (path / 'config.json').write_text(
+            json.dumps(self.config, indent=2, default=str), encoding='utf-8'
+        )
 
 
-def train_models(data, target, features, split='group', models=('LR',), selector=None,
-                 continuous=None, categorical=None, scale=None, cv=5, scoring='roc_auc',
-                 model_params=None, random_state=0, id_col='ID', positive_label=1,
-                 patient_id=None, smote=False):
+def train_models(
+    data,
+    target,
+    features,
+    split='group',
+    models=('LR',),
+    selector=None,
+    continuous=None,
+    categorical=None,
+    scale=None,
+    cv=5,
+    scoring='roc_auc',
+    model_params=None,
+    random_state=0,
+    id_col='ID',
+    positive_label=None,
+    patient_id=None,
+    smote=False,
+    *,
+    task="binary",
+    classes=None,
+):
     """Fit cloneable pipelines using only train rows; test rows are prediction-only.
 
     Initial scope: one sample per independent patient. Repeated patients are rejected.
     OOF predictions refit preprocessing, feature selection and the estimator in each fold.
     """
+    models = ('LR',) if models is None else models
+    scoring = 'roc_auc' if scoring is None else scoring
+    if task != 'binary':
+        raise ValueError(
+            "The legacy Python workflow only accepts task='binary'. Use rad.ml for other estimators."
+        )
     patient_id = _independent_patients(data, id_col, patient_id)
-    features = list(features)
-    if not features or len(set(features)) != len(features) or set(features) & {target, split, id_col, patient_id}:
-        raise ValueError('Features must be unique and exclude target, split and ID columns.')
-    if not set(features).issubset(data.columns):
-        raise ValueError('Missing feature columns.')
+    features = _training_roles(data, target, features, split, id_col, patient_id, classes)
     if set(data[split]) != {'train', 'test'}:
-        raise ValueError('Expected explicit nonempty train/test groups; unknown groups are not test data.')
+        raise ValueError(
+            'Expected explicit nonempty train/test groups; unknown groups are not test data.'
+        )
     if scoring != 'roc_auc' or cv < 2 or not models or len(set(models)) != len(models):
         raise ValueError('Use scoring=roc_auc, cv>=2, and unique model names.')
     train = data.loc[data[split] == 'train'].copy()
-    y = binary_target(train[target], positive_label)
-    all_classes = set(train[target])
-    if data[target].isna().any() or not set(data[target]).issubset(all_classes):
+    positive_label = _resolve_positive(positive_label, selector)
+    labels = train[target].map(string_value)
+    all_classes = set(labels)
+    if classes is not None:
+        ordered = [string_value(v) for v in classes]
+        if len(ordered) != 2 or set(ordered) != all_classes:
+            raise ValueError("Declare exactly the two classes observed in training.")
+        if positive_label is not None and string_value(positive_label) != ordered[1]:
+            raise ValueError("positive_label must agree with the second class.")
+        positive_label = ordered[1]
+    if positive_label is None:
+        positive_label = 1
+    positive = string_value(positive_label)
+    y = binary_target(labels, positive)
+    ordered = [value for value in all_classes if value != positive] + [positive]
+    if data[target].isna().any() or not set(data[target].map(string_value)).issubset(all_classes):
         raise ValueError('All targets must use the two training classes.')
     if np.bincount(y).min() < cv:
         raise ValueError('Each training class needs at least cv samples.')
@@ -163,8 +226,21 @@ def train_models(data, target, features, split='group', models=('LR',), selector
     fitted, cv_rows, prediction_rows, oof_rows = {}, [], [], []
     for name in models:
         if selector is not None and categorical:
-            raise ValueError('FeatureSelector accepts numeric radiomics only; use clinical preprocessing for categories.')
-        preprocessor = clone(selector) if selector is not None else _preprocessor(features, continuous, categorical, scale)
+            raise ValueError(
+                'FeatureSelector accepts numeric radiomics only; use clinical preprocessing for categories.'
+            )
+        if selector is not None and getattr(selector, "backend", None) in ("rust", "auto"):
+            raise ValueError(
+                "Python training requires a Python selector. Set backend='python' on both."
+            )
+        preprocessor = (
+            clone(selector)
+            if selector is not None
+            else _preprocessor(features, continuous, categorical, scale)
+        )
+        if selector is not None and hasattr(preprocessor, "positive_label"):
+            # The target was already mapped to 0/1 by this training call.
+            preprocessor.set_params(positive_label=1)
         steps = [('preprocess', preprocessor)]
         if smote:
             if categorical:
@@ -182,22 +258,50 @@ def train_models(data, target, features, split='group', models=('LR',), selector
         for fold, (train_idx, valid_idx) in enumerate(cv_splitter):
             current = clone(pipeline).fit(X.iloc[train_idx], y[train_idx])
             probability = current.predict_proba(X.iloc[valid_idx])[:, 1]
-            cv_rows.append({'model': name, 'fold': fold, 'auc': roc_auc_score(y[valid_idx], probability)})
+            cv_rows.append(
+                {'model': name, 'fold': fold, 'auc': roc_auc_score(y[valid_idx], probability)}
+            )
             for position, p in zip(valid_idx, probability):
-                oof_rows.append({id_col: train.iloc[position][id_col], 'y_true': int(y[position]),
-                    'model': name, 'probability': p, 'fold': fold, 'prediction_type': 'oof'})
+                oof_rows.append(
+                    {
+                        id_col: train.iloc[position][id_col],
+                        'y_true': int(y[position]),
+                        'model': name,
+                        'probability': p,
+                        'fold': fold,
+                        'prediction_type': 'oof',
+                    }
+                )
         pipeline.fit(X, y)
         fitted[name] = pipeline
         for group in ('train', 'test'):
             subset = data.loc[data[split] == group]
             probability = pipeline.predict_proba(subset[features])[:, 1]
             for identifier, target_value, p in zip(subset[id_col], subset[target], probability):
-                prediction_rows.append({id_col: identifier, 'y_true': int(target_value == positive_label),
-                    'model': name, 'probability': p, 'group': group,
-                    'prediction_type': 'apparent' if group == 'train' else 'holdout'})
-    config = {'target': target, 'split': split, 'id_col': id_col, 'positive_label': positive_label,
-              'random_state': random_state, 'cv': cv, 'features': features,
-              'model_params': {name: model.get_params() for name, model in fitted.items()}}
+                prediction_rows.append(
+                    {
+                        id_col: identifier,
+                        'y_true': int(string_value(target_value) == positive),
+                        'model': name,
+                        'probability': p,
+                        'group': group,
+                        'prediction_type': 'apparent' if group == 'train' else 'holdout',
+                    }
+                )
+    config = {
+        'target': target,
+        'split': split,
+        'id_col': id_col,
+        'positive_label': positive_label,
+        'backend': 'python',
+        'classes': ordered,
+        'patient_id': patient_id,
+        'task': task,
+        'random_state': random_state,
+        'cv': cv,
+        'features': features,
+        'model_params': {name: model.get_params() for name, model in fitted.items()},
+    }
     return TrainingResult(fitted, pd.DataFrame(cv_rows), pd.DataFrame(oof_rows), pd.DataFrame(prediction_rows), features, config)
 
 

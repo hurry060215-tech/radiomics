@@ -1,71 +1,110 @@
-"""Observed-data baseline tables and explicit logistic inference."""
+"""Independent SciPy / statsmodels engines behind the shared clinical API."""
+
 from dataclasses import dataclass
+
 import numpy as np
 import pandas as pd
-from scipy import stats
 import statsmodels.api as sm
-from ._validation import binary_target
+from scipy import stats
+from statsmodels.tools.sm_exceptions import PerfectSeparationError
+
+from ._native_common import string_value
 
 
-def baseline_table(data, target, features, continuous, categorical=None, split=None,
-                   continuous_test='mannwhitney', categorical_test='auto'):
-    """Compare outcome classes within each split. No imputation, encoding, or selection.
+def _column(series, categorical):
+    if categorical:
+        return pd.Series([string_value(x) for x in series], dtype=object)
+    if pd.api.types.is_complex_dtype(series.dtype):
+        raise ValueError("Clinical measurements must be real.")
+    try:
+        values = series.to_numpy(dtype=float, na_value=np.nan)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            "Clinical measurements must be numeric. Declare categorical columns."
+        ) from exc
+    if np.isinf(values).any():
+        raise ValueError("Clinical measurements cannot contain infinities.")
+    return pd.Series(values)
 
-    Continuous summaries: n, mean, SD, median, Q1, Q3. Categorical summaries:
-    counts and proportions among nonmissing observations, with missing counts separate.
-    """
-    features, continuous = list(features), list(continuous)
-    categorical = list(categorical) if categorical is not None else [f for f in features if f not in continuous]
-    if set(continuous) & set(categorical) or set(continuous+categorical) != set(features):
-        raise ValueError('continuous/categorical must partition features.')
-    if target in features or split in features:
-        raise ValueError('Exclude target and split from features.')
-    classes = sorted(pd.unique(data[target].dropna()), key=str)
-    if len(classes) != 2 or data[target].isna().any():
-        raise ValueError('Baseline analysis expects two nonmissing target classes.')
-    cohorts = data.groupby(split) if split else [('all', data)]
+
+def _continuous(values, method):
+    if method == "auto":
+        method = "mann_whitney" if len(values) == 2 else "kruskal_wallis"
+    if method == "mann_whitney":
+        return method, stats.mannwhitneyu(*values, alternative="two-sided").pvalue
+    if method == "kruskal_wallis":
+        if np.unique(np.concatenate(values)).size == 1:
+            return "constant_or_absent_class", np.nan
+        return method, stats.kruskal(*values).pvalue
+    if min(map(len, values)) < 2:
+        return "insufficient_observations", np.nan
+    return method, stats.ttest_ind(*values, equal_var=method == "student_t").pvalue
+
+
+def _categorical(values, method):
+    counts = pd.concat([s.value_counts() for s in values], axis=1).fillna(0).to_numpy(dtype=int)
+    if method == "fisher" and counts.shape != (2, 2):
+        raise ValueError("Fisher exact test is available for 2x2 tables only.")
+    if counts.shape[0] < 2:
+        return "constant_or_absent_class", np.nan
+    _, p, _, expected = stats.chi2_contingency(counts, correction=False)
+    if method == "fisher" or (method == "auto" and counts.shape == (2, 2) and (expected < 5).any()):
+        return "fisher_2x2", stats.fisher_exact(counts)[1]
+    return "chi_square_no_yates", p
+
+
+def baseline_table(
+    data,
+    features,
+    categorical,
+    classes,
+    labels,
+    cohorts,
+    continuous_test,
+    categorical_test,
+    analysis_unit,
+):
+    """Use observed values separately by feature under the public role contract."""
+    labels = np.asarray(labels)
+    cohorts = np.asarray(cohorts if cohorts is not None else ["all"] * len(labels))
+    columns = {feature: _column(data[feature], feature in categorical) for feature in features}
     rows = []
-    for cohort, subset in cohorts:
+    for cohort in sorted(set(cohorts)):
+        groups = [(cohorts == cohort) & (labels == i) for i in range(len(classes))]
         for feature in features:
-            row = {'cohort': cohort, 'feature': feature, 'type': 'continuous' if feature in continuous else 'categorical'}
-            values = [subset.loc[subset[target] == cls, feature].dropna() for cls in classes]
-            for cls, series in zip(classes, values):
-                prefix = f'class_{cls}'
-                row[prefix+'_n'] = len(series)
-                row[prefix+'_missing'] = int(subset.loc[subset[target] == cls, feature].isna().sum())
-                if feature in continuous:
-                    row.update({prefix+'_mean': series.mean(), prefix+'_sd': series.std(),
-                        prefix+'_median': series.median(), prefix+'_q1': series.quantile(.25), prefix+'_q3': series.quantile(.75)})
+            category = feature in categorical
+            row = dict(
+                cohort=cohort,
+                feature=feature,
+                type="categorical" if category else "continuous",
+                p_value=np.nan,
+                test="insufficient_observations",
+            )
+            values = []
+            for name, group in zip(classes, groups):
+                observed = columns[feature][group].dropna()
+                values.append(observed)
+                prefix = f"class_{name}_"
+                row[prefix + "n"] = len(observed)
+                row[prefix + "missing"] = int(group.sum() - len(observed))
+                if category:
+                    row[prefix + "counts"] = observed.value_counts().to_dict()
+                    row[prefix + "proportions"] = observed.value_counts(normalize=True).to_dict()
                 else:
-                    row[prefix+'_counts'] = series.value_counts().to_dict()
-                    row[prefix+'_proportions'] = series.value_counts(normalize=True).to_dict()
-            if min(map(len, values)) == 0:
-                p, test = np.nan, 'insufficient observations'
-            elif feature in continuous:
-                if continuous_test == 'mannwhitney':
-                    p, test = stats.mannwhitneyu(*values, alternative='two-sided').pvalue, 'mannwhitney'
-                elif continuous_test == 'welch':
-                    p, test = stats.ttest_ind(*values, equal_var=False).pvalue, 'welch'
+                    row[prefix + "mean"] = observed.mean()
+                    row[prefix + "sd"] = observed.std()
+                    row[prefix + "median"] = observed.median()
+                    row[prefix + "q1"] = observed.quantile(0.25)
+                    row[prefix + "q3"] = observed.quantile(0.75)
+            if all(len(s) for s in values):
+                if category:
+                    row["test"], row["p_value"] = _categorical(values, categorical_test)
                 else:
-                    raise ValueError('continuous_test must be mannwhitney or welch.')
-            else:
-                table = pd.crosstab(subset[feature], subset[target])
-                if min(table.shape) < 2:
-                    p, test = np.nan, 'constant or absent class'
-                else:
-                    _, chi_p, _, expected = stats.chi2_contingency(table, correction=False)
-                    fisher = categorical_test == 'fisher' or (categorical_test == 'auto' and table.shape == (2, 2) and (expected < 5).any())
-                    if categorical_test not in ('auto', 'fisher', 'chi2'):
-                        raise ValueError('categorical_test must be auto, fisher, or chi2.')
-                    if fisher:
-                        if table.shape != (2, 2):
-                            raise ValueError('Fisher exact test is available for 2x2 tables only.')
-                        p, test = stats.fisher_exact(table)[1], 'fisher'
-                    else:
-                        p, test = chi_p, 'chi2'
-            row.update(p_value=p, test=test)
+                    row["test"], row["p_value"] = _continuous(values, continuous_test)
             rows.append(row)
-    return pd.DataFrame(rows)
+    table = pd.DataFrame(rows)
+    table.attrs.update(analysis_unit=analysis_unit, n_input=len(data))
+    return table
 
 
 @dataclass
@@ -75,51 +114,65 @@ class LogisticAnalysis:
     n_used: int
     n_dropped: int
     reference: dict
+    analysis_unit: str = "patient"
 
 
-def multivariable_logistic(data, target, features, categorical=None, reference=None, confidence=0.95):
-    """Complete-case unpenalized Logit with explicit reference categories and Wald CIs.
-
-    No implicit stepwise selection. Perfect separation / rank deficiency are errors.
-    """
-    if not 0 < confidence < 1 or target in features or not features:
-        raise ValueError('Invalid confidence or feature list.')
-    categorical, reference = list(categorical or []), dict(reference or {})
-    if not set(categorical).issubset(features) or not set(reference).issubset(categorical):
-        raise ValueError('Categorical/reference settings must refer to selected features.')
-    complete = data[list(features)+[target]].dropna().copy()
-    y = binary_target(complete[target])
+def multivariable_logistic(
+    data, features, categorical, reference, y, confidence, analysis_unit, tolerance, max_iterations
+):
+    """Fit complete cases in the same term order as the native clinical solver."""
+    columns = pd.DataFrame({f: _column(data[f], f in categorical) for f in features})
+    response = pd.Series(y, dtype=float)
+    valid = response.notna() & columns.notna().all(axis=1)
+    complete = columns[valid]
+    if response[valid].nunique() != 2:
+        raise ValueError("Clinical inference requires both outcomes among complete cases.")
+    design = {"const": np.ones(len(complete))}
     used_reference = {}
-    for column in categorical:
-        levels = sorted(complete[column].unique(), key=str)
-        base = reference.get(column, levels[0])
+    for f in features:
+        if f not in categorical:
+            if f in design:
+                raise ValueError("Duplicate clinical term.")
+            design[f] = complete[f].to_numpy(dtype=float)
+            continue
+        levels = sorted(complete[f].unique())
+        if len(levels) < 2:
+            raise ValueError(f"Complete-case categorical feature '{f}' has no comparison level.")
+        base = reference.get(f, levels[0])
         if base not in levels:
-            raise ValueError(f'Reference {base} absent from {column}.')
-        levels = [base] + [value for value in levels if value != base]
-        complete[column] = pd.Categorical(complete[column], categories=levels)
-        used_reference[column] = base
-    X = pd.get_dummies(complete[list(features)], columns=categorical, drop_first=True).astype(float)
-    X = sm.add_constant(X, has_constant='add')
-    if len(X) <= X.shape[1] or np.linalg.matrix_rank(X.to_numpy()) < X.shape[1]:
-        raise ValueError('Insufficient complete cases or rank-deficient design matrix.')
-    fitted = sm.Logit(y, X).fit(disp=False, maxiter=200)
-    if not fitted.mle_retvals['converged']:
-        raise ValueError('Logistic inference did not converge.')
-    ci = fitted.conf_int(alpha=1-confidence)
-    table = pd.DataFrame({'term': X.columns, 'coefficient': fitted.params.to_numpy(),
-        'odds_ratio': np.exp(fitted.params.to_numpy()), 'ci_low': np.exp(ci.iloc[:, 0].to_numpy()),
-        'ci_high': np.exp(ci.iloc[:, 1].to_numpy()), 'p_value': fitted.pvalues.to_numpy()})
-    return LogisticAnalysis(table, fitted, len(complete), len(data)-len(complete), used_reference)
-
-
-def univariate_logistic(data, target, features, categorical=None, reference=None, confidence=0.95):
-    rows = []
-    for feature in features:
-        result = multivariable_logistic(data, target, [feature],
-            categorical=[feature] if feature in (categorical or []) else [],
-            reference={feature: reference[feature]} if reference and feature in reference else None,
-            confidence=confidence)
-        table = result.table.loc[result.table.term != 'const'].copy()
-        table['feature'], table['n_used'], table['n_dropped'] = feature, result.n_used, result.n_dropped
-        rows.append(table)
-    return pd.concat(rows, ignore_index=True)
+            raise ValueError(f"Reference {base} absent from {f}.")
+        used_reference[f] = base
+        for value in levels:
+            if value == base:
+                continue
+            term = f"{f}_{value}"
+            if term in design:
+                raise ValueError("Duplicate clinical term.")
+            design[term] = complete[f].eq(value).to_numpy(dtype=float)
+    x = pd.DataFrame(design, index=complete.index)
+    if len(x) <= x.shape[1] or np.linalg.matrix_rank(x.to_numpy()) < x.shape[1]:
+        raise ValueError("Insufficient complete cases or rank-deficient design matrix.")
+    try:
+        fitted = sm.Logit(response[valid], x).fit(disp=False, maxiter=max_iterations, tol=tolerance)
+    except (np.linalg.LinAlgError, PerfectSeparationError) as exc:
+        raise ValueError("Logistic inference failed. Check separation or rank deficiency.") from exc
+    if not fitted.mle_retvals["converged"] or not np.isfinite(fitted.params).all():
+        raise ValueError("Logistic inference did not converge.")
+    ci = fitted.conf_int(alpha=1 - confidence)
+    table = pd.DataFrame(
+        dict(
+            term=x.columns,
+            coefficient=fitted.params.to_numpy(),
+            standard_error=fitted.bse.to_numpy(),
+            z=fitted.tvalues.to_numpy(),
+            p_value=fitted.pvalues.to_numpy(),
+            odds_ratio=np.exp(fitted.params.to_numpy()),
+            ci_low=np.exp(ci.iloc[:, 0].to_numpy()),
+            ci_high=np.exp(ci.iloc[:, 1].to_numpy()),
+        )
+    )
+    n_used = len(complete)
+    table.attrs.update(analysis_unit=analysis_unit, n_used=n_used, n_dropped=len(data) - n_used)
+    return LogisticAnalysis(
+        table, fitted, n_used, len(data) - n_used, used_reference, analysis_unit
+    )

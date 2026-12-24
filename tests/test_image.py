@@ -27,13 +27,13 @@ def test_real_extraction_and_geometry(images, tmp_path):
     import SimpleITK as sitk
 
     samples = rad.match_images(images)
-    assert rad.check_images(samples).ok.all()
+    assert rad.check_images(samples, backend="python").ok.all()
     params = {
         "imageType": {"Original": {}},
         "featureClass": {"firstorder": ["Mean"], "shape": ["VoxelVolume"]},
         "setting": {"binWidth": 5},
     }
-    result = rad.extract(samples, params=params)
+    result = rad.extract(samples, backend="python", params=params)
     assert len(result.features) == 3 and result.diagnostics.ok.all()
     assert result.features.original_shape_VoxelVolume.iloc[0] == pytest.approx(216 * 1.2 * 1.2 * 2)
     first = sitk.GetArrayFromImage(sitk.ReadImage(samples.image.iloc[0]))[3:9, 3:9, 3:9].mean()
@@ -43,17 +43,17 @@ def test_real_extraction_and_geometry(images, tmp_path):
     mask = sitk.ReadImage(samples["mask"].iloc[0])
     mask.SetOrigin((100, 0, 0))
     sitk.WriteImage(mask, samples["mask"].iloc[0])
-    assert not rad.check_images(samples).ok.iloc[0]
+    assert not rad.check_images(samples, backend="python").ok.iloc[0]
     with pytest.raises(RuntimeError, match="Geometry mismatch"):
-        rad.extract(samples, params=params)
-    recorded = rad.extract(samples, params=params, on_error="record")
+        rad.extract(samples, backend="python", params=params)
+    recorded = rad.extract(samples, backend="python", params=params, on_error="record")
     assert len(recorded.features) == 3
     assert not recorded.diagnostics.ok.iloc[0]
     assert pd.isna(recorded.features.original_firstorder_Mean.iloc[0])
 
 
 def test_empty_roi_and_pairing(images):
-    assert not rad.check_images(rad.match_images(images), roi_label=2).ok.any()
+    assert not rad.check_images(rad.match_images(images), roi_label=2, backend="python").ok.any()
     (images / "masks/0.nii.gz").unlink()
     with pytest.raises(ValueError, match="Missing masks"):
         rad.match_images(images)

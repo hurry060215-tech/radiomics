@@ -287,6 +287,19 @@ namespace=runpy.run_path(TESTFILE)
 frame,features,classes=namespace['dataset']('binary')
 result=rad.train_models(frame,'target',features,backend='rust',classes=classes,positive_label=classes[-1],cv=3,inner_cv=2)
 rad.evaluate(result,backend='rust',ci_method=None)
+implicit=rad.train_models(frame,'target',features,classes=classes,cv=3,inner_cv=2)
+assert result.to_dict()==implicit.to_dict()
+assert rad.evaluate(implicit,ci_method=None).equals(rad.evaluate(result,ci_method=None))
+import numpy as np
+import pandas as pd
+rng=np.random.RandomState(67)
+table=pd.DataFrame(dict(ID=range(40),value=rng.normal(size=40),event=['case','other']*20))
+selected=rad.FeatureSelector(univariate=None,lasso=False,positive_label='case')
+assert selected.fit(table[['value']],table.event).classes_==['other','case']
+assert 'native_report' in rad.baseline_table(table,'event',['value']).attrs
+fitted=rad.multivariable_logistic(table,'event',['value'],positive_label='case')
+assert fitted.model['report']['converged'] and fitted.n_used==40
+assert rad.univariate_logistic(table,'event',['value'],positive_label='case').n_used.tolist()==[40]
 rad.plot_roc([0,0,1,1],[.1,.4,.35,.8])
 rad.plot_cv_results(result.cv_results)
 rad.plot_calibration([0,0,1,1],[.1,.4,.35,.8],n_bins=2)
