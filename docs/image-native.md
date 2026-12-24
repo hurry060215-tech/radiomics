@@ -82,7 +82,9 @@ connected components, dilation, physical rings, and resegmentation. An explicit
 Image axes remain `y,x` or `z,y,x` in Python, with a singleton z axis added
 internally for the 2D buffer exchange.
 
-Rust copies inputs before releasing the Python interpreter lock. A public
+Keep inputs unchanged while calling the API. Python and NumPy may run other
+threads during argument preparation. Rust snapshots writable inputs before
+releasing the Python interpreter lock for numerical work. A public
 `ImageVolume.array` is a detached, writable snapshot. A volume obtained from
 an immutable `ImageSample` exposes a read-only view that keeps its owner alive.
 Explicit dictionaries and custom serializers retain the JSON interface.
