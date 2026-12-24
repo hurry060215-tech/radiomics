@@ -88,6 +88,15 @@ python -m pip install --no-build-isolation "pyradiomics==3.0.1"
 python -m pip install ".[reference,image,filters]"
 ```
 
+For H5AD, SMOTE, survival forests and TreeSHAP in this same CPython 3.10
+environment, use the shared CI constraints from the repository root. They
+pair scikit-learn 1.7.2 with scikit-survival 0.25.0 so the optional adapters
+can coexist. The base wheel has no such pins.
+
+```bash
+python -m pip install -c docs/reference-310.txt ".[anndata,public-mri,smote,survival-ml,explain]"
+```
+
 The Python wheel does not install the independent `radiomics` executable.
 Download the matching CLI artifact or build it separately:
 

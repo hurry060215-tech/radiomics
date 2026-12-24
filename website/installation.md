@@ -90,7 +90,11 @@ python -m pip install --no-build-isolation "pyradiomics==3.0.1"
 python -m pip install ".[reference,image,filters]"
 ```
 
-另测生存森林和 TreeSHAP 时在上述 3.10 环境限定 `scikit-survival<0.25`、`shap<0.50`，与可选依赖 CI 保持一致。完整候选矩阵测试的是基础 wheel。
+同一 CPython 3.10 环境中还要使用 AnnData、SMOTE、生存森林和 TreeSHAP 时，请在源码根目录运行下面的安装命令。文件 `docs/reference-310.txt` 固定了这套组合验证所需的 scikit-learn 1.7.2 和 scikit-survival 0.25.0，避免可选模块之间的冲突。这些限制只用于联合参考环境。
+
+```bash
+python -m pip install -c docs/reference-310.txt ".[anndata,public-mri,smote,survival-ml,explain]"
+```
 
 ## 冻结源码 tag 的构建前置
 

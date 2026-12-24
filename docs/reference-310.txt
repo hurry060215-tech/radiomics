@@ -1,0 +1,7 @@
+# Combined validation environment for legacy PyRadiomics and optional adapters.
+# These constraints do not apply to the base wheel.
+numpy>=1.23,<2
+setuptools<81
+scikit-learn==1.7.2
+scikit-survival==0.25.0
+shap<0.50
