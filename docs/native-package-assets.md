@@ -8,6 +8,36 @@ crate-local `package-assets/` directories only for packaging, verifies source an
 staged bytes, and emits an inventory. It never publishes, changes versions,
 edits dependency requirements or updates the repository Cargo.lock/Golden.
 
+## Clean source packaging
+
+Each crate includes a tracked README and a copy of the root MIT license. A
+clean checkout needs no generated files to build the core, inspect the package,
+or perform Cargo's normal package build verification. With a recent stable
+Cargo supporting multi-package verification, run from the repository root
+
+```sh
+cargo package --workspace --locked --list
+cargo package --workspace --locked
+```
+
+Use a fresh target directory when checking multiple unreleased builds that
+share one package version. A previously verified temporary local Cargo registry
+can still contain a different archive with the same version. For an offline
+check, populate Cargo's dependency cache first and append `--offline`.
+
+Packaging all members together lets Cargo verify the binding and executable
+against the core from this checkout. A single dependent package built in
+isolation needs a registered core or a local development override. The numerical
+core, CLI and Python bindings still support compilation with Rust 1.85. For
+standalone tests of extracted archives, use the preparation tool below so
+that the frozen test fixtures and their licenses accompany those archives.
+
+The checked-in lock fixes the exact tested versions. Ordinary library
+constraints permit semver-compatible updates for downstream builds. The
+version of `rand_mt` remains exact because the legacy NumPy bootstrap contract
+names that implementation explicitly. Review lock changes against numerical
+regressions before distributing a new build.
+
 ## Asset preparation and source compilation
 
 The Python sdist also carries the six native tutorials, their shared helper,
@@ -80,10 +110,24 @@ library compilation does not depend on fixtures; enabled tests fail naturally
 if their data is absent. An actual isolated no-fixture `cargo check --lib
 --locked` passed. Packaging through the tool requires verified assets first.
 
-Only test include/read paths were changed. Expected values, numerical tolerances,
-test logic and numerical algorithms were preserved. The original implementation
-digest algorithm remains unchanged, including build.rs as one input; adding a
-path-discovery build-script change naturally produces a new source identity.
+## Core implementation identity
+
+`RAD_IMPLEMENTATION_SHA256` v2 hashes the core package version, normalized Rust
+sources, build script, lock parser and core Cargo manifest. It also incorporates
+the sorted dependency graph reachable from the core. Each node includes the
+name, exact version, source and checksum. Dependency edges use resolved
+identities so that omitting an unrelated CLI dependency cannot change the
+spelling of a shared edge. LF and CRLF checkouts and CLI-free Python sources
+therefore agree. Missing or ambiguous dependencies in a present lock fail
+the build. For release acceptance retain the full lock hash in addition to
+this core fingerprint.
+
+This change invalidates earlier implementation-keyed caches once. Prior
+historical measurements and their original implementation hashes are preserved.
+To validate release metadata, run `python tools/check_release_version.py --version VERSION`
+with the intended package version. The check covers the citation, Python
+package, workspace members, both core dependency declarations and the local
+package versions recorded in Cargo.lock.
 
 ## Core archive and development-only dependent archives
 
@@ -99,26 +143,22 @@ copies the resulting `.crate` to the report output. `--allow-dirty` is explicit
 for a development checkout and remains visible in Cargo's VCS metadata; it does
 not authorize publication or establish a clean release artifact.
 
-CLI and bindings depend on the unpublished core version. Ordinary registry
-packaging still fails when that version is unavailable. To verify development
-archives using an already unpacked core artifact:
+The helper can prepare, verify and test all three archives together. For a
+fresh isolated directory, use
 
 ```powershell
-python tools/package_native.py --crate cli --crate python --package --test `
-    --allow-dirty --toolchain 1.85.0 `
-    --target-dir artifacts/native-build-cache `
-    --local-core artifacts/native-build-cache/package/ov-radiomics-core-0.1.0 `
-    --output artifacts/native-dependent-crates
+python tools/package_native.py --package --test `
+    --target-dir "$WORKDIR/native-build-cache" `
+    --output "$WORKDIR/native-crates"
 ```
 
-`--local-core` is explicit and recorded. Package preparation uses a registry patch
-to the already selected workspace core, preserving the workspace lock. Standalone
-archive tests instead patch to the provided unpacked core artifact. Using a
-different unused patch in the original workspace would require a lock change;
-the tool does not relax `--locked` or modify the source lock to hide that error.
-The receipt records both paths and every command. These are local development
-checks, not evidence of registry publication or independent crates.io install.
-The binding crate's existing `publish=false` remains intact.
+The helper verifies individual Cargo packages even on older Cargo toolchains.
+For dependent crates only it records a command-local registry patch that uses
+the workspace core. To verify standalone dependencies against a separate,
+already-unpacked core, pass `--local-core PATH`. The report identifies the
+selected core source and manifest digest. Core tests run without the patch. No
+workspace dependency paths or locks are edited by these checks. The binding
+crate retains `publish = false`.
 
 Keep Cargo's package extraction directory outside the original workspace when
 running standalone archive tests. An unpacked crate beneath the repository's
@@ -160,13 +200,14 @@ all original members and bytes except that derived lock, with zero gzip header
 mtime. The receipt records original/derived archive and lock hashes, removed
 nodes, all raw commands and logs.
 
-It then actually runs `cargo check --workspace --all-targets --locked` in the
-derived source tree and a release `maturin build --locked` using the selected
-Rust toolchain. These source checks do not use the development-only registry
-patch. The original sdist remains available for exact review; no frozen fixture
-or algorithm byte is changed by this derivation.
+It then runs `cargo check --workspace --all-targets --locked` in the derived
+source tree and compares the emitted core fingerprint with the original
+workspace. The receipt stores both compiled hashes. A changed dependency edge
+or source identity aborts the operation before the release wheel build. These
+checks run without the development-only registry patch. The original sdist
+remains available for exact review.
 
-## Actual Windows evidence for this development patch
+## Historical Windows evidence for the original asset preparation procedure
 
 | Check | Observed result |
 |---|---|

@@ -28,12 +28,12 @@ def cohort():
             "sex": rng.choice(["F", "M"], n),
         }
     )
-    return rad.split_data(frame, "label", test_size=0.25)
+    return rad.split_data(frame, "label", backend="python", test_size=0.25)
 
 
 def test_target_and_join_contracts(cohort):
     with pytest.raises(ValueError, match="already exists"):
-        rad.split_data(cohort, "label")
+        rad.split_data(cohort, "label", backend="python")
     with pytest.raises(ValueError, match="ID sets differ"):
         rad.join_data(cohort[["ID"]], cohort[["ID", "age"]].iloc[:-1])
     with pytest.raises(ValueError, match="unique"):
@@ -47,13 +47,15 @@ def test_reference_repeated_patients_rejected_before_holdout_and_cv(cohort, pati
     rows[patient_column] = [f"P{i // 2}" for i in range(len(rows))]
     role = {} if patient_column == "patient_id" else {"patient_id": patient_column}
     with pytest.raises(ValueError, match="repeated patients"):
-        rad.split_data(rows.drop(columns="group"), "label", **role)
+        rad.split_data(rows.drop(columns="group"), "label", backend="python", **role)
     with pytest.raises(ValueError, match="repeated patients"):
-        rad.train_models(rows, "label", ["signal"], **role)
+        rad.train_models(rows, "label", ["signal"], backend="python", **role)
     rows[patient_column] = rows.ID
-    assert len(rad.split_data(rows.drop(columns="group"), "label", **role)) == len(rows)
+    assert len(
+        rad.split_data(rows.drop(columns="group"), "label", backend="python", **role)
+    ) == len(rows)
     with pytest.raises(ValueError, match="exclude"):
-        rad.train_models(rows, "label", [patient_column], **role)
+        rad.train_models(rows, "label", [patient_column], backend="python", **role)
 
 
 def test_selector_handles_anticorrelation_and_missing():
@@ -63,7 +65,7 @@ def test_selector_handles_anticorrelation_and_missing():
     X["constant"] = 1
     X["missing"] = np.nan
     y = np.tile([0, 1], 40)
-    selector = rad.FeatureSelector(univariate=None, lasso=False).fit(X, y)
+    selector = rad.FeatureSelector(backend="python", univariate=None, lasso=False).fit(X, y)
     assert selector.selected_features_ == ["a", "b"]
     changed = X.iloc[:2].copy()
     changed["a"] += 100
@@ -75,7 +77,7 @@ def test_selector_handles_anticorrelation_and_missing():
 def test_nested_lasso(cohort):
     train = cohort.query('group == "train"')
     selector = rad.FeatureSelector(
-        univariate=None, missing="median", cv=3, alphas=[0.001, 0.01, 0.05]
+        backend="python", univariate=None, missing="median", cv=3, alphas=[0.001, 0.01, 0.05]
     )
     selector.fit(train[["signal", "noise"]], train.label)
     assert len(selector.lasso_cv_results_) == 3
@@ -93,14 +95,16 @@ def test_holdout_cannot_change_fits_or_oof(cohort):
         features=["signal", "noise"],
         models=["LR"],
         cv=3,
-        selector=rad.FeatureSelector(univariate=None, lasso=False, missing="median"),
+        selector=rad.FeatureSelector(
+            backend="python", univariate=None, lasso=False, missing="median"
+        ),
     )
-    first = rad.train_models(cohort, **kwargs)
+    first = rad.train_models(cohort, backend="python", **kwargs)
     changed = cohort.copy()
     test = changed.group == "test"
     changed.loc[test, "signal"] = 99999
     changed.loc[test, "label"] = 1 - changed.loc[test, "label"]
-    second = rad.train_models(changed, **kwargs)
+    second = rad.train_models(changed, backend="python", **kwargs)
     pd.testing.assert_frame_equal(first.oof_predictions, second.oof_predictions)
     np.testing.assert_array_equal(
         first.models["LR"]["classifier"].coef_, second.models["LR"]["classifier"].coef_
@@ -110,9 +114,17 @@ def test_holdout_cannot_change_fits_or_oof(cohort):
 
 
 def test_clinical_fusion_and_serialization(cohort, tmp_path):
-    rad_result = rad.train_models(cohort, "label", ["signal", "noise"], cv=3, scale="standard")
+    rad_result = rad.train_models(
+        cohort, "label", ["signal", "noise"], backend="python", cv=3, scale="standard"
+    )
     clinic_result = rad.train_models(
-        cohort, "label", ["age", "sex"], categorical=["sex"], scale="standard", cv=3
+        cohort,
+        "label",
+        ["age", "sex"],
+        backend="python",
+        categorical=["sex"],
+        scale="standard",
+        cv=3,
     )
     parts = {"Rad": rad_result, "Clinical": clinic_result}
     oof = rad.fusion_data(parts)
@@ -183,16 +195,30 @@ def test_delong_against_pairwise_reference():
 def test_clinical_tables(cohort):
     frame = cohort.copy()
     frame.loc[0, "age"] = np.nan
-    baseline = rad.baseline_table(frame, "label", ["age", "sex"], continuous=["age"], split="group")
+    baseline = rad.baseline_table(
+        frame, "label", ["age", "sex"], backend="python", continuous=["age"], split="group"
+    )
     assert len(baseline) == 4
     assert sum(baseline["class_0_missing"]) == 1
     train = frame.query('group == "train"')
     analysis = rad.multivariable_logistic(
-        train, "label", ["age", "sex"], categorical=["sex"], reference={"sex": "F"}
+        train,
+        "label",
+        ["age", "sex"],
+        backend="python",
+        categorical=["sex"],
+        reference={"sex": "F"},
     )
     assert analysis.reference == {"sex": "F"}
     assert "sex_M" in analysis.table.term.values
-    assert len(rad.univariate_logistic(train, "label", ["age", "sex"], categorical=["sex"])) == 2
+    assert (
+        len(
+            rad.univariate_logistic(
+                train, "label", ["age", "sex"], backend="python", categorical=["sex"]
+            )
+        )
+        == 2
+    )
 
 
 @pytest.mark.parametrize(
@@ -212,6 +238,7 @@ def test_all_models(name, cohort):
         cohort,
         "label",
         ["signal", "noise"],
+        backend="python",
         cv=2,
         models=[name],
         scale="standard",

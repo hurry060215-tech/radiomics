@@ -1,18 +1,25 @@
 """Explain fixed estimators on observed inputs, with explicit prediction units."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any, Iterable, Optional, Sequence, Union
 
 import numpy as np
 import pandas as pd
 
 from ._explain_trees import tree_contributions
-from ._ml_estimators import FittedModel
+from ._ml_estimators import FittedModel, _InputTable
 from ._ml_planning import identifiers
 from ._ml_scores import METRICS, objective, patient_predictions
 from ._native_common import measurement_protocol, string_value
 from ._types import ModelBundle
 from .plot_style import COLORS, DIVERGING, style_axes
 from .study import _labels, _numeric, _read
+
+if TYPE_CHECKING:
+    from ._native_learning import NativeTrainingResult
+    from .ml import Comparison
 
 __all__ = [
     "TreeExplanation",
@@ -95,7 +102,7 @@ class TreeExplanation:
     model: str
 
     @property
-    def importance(self):
+    def importance(self) -> pd.Series:
         return self.values.abs().mean().sort_values(ascending=False).rename("mean_absolute_shap")
 
     def beeswarm(self, *, max_display=16, ax=None):
@@ -109,7 +116,7 @@ class TreeExplanation:
         for y, name in enumerate(order):
             x = self.values[name].to_numpy()
             feature = self.features[name].to_numpy()
-            lo, hi = np.percentile(feature, [5, 95])
+            lo, hi = np.asarray(np.percentile(feature, [5, 95]))
             color = np.clip((feature - lo) / (hi - lo), 0, 1) if hi > lo else np.full(len(x), 0.5)
             bins = np.digitize(x, np.linspace(x.min(), x.max(), 40))
             levels = np.zeros(len(x))
@@ -201,7 +208,13 @@ class TreeExplanation:
         return ax
 
 
-def tree_shap(result, data, *, model=None, target_class=None):
+def tree_shap(
+    result: Union[Comparison, NativeTrainingResult, ModelBundle, FittedModel],
+    data: _InputTable,
+    *,
+    model: Optional[str] = None,
+    target_class: object = None,
+) -> TreeExplanation:
     """Compute path-dependent TreeSHAP for a fitted tree model, without refitting.
 
     The feature matrix uses fitted scaling and one-hot encoding. Contributions
@@ -244,8 +257,8 @@ def _identified(result, data, model):
     return pipeline, config, frame
 
 
-def _blocks(patients):
-    sizes = {}
+def _blocks(patients: pd.Series) -> list[np.ndarray]:
+    sizes: dict[int, list[np.ndarray]] = {}
     for group in patients.groupby(patients, sort=True).indices.values():
         sizes.setdefault(len(group), []).append(group)
     movable = [np.asarray(group) for group in sizes.values() if len(group) > 1]
@@ -255,14 +268,14 @@ def _blocks(patients):
 
 
 def permutation_importance(
-    result,
-    data,
+    result: Comparison,
+    data: _InputTable,
     *,
-    model=None,
-    features=None,
-    n_repeats=10,
-    seed=42,
-):
+    model: Optional[str] = None,
+    features: Optional[Iterable[str]] = None,
+    n_repeats: int = 10,
+    seed: int = 42,
+) -> pd.DataFrame:
     """Permute each raw predictor between patient blocks with equal sample counts.
 
     Supply one labeled evaluation group. The loss in patient-level discrimination
@@ -357,7 +370,15 @@ class EffectCurve:
         return ax
 
 
-def partial_dependence(result, data, feature, *, grid=None, model=None, target_class=None):
+def partial_dependence(
+    result: Comparison,
+    data: _InputTable,
+    feature: str,
+    *,
+    grid: Optional[Union[Sequence[float], np.ndarray]] = None,
+    model: Optional[str] = None,
+    target_class: object = None,
+) -> EffectCurve:
     """Vary a raw numeric input and average other measurements within patients first."""
     pipeline, config, frame = _identified(result, data, model)
     if feature not in pipeline.features or feature in config["categorical"]:
@@ -368,11 +389,16 @@ def partial_dependence(result, data, feature, *, grid=None, model=None, target_c
         if observed.empty:
             raise ValueError("Specify a grid for a predictor with no observed values.")
         grid = np.unique(np.quantile(observed, np.linspace(0.05, 0.95, 21)))
-    grid = np.asarray(grid, dtype=float)
-    if grid.ndim != 1 or not len(grid) or not np.isfinite(grid).all() or np.any(np.diff(grid) <= 0):
+    points = np.asarray(grid, dtype=float)
+    if (
+        points.ndim != 1
+        or not len(points)
+        or not np.isfinite(points).all()
+        or np.any(np.diff(points) <= 0)
+    ):
         raise ValueError("Grid values must be finite, distinct and increasing.")
     curves = {}
-    for value in grid:
+    for value in points:
         frame[feature] = value
         prediction = pipeline.predict(frame)
         scores = prediction[:, code] if pipeline.classes else prediction
@@ -380,7 +406,7 @@ def partial_dependence(result, data, feature, *, grid=None, model=None, target_c
     ice_frame = pd.DataFrame(curves)
     pdp = pd.DataFrame(
         dict(
-            value=grid,
+            value=points,
             mean=ice_frame.mean().values,
             q10=ice_frame.quantile(0.1).values,
             q90=ice_frame.quantile(0.9).values,
@@ -391,6 +417,6 @@ def partial_dependence(result, data, feature, *, grid=None, model=None, target_c
     return EffectCurve(feature, pdp, ice_frame, unit, pipeline.name)
 
 
-def ice(result, data, feature, **options):
+def ice(result: Comparison, data: _InputTable, feature: str, **options: Any) -> pd.DataFrame:
     """Return a patient-by-grid ICE table for the same fitted model."""
     return partial_dependence(result, data, feature, **options).ice

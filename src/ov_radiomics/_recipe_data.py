@@ -103,7 +103,7 @@ def _simulate(number, seed):
     z, y, x = np.indices((16, 24, 24))
     distance = (x - 11.5) ** 2 + 1.35 * (y - 11.5) ** 2 + ((z - 7.5) * 1.5) ** 2
     sequences = SEQUENCES.get(number, ("CT",))
-    images = {key: [] for key in sequences}
+    images: dict[str, list[ImageSample]] = {key: [] for key in sequences}
     for i, key in enumerate(ids):
         density, clinical, size, extra = latent[i]
         radius = 4.5 + 0.7 * np.tanh(size)
@@ -191,8 +191,9 @@ def prepare(number, *, data=None, images=None, seed=42, max_header_drift_mm=0.0,
     expected = SEQUENCES.get(number, ("CT",))
     if not isinstance(images, (dict, type(None))) or set(images or {}) != set(expected):
         raise ValueError(f"Supply exactly these named sequences: {expected}.")
+    images = images or {}
     ordered = {}
-    audit = []
+    audit: list[dict] = []
     for key in expected:
         identified = {}
         checks = {}

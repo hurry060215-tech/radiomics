@@ -1,6 +1,28 @@
 # Legacy optional Python workflows
 
-Historical independent-row binary examples requiring explicit optional Python dependencies. For current patient-grouped native APIs use the [file guide](user-guide/file-workflows.md). The joblib persistence below applies to legacy models; native models use typed `.rad` files.
+These examples use independent patient rows, binary outcomes, PyRadiomics and
+sklearn pipelines. New calls default to the [native workflow](python-native.md)
+with patient-grouped fitting and typed `.rad` files. To reproduce these examples
+install the optional dependencies from the repository root.
+
+```bash
+python -m pip install -e ".[reference,image,test]"
+```
+
+Select `backend="python"` for image checks, PyRadiomics extraction, selection,
+training, clinical statistics, binary metrics and curve plotting. The optional `split_data`
+and `make_classifier` helpers still accept calls without a backend during
+migration and emit a `FutureWarning`. Pass `backend="python"` to either helper.
+Existing reference result objects continue to route `evaluate`, `fusion_data`
+and `fit_fusion` to the matching engine. Load joblib files only from trusted sources.
+
+The [API comparison](api.md) lists the clinical table columns and selection
+defaults. The Python selector drops training columns with missing values unless
+`missing="median"` is specified. Its LASSO tunes squared error. For string
+outcomes such as `"case"` and `"control"`, specify `positive_label="case"` in
+`split_data`, the selector, training and Logistic calls. The two classes must be
+observed in training and the reference workflow requires complete test labels.
+For outcome-free external predictions use the native workflow.
 
 ## Four-step tutorials
 
@@ -14,7 +36,9 @@ the caller must establish that each row represents a different patient.
 3. [Clinical model training](../examples/03_clinical_model.ipynb)
 4. [Fusion, evaluation and nomogram](../examples/04_fusion_evaluation.ipynb)
 
-Run the notebooks in order from `examples/`. They generate synthetic images and labels; all resulting scores are software demonstrations, not clinical findings. The same workflow is available as a script:
+Run the notebooks in order from `examples/`. They generate synthetic images and
+labels for software verification. The following script runs the same workflow
+from the repository root.
 
 ```bash
 python examples/demo.py --output examples/output
@@ -29,21 +53,21 @@ import pandas as pd
 import ov_radiomics as rad
 
 samples = rad.match_images("study", image_dir="images", mask_dir="masks")
-qc = rad.check_images(samples, roi_label=1)
-features = rad.extract(samples, params="radiomics.yaml", roi_label=1)
+qc = rad.check_images(samples, backend="python", roi_label=1)
+features = rad.extract(samples, backend="python", params="radiomics.yaml", roi_label=1)
 
 # ID strings must match the image filenames exactly, e.g. P001.nii.gz.
 labels = pd.read_csv("labels.csv", dtype={"ID": str})
 data = rad.join_data(features.features, labels)
-data = rad.split_data(data, target="label", test_size=0.2, random_state=0)
+data = rad.split_data(data, backend="python", target="label", test_size=0.2, random_state=0)
 
 selector = rad.FeatureSelector(
-    missing="median", univariate="mannwhitney", p_threshold=0.05,
+    backend="python", missing="median", univariate="mannwhitney", p_threshold=0.05,
     corr_method="pearson", corr_threshold=0.9,
     lasso=True, alpha="cv", cv=5,
 )
 result = rad.train_models(
-    data, target="label", features=features.features.columns.drop("ID"),
+    data, backend="python", target="label", features=features.features.columns.drop("ID"),
     selector=selector, models=["LR", "SVM", "RandomForest"], cv=5,
 )
 metrics = rad.evaluate(result, threshold=0.5)
@@ -59,7 +83,7 @@ oof = rad.fusion_data({"Rad": rad_result, "Clinical": clinical_result}, model="L
 fusion = rad.fit_fusion(oof)
 test = rad.fusion_data({"Rad": rad_result, "Clinical": clinical_result}, model="LR", cohort="test")
 test["Fusion"] = fusion.predict_proba(test)
-rad.plot_roc(test.y_true, test[["Rad", "Clinical", "Fusion"]])
+rad.plot_roc(test.y_true, test[["Rad", "Clinical", "Fusion"]], backend="python")
 rad.plot_nomogram(fusion)
 ```
 
@@ -83,10 +107,10 @@ Current OmicVerse source includes [the optional adapter](https://github.com/omic
 - OOF scores used to fit the fusion model are not themselves unbiased validation of that fusion model. Use the held-out cohort for its evaluation.
 - A model chosen by mean CV AUC has selection uncertainty: do not interpret that selected CV score as an independent final validation estimate.
 - Clinical baseline summaries report observed data and missing counts. They do not impute data or select features automatically. Select clinical variables on training data only; data-driven selection should itself be nested when estimating CV performance.
-- Logistic inference uses complete cases and reports dropped counts. It is unpenalized and distinct from regularized predictive LR. The native public clinical API rejects repeated patients unless a row-level `analysis_unit='sample'` is explicitly requested. No automatic stepwise analysis is performed.
+- Logistic inference uses complete cases and reports dropped counts. It is unpenalized and distinct from regularized predictive LR. Both clinical backends reject repeated patients unless a row-level `analysis_unit='sample'` is explicitly requested. No automatic stepwise analysis is performed.
 - ROC intervals and paired DeLong tests assume independent patients. Native evaluation aggregates predictions to patients before bootstrap by default; complex multicenter/repeated-measure inference is not implemented.
 - Calibration plots do not recalibrate the model. H–L returns its group table and fails when the requested grouping is undefined; a large p-value is not proof of calibration.
-- Binary/regression sparse selection uses squared-loss LASSO; multiclass uses OvR L1 Logistic and a union of selected features. Native alpha grids are tuned within patient-grouped whole pipelines. Legacy Python LASSO remains an explicit optional path. A squared-loss score is not a probability.
+- The Python reference selector and native `fit_path` use squared-loss LASSO. The native selector defaults to L1 Logistic for binary outcomes, the union of OvR L1 Logistic features for multiclass outcomes and squared-loss LASSO for regression. Set `sparse_method="squared_lasso"` to reproduce earlier binary squared-loss analyses. Native alpha grids are tuned inside patient-grouped pipelines.
 - Native models use documented mean-loss regularization/objectives and convergence checks. External Python models use their named backend parameters. Neither path claims to reproduce an external wrapper library's model factory.
 
 ## Reference and validation

@@ -32,7 +32,7 @@ def _identity_strings(values: Iterable[Any], label: str) -> list[str]:
     return result
 
 
-def _numeric_buffer(values: Any) -> dict[str, Any]:
+def _numeric_matrix(values: Any) -> Any:
     import numpy as np
 
     raw = values.to_numpy() if hasattr(values, "to_numpy") else np.asarray(values)
@@ -72,6 +72,13 @@ def _numeric_buffer(values: Any) -> dict[str, Any]:
             "Embedding values contain infinity; only finite values or explicit missing "
             "values are supported."
         )
+    return np.require(matrix, dtype=np.float64, requirements=["C", "A"])
+
+
+def _numeric_buffer(matrix: Any) -> dict[str, Any]:
+    """Legacy ABI conversion, only used if the native method is absent."""
+    import numpy as np
+
     missing = np.isnan(matrix)
     return dict(
         rows=int(matrix.shape[0]),
@@ -83,7 +90,7 @@ def _numeric_buffer(values: Any) -> dict[str, Any]:
 
 def _table_dict(tiles: Any) -> dict[str, Any]:
     if isinstance(tiles, TileTable):
-        return cast(dict[str, Any], tiles.to_dict())
+        return tiles.to_dict()
     if isinstance(tiles, dict):
         return copy.deepcopy(tiles)
     raise TypeError("tiles must be a TileTable or its canonical native dictionary.")
@@ -97,30 +104,37 @@ def _from_matrix(
     provenance: dict[str, Any],
 ) -> TileTable:
     native = resolve_backend("rust")
-    payload = _table_dict(tiles)
-    buffer = _numeric_buffer(values)
+    matrix = _numeric_matrix(values)
     ids = _identity_strings(tile_ids, "tile_ids")
     names = (
-        [f"embedding_{i}" for i in range(buffer["cols"])]
+        [f"embedding_{i}" for i in range(matrix.shape[1])]
         if feature_names is None
         else _identity_strings(feature_names, "feature_names")
     )
     # The core owns duplicate checks, exact ID-set matching, buffer validation and row order.
-    aligned = json.loads(
-        native.align_tile_embeddings(
-            json.dumps(payload, allow_nan=False), ids, json.dumps(buffer, allow_nan=False), names
+    if hasattr(native, "align_tile_embeddings_typed"):
+        from ._wsi_buffers import table_handle
+
+        aligned = native.align_tile_embeddings_typed(table_handle(tiles), ids, matrix, names)
+    else:
+        aligned = json.loads(
+            native.align_tile_embeddings(
+                json.dumps(_table_dict(tiles), allow_nan=False),
+                ids,
+                json.dumps(_numeric_buffer(matrix), allow_nan=False),
+                names,
+            )
         )
-    )
     metadata = dict(
         provenance,
         input_row_ids=ids,
         feature_names=names,
-        input_shape=[buffer["rows"], buffer["cols"]],
+        input_shape=list(matrix.shape),
         missing_representation="explicit_numeric_buffer_flags",
     )
     # This payload has just passed native alignment and validation; do not serialize
     # the entire embedding a second time through the external-dictionary constructor.
-    return cast(TileTable, TileTable._from_native(aligned, provenance=metadata))
+    return TileTable._from_native(aligned, provenance=metadata)
 
 
 def from_arrays(
@@ -381,10 +395,13 @@ def from_wsidata(
         feature_key=feature_key,
         feature_names=_identity_strings(table.var_names, "Embedding var_names"),
     )
+    native = resolve_backend("rust")
+    metadata = json.dumps(payload, allow_nan=False)
+    matrix = _numeric_matrix(table.X)
+    if hasattr(native, "from_wsidata_typed"):
+        handle, provenance = native.from_wsidata_typed(metadata, matrix)
+        return TileTable._from_native(handle, provenance=json.loads(provenance))
     result = json.loads(
-        resolve_backend("rust").from_wsidata(
-            json.dumps(payload, allow_nan=False),
-            json.dumps(_numeric_buffer(table.X), allow_nan=False),
-        )
+        native.from_wsidata(metadata, json.dumps(_numeric_buffer(matrix), allow_nan=False))
     )
-    return cast(TileTable, TileTable._from_native(result["table"], provenance=result["provenance"]))
+    return TileTable._from_native(result["table"], provenance=result["provenance"])

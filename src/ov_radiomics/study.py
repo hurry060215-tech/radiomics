@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 from ._native_common import string_value
-from ._validation import unique_ids
+from ._validation import unique_ids, verified_index
 
 
 @dataclass(eq=False)
@@ -41,6 +41,17 @@ class StudyResult:
     def metrics(self):
         """Descriptive cross-fitted and held-out model performance."""
         return self.tables["metrics"]
+
+    def patient_scores(self, group="holdout", target_class=None):
+        """Return paired positive-class scores for a single observed study stage."""
+        if target_class is not None:
+            raise ValueError("Binary studies use the declared positive class.")
+        selected = verified_index(
+            self.predictions.loc[self.predictions.stage == group], "patient_id"
+        )
+        if selected.outcome.nunique() != 2 or selected.outcome.isna().any():
+            raise ValueError("Select holdout or oof with two observed classes.")
+        return selected.outcome, selected[["Logistic", "RandomForest"]]
 
     def predict(self, data, *, patient=None):
         """Score new unlabeled rows using the final Logistic equation."""

@@ -63,10 +63,14 @@ the failures. Undefined features remain missing with diagnostics, never valid ze
 Content cache is opt-in (`--cache` / Python `cache=`). Keys include input SHA256,
 metadata, effective config and a build-time source/dependency-lock digest. Schema
 and payload validation reject corrupt entries with diagnostics and recompute.
-Cache files are not silently overwritten. `n_jobs` controls one outer sample pool;
-outputs have deterministic sample/feature order.
-Input content is checked again after computation; a moving input is rejected
-before any feature cache entry is accepted.
+A damaged entry is replaced by a complete, synced sibling file on the next
+successful extraction. The rejection warning describes only the repairing run.
+The next hit loads the clean record. The reader hashes the same encoded bytes it
+decodes. Cached jobs can retain up to 64 MiB of encoded input per sample before
+lookup. Larger inputs and uncached runs stream directly through the decoder.
+A second disk pass checks content after computation before publishing results.
+`n_jobs` controls the sample pool. Opt-in inner worker pools are reused across
+samples in each batch. Sample and feature order stay deterministic.
 
 [The executable tutorial](../examples/native/01_extract.py) creates original
 anisotropic 3D fixtures with a flipped direction and nonzero origin. Three lesions

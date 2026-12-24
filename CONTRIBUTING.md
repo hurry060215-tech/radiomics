@@ -26,7 +26,7 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 python -m pytest -q
 ```
 
-Optional medical-image reference paths additionally need `.[image]`. Installed-wheel
+For historical PyRadiomics builds use the [isolated CPython 3.10 instructions](website/en/installation.md) first. Installed-wheel
 tests use `--import-mode=importlib -o pythonpath=` to avoid testing a different
 extension in the source checkout.
 

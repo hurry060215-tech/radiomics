@@ -1,13 +1,15 @@
 """Patient-level reclassification, paired uncertainty and feature-selection stability."""
 
+from typing import Any, Iterable, Optional
+
 import numpy as np
 import pandas as pd
 
 from ._native_common import request, string_value
+from ._native_selection import NativeFeatureSelector, _Vector
 from ._validation import probabilities, unique_ids
 from .metrics import binary_metrics, decision_curve, delong_test, hosmer_lemeshow
 from .modeling import evaluate
-from .selection import FeatureSelector
 from .split import training_folds
 
 __all__ = [
@@ -23,8 +25,16 @@ __all__ = [
 
 
 def reclassification(
-    y, baseline, candidate, *, cutoffs=(), positive=1, n_bootstrap=1000, confidence=0.95, seed=42
-):
+    y: _Vector,
+    baseline: _Vector,
+    candidate: _Vector,
+    *,
+    cutoffs: Iterable[float] = (),
+    positive: object = 1,
+    n_bootstrap: int = 1000,
+    confidence: float = 0.95,
+    seed: int = 42,
+) -> pd.DataFrame:
     """Compare paired probabilities on the same patients. Empty cutoffs give continuous NRI.
 
     Estimates are candidate minus baseline except for Brier reduction, which
@@ -70,18 +80,18 @@ def reclassification(
 
 
 def compare_risk(
-    data,
-    baseline,
-    candidate,
+    data: pd.DataFrame,
+    baseline: str,
+    candidate: str,
     *,
-    patient="patient_id",
-    outcome="outcome",
-    positive=1,
-    cutoffs=(),
-    n_bootstrap=1000,
-    confidence=0.95,
-    seed=42,
-):
+    patient: str = "patient_id",
+    outcome: str = "outcome",
+    positive: object = 1,
+    cutoffs: Iterable[float] = (),
+    n_bootstrap: int = 1000,
+    confidence: float = 0.95,
+    seed: int = 42,
+) -> pd.DataFrame:
     """Validate a paired holdout table and calculate gains with a stable patient order."""
     if not isinstance(data, pd.DataFrame) or not data.columns.is_unique:
         raise ValueError("Provide a holdout DataFrame with distinct field names.")
@@ -110,23 +120,23 @@ def compare_risk(
 
 
 def stability(
-    data,
-    features,
+    data: pd.DataFrame,
+    features: Iterable[str],
     *,
-    patient="patient_id",
-    outcome="outcome",
-    split="split",
-    train_label="train",
-    task="binary",
-    method="mrmr",
-    top_k=8,
-    repeats=10,
-    cv=5,
-    seed=42,
-    alpha=0.01,
-    correlation=0.9,
-    sparse_method=None,
-):
+    patient: str = "patient_id",
+    outcome: str = "outcome",
+    split: str = "split",
+    train_label: object = "train",
+    task: str = "binary",
+    method: str = "mrmr",
+    top_k: int = 8,
+    repeats: int = 10,
+    cv: int = 5,
+    seed: int = 42,
+    alpha: float = 0.01,
+    correlation: Optional[float] = 0.9,
+    sparse_method: Optional[str] = None,
+) -> pd.DataFrame:
     """Repeat the full screening pipeline on development folds, grouped by patient.
 
     Returns one row per numeric feature including the fold indicators and
@@ -159,7 +169,7 @@ def stability(
         if len(classes) != 2:
             raise ValueError("Expected exactly two training classes.")
         train[outcome] = train[outcome].map(string_value).eq(classes[1]).astype(int)
-    config = dict(
+    config: dict[str, Any] = dict(
         task=task,
         backend="rust",
         lasso=method == "lasso",
@@ -177,7 +187,7 @@ def stability(
             training_folds(train[patient], train[outcome], task=task, cv=cv, seed=seed + repeat)
         ):
             part = train.iloc[fit]
-            selector = FeatureSelector(**config).fit(part[features], part[outcome])
+            selector = NativeFeatureSelector(**config).fit(part[features], part[outcome])
             selected = set(selector.selected_features_)
             flags[f"repeat_{repeat + 1}_fold_{fold + 1}"] = [int(f in selected) for f in features]
     result = pd.DataFrame(flags, index=pd.Index(features, name="feature"))

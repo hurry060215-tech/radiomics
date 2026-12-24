@@ -8,12 +8,14 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from . import image, mask
+from ._series import from_dicom_series
 from ._types import ImageSample, MaskVolume
 from .dicom import convert_rtstruct, convert_seg
 from .image import read_cohort
 from .table import read_feature_table, read_study
 
 __all__ = [
+    "from_dicom_series",
     "convert_rtstruct",
     "convert_seg",
     "read_nifti_geometry",

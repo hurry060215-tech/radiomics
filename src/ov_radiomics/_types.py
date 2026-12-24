@@ -2,30 +2,75 @@
 
 import json
 from copy import deepcopy
+from typing import Any, Callable, Optional
 
 from ._backend import resolve_backend
 
 
 class TileTable:
-    """Validated patient→slide→tile metadata and optional numeric features."""
+    """Validated patient→slide→tile metadata and optional numeric features.
+
+    The native snapshot owns the embedding. The features property returns an
+    independent matrix with NaN for missing entries. Use to_dict to export
+    the canonical list-based interchange schema.
+    """
+
+    _handle: Any = None
+    _table: Optional[dict[str, Any]]
 
     def __init__(self, table, provenance=None):
         if isinstance(table, TileTable):
-            provenance = table.provenance if provenance is None else provenance
-            table = table.to_dict()
+            self._provenance = table.provenance if provenance is None else deepcopy(provenance)
+            self._handle = table._handle
+            self._table = None if self._handle is not None else table.to_dict()
+            return
         native = resolve_backend("rust")
-        if not hasattr(native, "validate_tile_table"):
-            raise ImportError("Rebuild the current native extension for TileTable support.")
-        self._table = json.loads(native.validate_tile_table(json.dumps(table, allow_nan=False)))
+        if hasattr(native, "validate_tile_table_typed"):
+            from ._wsi_buffers import validate_table
+
+            self._handle = validate_table(native, table)
+            self._table = None
+        else:
+            if not hasattr(native, "validate_tile_table"):
+                raise ImportError("Rebuild the current native extension for TileTable support.")
+            self._table = json.loads(native.validate_tile_table(json.dumps(table, allow_nan=False)))
         self._provenance = deepcopy(provenance or {})
 
-    def to_dict(self):
-        return deepcopy(self._table)
+    def _metadata(self):
+        if self._table is None:
+            if self._handle is None:
+                raise RuntimeError("Missing native tile table.")
+            self._table = json.loads(self._handle.metadata())
+        return self._table
+
+    def _feature_dict(self):
+        if self._handle is None:
+            return deepcopy(self._metadata()["features"])
+        buffers = self._handle.arrays()
+        if buffers is None:
+            return None
+        values, missing = buffers
+        return dict(
+            rows=values.shape[0],
+            cols=values.shape[1],
+            values=values.ravel().tolist(),
+            missing=missing.ravel().tolist(),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        header = deepcopy(self._metadata())
+        if self._handle is not None:
+            return dict(tiles=header.pop("tiles"), features=self._feature_dict(), **header)
+        return header
+
+    def __reduce__(self):
+        return type(self), (self.to_dict(), self.provenance)
 
     @classmethod
-    def _from_native(cls, table, provenance=None):
+    def _from_native(cls, table: Any, provenance: Optional[dict[str, Any]] = None) -> "TileTable":
         instance = cls.__new__(cls)
-        instance._table = table
+        instance._table = table if isinstance(table, dict) else None
+        instance._handle = table if instance._table is None else None
         instance._provenance = deepcopy(provenance or {})
         return instance
 
@@ -39,25 +84,32 @@ class TileTable:
 
     @property
     def tiles(self):
-        return deepcopy(self._table["tiles"])
+        return deepcopy(self._metadata()["tiles"])
 
     @property
     def feature_names(self):
-        return list(self._table["feature_names"])
+        return list(self._metadata()["feature_names"])
 
     @property
     def slide_status(self):
-        return dict(self._table["slide_status"])
+        return dict(self._metadata()["slide_status"])
 
     @property
     def slide_patients(self):
-        return dict(self._table["slide_patients"])
+        return dict(self._metadata()["slide_patients"])
 
     @property
     def features(self):
         import numpy as np
 
-        data = self._table["features"]
+        if self._handle is not None:
+            buffers = self._handle.arrays()
+            if buffers is None:
+                return None
+            values, missing = buffers
+            values[missing] = np.nan
+            return values
+        data = self._metadata()["features"]
         if data is None:
             return None
         shape = (data["rows"], data["cols"])
@@ -66,15 +118,17 @@ class TileTable:
         return values
 
     def __getitem__(self, key):
-        return deepcopy(self._table[key])
+        if key == "features":
+            return self._feature_dict()
+        return deepcopy(self._metadata()[key])
 
     def __len__(self):
-        return len(self._table["tiles"])
+        return len(self._metadata()["tiles"]) if self._handle is None else len(self._handle)
 
 
 class _NativeObject:
-    _operation = None
-    _argument = None
+    _operation: str
+    _argument: str
 
     def __init__(self, value):
         from ._native_common import request
@@ -162,17 +216,46 @@ class MaskVolume(ImageVolume):
     _buffer_name, _dtype = "labels", "uint32"
 
 
+def _standard_volume(value, volume_type):
+    """Honor explicit to_dict overrides on instances, classes and subclasses."""
+    serializer: Callable[..., Any]
+    if type(value) is volume_type:
+        serializer = _CANONICAL_VOLUME_TO_DICT
+    elif type(value) is (_SharedSampleMask if volume_type is MaskVolume else _SharedSampleVolume):
+        serializer = _SHARED_VOLUME_TO_DICT
+    else:
+        return False
+    return "to_dict" not in vars(value) and type(value).to_dict is serializer
+
+
 def _sample_volume_payload(value, volume_type):
-    # This is a synchronous input borrow only. The unchanged native validation
-    # request serializes the input and returns a newly decoded owned payload.
-    # Preserve explicit serializers on instances, subclasses and patched classes.
-    if (
-        type(value) is volume_type
-        and "to_dict" not in vars(value)
-        and volume_type.to_dict is _CANONICAL_VOLUME_TO_DICT
-    ):
-        return value._payload
+    if _standard_volume(value, volume_type):
+        if type(value) is volume_type:
+            return value._payload
+        # A read-only view pins its Rust owner during the synchronous call.
+        return {"geometry": value.geometry, volume_type._buffer_name: value.array.reshape(-1)}
     return value.to_dict() if hasattr(value, "to_dict") else value
+
+
+def _volume_buffer(value, volume_type):
+    """Return a typed x-fastest input, or None for a legacy dictionary/serializer."""
+    import numpy as np
+
+    if not _standard_volume(value, volume_type):
+        return None
+    payload = _sample_volume_payload(value, volume_type)
+    key = volume_type._buffer_name
+    if not isinstance(payload, dict) or set(payload) != {"geometry", key}:
+        return None
+    raw = payload[key]
+    if not (
+        isinstance(raw, np.ndarray)
+        and raw.dtype == np.dtype(volume_type._dtype)
+        and raw.flags.c_contiguous
+        and raw.flags.aligned
+    ):
+        return None
+    return payload["geometry"], raw.reshape(tuple(reversed(payload["geometry"]["shape"])))
 
 
 class ImageSample(_NativeObject):
@@ -191,13 +274,8 @@ class ImageSample(_NativeObject):
         return sample, drift, corrected
 
     def __init__(self, metadata, image=None, mask=None):
-        canonical_wrappers = (
-            type(image) is ImageVolume
-            and type(mask) is MaskVolume
-            and "to_dict" not in vars(image)
-            and "to_dict" not in vars(mask)
-            and ImageVolume.to_dict is _CANONICAL_VOLUME_TO_DICT
-            and MaskVolume.to_dict is _CANONICAL_VOLUME_TO_DICT
+        canonical_wrappers = _standard_volume(image, ImageVolume) and _standard_volume(
+            mask, MaskVolume
         )
         if image is None and mask is None:
             payload = metadata
@@ -300,33 +378,36 @@ class ImageSample(_NativeObject):
 
         from ._native_common import request
 
-        intensity = None if intensity_mask is None else intensity_mask.to_dict()
+        extra = _volume_buffer(intensity_mask, MaskVolume)
+        typed = (
+            extra is not None
+            and self._owned_arrays is not None
+            and hasattr(resolve_backend("rust"), "image_operation_typed")
+        )
+        if intensity_mask is None or typed:
+            intensity = None
+        else:
+            intensity = (
+                intensity_mask.to_dict() if hasattr(intensity_mask, "to_dict") else intensity_mask
+            )
+        parameters = dict(
+            config=config,
+            roi_label=roi_label,
+            families=families,
+            intensity_mask=intensity,
+            threads=threads,
+        )
         if self._owned_arrays is not None:
             from ._native_common import encode_json
 
-            output = json.loads(
-                self._owned_arrays.extract(
-                    encode_json(
-                        dict(
-                            config=config,
-                            roi_label=roi_label,
-                            families=families,
-                            intensity_mask=intensity,
-                            threads=threads,
-                        )
-                    )
-                )
-            )
+            args = (extra[1], encode_json(extra[0])) if typed else ()
+            output = json.loads(self._owned_arrays.extract(encode_json(parameters), *args))
         else:
             output = request(
                 "array_features",
                 image=self._json_payload["image"],
                 morphology_mask=self._json_payload["mask"],
-                intensity_mask=intensity,
-                roi_label=roi_label,
-                config=config,
-                families=families,
-                threads=threads,
+                **parameters,
             )
         names = list(output)
         values = np.asarray([output[name] for name in names], dtype=float)
@@ -406,6 +487,9 @@ class _SharedSampleMask(_SharedSampleVolume, MaskVolume):
     pass
 
 
+_SHARED_VOLUME_TO_DICT = _SharedSampleVolume.to_dict
+
+
 class FeatureTable(_NativeObject):
     _operation, _argument = "validate_feature_table", "table"
 
@@ -477,6 +561,7 @@ class FeatureTable(_NativeObject):
 
 
 class PredictionTable(_NativeObject):
+    input_protocol_report: Optional[dict] = None
     _operation, _argument = "validate_prediction_table", "table"
 
     @property

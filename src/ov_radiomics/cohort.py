@@ -4,11 +4,13 @@ import csv
 import json
 from copy import deepcopy
 from pathlib import Path
+from typing import Any, Optional, Sequence
 
 import numpy as np
 import pandas as pd
 
-from ._native_common import measurement_protocol, string_value
+from ._cohort_state import CohortViews
+from ._native_common import string_value
 from ._validation import unique_ids
 
 
@@ -37,7 +39,7 @@ def _ids(frame, column):
     return values
 
 
-class Radiomics:
+class Radiomics(CohortViews):
     """Connect measured features, clinical records and patient-grouped model fitting.
 
     Each join returns a new cohort. Feature names remain explicit, so clinical
@@ -63,9 +65,18 @@ class Radiomics:
         self.patient = patient
         self.sample = sample
         self.extraction = None
+        self._init_views()
 
     @classmethod
-    def from_images(cls, samples, *, profile="original", bin_count=None, bin_width=None, **kwargs):
+    def from_images(
+        cls,
+        samples: Any,
+        *,
+        profile: str = "original",
+        bin_count: Optional[int] = None,
+        bin_width: Optional[float] = None,
+        **kwargs: Any,
+    ) -> "Radiomics":
         """Extract a 3D sample or cohort manifest; use 32 bins unless a width/count is given."""
         from .filters import extract
 
@@ -78,6 +89,7 @@ class Radiomics:
             raise ValueError("Resolve failed extractions with filters.extract before modeling.")
         study = cls.from_features(result.feature_table)
         study.extraction = result
+        study._record("extract", dict(profile=profile, bin_width=bin_width, bin_count=bin_count))
         return study
 
     @classmethod
@@ -99,11 +111,6 @@ class Radiomics:
             table.input_protocol, ensure_ascii=False, separators=(",", ":")
         )
         return cls(data, features=names, sample="ID")
-
-    @property
-    def input_protocol(self):
-        """Return the full detached per-feature contract, or None for undeclared inputs."""
-        return deepcopy(measurement_protocol(self._data))
 
     @property
     def data(self):
@@ -148,19 +155,25 @@ class Radiomics:
             data, features=[*self.features, *predictors], sample=self.sample, patient=self.patient
         )
         joined.extraction = self.extraction
+        if predictors and self._layers:
+            raise ValueError("Join additional predictors before creating full feature layers.")
+        joined._history = self.history
+        joined._layers = self.layers
+        joined._obsm = self.obsm
+        joined._record("join", dict(on=on, predictors=predictors))
         return joined
 
     def train(
         self,
         *,
-        target="outcome",
-        split="split",
-        task="binary",
-        features=None,
-        train_label="train",
-        validation_label=None,
-        **kwargs,
-    ):
+        target: str = "outcome",
+        split: str = "split",
+        task: str = "binary",
+        features: Optional[Sequence[str]] = None,
+        train_label: Any = "train",
+        validation_label: Any = None,
+        **kwargs: Any,
+    ) -> Any:
         """Fit portable native models. Map a named validation group to the test cohort."""
         from .modeling import train_models
 
@@ -184,7 +197,7 @@ class Radiomics:
         if not chosen or not set(chosen).issubset(self.features):
             raise ValueError("Use only declared predictors.")
         kwargs.setdefault("scale", "standard")
-        return train_models(
+        result = train_models(
             data,
             target,
             chosen,
@@ -196,8 +209,31 @@ class Radiomics:
             **kwargs,
         )
 
-    def compare(self, *, categorical=(), models=None, task=None, **kwargs):
-        """Use the clinical binary report or an explicitly configured model comparison."""
+        return self._remember("train", result, dict(kwargs, task=task))
+
+    def compare(
+        self,
+        *,
+        categorical: Sequence[str] = (),
+        models: Optional[Sequence[str]] = None,
+        task: Optional[str] = None,
+        workflow: Optional[str] = None,
+        cv: Optional[int] = None,
+        folds: Optional[int] = None,
+        **kwargs: Any,
+    ) -> Any:
+        """Compare models on declared patients with one explicit fold-count contract.
+
+        The default binary study includes clinical analysis. Setting models,
+        task or ML controls requests the estimator comparison. Explicitly use
+        workflow="study" or "ml" to prevent implicit switching. Use either cv
+        or its legacy spelling folds. Neither spelling selects an algorithm.
+        """
+        if workflow not in (None, "study", "ml"):
+            raise ValueError("workflow must be 'study' or 'ml'.")
+        if cv is not None and folds is not None and cv != folds:
+            raise ValueError("Conflicting cv and folds values. Supply a single fold count.")
+        count = cv if cv is not None else folds
         from .study import analyze_study
 
         if not set(categorical).issubset(self.features):
@@ -208,7 +244,9 @@ class Radiomics:
             "model_params",
             "n_trials",
             "repeats",
-            "cv",
+            "cv_unknown",
+            "scale",
+            "classes",
             "inner_cv",
             "selection",
             "split_plan",
@@ -217,14 +255,23 @@ class Radiomics:
             "smote",
             "learning_sizes",
         }
-        if models is not None or task is not None or ml_options.intersection(kwargs):
+        advanced = models is not None or task is not None or bool(ml_options.intersection(kwargs))
+        if workflow == "study" and advanced:
+            raise ValueError("The study workflow uses fixed binary models. Choose workflow='ml'.")
+        if workflow == "ml" or advanced:
             from .ml import compare
 
             if models is None:
                 models = (
                     ("Ridge", "RandomForest") if task == "regression" else ("LR", "RandomForest")
                 )
-            return compare(
+            if count is not None:
+                kwargs["cv"] = count
+            if "method" in kwargs:
+                if "selection" in kwargs:
+                    raise ValueError("Choose method or selection.")
+                kwargs["selection"] = kwargs.pop("method")
+            result = compare(
                 self.data,
                 features=self.features,
                 patient=self.patient,
@@ -234,12 +281,25 @@ class Radiomics:
                 categorical=categorical,
                 **kwargs,
             )
+            return self._remember(
+                "compare", result, dict(kwargs, task=task or "binary", models=models)
+            )
+        if count is not None:
+            kwargs["folds"] = count
         numeric = [name for name in self.features if name not in categorical]
-        return analyze_study(
+        study_result = analyze_study(
             self.data, patient=self.patient, features=numeric, categorical=categorical, **kwargs
         )
+        return self._remember("study", study_result, kwargs)
 
-    def survival(self, *, features=None, feature_sets=None, models=None, **kwargs):
+    def survival(
+        self,
+        *,
+        features: Optional[Sequence[str]] = None,
+        feature_sets: Optional[dict[str, Sequence[str]]] = None,
+        models: Optional[Sequence[str]] = None,
+        **kwargs: Any,
+    ) -> Any:
         """Fit Cox or compare specified survival methods under one patient split."""
         from .survival import analyze_survival, compare_survival
 
@@ -255,28 +315,47 @@ class Radiomics:
                 for names in groups.values()
             ):
                 raise ValueError("Group only declared survival predictors.")
-            return compare_survival(
+            result = compare_survival(
                 self.data,
                 groups,
                 models=("lasso", "elastic_net") if models is None else models,
                 id_col=self.patient,
                 **kwargs,
             )
-        return analyze_survival(self.data, chosen, id_col=self.patient, **kwargs)
+            return self._remember("survival", result, dict(kwargs, models=models))
+        cox_result = analyze_survival(self.data, chosen, id_col=self.patient, **kwargs)
+        return self._remember("cox", cox_result, kwargs)
 
-    def to_anndata(self):
-        """Create an optional in-memory AnnData view of numeric features with sample IDs as obs."""
-        try:
-            from anndata import AnnData
-        except ImportError as exc:
-            raise ImportError("Install anndata to export this optional view.") from exc
-        frame = self.data
-        obs = frame.drop(columns=list(self.features)).set_index(self.sample, drop=False)
-        values = frame[list(self.features)].to_numpy(dtype=float, na_value=np.nan)
-        result = AnnData(X=values, obs=obs, var=pd.DataFrame(index=list(self.features)))
-        result.uns["radiomics"] = {
-            "sample": self.sample,
-            "patient": self.patient,
-            "protocol_json": json.dumps(self.input_protocol, ensure_ascii=False),
-        }
+    @classmethod
+    def load(cls, path, *, expected_sha256=None, trusted=False):
+        """Reload a local archive. Joblib-backed estimators require a trusted source."""
+        from ._cohort_store import load_cohort
+
+        result = load_cohort(path, expected_sha256=expected_sha256, trusted=trusted)
         return result
+
+
+def read(source, *, features=None, patient=None, sample=None, expected_sha256=None, trusted=False):
+    """Read a cohort directory, feature manifest, H5AD view or a table with explicit roles."""
+    path = Path(source) if isinstance(source, (str, Path)) else None
+    if path is not None and path.is_dir():
+        if features is not None or sample is not None or patient is not None:
+            raise ValueError("Archive roles are stored. Do not silently override them.")
+        return Radiomics.load(path, expected_sha256=expected_sha256, trusted=trusted)
+    if trusted or expected_sha256 is not None:
+        raise ValueError("Trust and manifest digests apply only to local study directories.")
+    if path is not None and path.suffix.lower() == ".h5ad":
+        if features is not None:
+            raise ValueError("H5AD variables define the feature list.")
+        try:
+            import anndata
+        except ImportError as error:
+            raise ImportError("Install anndata to read an H5AD study.") from error
+        return Radiomics.from_anndata(anndata.read_h5ad(path), patient=patient, sample=sample)
+    if path is not None and features is None:
+        if not Path(str(path) + ".manifest.json").is_file() or sample or patient:
+            raise ValueError("Supply features explicitly for ordinary tables.")
+        return Radiomics.from_features(path)
+    if features is None:
+        raise ValueError("Declare predictor features explicitly.")
+    return Radiomics(source, features=features, patient=patient or "patient_id", sample=sample)

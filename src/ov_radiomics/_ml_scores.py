@@ -1,5 +1,7 @@
 """One patient contributes one averaged prediction to every reported metric."""
 
+from typing import Union
+
 import numpy as np
 import pandas as pd
 
@@ -49,7 +51,9 @@ def evaluate(rows, config):
     """Return pooled patient metrics and one-vs-rest diagnostics including missing labels."""
     known = rows.loc[rows.y_true.notna()]
     task = config["task"]
-    values = dict(n_predicted=len(rows), n_missing=len(rows) - len(known), n=len(known))
+    values: dict[str, Union[str, float]] = dict(
+        n_predicted=len(rows), n_missing=len(rows) - len(known), n=len(known)
+    )
     if known.empty:
         return dict(**values, status="prediction_only", **{METRICS[task]: np.nan}), []
     if task == "regression":
@@ -136,7 +140,7 @@ def summarize(oof, holdout, config):
     return pd.DataFrame(records), pd.DataFrame(ovr)
 
 
-def classification_view(rows, config, target_class=None):
+def classification_view(rows, config, target_class=None) -> tuple[pd.Series, pd.DataFrame]:
     """Return co-ordered patient truths and a score matrix for binary or one-vs-rest plots."""
     if config["task"] == "regression":
         raise ValueError("Choose a classification study for this figure.")

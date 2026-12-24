@@ -1,12 +1,9 @@
 """Native ROI operations with explicit connectivity and distance units."""
 
-from pathlib import Path
-
 import numpy as np
 
-from ._native_common import request
 from ._types import MaskVolume
-from .image import _volume_payload
+from .image import _prepare_volume, _read_nifti
 
 
 def from_array(labels, *, geometry):
@@ -33,13 +30,11 @@ def from_array(labels, *, geometry):
 
 
 def read_nifti(path):
-    return MaskVolume._from_native(request("read_mask", path=str(Path(path).resolve())))
+    return _read_nifti(path, labels=True)
 
 
 def select_labels(mask, labels):
-    return MaskVolume._from_native(
-        request("mask_select_labels", mask=_volume_payload(mask), labels=list(labels))
-    )
+    return _prepare_volume("mask_select_labels", mask=mask, labels=list(labels))
 
 
 def resample_like(mask, reference, *, outside=0):
@@ -48,22 +43,16 @@ def resample_like(mask, reference, *, outside=0):
         if hasattr(reference, "geometry")
         else reference.get("geometry", reference)
     )
-    return MaskVolume._from_native(
-        request(
-            "mask_resample_like", mask=_volume_payload(mask), reference=geometry, outside=outside
-        )
-    )
+    return _prepare_volume("mask_resample_like", mask=mask, reference=geometry, outside=outside)
 
 
 def peritumoral_ring(mask, *, inner_mm=0.0, outer_mm=3.0, organ_mask=None):
-    return MaskVolume._from_native(
-        request(
-            "mask_peritumoral_ring",
-            mask=_volume_payload(mask),
-            inner_mm=inner_mm,
-            outer_mm=outer_mm,
-            organ_mask=None if organ_mask is None else _volume_payload(organ_mask),
-        )
+    return _prepare_volume(
+        "mask_peritumoral_ring",
+        mask=mask,
+        inner_mm=inner_mm,
+        outer_mm=outer_mm,
+        organ_mask=organ_mask,
     )
 
 
@@ -72,34 +61,20 @@ def _connectivity(value):
 
 
 def largest_component(mask, *, connectivity):
-    return MaskVolume._from_native(
-        request(
-            "mask_largest_component",
-            mask=_volume_payload(mask),
-            connectivity=_connectivity(connectivity),
-        )
+    return _prepare_volume(
+        "mask_largest_component", mask=mask, connectivity=_connectivity(connectivity)
     )
 
 
 def dilate_voxels(mask, *, iterations, connectivity):
-    return MaskVolume._from_native(
-        request(
-            "mask_dilate_voxels",
-            mask=_volume_payload(mask),
-            iterations=iterations,
-            connectivity=_connectivity(connectivity),
-        )
+    return _prepare_volume(
+        "mask_dilate_voxels",
+        mask=mask,
+        iterations=iterations,
+        connectivity=_connectivity(connectivity),
     )
 
 
 def resegment(image, mask, *, lower, upper):
-    """Return a distinct intensity mask; the morphological mask is preserved."""
-    return MaskVolume._from_native(
-        request(
-            "mask_resegment",
-            image=_volume_payload(image),
-            mask=_volume_payload(mask),
-            lower=lower,
-            upper=upper,
-        )
-    )
+    """Return a distinct intensity mask. Preserve the morphology mask."""
+    return _prepare_volume("mask_resegment", image=image, mask=mask, lower=lower, upper=upper)

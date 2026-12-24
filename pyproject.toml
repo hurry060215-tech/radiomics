@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "ov-radiomics"
-version = "0.1.0"
+version = "0.1.1"
 description = "Independent radiomics, clinical modeling, and probability fusion with a Rust numerical core"
 readme = "README.md"
 license = {file = "LICENSE"}
@@ -29,6 +29,8 @@ Documentation = "https://hurry060215-tech.github.io/radiomics/"
 ov-radiomics = "ov_radiomics.__main__:main"
 
 [project.optional-dependencies]
+public-mri = ["h5py>=3.8"]
+anndata = ["anndata>=0.10"]
 registration = ["SimpleITK>=2.2"]
 habitat = ["scikit-image>=0.20", "scikit-learn>=1.0", "scipy>=1.9", "nibabel>=5,<6"]
 survival-ml = ["scikit-survival>=0.22"]
@@ -38,7 +40,7 @@ desktop = ["openpyxl>=3.1"]
 dicom = ["pydicom>=2.4,<4", "nibabel>=5,<6"]
 reference = ["scipy>=1.9", "scikit-learn>=1.0", "statsmodels>=0.13", "joblib>=1.1", "seaborn>=0.11"]
 plots = ["seaborn>=0.11"]
-image = ["SimpleITK>=2.2", "pyradiomics>=3.0", "PyYAML>=6"]
+image = ["SimpleITK>=2.2", "pyradiomics==3.0.1", "numpy>=1.23,<2", "PyYAML>=6"]
 boost = ["xgboost>=1.6", "lightgbm>=3.3", "catboost>=1.2", "scikit-learn>=1.1", "joblib>=1.1"]
 ml = ["scikit-learn>=1.1", "joblib>=1.1", "psutil>=5.9"]
 explain = ["shap>=0.44", "scikit-learn>=1.1"]
@@ -99,18 +101,27 @@ select = ["E", "F", "I"]
 
 [tool.mypy]
 python_version = "3.9"
-files = ["src/ov_radiomics/__init__.py", "src/ov_radiomics/_backend.py", "src/ov_radiomics/interop.py"]
-strict = true
+files = ["src/ov_radiomics"]
 follow_imports = "skip"
-
-[[tool.mypy.overrides]]
-module = ["ov_radiomics.*"]
-ignore_errors = true
-
-[[tool.mypy.overrides]]
-module = ["ov_radiomics", "ov_radiomics._backend", "ov_radiomics.interop"]
-ignore_errors = false
-
-[[tool.mypy.overrides]]
-module = ["spatialdata.*", "numpy.*"]
 ignore_missing_imports = true
+check_untyped_defs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_unused_configs = true
+strict_equality = true
+extra_checks = true
+
+[[tool.mypy.overrides]]
+module = [
+    "ov_radiomics", "ov_radiomics._backend", "ov_radiomics.interop",
+    "ov_radiomics._doctor", "ov_radiomics.settings", "ov_radiomics.tl",
+    "ov_radiomics._sidecar",
+]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_calls = true
+disallow_untyped_decorators = true
+disallow_any_generics = true
+disallow_subclassing_any = true
+no_implicit_reexport = true
+warn_return_any = true

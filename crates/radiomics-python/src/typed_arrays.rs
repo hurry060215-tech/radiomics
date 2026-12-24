@@ -1,5 +1,10 @@
 //! Typed, explicitly owned array boundary. The feature formulas remain in core.
+use crate::{
+    image_arrays::{optional_mask, Snapshot},
+    native_error,
+};
 use core::contracts::{ExtractionConfig, Geometry, MaskVolume, SampleMetadata};
+use core::errors::{ErrorCode, RadResult, RadiomicsError};
 use core::features::{default_families, FeatureFamily, ImageView};
 use numpy::{
     ndarray::{Array3, ArrayView3},
@@ -57,7 +62,7 @@ struct ImageSnapshot<'a> {
 }
 
 fn check_shape(shape: &[usize], geometry: &Geometry) -> PyResult<()> {
-    geometry.validate().map_err(error)?;
+    geometry.validate().map_err(native_error)?;
     if shape != [geometry.shape[2], geometry.shape[1], geometry.shape[0]] {
         return Err(error(
             "Typed array shape differs from the declared geometry.",
@@ -71,7 +76,7 @@ fn check_shape(shape: &[usize], geometry: &Geometry) -> PyResult<()> {
 #[pyfunction]
 pub fn validate_array_geometry(geometry: &str, shape: Vec<usize>) -> PyResult<String> {
     let geometry: Geometry = serde_json::from_str(geometry).map_err(error)?;
-    geometry.validate().map_err(error)?;
+    geometry.validate().map_err(native_error)?;
     if shape.len() != usize::from(geometry.ndim)
         || !shape.iter().rev().eq(geometry.shape[..shape.len()].iter())
     {
@@ -90,7 +95,7 @@ pub fn header_alignment(
 ) -> PyResult<(f64, bool)> {
     let image = serde_json::from_str(image_geometry).map_err(error)?;
     let mask = serde_json::from_str(mask_geometry).map_err(error)?;
-    core::imaging::header_alignment(&image, &mask, max_header_drift_mm).map_err(error)
+    core::imaging::header_alignment(&image, &mask, max_header_drift_mm).map_err(native_error)
 }
 
 #[pyfunction]
@@ -101,10 +106,11 @@ pub fn intensity_transform<'py>(
     kind: &str,
     spacing_mm: Option<[f64; 3]>,
 ) -> PyResult<Bound<'py, PyArray3<f64>>> {
-    if !image_buffer.is_c_contiguous() {
-        return Err(error("Typed arrays require C-contiguous layout."));
+    if !image_buffer.is_c_contiguous() || !image_buffer.is_aligned() {
+        return Err(error("Typed arrays require aligned C-contiguous layout."));
     }
-    let shape = image_buffer.as_array().raw_dim();
+    let dims = image_buffer.shape();
+    let shape = [dims[0], dims[1], dims[2]];
     // Detach from caller-owned storage before releasing the GIL. Pointwise
     // filters can reuse this allocation for the output ndarray.
     let values = image_buffer.as_slice().map_err(error)?.to_vec();
@@ -117,7 +123,7 @@ pub fn intensity_transform<'py>(
         let transform = serde_json::from_value(serde_json::json!(kind)).map_err(error)?;
         py.detach(|| core::imaging::transform_intensity(values, transform))
     }
-    .map_err(error)?;
+    .map_err(native_error)?;
     let output = Array3::from_shape_vec(shape, result).map_err(error)?;
     Ok(output.into_pyarray(py))
 }
@@ -126,7 +132,7 @@ fn encoded_features(
     image: ImageView<'_>,
     mask: &MaskVolume,
     parameters: Parameters,
-) -> PyResult<String> {
+) -> RadResult<String> {
     let result = core::features::extract_families_view_with_threads(
         image,
         mask,
@@ -138,8 +144,7 @@ fn encoded_features(
             .as_deref()
             .unwrap_or_else(|| default_families(&parameters.config)),
         parameters.threads,
-    )
-    .map_err(error)?;
+    )?;
     let result: BTreeMap<_, _> = result
         .into_iter()
         .map(|(name, value)| {
@@ -155,7 +160,7 @@ fn encoded_features(
             (name, value)
         })
         .collect();
-    serde_json::to_string(&result).map_err(error)
+    Ok(serde_json::to_string(&result)?)
 }
 
 /// Private standalone typed entry: incompatible dtype is rejected by PyO3 and
@@ -170,28 +175,16 @@ pub fn array_features_typed(
     if !image_buffer.is_c_contiguous() || !mask_buffer.is_c_contiguous() {
         return Err(error("Typed arrays require C-contiguous layout."));
     }
-    let request: TypedRequest = serde_json::from_str(&config_json).map_err(error)?;
-    check_shape(image_buffer.shape(), &request.image_geometry)?;
-    check_shape(mask_buffer.shape(), &request.mask_geometry)?;
-    // Python can mutate its ndarray after we release the GIL. Take the explicit
-    // owned snapshot while holding it, as the public sample constructor does.
-    let values: Arc<[f64]> = Arc::from(image_buffer.as_slice().map_err(error)?);
-    let mask = MaskVolume {
-        geometry: request.mask_geometry,
-        labels: mask_buffer.as_slice().map_err(error)?.to_vec(),
-    };
-    drop(image_buffer);
-    drop(mask_buffer);
-    py.detach(|| {
-        encoded_features(
-            ImageView {
-                geometry: &request.image_geometry,
-                values: &values,
-            },
-            &mask,
-            request.parameters,
-        )
+    // Snapshot before detaching, including both mask and intensity buffers.
+    let image = Snapshot::capture(image_buffer)?;
+    let mask = Snapshot::capture(mask_buffer)?;
+    py.detach(move || -> RadResult<String> {
+        let request: TypedRequest = serde_json::from_str(&config_json)?;
+        let volume = image.image(request.image_geometry)?;
+        let labels = mask.mask(request.mask_geometry)?;
+        encoded_features((&volume).into(), &labels, request.parameters)
     })
+    .map_err(native_error)
 }
 
 /// One owned immutable normalization at ImageSample construction. Cloned Python
@@ -217,13 +210,12 @@ impl OwnedArraySample {
         max_header_drift_mm: f64,
     ) -> PyResult<(Self, f64, bool)> {
         let metadata: SampleMetadata = serde_json::from_str(metadata_json).map_err(error)?;
-        metadata.validate().map_err(error)?;
-        py.detach(|| {
-            let image = core::imaging::read_nifti(image_path).map_err(error)?;
-            let mask = core::imaging::read_mask(mask_path).map_err(error)?;
+        metadata.validate().map_err(native_error)?;
+        py.detach(|| -> RadResult<(Self, f64, bool)> {
+            let image = core::imaging::read_nifti(image_path)?;
+            let mask = core::imaging::read_mask(mask_path)?;
             let (mask, drift, corrected) =
-                core::imaging::align_mask_header(&image.geometry, mask, max_header_drift_mm)
-                    .map_err(error)?;
+                core::imaging::align_mask_header(&image.geometry, mask, max_header_drift_mm)?;
             let sample = Self {
                 metadata,
                 geometry: image.geometry,
@@ -232,6 +224,7 @@ impl OwnedArraySample {
             };
             Ok((sample, drift, corrected))
         })
+        .map_err(native_error)
     }
 
     #[new]
@@ -244,13 +237,13 @@ impl OwnedArraySample {
             return Err(error("Typed arrays require C-contiguous layout."));
         }
         let header: Header = serde_json::from_str(&header_json).map_err(error)?;
-        header.metadata.validate().map_err(error)?;
+        header.metadata.validate().map_err(native_error)?;
         check_shape(image_buffer.shape(), &header.image_geometry)?;
         check_shape(mask_buffer.shape(), &header.mask_geometry)?;
         header
             .image_geometry
             .aligned_with(&header.mask_geometry)
-            .map_err(error)?;
+            .map_err(native_error)?;
         Ok(Self {
             metadata: header.metadata,
             geometry: header.image_geometry,
@@ -262,9 +255,32 @@ impl OwnedArraySample {
         })
     }
 
-    fn extract(&self, py: Python<'_>, config_json: String) -> PyResult<String> {
-        let parameters: Parameters = serde_json::from_str(&config_json).map_err(error)?;
-        py.detach(|| {
+    #[pyo3(signature = (config_json, intensity_buffer=None, intensity_geometry_json=None))]
+    fn extract(
+        &self,
+        py: Python<'_>,
+        config_json: String,
+        intensity_buffer: Option<PyReadonlyArray3<'_, u32>>,
+        intensity_geometry_json: Option<String>,
+    ) -> PyResult<String> {
+        let extra = intensity_buffer.map(Snapshot::capture).transpose()?;
+        py.detach(move || -> RadResult<String> {
+            // Legacy serialized masks remain valid. Only small metadata is
+            // serialized on the typed path. All parsing runs without the GIL.
+            let mut parameters: Parameters = serde_json::from_str(&config_json)?;
+            if extra.is_some() || intensity_geometry_json.is_some() {
+                if parameters.intensity_mask.is_some() {
+                    return Err(RadiomicsError::new(
+                        ErrorCode::InvalidInput,
+                        "Provide only one intensity mask.",
+                    ));
+                }
+                let geometry = intensity_geometry_json
+                    .as_deref()
+                    .map(serde_json::from_str)
+                    .transpose()?;
+                parameters.intensity_mask = optional_mask(extra, geometry)?;
+            }
             encoded_features(
                 ImageView {
                     geometry: &self.geometry,
@@ -274,6 +290,7 @@ impl OwnedArraySample {
                 parameters,
             )
         })
+        .map_err(native_error)
     }
 
     fn metadata_json(&self) -> PyResult<String> {
@@ -288,16 +305,19 @@ impl OwnedArraySample {
         serde_json::to_string(&self.mask.geometry).map_err(error)
     }
 
-    fn image_json(&self) -> PyResult<String> {
-        serde_json::to_string(&ImageSnapshot {
-            geometry: &self.geometry,
-            values: &self.values,
+    fn image_json(&self, py: Python<'_>) -> PyResult<String> {
+        py.detach(|| {
+            serde_json::to_string(&ImageSnapshot {
+                geometry: &self.geometry,
+                values: &self.values,
+            })
         })
         .map_err(error)
     }
 
-    fn mask_json(&self) -> PyResult<String> {
-        serde_json::to_string(&*self.mask).map_err(error)
+    fn mask_json(&self, py: Python<'_>) -> PyResult<String> {
+        py.detach(|| serde_json::to_string(&*self.mask))
+            .map_err(error)
     }
 
     fn image_array<'py>(this: Bound<'py, Self>) -> PyResult<Bound<'py, PyArray3<f64>>> {

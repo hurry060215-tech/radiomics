@@ -4,11 +4,45 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 mod gateway;
 mod habitat_arrays;
+mod image_arrays;
+mod metric_arrays;
 mod pathology;
 mod typed_arrays;
+mod wsi_arrays;
+
+fn exception(name: &str, value: String) -> PyErr {
+    // Import Python classes on the error path only. All retain ValueError
+    // compatibility for existing callers and include a stable code attribute.
+    Python::attach(|py| {
+        let ty = py
+            .import("ov_radiomics.errors")
+            .and_then(|module| module.getattr(name))
+            .and_then(|v| v.cast_into::<pyo3::types::PyType>().map_err(Into::into));
+        match ty {
+            Ok(ty) => PyErr::from_type(ty, (value,)),
+            Err(_) => PyValueError::new_err(value),
+        }
+    })
+}
+
+pub(crate) fn native_error(error: core::errors::RadiomicsError) -> PyErr {
+    use core::errors::ErrorCode;
+    let name = match error.code {
+        ErrorCode::InvalidInput => "InvalidInputError",
+        ErrorCode::Geometry => "GeometryError",
+        ErrorCode::Unsupported => "UnsupportedError",
+        ErrorCode::Io => "InputOutputError",
+        ErrorCode::Schema => "SchemaError",
+        ErrorCode::Alignment => "AlignmentError",
+        ErrorCode::Leakage => "LeakageError",
+        ErrorCode::Convergence => "ConvergenceError",
+        ErrorCode::EmptyResult => "EmptyResultError",
+    };
+    exception(name, error.to_string())
+}
 
 fn input_error(error: core::InputError) -> PyErr {
-    PyValueError::new_err(error.to_string())
+    exception("InvalidInputError", error.to_string())
 }
 
 #[pymodule]
@@ -19,6 +53,16 @@ mod _native {
     use crate::habitat_arrays::{habitat_components, local_maps, planar_features};
 
     #[pymodule_export]
+    use crate::image_arrays::{image_operation_typed, read_nifti_typed};
+
+    #[pymodule_export]
+    use crate::wsi_arrays::{
+        align_tile_embeddings_typed, from_wsidata_typed, pathology_aggregate_typed,
+        pathology_masks_typed, pathology_overlay_typed, pathology_patch_typed,
+        pathology_raster_typed, pathology_tiles_typed, validate_tile_table_typed,
+    };
+
+    #[pymodule_export]
     use crate::typed_arrays::{
         array_features_typed, header_alignment, intensity_transform, validate_array_geometry,
         OwnedArraySample,
@@ -27,13 +71,13 @@ mod _native {
     #[pyfunction]
     fn request_json(py: Python<'_>, payload: String) -> PyResult<String> {
         py.detach(|| crate::gateway::execute(&payload))
-            .map_err(|e| PyValueError::new_err(e.to_string()))
+            .map_err(native_error)
     }
 
     #[pyfunction]
     fn pathology_json(py: Python<'_>, payload: String) -> PyResult<String> {
         py.detach(|| crate::pathology::execute(&payload))
-            .map_err(|e| PyValueError::new_err(e.to_string()))
+            .map_err(native_error)
     }
 
     #[pyfunction]
@@ -42,7 +86,7 @@ mod _native {
         payload: String,
     ) -> PyResult<crate::pathology::PatchIterator> {
         py.detach(|| crate::pathology::tiles(&payload))
-            .map_err(|e| PyValueError::new_err(e.to_string()))
+            .map_err(native_error)
     }
 
     #[pyfunction]
@@ -51,7 +95,7 @@ mod _native {
         payload: String,
     ) -> PyResult<crate::pathology::OverlayIterator> {
         py.detach(|| crate::pathology::overlay(&payload))
-            .map_err(|e| PyValueError::new_err(e.to_string()))
+            .map_err(native_error)
     }
 
     #[pyfunction]
@@ -62,7 +106,7 @@ mod _native {
                 &input,
             )?)?)
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
     #[pyfunction]
@@ -74,7 +118,7 @@ mod _native {
                 &input, &buffer,
             )?)?)
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
     #[pyfunction]
@@ -84,7 +128,7 @@ mod _native {
             table.validate()?;
             Ok(serde_json::to_string(&table)?)
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
     #[pyfunction]
@@ -102,7 +146,7 @@ mod _native {
                 core::pathology_aggregate::align_embeddings(&table, &ids, &buffer, &feature_names)?;
             Ok(serde_json::to_string(&aligned)?)
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
     #[pyfunction]
@@ -132,7 +176,7 @@ mod _native {
                 core::split::SplitPlan::from_cohorts(&rows, task, classes, outer_k, inner_k, seed)?;
             Ok(serde_json::to_string(&plan)?)
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
     #[pyfunction]
@@ -141,7 +185,7 @@ mod _native {
             let plan: core::split::SplitPlan = serde_json::from_str(&plan)?;
             plan.fingerprint()
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
     #[pyfunction]
@@ -155,7 +199,7 @@ mod _native {
             let rows: Vec<core::split::SplitObservation> = serde_json::from_str(&observations)?;
             plan.validate_observations(&rows)
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
     #[pyfunction]
@@ -165,7 +209,7 @@ mod _native {
             let second: core::split::SplitPlan = serde_json::from_str(&second)?;
             first.assert_shared(&second)
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
     #[pymodule_export]
@@ -176,7 +220,7 @@ mod _native {
 
     // Increment when a request/typed-array boundary changes within schema v1.
     #[pymodule_export]
-    const API_REVISION: u32 = 5;
+    const API_REVISION: u32 = 6;
 
     #[pymodule_export]
     const IMPLEMENTATION_SHA256: &str = core::workflow::implementation_sha256();
@@ -187,7 +231,7 @@ mod _native {
             let samples = core::workflow::read_cohort(path)?;
             Ok(serde_json::to_string(&samples)?)
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
     #[pyfunction]
@@ -212,63 +256,13 @@ mod _native {
             )?;
             Ok(serde_json::to_string(&batch)?)
         })
-        .map_err(|e: core::errors::RadiomicsError| PyValueError::new_err(e.to_string()))
+        .map_err(native_error)
     }
 
-    #[pyfunction]
-    fn auc(py: Python<'_>, y: Vec<u8>, scores: Vec<f64>) -> PyResult<f64> {
-        py.detach(|| core::auc(&y, &scores)).map_err(input_error)
-    }
-
-    #[pyfunction]
-    fn binary_summary(
-        py: Python<'_>,
-        y: Vec<u8>,
-        scores: Vec<f64>,
-        threshold: f64,
-    ) -> PyResult<(f64, u64, u64, u64, u64, f64)> {
-        let s = py
-            .detach(|| core::binary_summary(&y, &scores, threshold))
-            .map_err(input_error)?;
-        Ok((s.auc, s.tn, s.fp, s.fn_count, s.tp, s.brier))
-    }
-
-    #[pyfunction]
-    fn delong_summary(py: Python<'_>, y: Vec<u8>, scores: Vec<f64>) -> PyResult<(f64, f64)> {
-        py.detach(|| core::delong_summary(&y, &scores))
-            .map_err(input_error)
-    }
-
-    #[pyfunction]
-    fn paired_delong_summary(
-        py: Python<'_>,
-        y: Vec<u8>,
-        a: Vec<f64>,
-        b: Vec<f64>,
-    ) -> PyResult<(f64, f64, f64)> {
-        py.detach(|| core::paired_delong_summary(&y, &a, &b))
-            .map_err(input_error)
-    }
-
-    #[pyfunction]
-    fn net_benefit(
-        py: Python<'_>,
-        y: Vec<u8>,
-        scores: Vec<f64>,
-        thresholds: Vec<f64>,
-    ) -> PyResult<Vec<f64>> {
-        py.detach(|| core::net_benefit(&y, &scores, &thresholds))
-            .map_err(input_error)
-    }
-
-    #[pyfunction]
-    fn hl_statistic(
-        py: Python<'_>,
-        counts: Vec<u64>,
-        observed: Vec<f64>,
-        expected: Vec<f64>,
-    ) -> PyResult<f64> {
-        py.detach(|| core::hl_statistic(&counts, &observed, &expected))
-            .map_err(input_error)
-    }
+    #[pymodule_export]
+    use crate::metric_arrays::{
+        auc, binary_report_typed, binary_summary, calibration_curve_typed, decision_curves_typed,
+        delong_summary, hl_statistic, hosmer_lemeshow_typed, net_benefit, paired_delong_summary,
+        paired_delong_typed, precision_recall_curve_typed, roc_curve_typed,
+    };
 }

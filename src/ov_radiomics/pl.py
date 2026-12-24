@@ -10,16 +10,17 @@ from matplotlib import pyplot as plt
 from matplotlib.colors import is_color_like
 
 from . import plotting
-from ._native_common import request
 from ._style import CATEGORICAL, COLORS, DIVERGING, SEQUENTIAL, style_axes
-from ._validation import probabilities
-from .metrics import decision_curve
+from ._validation import probabilities, verified_index
+from .metrics import _curve, decision_curve
 
 _DEFAULT = (CATEGORICAL, 10, 110)
-_STYLE = ContextVar("radiomics_style", default=_DEFAULT)
+_STYLE: ContextVar[tuple[tuple[object, ...], float, float]] = ContextVar(
+    "radiomics_style", default=_DEFAULT
+)
 
 
-def set_style(*, palette="radiomics", font_size=10, dpi=110):
+def set_style(*, palette="radiomics", font_size: float = 10, dpi: float = 110):
     """Set defaults for this context without mutating matplotlib.rcParams."""
     colors = CATEGORICAL if isinstance(palette, str) and palette == "radiomics" else palette
     if isinstance(colors, str) or not len(colors) or not all(is_color_like(c) for c in colors):
@@ -71,10 +72,12 @@ def _color(i):
 
 
 def _binary(result, group=None, target_class=None):
-    if hasattr(result, "patient_scores"):
-        return result.patient_scores("test" if group is None else group)
     if hasattr(result, "_view"):
         return result._view(group, target_class)
+    if hasattr(result, "patient_scores"):
+        if target_class is None:
+            return result.patient_scores() if group is None else result.patient_scores(group)
+        return result.patient_scores(group, target_class=target_class)
     if isinstance(result, tuple) and len(result) == 2:
         y, raw = result
         frame = raw if isinstance(raw, pd.DataFrame) else pd.DataFrame(plotting._scores(raw))
@@ -88,7 +91,7 @@ def _binary(result, group=None, target_class=None):
         selected = data.loc[data.stage == ("holdout" if group is None else group)]
         if selected.empty:
             raise ValueError("Choose holdout or oof.")
-        selected = selected.set_index("patient_id", verify_integrity=True)
+        selected = verified_index(selected, "patient_id")
         return selected.outcome, selected[["Logistic", "RandomForest"]]
     raise ValueError("Pass a fitted binary study, ML comparison, or (0/1 outcomes, scores).")
 
@@ -105,7 +108,7 @@ def _band(y, p, draws, confidence, seed):
     curves = []
     for _ in range(draws):
         idx = np.concatenate([rng.choice(part, len(part)) for part in (positive, negative)])
-        curve = request("roc_curve", y=y[idx], scores=p[idx])
+        curve = _curve("roc_curve", y=y[idx], scores=p[idx])
         # Interpolate at the top of vertical ROC segments, including tied scores.
         fpr = np.asarray(curve["false_positive_rate"])
         tpr = np.asarray(curve["true_positive_rate"])
@@ -134,7 +137,7 @@ def pr(result, *, group=None, target_class=None, ax=None):
     ax = _axes(ax)
     for i, name in enumerate(scores):
         truth, p = probabilities(y, scores[name])
-        curve = request("precision_recall_curve", y=truth, scores=p)
+        curve = _curve("precision_recall_curve", y=truth, scores=p)
         ax.step(
             curve["recall"],
             curve["precision"],
@@ -210,7 +213,7 @@ def site_roc(result, *, bootstrap=0, seed=42):
         dpi=_STYLE.get()[2],
     )
     for ax, site in zip(axes.flat, sites):
-        sub = data.loc[data.center == site].set_index("patient_id", verify_integrity=True)
+        sub = verified_index(data.loc[data.center == site], "patient_id")
         if sub.outcome.nunique() == 2:
             n = min(sub.outcome.value_counts())
             roc(
@@ -292,7 +295,7 @@ def forest(result, *, ax=None):
     """ICC, adjusted odds ratios or Cox hazard ratios with their stored intervals."""
     if isinstance(result, pd.DataFrame):
         frame = result
-    elif hasattr(result.model, "effects"):
+    elif hasattr(getattr(result, "model", None), "effects"):
         frame = result.model.effects
     else:
         frame = result.tables["odds_ratios"]
@@ -406,30 +409,122 @@ def waterfall(scores, *, baseline=0.0, ax=None):
     return _format(ax)
 
 
-def nomogram(result, *, page=1):
+def nomogram(result, *, page: int = 1):
     """Display the fitted Logistic or Cox points scale without refitting."""
     if hasattr(result, "tables") and "nomogram" in result.tables:
-        from ._study_report import _nomogram
+        from ._study_report import _nomogram as logistic_nomogram
 
-        pages = _nomogram(None, result.model, result.tables["nomogram"])
+        pages = logistic_nomogram(None, result.model, result.tables["nomogram"])
         if type(page) is not int or not 1 <= page <= len(pages):
             raise ValueError("Unknown nomogram page.")
         return pages[page - 1]
     if hasattr(getattr(result, "model", None), "effects"):
-        from ._survival_report import _nomogram
+        from ._survival_report import _nomogram as survival_nomogram
 
-        ax = _nomogram(result, None)
+        ax = survival_nomogram(result, None)
         if ax is False:
             raise ValueError("No nonzero survival effect to plot.")
         return ax
     return plotting.plot_nomogram(result)
 
 
-def survival(result):
-    """Kaplan–Meier panels at the recorded risk cut with confidence limits and risk sets."""
+def survival(result, *, feature_set=None, model=None, split=None):
+    """Show the original KM panels, or use the stored curves of one model comparison."""
     from ._survival_report import _km_figure
 
-    return _km_figure(result, None)
+    if hasattr(result, "model") and hasattr(result, "km"):
+        if any(x is not None for x in (feature_set, model, split)):
+            raise ValueError("Use feature_set, model and split for survival comparisons only.")
+        return _km_figure(result, None)
+    if "km" not in getattr(result, "tables", {}):
+        raise ValueError("A survival study with saved Kaplan-Meier curves is required.")
+    values = result.tables["km"]
+    for column, key in (("feature_set", feature_set), ("model", model), ("split", split)):
+        if key is not None:
+            values = values.loc[values[column] == key]
+    if values.empty:
+        raise ValueError("No survival curves for the chosen feature set, model and split.")
+    groups = list(values.groupby(["feature_set", "model", "split"], sort=False))
+    cols = min(len(groups), 3)
+    rows = (len(groups) + cols - 1) // cols
+    fig, axes = plt.subplots(
+        rows, cols, squeeze=False, figsize=(4.7 * cols, 3.8 * rows), constrained_layout=True
+    )
+    for ax, ((name, method, role), part) in zip(axes.flat, groups):
+        for i, (stratum, g) in enumerate(part.groupby("group", sort=True)):
+            g = g.sort_values("time")
+            ax.step(
+                np.r_[0, g.time],
+                np.r_[1, g.survival],
+                where="post",
+                label=str(stratum),
+                color=_color(i),
+            )
+            marks = g.loc[g.censored > 0]
+            ax.plot(marks.time, marks.survival, "+", color=_color(i))
+        unit = result.summary.get("survival", result.summary).get("unit", "")
+        ax.set(
+            xlabel=f"Time ({unit})" if unit else "Time",
+            ylabel="Survival",
+            title=f"{name} / {method} / {role}",
+            ylim=(-0.03, 1.03),
+        )
+        ax.legend(frameon=False)
+        _format(ax)
+    for ax in list(axes.flat)[len(groups) :]:
+        ax.set_visible(False)
+    return fig
+
+
+def confusion_matrix(
+    result, *, model=None, group=None, target_class=None, threshold=None, **options
+):
+    """Plot one fitted model at its recorded cutoff or an explicit comparison cutoff."""
+    truth, scores = _binary(result, group, target_class)
+    if model is None:
+        if scores.shape[1] != 1:
+            raise ValueError(f"Choose one model from {list(scores)}.")
+        model = scores.columns[0]
+    if model not in scores:
+        raise ValueError("Unknown model for this group.")
+    if threshold is None:
+        metrics = getattr(result, "metrics", None)
+        if isinstance(metrics, pd.DataFrame) and "threshold" in metrics:
+            limits = metrics.threshold.dropna().unique()
+            if len(limits) == 1:
+                threshold = float(limits[0])
+        if threshold is None:
+            threshold = getattr(result, "config", {}).get("threshold", 0.5)
+    return plotting.plot_confusion_matrix(truth, scores[model], threshold=threshold, **options)
+
+
+def residuals(result, *, model=None, group=None, ax=None):
+    """Inspect held-out residuals for an identified continuous-outcome comparison."""
+    table = getattr(result, "predictions", None)
+    if (
+        table is None
+        or not {"model", "prediction", "y_true", "group"} <= set(table)
+        or any(c.startswith("probability::") for c in table)
+    ):
+        raise ValueError("A regression comparison is required.")
+    data = table.loc[table.y_true.notna()]
+    if group is not None:
+        data = data.loc[data.group == group]
+    if data.group.nunique() != 1:
+        raise ValueError("Choose one observed regression group.")
+    if model is not None:
+        data = data.loc[data.model == model]
+    if data.empty:
+        raise ValueError("No observations for this model.")
+    ax = _axes(ax)
+    for i, (name, part) in enumerate(data.groupby("model", sort=False)):
+        ax.scatter(
+            part.prediction, part.y_true - part.prediction, label=name, color=_color(i), alpha=0.8
+        )
+    ax.axhline(0, color=COLORS["neutral"], linestyle="--")
+    ax.set(xlabel="Predicted value", ylabel="Observed minus predicted", title="Residuals")
+    ax.legend(frameon=False)
+    return _format(ax)
 
 
 def risk_panel(result, features, *, split=None, patient="patient_id"):

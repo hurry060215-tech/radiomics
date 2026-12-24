@@ -1,7 +1,24 @@
 """Selector construction with lazy, explicit reference dependencies."""
 
+from __future__ import annotations
 
-def rank_features(X, y, *, method="mrmr", top_k=8, task="binary", positive_label=1):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+    from ._native_selection import _Matrix, _Vector
+
+
+def rank_features(
+    X: _Matrix,
+    y: _Vector,
+    *,
+    method: str = "mrmr",
+    top_k: int = 8,
+    task: str = "binary",
+    positive_label: object = 1,
+) -> pd.DataFrame:
     """Rank complete, preprocessed training columns by mRMR or recursive elimination.
 
     Use a native FeatureSelector inside train_models to fit ranking separately
@@ -30,23 +47,41 @@ def rank_features(X, y, *, method="mrmr", top_k=8, task="binary", positive_label
     return result
 
 
+def _resolve_positive(positive_label: object, selector: object) -> object:
+    """Ensure that a selector and its enclosing pipeline agree on the positive class."""
+    from ._native_common import string_value
+
+    chosen = getattr(selector, "positive_label", None)
+    if chosen is None:
+        return positive_label
+    if positive_label is not None and string_value(chosen) != string_value(positive_label):
+        raise ValueError("Selector and model positive_label must agree.")
+    return chosen
+
+
 class FeatureSelector:
     """Build a train-fitted selector for the declared backend and task.
 
-    Native alpha grids are evaluated inside whole patient-grouped pipelines;
-    fixed-alpha direct fit is available for isolated training data.
+    Rust is the default. It learns median imputation within each training fold.
+    A fixed alpha is available for direct fitting on development rows. Use
+    backend='python' for the optional independent-row LassoCV implementation.
+    Pass positive_label for nonstandard binary outcomes on either backend.
     """
 
-    def __new__(cls, *args, backend="python", **kwargs):
+    def __new__(cls, *args, backend="rust", **kwargs):
         if backend == "python":
-            from ._reference_selection import FeatureSelector as ReferenceSelector
+            try:
+                from ._reference_selection import FeatureSelector as ReferenceSelector
+            except ModuleNotFoundError as exc:
+                raise ImportError("Install ov-radiomics[reference] for Python selection.") from exc
 
             return ReferenceSelector(*args, **kwargs)
         if backend not in ("auto", "rust"):
             raise ValueError("backend must be python, rust, or auto.")
         from ._native_selection import NativeFeatureSelector
 
-        return NativeFeatureSelector(*args, backend=backend, **kwargs)
+        kwargs["backend"] = backend
+        return NativeFeatureSelector(*args, **kwargs)
 
 
 def __getattr__(name):

@@ -1,8 +1,8 @@
 [package]
 name = "ov-radiomics-cli"
 description = "Independent Python-free radiomics command line workflow"
-readme = "package-assets/README.md"
-include = ["/src", "/tests", "/build.rs", "/package-assets"]
+readme = "README.md"
+include = ["/src", "/tests", "/build.rs", "/README.md", "/LICENSE", "/package-assets"]
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -14,7 +14,7 @@ name = "radiomics"
 path = "src/main.rs"
 
 [dependencies]
-ov-radiomics-core = { path = "../radiomics-core", version = "0.1.0" }
+ov-radiomics-core = { path = "../radiomics-core", version = "0.1.1" }
 clap = { version = "4", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 serde = { version = "1", features = ["derive"] }

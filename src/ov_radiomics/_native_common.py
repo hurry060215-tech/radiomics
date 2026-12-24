@@ -3,6 +3,7 @@
 import json
 import math
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -319,6 +320,7 @@ def study(
                 sample_id=string_value(row[id_col]), patient_id=string_value(row[group]), **optional
             )
         )
+    outcome: dict[str, Any]
     if target is None or target not in frame:
         outcome = dict(task="unlabeled")
     elif task == "regression":

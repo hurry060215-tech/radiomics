@@ -4,6 +4,7 @@ import csv
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Any, Optional, Union
 
 import pandas as pd
 
@@ -13,7 +14,15 @@ from .filters import extract
 __all__ = ["extract", "stream"]
 
 
-def stream(samples, output, *, chunk_size=16, cache=None, preview_samples=0, **options):
+def stream(
+    samples: Union[str, Path, pd.DataFrame],
+    output: Union[str, Path],
+    *,
+    chunk_size: int = 16,
+    cache: Optional[Union[str, Path]] = None,
+    preview_samples: int = 0,
+    **options: Any,
+) -> dict[str, Any]:
     """Measure file pairs in bounded blocks and atomically export one canonical feature CSV.
 
     Pass cache to reuse verified successful rows across interrupted/reordered runs.
@@ -45,7 +54,7 @@ def stream(samples, output, *, chunk_size=16, cache=None, preview_samples=0, **o
     records = []
     quality = []
     labels = set()
-    previews = []
+    previews: list[dict[str, object]] = []
     workflow = None
     definitions = None
     reader_versions = {}
@@ -90,6 +99,8 @@ def stream(samples, output, *, chunk_size=16, cache=None, preview_samples=0, **o
                         )
         if source is not None and source_hash != filters._sha256(source):
             raise ValueError("Cohort changed during extraction.")
+        if workflow is None:
+            raise ValueError("An empty cohort has no extraction settings.")
         workflow["filters"]["software"] = reader_versions
         workflow["filters"].pop("roi_label", None)
         if len(labels) == 1:

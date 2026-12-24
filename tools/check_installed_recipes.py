@@ -34,6 +34,19 @@ def main():
             fitted = rad.recipes.run(number, destination)
             summary = json.loads((destination / "recipe.json").read_bytes())
             check_summary(summary, number)
+            restored = rad.recipes.load(destination)
+            if restored.models.keys() != fitted.models.keys():
+                raise ValueError("Model inventory changed after reopening.")
+            from matplotlib import pyplot as plt
+
+            if number in (13, 14):
+                figure = rad.pl.survival(restored, feature_set="image", split="val")
+            elif number == 5:
+                figure = rad.pl.residuals(restored).figure
+            else:
+                axis = rad.pl.roc(restored, target_class="0" if number == 4 else None)
+                figure = axis.figure
+            plt.close(figure)
             if not fitted.figures or not (destination / "results/index.html").is_file():
                 raise RuntimeError(f"Missing figures or report in study {number}.")
             print(

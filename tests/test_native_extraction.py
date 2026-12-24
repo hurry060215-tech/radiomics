@@ -147,6 +147,9 @@ def test_native_api_threads_and_cache_without_reference_imports(samples, tmp_pat
         cache=tmp_path / "cache",
     )
     pd.testing.assert_frame_equal(first.features, second.features)
+    pd.testing.assert_frame_equal(first.features, rad.extract(samples, bin_width=1).features)
+    qc = rad.check_images(samples)
+    assert qc.ok.all() and qc.roi_voxels.tolist() == [6, 6]
     assert list(first.features.ID) == ["A", "B"]
     assert list(first.diagnostics.patient_id) == ["P1", "P1"]
     assert first.features.original_firstorder_Mean.tolist() == [2.0, 2.0]

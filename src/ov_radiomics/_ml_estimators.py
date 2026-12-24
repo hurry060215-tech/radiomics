@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from importlib import import_module
 from importlib.util import find_spec
 from inspect import signature
+from os import PathLike
+from typing import Protocol, Union
 
 import numpy as np
 import pandas as pd
@@ -19,6 +21,8 @@ from ._native_common import (
 from ._native_learning import _model_spec
 from ._native_selection import NativeFeatureSelector
 from .study import _labels, _numeric, _read
+
+_InputTable = Union[pd.DataFrame, str, PathLike[str]]
 
 # Each entry maps an estimator name to (package, classifier, regressor).
 _REGISTRY = {
@@ -78,7 +82,7 @@ def choose_backend(name, backend, class_weight):
     return backend
 
 
-def models(task="binary"):
+def models(task: str = "binary") -> pd.DataFrame:
     """List available model names and their native and optional implementations."""
     return pd.DataFrame(
         [
@@ -278,16 +282,27 @@ def validate_output(scores, n, classes):
     return scores
 
 
+class _MarginEstimator(Protocol):
+    def decision_function(self, X: np.ndarray, /) -> np.ndarray: ...
+
+
+class _ProbabilityCalibrator(Protocol):
+    @property
+    def classes_(self) -> np.ndarray: ...
+
+    def predict_proba(self, X: np.ndarray, /) -> np.ndarray: ...
+
+
 @dataclass
 class _CalibratedSVM:
-    estimator: object
-    calibrator: object
+    estimator: _MarginEstimator
+    calibrator: _ProbabilityCalibrator
 
     @property
-    def classes_(self):
+    def classes_(self) -> np.ndarray:
         return self.calibrator.classes_
 
-    def predict_proba(self, matrix):
+    def predict_proba(self, matrix: np.ndarray) -> np.ndarray:
         scores = self.estimator.decision_function(matrix).reshape(len(matrix), -1)
         return self.calibrator.predict_proba(scores)
 
@@ -344,13 +359,13 @@ class FittedModel:
     name: str
     backend: str
     task: str
-    classes: list
+    classes: list[str]
     transformer: dict
     estimator: object
     protocol: object
 
     @property
-    def features(self):
+    def features(self) -> list[str]:
         return selected_sources(self.transformer)
 
     def check_input_protocol(self, supplied=None):
@@ -358,7 +373,7 @@ class FittedModel:
             "compare_protocols", names=self.features, expected=self.protocol, supplied=supplied
         )
 
-    def transform(self, data):
+    def transform(self, data: _InputTable) -> pd.DataFrame:
         report = self.check_input_protocol(measurement_protocol(data))
         if report["conflicts"]:
             raise ValueError(f"Measurement protocol conflict: {report['conflicts']}")
@@ -372,7 +387,7 @@ class FittedModel:
         values = values.reindex(columns=numeric + categories)
         return design(self.transformer, values)
 
-    def _apply(self, x):
+    def _apply(self, x: pd.DataFrame) -> np.ndarray:
         if self.backend == "rust":
             prediction = request("predict_fitted", model=self.estimator, data=numeric_buffer(x))
             output = _output(prediction, self.task)
@@ -380,12 +395,12 @@ class FittedModel:
             output = _python_output(self.estimator, x, self.task)
         return validate_output(output, len(x), self.classes)
 
-    def predict_proba(self, data):
+    def predict_proba(self, data: _InputTable) -> np.ndarray:
         """Per-observation probabilities, in the saved class order."""
         if self.task == "regression":
             raise ValueError("Regression returns continuous predictions.")
         return self._apply(self.transform(data))
 
-    def predict(self, data):
+    def predict(self, data: _InputTable) -> np.ndarray:
         """Per-observation predictions preserving input row order."""
         return self._apply(self.transform(data))

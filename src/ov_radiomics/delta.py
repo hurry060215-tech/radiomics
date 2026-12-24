@@ -3,6 +3,7 @@
 import json
 from dataclasses import dataclass
 from itertools import combinations
+from typing import Iterable, Optional, Union
 
 import pandas as pd
 
@@ -17,9 +18,9 @@ KEYS = ("patient_id", "lesion_id", "modality", "region")
 class LongitudinalResult:
     features: pd.DataFrame
     pairs: pd.DataFrame
-    comparisons: dict
+    comparisons: dict[tuple[str, str], research.ResearchResult]
 
-    def wide(self):
+    def wide(self) -> pd.DataFrame:
         """Join visits by exact lesion keys, excluding the opaque output record ID."""
         parts = []
         for (before, after), result in self.comparisons.items():
@@ -31,11 +32,11 @@ class LongitudinalResult:
 
 
 def analyze(
-    data,
+    data: Union[FeatureTable, pd.DataFrame],
     *,
-    visits,
-    features=None,
-    comparison="baseline",
+    visits: Iterable[object],
+    features: Optional[Iterable[str]] = None,
+    comparison: str = "baseline",
     zero_denominator="error",
     sample="sample_id",
     patient="patient_id",
@@ -44,7 +45,7 @@ def analyze(
     region="region",
     time="timepoint",
     center="center",
-):
+) -> LongitudinalResult:
     """Measure paired differences, ratios and fractional changes without positional matching.
 
     Every declared patient/lesion/region/modality must have exactly one row at
@@ -52,8 +53,8 @@ def analyze(
     """
     if isinstance(visits, str) or comparison not in ("baseline", "adjacent", "all"):
         raise ValueError("Supply an ordered visit sequence and baseline, adjacent or all.")
-    visits = [string_value(v) for v in visits]
-    if len(visits) < 2 or len(set(visits)) != len(visits) or not all(visits):
+    ordered = [string_value(v) for v in visits]
+    if len(ordered) < 2 or len(set(ordered)) != len(ordered) or not all(ordered):
         raise ValueError("Provide at least two distinct nonempty visits.")
     params = {}
     if isinstance(data, FeatureTable):
@@ -104,18 +105,19 @@ def analyze(
     if (
         metadata[required].isna().any().any()
         or metadata.sample_id.duplicated().any()
-        or set(metadata.timepoint) != set(visits)
+        or set(metadata.timepoint) != set(ordered)
     ):
         raise ValueError("Missing or extra visits, missing keys or duplicate sample IDs.")
     if comparison == "baseline":
-        intervals = [(visits[0], v) for v in visits[1:]]
+        intervals = [(ordered[0], v) for v in ordered[1:]]
     elif comparison == "all":
-        intervals = list(combinations(visits, 2))
+        intervals = list(combinations(ordered, 2))
     else:
-        intervals = list(zip(visits, visits[1:]))
+        intervals = list(zip(ordered, ordered[1:]))
     if isinstance(data, FeatureTable) and features is not None:
         params = dict(params, selected_features=fields)
-    comparisons, blocks, pairs = {}, [], []
+    comparisons, blocks = {}, []
+    pairs: list[dict[str, object]] = []
     for first, last in intervals:
         take = metadata.timepoint.isin([first, last])
         table = FeatureTable(
@@ -138,6 +140,6 @@ def analyze(
         pairs.extend(dict(baseline=first, followup=last, **row) for row in result.provenance)
     output = pd.concat(blocks, ignore_index=True)
     output.attrs["delta"] = json.dumps(
-        dict(visits=visits, comparison=comparison, zero_denominator=zero_denominator)
+        dict(visits=ordered, comparison=comparison, zero_denominator=zero_denominator)
     )
     return LongitudinalResult(output, pd.DataFrame(pairs), comparisons)

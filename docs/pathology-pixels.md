@@ -118,13 +118,15 @@ broadcasting patient-level model probabilities.
 
 ## Traditional grayscale features
 
-`texture_features` accepts explicit Gray8 or Gray16, valid rectangle, optional
-tissue mask and the shared `ExtractionConfig`. It preserves raw gray values and
-calls the sole `features::extract` implementation for first-order/texture outputs.
-It does not reimplement discretization or texture matrices and excludes the
-separately named `shape_basic` outputs from this adapter. RGB conversion must be
-performed explicitly by the caller. Empty selected masks produce the shared
-extractor's explicit error; no all-zero feature vector is generated.
+`texture_features` accepts explicit Gray8 or Gray16, a valid rectangle,
+an optional tissue mask and the shared `ExtractionConfig`. It retains
+the native gray range. Both extended profiles measure the same 93 statistics
+and textures on a patch, excluding shape. The legacy configuration retains
+55 values. With `texture_features_for_tile`, the level-0 MPP and tile scale
+specify an area in mm² for TotalEnergy. A missing MPP or the metadata-free
+entry gives an undefined TotalEnergy while retaining the other statistics.
+RGB conversion is explicit. An empty tissue mask produces the shared
+extractor's empty-region error.
 
 ## Validation and support boundary
 

@@ -6,13 +6,13 @@ from typing import Any
 from ._backend import backend_info
 from .split import SplitPlan, training_folds
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 # Old public symbols still resolve to the same function/class; reference packages
 # are imported only when their functionality is requested.
 _EXPORTS = {
     "_doctor": ("doctor",),
-    "cohort": ("Radiomics",),
+    "cohort": ("Radiomics", "read"),
     "inference": ("InferenceBundle", "load_inference"),
     "image": ("match_images", "check_images", "extract", "read_cohort", "ExtractionResult"),
     "selection": ("FeatureSelector", "rank_features"),
@@ -64,6 +64,9 @@ __all__ = [
     "backend_info",
     "SplitPlan",
     "training_folds",
+    "settings",
+    "tl",
+    "errors",
     "plot_style",
     "image",
     "mask",

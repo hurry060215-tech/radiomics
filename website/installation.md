@@ -1,8 +1,8 @@
 # 安装
 
-发行包名为 **`ov-radiomics`**，导入名为 **`ov_radiomics`**。版本仍为0.1.0；仓库构建和 Actions 产物不代表已在 PyPI/crates.io 正式发布。
+发行包名为 **`ov-radiomics`**，导入名为 **`ov_radiomics`**。当前候选为 0.1.1。候选制品独立于 PyPI 和 crates.io 正式发布。
 
-使用 OmicVerse 时，先看[两个入口的版本与环境检查](guide/ecosystem.md)。独立包可以单独运行。要区分同为 0.1.0 的多个构建，请核对 `SOURCE_REVISION`、`SHA256SUMS` 和 `rad.backend_info()`。
+使用 OmicVerse 时，先看[两个入口的版本与环境检查](guide/ecosystem.md)。独立包可以单独运行。要区分共享同一版本号的不同构建，请核对 `SOURCE_REVISION`、`SHA256SUMS` 和 `rad.backend_info()`。
 
 ## 检查当前环境
 
@@ -19,16 +19,18 @@ ov-radiomics doctor --demo ct-check
 | 情况 | 安装方式 | 是否需要 Rust |
 |---|---|---|
 | 已下载对应平台的 wheel | `python -m pip install /path/to/ov_radiomics-....whl` | 否 |
-| 从 GitHub 源码安装 | 下文源码步骤 | 是，1.85或更新版本，并有链接器 |
-| 只运行独立 CLI | 下载 `native-cli-ubuntu-latest` 或 `native-cli-windows-latest` 产物 | 否，也不需要Python |
+| 从 GitHub 源码安装 | 下文源码步骤 | 是，1.85 或更新版本，并有链接器 |
+| 只运行独立 CLI | 下载 `native-cli-ubuntu-latest` 或 `native-cli-windows-latest` 产物 | 否，也不需要 Python |
 
-预编译产物在[成功的 Actions 工作流](https://github.com/hurry060215-tech/radiomics/actions/workflows/tests.yml)底部的 Artifacts；下载需要登录 GitHub。wheel 的平台标签必须匹配自己的平台。Windows 的 `.exe` 不能直接在 Linux 使用；Linux CLI 解压后先运行 `chmod +x radiomics`。macOS 尚没有本轮的安装验收结论。
+预编译产物在[成功的 Actions 工作流](https://github.com/hurry060215-tech/radiomics/actions/workflows/tests.yml)底部的 Artifacts；下载需要登录 GitHub。wheel 的平台标签必须匹配自己的平台。Windows 的 `.exe` 不能直接在 Linux 使用；Linux CLI 解压后先运行 `chmod +x radiomics`。每份候选需查看对应的安装验证。当前矩阵包括 Windows x86-64、Linux x86-64 与 ARM64，以及 macOS Intel 与 Apple Silicon，分别在标准 CPython 3.9 至 3.14 验收。Python 3.9 仅作旧环境兼容。
 
 ## 下载已验收的候选包
 
-在[候选工作流](https://github.com/hurry060215-tech/radiomics/actions/workflows/release.yml)中选择成功的 `artifacts` 运行，登录 GitHub 后下载 `accepted-distributions`。解压后先查看 `SOURCE_REVISION`，再将所用文件的 SHA-256 与 `SHA256SUMS` 对照。两种平台的 wheel 和同提交 sdist 在 `dist/`，独立程序在 `cli/windows-x86_64/` 或 `cli/linux-x86_64/`。安装当前平台的一个 wheel 即可。
+在[候选工作流](https://github.com/hurry060215-tech/radiomics/actions/workflows/release.yml)中选择成功的 `artifacts` 运行，登录 GitHub 后下载 `accepted-distributions`。解压后先查看 `SOURCE_REVISION`，再将所用文件的 SHA-256 与 `SHA256SUMS` 对照。各平台 wheel 和同提交 sdist 在 `dist/`，独立程序在 `cli/windows-x86_64/` 或 `cli/linux-x86_64/`。安装当前平台的一个 wheel 即可。
 
 基础安装可直接运行 `ov-radiomics study --demo --output demo-study` 与 `ov-radiomics survival --demo --output demo-survival`。使用小波、LoG 或 LBP 时，在 wheel 路径后添加 `[filters]`，例如 `python -m pip install "路径/实际文件名.whl[filters]"`。源码对应命令是 `python -m pip install ".[filters]"`。另有 `[dicom]` 用于 DICOM 与 RTSTRUCT，`[desktop]` 用于向导的 Excel 导入。
+
+Windows 内网用户可下载按 Python 小版本命名的离线向导包。3.11 保留 `radiomics-wizard-windows-x86_64`，其余版本增加 `-py3.9` 等后缀。解压后运行 `python examples/wizard/bootstrap.py --verify-only` 验证清单，再打开 `Radiomics.cmd`。详见[离线向导](reference/user-guide/local-wizard.md)。
 
 ## 按研究选择扩展
 
@@ -36,6 +38,7 @@ ov-radiomics doctor --demo ct-check
 
 | 用途 | 在 wheel 文件名之后添加 |
 |---|---|
+| 稠密队列 H5AD、公开脑肿瘤 MRI | 分别选择 `[anndata]`、`[public-mri]` |
 | NRRD、MHA/MHD、N4、刚性或形变配准 | `[registration]` |
 | DICOM、RTSTRUCT 与 SEG | `[dicom]` |
 | GMM、SLIC、生境 NIfTI 导出 | `[habitat]` |
@@ -77,10 +80,20 @@ python -c "import ov_radiomics as rad; print(rad.__version__); print(rad.backend
 
 确认 `metrics_backend` 为 `rust`。基础依赖为 NumPy、pandas、matplotlib。原生 NIfTI、特征、建模和普通病理流程不需要 sklearn、SciPy、statsmodels、PyRadiomics、SimpleITK、ov、WSIData、Torch或GPU。
 
-仅在运行明确标为外部/参考后端的旧教程时安装：
+### 独立数值参考环境
+
+常规提取和二分类不需要 PyRadiomics。复核历史 Python 参考时，建议新建标准 CPython 3.10 环境。先安装其构建依赖，再使用当前环境构建锁定的参考版本。Windows 还需要适用的 C/C++ 编译工具。
 
 ```bash
-python -m pip install '.[reference,image]'
+python -m pip install "numpy<2" "setuptools<81" wheel SimpleITK PyWavelets pykwalify
+python -m pip install --no-build-isolation "pyradiomics==3.0.1"
+python -m pip install ".[reference,image,filters]"
+```
+
+同一 CPython 3.10 环境中还要使用 AnnData、SMOTE、生存森林和 TreeSHAP 时，请在源码根目录运行下面的安装命令。文件 `docs/reference-310.txt` 固定了这套组合验证所需的 scikit-learn 1.7.2 和 scikit-survival 0.25.0，避免可选模块之间的冲突。这些限制只用于联合参考环境。
+
+```bash
+python -m pip install -c docs/reference-310.txt ".[anndata,public-mri,smote,survival-ml,explain]"
 ```
 
 ## 冻结源码 tag 的构建前置

@@ -257,6 +257,18 @@ def export(
         title += " · Synthetic data"
     tables = _tables(result, individual)
     figures = {str(name): getattr(obj, "figure", obj) for name, obj in (figures or {}).items()}
+    for name, fig in figures.items():
+        if isinstance(fig, Path):
+            from matplotlib.figure import Figure
+            from matplotlib.image import imread
+
+            pixels = imread(fig)
+            height, width = pixels.shape[:2]
+            saved = Figure(figsize=(width / dpi, height / dpi), dpi=dpi)
+            axes = saved.add_axes([0, 0, 1, 1])
+            axes.imshow(pixels)
+            axes.set_axis_off()
+            figures[name] = saved
     with new_directory(output) as stage:
         (stage / "tables").mkdir()
         (stage / "figures").mkdir()

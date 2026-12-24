@@ -27,6 +27,8 @@ result.save("binary-demo")
 
 **OmicVerse 用户**可在包含适配层的 OV 环境中安装独立 wheel，通过 [`ov.radiomics` 运行相同示例](https://hurry060215-tech.github.io/radiomics/latest/guide/ecosystem.html)。OmicVerse 2.5.0 发布在适配层合并之前，可直接使用上面的独立入口。
 
+运行 `ov-radiomics doctor` 核对环境。三维 Original 配置提取 107 列。Wavelet、LoG 和 LBP 需 `filters` 扩展。DICOM 限于指南声明的未压缩、经典单帧 CT/MR 范围。补偿求和用于 Mean，具体见[验算边界](https://hurry060215-tech.github.io/radiomics/latest/validation.html)。
+
 ## 使用自己的数据
 
 | 手头的数据 | 从这里开始 |
@@ -35,6 +37,7 @@ result.save("binary-demo")
 | 多尺度影像 | [小波、LoG 和 LBP 特征](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/filters.html) |
 | 特征表和临床结局 | [特征筛选、模型比较与分中心评价](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/study.html) |
 | 随访时间和事件 | [KM、Cox 和时间依赖 ROC](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/survival.html) |
+| 有诊断与人工 ROI 的公开脑肿瘤 MRI | [233 人的患者级五折研究](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/public-brain-mri.html) |
 | 其他医院提供的模型 | [导入推理包、锁定预测，再接入随访结局](https://hurry060215-tech.github.io/radiomics/latest/reference/user-guide/local-wizard.html) |
 
 [支持范围](https://hurry060215-tech.github.io/radiomics/latest/reference/support-matrix.html) · [PAT1 性能对照与测量条件（1.991× / 1.563×）](https://hurry060215-tech.github.io/radiomics/latest/reference/radiomics-benchmark-e058439d.html) · [贡献指南](CONTRIBUTING.md) · [开源许可](LICENSE)

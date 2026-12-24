@@ -1,12 +1,18 @@
 """Native selector configuration and thin fit/transform views."""
 
+from __future__ import annotations
+
 from copy import deepcopy
+from typing import Any, Literal, Optional, Sequence, Union
 
 import numpy as np
 import pandas as pd
 
 from ._native_common import buffer_array, model_target, numeric_buffer, request, tabular
 from .split import training_folds
+
+_Matrix = Union[pd.DataFrame, np.ndarray, Sequence[Sequence[float]]]
+_Vector = Union[pd.Series, np.ndarray, Sequence[object]]
 
 
 class NativeFeatureSelector:
@@ -19,32 +25,51 @@ class NativeFeatureSelector:
 
     def __init__(
         self,
-        scale="standard",
-        missing="median",
-        univariate="auto",
-        p_threshold=0.05,
-        p_adjust=None,
-        corr_method="pearson",
-        corr_threshold=0.9,
-        lasso=True,
-        alpha=0.01,
-        cv=5,
-        coef_threshold=1e-6,
-        random_state=0,
-        alphas=None,
-        task="binary",
-        sparse_method=None,
-        variance_threshold=0.0,
-        all_missing="error",
-        backend="rust",
-        ranking=None,
-        top_k=None,
-    ):
-        for key, value in locals().copy().items():
-            if key != "self":
-                setattr(self, key, value)
+        scale: Optional[str] = "standard",
+        missing: str = "median",
+        univariate: Optional[str] = "auto",
+        p_threshold: float = 0.05,
+        p_adjust: Optional[str] = None,
+        corr_method: str = "pearson",
+        corr_threshold: Optional[float] = 0.9,
+        lasso: bool = True,
+        alpha: Union[float, Literal["cv"]] = 0.01,
+        cv: int = 5,
+        coef_threshold: float = 1e-6,
+        random_state: int = 0,
+        alphas: Optional[Sequence[float]] = None,
+        task: str = "binary",
+        sparse_method: Optional[str] = None,
+        variance_threshold: float = 0.0,
+        all_missing: str = "error",
+        backend: str = "rust",
+        ranking: Optional[str] = None,
+        top_k: Optional[int] = None,
+        positive_label: object = None,
+    ) -> None:
+        self.scale = scale
+        self.missing = missing
+        self.univariate = univariate
+        self.p_threshold = p_threshold
+        self.p_adjust = p_adjust
+        self.corr_method = corr_method
+        self.corr_threshold = corr_threshold
+        self.lasso = lasso
+        self.alpha = alpha
+        self.cv = cv
+        self.coef_threshold = coef_threshold
+        self.random_state = random_state
+        self.alphas = alphas
+        self.task = task
+        self.sparse_method = sparse_method
+        self.variance_threshold = variance_threshold
+        self.all_missing = all_missing
+        self.backend = backend
+        self.ranking = ranking
+        self.top_k = top_k
+        self.positive_label = positive_label
 
-    def get_params(self, deep=True):
+    def get_params(self, deep: bool = True) -> dict[str, Any]:
         names = (
             "scale",
             "missing",
@@ -66,17 +91,20 @@ class NativeFeatureSelector:
             "backend",
             "ranking",
             "top_k",
+            "positive_label",
         )
         return {name: getattr(self, name) for name in names}
 
-    def set_params(self, **params):
+    def set_params(self, **params: Any) -> NativeFeatureSelector:
         for key, value in params.items():
             if key not in self.get_params():
                 raise ValueError("Unknown selector parameter: " + key)
             setattr(self, key, value)
         return self
 
-    def configurations(self, task=None):
+    def configurations(
+        self, task: Optional[str] = None
+    ) -> tuple[dict[str, str], list[dict[str, Any]]]:
         task = task or self.task
         if task not in ("binary", "multiclass", "regression") or self.task not in (
             "binary",
@@ -110,11 +138,15 @@ class NativeFeatureSelector:
                 raise ValueError("Use lasso=False when ranking by mRMR or RFE.")
             if self.ranking not in ("mrmr", "rfe") or type(self.top_k) is not int or self.top_k < 1:
                 raise ValueError("Choose ranking='mrmr' or 'rfe' with a positive integer top_k.")
-        sparse = {"lasso": "squared_lasso", "l1_logistic": "binary_l1_logistic"}.get(sparse, sparse)
+        if sparse is not None:
+            sparse = {"lasso": "squared_lasso", "l1_logistic": "binary_l1_logistic"}.get(
+                sparse, sparse
+            )
         if task == "multiclass" and sparse == "squared_lasso":
             raise ValueError(
                 "Multiclass labels cannot be treated as a continuous squared-loss LASSO target."
             )
+        alphas: list[Optional[float]]
         if sparse is None:
             alphas = [None]
         elif self.alphas is not None:
@@ -125,7 +157,7 @@ class NativeFeatureSelector:
             alphas = [float(self.alpha)]
         if not alphas:
             raise ValueError("Sparse alpha grid is empty.")
-        configurations = []
+        configurations: list[dict[str, Any]] = []
         for alpha in alphas:
             state = (
                 None
@@ -146,7 +178,9 @@ class NativeFeatureSelector:
             )
         return preprocessing, configurations
 
-    def fit(self, X, y, **kwargs):
+    def fit(
+        self, X: _Matrix, y: _Vector, *, positive_label: object = None, **kwargs: Any
+    ) -> NativeFeatureSelector:
         if kwargs:
             raise ValueError(
                 "Use train_models with SplitPlan for grouped alpha tuning; direct fixed-alpha fit"
@@ -161,7 +195,14 @@ class NativeFeatureSelector:
         frame = X if isinstance(X, pd.DataFrame) else pd.DataFrame(X)
         if isinstance(y, (pd.Series, pd.DataFrame)) and not frame.index.equals(y.index):
             raise ValueError("Feature and target indices must have identical labels and order.")
-        target, self.classes_ = model_target(y, self.task)
+        from .selection import _resolve_positive
+
+        positive = _resolve_positive(positive_label, self)
+        if self.task != "binary" and positive is not None:
+            raise ValueError("positive_label is only defined for binary selectors.")
+        target, self.classes_ = model_target(
+            y, self.task, positive_label=1 if positive is None else positive
+        )
         self._state = request(
             "selector_fit",
             data=tabular(frame),
@@ -172,10 +213,10 @@ class NativeFeatureSelector:
         self._adopt(self._state)
         return self
 
-    def _adopt(self, state):
+    def _adopt(self, state: dict[str, Any]) -> None:
         self._state = deepcopy(state)
         selector = state["selection"]
-        self.feature_names_in_ = list(selector["feature_names"])
+        self.feature_names_in_: list[str] = list(selector["feature_names"])
         self.selected_features_ = [self.feature_names_in_[i] for i in selector["selected"]]
         self.univariate_results_ = pd.DataFrame(
             [
@@ -197,9 +238,10 @@ class NativeFeatureSelector:
             ],
             columns=["feature", "score"],
         )
-        self.lasso_path_ = None
+        self.lasso_path_: Optional[dict[str, Any]] = None
         self.lasso_cv_results_ = pd.DataFrame()
-        self.coefficients_ = self.intercept_ = None
+        self.coefficients_: Optional[Union[pd.Series, pd.DataFrame]] = None
+        self.intercept_: Optional[Union[float, pd.Series]] = None
         if selector["sparse"] is not None:
             fitted = selector["sparse"]
             names = [self.feature_names_in_[i] for i in selector["after_correlation"]]
@@ -211,14 +253,15 @@ class NativeFeatureSelector:
                 self.coefficients_ = pd.DataFrame(weights.T, index=names, columns=self.classes_)
                 self.intercept_ = pd.Series(fitted["intercepts"], index=self.classes_)
 
-    def linear_score(self, X):
+    def linear_score(self, X: _Matrix) -> Union[pd.Series, pd.DataFrame]:
         """Intercept plus retained scaled contributions. For OvR, one score per class."""
-        if getattr(self, "coefficients_", None) is None:
+        coefficients = getattr(self, "coefficients_", None)
+        if coefficients is None:
             raise ValueError("No fitted sparse model.")
         transformed = self.transform(X)
-        return transformed.dot(self.coefficients_.loc[self.selected_features_]) + self.intercept_
+        return transformed.dot(coefficients.loc[self.selected_features_]) + self.intercept_
 
-    def transform(self, X):
+    def transform(self, X: _Matrix) -> pd.DataFrame:
         if not hasattr(self, "_state"):
             raise ValueError("The selector is not fitted.")
         frame = X if isinstance(X, pd.DataFrame) else pd.DataFrame(X)
@@ -227,10 +270,12 @@ class NativeFeatureSelector:
             buffer_array(output), index=frame.index, columns=self.selected_features_
         )
 
-    def fit_transform(self, X, y, **kwargs):
+    def fit_transform(self, X: _Matrix, y: _Vector, **kwargs: Any) -> pd.DataFrame:
         return self.fit(X, y, **kwargs).transform(X)
 
-    def fit_path(self, X, y, *, patients, alphas):
+    def fit_path(
+        self, X: _Matrix, y: _Vector, *, patients: _Vector, alphas: Sequence[float]
+    ) -> NativeFeatureSelector:
         """Fit a squared-loss LASSO path on development rows only.
 
         Each fold independently learns imputation, scaling and screening. Use
@@ -259,10 +304,15 @@ class NativeFeatureSelector:
         ):
             raise ValueError("Provide at least two distinct positive finite alpha values.")
         grid = np.sort(grid)[::-1]
-        target, _ = model_target(y, self.task)
+        positive = 1 if self.positive_label is None else self.positive_label
+        target, _ = model_target(y, self.task, positive_label=positive)
         response = np.asarray(target.get("labels", target.get("values")))
-        folds = training_folds(patients, y, cv=self.cv, seed=self.random_state, task=self.task)
-        params = dict(self.get_params(), alphas=None, lasso=False, sparse_method=None)
+        folds = training_folds(
+            patients, y, cv=self.cv, seed=self.random_state, task=self.task, positive_label=positive
+        )
+        params = dict(
+            self.get_params(), alphas=None, lasso=False, sparse_method=None, positive_label=None
+        )
 
         def path(positions):
             screen = NativeFeatureSelector(**params)
@@ -304,5 +354,5 @@ class NativeFeatureSelector:
         self.fold_indices_ = folds
         return self
 
-    def get_feature_names_out(self, input_features=None):
+    def get_feature_names_out(self, input_features: Optional[Sequence[str]] = None) -> np.ndarray:
         return np.asarray(self.selected_features_, dtype=object)

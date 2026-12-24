@@ -7,17 +7,52 @@ from ._backend import resolve_backend
 
 def _implementation(backend):
     if backend == "python":
-        return import_module("._reference_modeling", __package__)
+        try:
+            return import_module("._reference_modeling", __package__)
+        except ModuleNotFoundError as exc:
+            raise ImportError("Install ov-radiomics[reference] for Python modeling.") from exc
     # auto selects verified native capabilities, without an estimator fallback.
     resolve_backend("rust" if backend == "auto" else backend)
     return import_module("._native_learning", __package__)
 
 
-def train_models(*args, backend="python", **kwargs):
-    """Fit with an explicit backend. Native fitting uses patient-grouped SplitPlan.
+def _training_roles(data, target, features, split, id_col, patient_id, classes):
+    """Apply the same role checks before either engine reads outcomes or fits a fold."""
+    if not data.columns.is_unique or isinstance(features, str) or isinstance(classes, str):
+        raise ValueError("Use distinct columns, a feature sequence and ordered class names.")
+    features = list(features)
+    identifiers = {
+        id_col,
+        patient_id,
+        "patient_id",
+        "slide_id",
+        "tile_id",
+        "lesion_id",
+    }
+    if (
+        target in identifiers
+        or split in identifiers
+        or target == split
+        or target not in data
+        or split not in data
+    ):
+        raise ValueError("Supply distinct outcome, identifier and cohort columns.")
+    if (
+        not features
+        or len(set(features)) != len(features)
+        or set(features) & (identifiers | {target, split})
+        or not set(features).issubset(data.columns)
+    ):
+        raise ValueError("Select unique features that exclude IDs, cohorts and outcomes.")
+    return features
 
-    rust/auto implement three tasks with typed .rad models. The compatibility
-    default preserves the original Python workflow.
+
+def train_models(*args, backend="rust", **kwargs):
+    """Fit an identified patient-grouped pipeline with the native core.
+
+    Native fitting supports binary, multiclass and regression tasks with
+    typed .rad models. Pass backend="python" for the optional independent-row
+    sklearn workflow with its own predictor and persistence contracts.
     """
     return _implementation(backend).train_models(*args, **kwargs)
 
@@ -86,8 +121,9 @@ def fit_fusion(inputs, *args, backend=None, **kwargs):
     return _implementation(chosen).fit_fusion(inputs, *args, **kwargs)
 
 
-def split_data(*args, backend="python", **kwargs):
-    """Legacy random holdout; native workflows use an explicit SplitPlan."""
+def split_data(*args, backend=None, **kwargs):
+    """Legacy random holdout. Specify backend="python" for this optional helper."""
+    backend = _python_helper(backend, "split_data")
     if backend != "python":
         raise ValueError(
             "Use SplitPlan.from_data with explicit patient-level cohorts for native training."
@@ -95,8 +131,22 @@ def split_data(*args, backend="python", **kwargs):
     return _implementation(backend).split_data(*args, **kwargs)
 
 
-def make_classifier(*args, backend="python", **kwargs):
+def _python_helper(backend, name):
+    if backend is None:
+        import warnings
+
+        warnings.warn(
+            f"{name} is a Python-only helper. Omitting backend='python' is deprecated.",
+            FutureWarning,
+            stacklevel=3,
+        )
+        return "python"
+    return backend
+
+
+def make_classifier(*args, backend=None, **kwargs):
     """Optional external estimator. Native model specs go to train_models."""
+    backend = _python_helper(backend, "make_classifier")
     if backend != "python":
         raise ValueError(
             "Native models use train_models(model_params=...) and typed ModelBundle states."

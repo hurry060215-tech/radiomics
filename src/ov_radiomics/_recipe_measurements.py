@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import dataclass, field
+from typing import Any
 
 import pandas as pd
 
@@ -234,7 +235,7 @@ def measure(
             "Unknown spatial units. Review the source units in "
             "inputs.audit or multimodal.audit before physical measurement."
         )
-    settings = {}
+    settings: dict[str, Any] = {}
     if number == 15:
         result = _harmonize(inputs)
         settings["method"] = "parametric"

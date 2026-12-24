@@ -18,7 +18,7 @@ fn volumes(
     geometry: &str,
 ) -> PyResult<(ImageVolume, MaskVolume)> {
     let geometry: Geometry = serde_json::from_str(geometry).map_err(invalid)?;
-    geometry.validate().map_err(invalid)?;
+    geometry.validate().map_err(crate::native_error)?;
     let [x, y, z] = geometry.shape;
     if image.shape() != [z, y, x]
         || mask.shape() != image.shape()
@@ -53,7 +53,7 @@ pub fn local_maps<'py>(
     let cfg: local::LocalConfig = serde_json::from_str(config).map_err(invalid)?;
     let values = py
         .detach(|| local::maps(&image, &mask, &cfg))
-        .map_err(invalid)?;
+        .map_err(crate::native_error)?;
     let width = cfg.features.len() * cfg.radii.len();
     let array = Array2::from_shape_vec((values.len() / width, width), values).map_err(invalid)?;
     Ok(array.into_pyarray(py))
@@ -71,7 +71,7 @@ pub fn planar_features(
     let (image, mask) = volumes(image, mask, geometry)?;
     let cfg: ExtractionConfig = serde_json::from_str(config).map_err(invalid)?;
     py.detach(|| features::extract_planar(&image, &mask, label, &cfg))
-        .map_err(invalid)
+        .map_err(crate::native_error)
 }
 
 #[pyfunction]
@@ -88,6 +88,6 @@ pub fn habitat_components(
     drop(mask);
     let table = py
         .detach(|| local::components(&labels, xyz, connectivity))
-        .map_err(invalid)?;
+        .map_err(crate::native_error)?;
     serde_json::to_string(&table).map_err(invalid)
 }

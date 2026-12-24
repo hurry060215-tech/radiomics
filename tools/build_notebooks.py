@@ -46,7 +46,7 @@ write(
 
 本教程生成 120 例**合成** NIfTI 图像、ROI 和临床记录。它用于验证软件，不能解释成临床研究结果。
 
-准备环境：在仓库根目录执行 `python -m pip install -e ".[image,test]"`。从 `examples/` 目录启动 Jupyter，按 01 → 04 顺序运行。
+准备环境：在仓库根目录执行 `python -m pip install -e ".[reference,image,test]"`。从 `examples/` 目录启动 Jupyter，按 01 → 04 顺序运行。
 
 真实研究只需要替换图像目录和临床表。样本 ID 必须精确匹配；每行是一位独立患者。本版不处理同一患者多病灶/多扫描。
 """,
@@ -72,7 +72,7 @@ clinical.groupby(["group", "label"]).size()
         (
             "code",
             """samples = rad.match_images(image_root)
-qc = rad.check_images(samples, roi_label=1)
+qc = rad.check_images(samples, backend="python", roi_label=1)
 assert qc.ok.all(), qc.loc[~qc.ok]
 qc.head()
 """,
@@ -93,7 +93,7 @@ qc.head()
     },
     "setting": {"binWidth": 5},
 }
-extracted = rad.extract(samples, params=params, roi_label=1, n_jobs=1)
+extracted = rad.extract(samples, backend="python", params=params, roi_label=1, n_jobs=1)
 extracted.save(output / "extraction")
 extracted.features.head()
 """,
@@ -119,12 +119,12 @@ plt.show()
             """data = rad.join_data(extracted.features, clinical[["ID", "label", "group"]])
 features = extracted.features.columns.drop("ID").tolist()
 selector = rad.FeatureSelector(
-    missing="median", univariate="mannwhitney", p_threshold=1.0,
+    backend="python", missing="median", univariate="mannwhitney", p_threshold=1.0,
     corr_method="pearson", corr_threshold=0.9,
     lasso=True, alpha="cv", cv=3, alphas=[0.001, 0.01, 0.05], random_state=42,
 )
 rad_result = rad.train_models(
-    data, target="label", features=features, selector=selector,
+    data, backend="python", target="label", features=features, selector=selector,
     models=["LR", "RandomForest"], cv=3, random_state=42,
     model_params={"RandomForest": {"n_estimators": 50}},
 )
@@ -186,7 +186,7 @@ clinical.head()
         (
             "code",
             """baseline = rad.baseline_table(
-    clinical, target="label", features=features,
+    clinical, backend="python", target="label", features=features,
     continuous=continuous, categorical=categorical, split="group",
     continuous_test="mannwhitney", categorical_test="auto",
 )
@@ -206,7 +206,7 @@ baseline
             "code",
             """train = clinical.loc[clinical.group == "train"]
 univariate = rad.univariate_logistic(
-    train, "label", features, categorical=categorical,
+    train, "label", features, backend="python", categorical=categorical,
     reference={"sex": "F"}, confidence=0.95,
 )
 univariate.to_csv(output / "univariate.csv", index=False)
@@ -216,7 +216,7 @@ univariate
         (
             "code",
             """multivariable = rad.multivariable_logistic(
-    train, "label", features, categorical=categorical,
+    train, "label", features, backend="python", categorical=categorical,
     reference={"sex": "F"}, confidence=0.95,
 )
 print("Used:", multivariable.n_used, "Dropped:", multivariable.n_dropped)
@@ -246,7 +246,7 @@ write(
             "code",
             """clinical = pd.read_csv(output / "clinical.csv")
 clinical_result = rad.train_models(
-    clinical, target="label", features=["age", "sex", "marker"],
+    clinical, backend="python", target="label", features=["age", "sex", "marker"],
     continuous=["age", "marker"], categorical=["sex"],
     scale="standard", models=["LR", "RandomForest"],
     cv=3, random_state=42,
@@ -280,8 +280,8 @@ metrics
         (
             "code",
             """test = clinical_result.predictions.query('group == "test" and model == "LR"')
-rad.plot_roc(test.y_true, test.probability)
-rad.plot_confusion_matrix(test.y_true, test.probability, threshold=0.5)
+rad.plot_roc(test.y_true, test.probability, backend="python")
+rad.plot_confusion_matrix(test.y_true, test.probability, backend="python", threshold=0.5)
 plt.show()
 """,
         ),
@@ -325,16 +325,16 @@ oof.head()
 test["Fusion"] = fusion.predict_proba(test)
 scores = test[["Rad", "Clinical", "Fusion"]]
 test.to_csv(output / "test_probabilities.csv", index=False)
-metrics = pd.DataFrame({name: rad.binary_metrics(test.y_true, scores[name], threshold=0.5) for name in scores}).T
+metrics = pd.DataFrame({name: rad.binary_metrics(test.y_true, scores[name], backend="python", threshold=0.5) for name in scores}).T
 metrics.to_csv(output / "test_metrics.csv")
 metrics
 """,
         ),
         (
             "code",
-            """rad.plot_roc(test.y_true, scores)
-rad.plot_calibration(test.y_true, scores, n_bins=5)
-curves = rad.decision_curve(test.y_true, scores, thresholds=np.linspace(.01,.99,99))
+            """rad.plot_roc(test.y_true, scores, backend="python")
+rad.plot_calibration(test.y_true, scores, backend="python", n_bins=5)
+curves = rad.decision_curve(test.y_true, scores, backend="python", thresholds=np.linspace(.01,.99,99))
 rad.plot_dca(curves, ylim=(-.1,.65))
 plt.show()
 """,
@@ -347,14 +347,14 @@ DeLong 接收同一批独立患者的配对预测，返回普通 p 值。H–L �
         ),
         (
             "code",
-            """delong = pd.DataFrame({name: rad.delong_test(test.y_true, test.Fusion, test[name]) for name in ["Rad","Clinical"]}).T
+            """delong = pd.DataFrame({name: rad.delong_test(test.y_true, test.Fusion, test[name], backend="python") for name in ["Rad","Clinical"]}).T
 delong.to_csv(output / "delong.csv")
 delong
 """,
         ),
         (
             "code",
-            """hl = rad.hosmer_lemeshow(test.y_true, test.Fusion, n_bins=5)
+            """hl = rad.hosmer_lemeshow(test.y_true, test.Fusion, backend="python", n_bins=5)
 print({key: value for key, value in hl.items() if key != "table"})
 hl["table"]
 """,
@@ -362,7 +362,7 @@ hl["table"]
         (
             "code",
             """rad.plot_prediction_scores(test.y_true, test.Fusion)
-rad.plot_confusion_matrix(test.y_true, test.Fusion)
+rad.plot_confusion_matrix(test.y_true, test.Fusion, backend="python")
 figure = rad.plot_nomogram(fusion, risk_ticks=[.1,.25,.5,.75,.9], figsize=(10,6))
 figure.savefig(output / "nomogram.png", dpi=150, bbox_inches="tight")
 plt.show()

@@ -7,8 +7,9 @@ import pandas as pd
 
 from ._native_common import buffer_array, model_target, numeric_buffer, request
 from ._native_learning import _model_spec
+from ._native_selection import NativeFeatureSelector
 from .plotting import expit
-from .selection import FeatureSelector, rank_features
+from .selection import rank_features
 from .split import training_folds
 
 
@@ -75,7 +76,7 @@ def _encode(train, test, numeric, categorical):
 def _select(train, test, y, numeric, categorical, options):
     x, z, encoded, audit = _encode(train, test, numeric, categorical)
     lasso = options["method"] == "lasso"
-    selector = FeatureSelector(
+    selector = NativeFeatureSelector(
         backend="rust",
         all_missing="drop",
         univariate=None,
@@ -130,7 +131,7 @@ def fit_comparison(train, holdout, y, numeric, categorical, options):
     split = training_folds(train[patient], y, cv=options["folds"], seed=seed)
     final = (np.arange(len(train)), None)
     predictions = []
-    selections = []
+    selections: list[dict[str, object]] = []
     for fold, (fit, check) in enumerate(chain(split, [final]), start=1):
         final_fit = check is None
         evaluation = holdout if final_fit else train.iloc[check]

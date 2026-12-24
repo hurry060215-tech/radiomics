@@ -1,6 +1,7 @@
 """Four-step synthetic demonstration, including real PyRadiomics extraction.
 
-Run: python examples/demo.py --output examples/output
+From the repository root, install the image and reference extras and run
+python examples/demo.py --output examples/output
 No patient data, downloaded data, or external wrapper runtimes are used.
 """
 
@@ -54,7 +55,9 @@ def make_data(output, n=120):
                 "marker": 0.5 * y + rng.normal(),
             }
         )
-    clinical = rad.split_data(pd.DataFrame(rows), "label", test_size=0.25, random_state=42)
+    clinical = rad.split_data(
+        pd.DataFrame(rows), "label", backend="python", test_size=0.25, random_state=42
+    )
     clinical.to_csv(output / "clinical.csv", index=False)
     return root, clinical
 
@@ -63,10 +66,11 @@ def step1(output):
     output = Path(output)
     image_root, clinical = make_data(output)
     samples = rad.match_images(image_root)
-    rad.check_images(samples).to_csv(output / "geometry.csv", index=False)
+    rad.check_images(samples, backend="python").to_csv(output / "geometry.csv", index=False)
     # Original-only parameters are for this small synthetic demo, not a modality prescription.
     extracted = rad.extract(
         samples,
+        backend="python",
         params={
             "imageType": {"Original": {}},
             "featureClass": {
@@ -82,6 +86,7 @@ def step1(output):
     columns = list(extracted.features.columns.drop("ID"))
     # A permissive demo screen keeps the example stable. Real studies should prespecify it.
     selector = rad.FeatureSelector(
+        backend="python",
         missing="median",
         univariate="mannwhitney",
         p_threshold=1.0,
@@ -94,6 +99,7 @@ def step1(output):
         data,
         "label",
         columns,
+        backend="python",
         selector=selector,
         models=["LR", "RandomForest"],
         cv=3,
@@ -124,6 +130,7 @@ def step2(output):
         clinical,
         "label",
         features,
+        backend="python",
         continuous=["age", "marker"],
         categorical=["sex"],
         split="group",
@@ -131,10 +138,10 @@ def step2(output):
     baseline.to_csv(output / "baseline.csv", index=False)
     train = clinical.query('group == "train"')
     rad.univariate_logistic(
-        train, "label", features, categorical=["sex"], reference={"sex": "F"}
+        train, "label", features, backend="python", categorical=["sex"], reference={"sex": "F"}
     ).to_csv(output / "univariate.csv", index=False)
     rad.multivariable_logistic(
-        train, "label", features, categorical=["sex"], reference={"sex": "F"}
+        train, "label", features, backend="python", categorical=["sex"], reference={"sex": "F"}
     ).table.to_csv(output / "multivariable.csv", index=False)
     # The demonstration prespecifies clinical features; the baseline test cohort never selects them.
     return baseline
@@ -147,6 +154,7 @@ def step3(output):
         clinical,
         "label",
         ["age", "sex", "marker"],
+        backend="python",
         categorical=["sex"],
         scale="standard",
         models=["LR", "RandomForest"],
@@ -173,24 +181,26 @@ def step4(output):
         data.to_csv(output / f"{cohort}_probabilities.csv", index=False)
         scores = data[["Rad", "Clinical", "Fusion"]]
         for name in scores:
-            metric = rad.binary_metrics(data.y_true, scores[name])
+            metric = rad.binary_metrics(data.y_true, scores[name], backend="python")
             metric["model"], metric["group"] = name, cohort
             tables.append(metric)
-            hl = rad.hosmer_lemeshow(data.y_true, scores[name], n_bins=5)
+            hl = rad.hosmer_lemeshow(data.y_true, scores[name], backend="python", n_bins=5)
             hl_rows.append(
                 {"model": name, "group": cohort, **{k: v for k, v in hl.items() if k != "table"}}
             )
         for comparator in ("Rad", "Clinical"):
-            comparison = rad.delong_test(data.y_true, data.Fusion, data[comparator])
+            comparison = rad.delong_test(
+                data.y_true, data.Fusion, data[comparator], backend="python"
+            )
             comparison["comparison"], comparison["group"] = "Fusion vs " + comparator, cohort
             comparisons.append(comparison)
-        dca = rad.decision_curve(data.y_true, scores)
+        dca = rad.decision_curve(data.y_true, scores, backend="python")
         dca.to_csv(output / f"{cohort}_dca.csv", index=False)
         for name, ax in [
-            ("roc", rad.plot_roc(data.y_true, scores)),
-            ("calibration", rad.plot_calibration(data.y_true, scores, n_bins=5)),
+            ("roc", rad.plot_roc(data.y_true, scores, backend="python")),
+            ("calibration", rad.plot_calibration(data.y_true, scores, backend="python", n_bins=5)),
             ("dca", rad.plot_dca(dca, ylim=(-0.1, 0.65))),
-            ("confusion", rad.plot_confusion_matrix(data.y_true, data.Fusion)),
+            ("confusion", rad.plot_confusion_matrix(data.y_true, data.Fusion, backend="python")),
             ("probabilities", rad.plot_prediction_scores(data.y_true, data.Fusion)),
         ]:
             ax.figure.savefig(output / f"{cohort}_{name}.png", dpi=130, bbox_inches="tight")
@@ -212,6 +222,7 @@ def step4(output):
                 "test_fraction": 0.25,
                 "train_metrics": "Apparent performance, not unbiased validation",
                 "fusion_training": "OOF base-model probabilities from the training set",
+                "backend": "python",
                 "ov_radiomics_version": rad.__version__,
             },
             indent=2,

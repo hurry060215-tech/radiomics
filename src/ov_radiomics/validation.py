@@ -10,11 +10,14 @@ import os
 import tempfile
 from pathlib import Path
 from statistics import NormalDist
+from typing import Literal, Optional, Union
 
 import numpy as np
 import pandas as pd
 
 import ov_radiomics as rad
+
+_Path = Union[str, os.PathLike[str]]
 
 PREDICTION_FILES = {
     "predictions.csv",
@@ -30,11 +33,11 @@ EVALUATION_FILES = {
 }
 
 
-def sha(data):
+def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def file_sha(path):
+def file_sha(path: _Path) -> str:
     digest = hashlib.sha256()
     with Path(path).open("rb") as src:
         for block in iter(lambda: src.read(1024 * 1024), b""):
@@ -42,13 +45,13 @@ def file_sha(path):
     return digest.hexdigest()
 
 
-def encoded(value):
+def encoded(value: object) -> bytes:
     return (
         json.dumps(value, ensure_ascii=False, allow_nan=False, sort_keys=True, indent=2) + "\n"
     ).encode("utf8")
 
 
-def csv_bytes(frame):
+def csv_bytes(frame: pd.DataFrame) -> bytes:
     stream = io.StringIO(newline="")
     writer = csv.writer(stream, lineterminator="\n")
     writer.writerow(frame.columns)
@@ -184,6 +187,9 @@ def numeric_drift(frame, references):
         lo, hi = ref.get("min"), ref.get("max")
         observed, missing = ref.get("observed"), ref.get("missing")
         outside = None if lo is None or hi is None else int(((values < lo) | (values > hi)).sum())
+        external_range: list[Optional[float]] = (
+            [float(values.min()), float(values.max())] if len(values) else [None, None]
+        )
         report[name] = dict(
             training_range=[lo, hi],
             training_range_status="not_verified" if outside is None else "available",
@@ -194,9 +200,7 @@ def numeric_drift(frame, references):
             ),
             external_missing=int(len(frame) - len(values)),
             external_missing_rate=float(1 - len(values) / len(frame)),
-            external_range=[float(values.min()), float(values.max())]
-            if len(values)
-            else [None, None],
+            external_range=external_range,
             outside_training_range=outside,
             outside_training_range_fraction=None
             if outside is None or not len(values)
@@ -269,7 +273,7 @@ def predict(args):
     paths = {}
     drift = {}
     flow = {}
-    centers = {}
+    centers: dict[str, tuple[str, str]] = {}
     paths["input"] = args.study.resolve()
     before["input"] = file_sha(paths["input"])
     for name, spec_path in study_inputs(paths["input"], fusion, references).items():
@@ -362,7 +366,7 @@ def predict(args):
     )
 
 
-def wilson(events, n):
+def wilson(events: int, n: int) -> list[Optional[float]]:
     if not n:
         return [None, None]
     z = NormalDist().inv_cdf(0.975)
@@ -380,7 +384,7 @@ def score(rows, classes, threshold):
     p = selected.probability.to_numpy(dtype=float)
     pos = int(y.sum())
     neg = n - pos
-    result = dict(
+    result: dict[str, object] = dict(
         predicted=len(rows),
         scored=n,
         missing_labels=len(rows) - n,
@@ -584,7 +588,15 @@ def verify(args):
     )
 
 
-def freeze(model, study, output, *, study_type, development_linkage=None, external_linkage=None):
+def freeze(
+    model: _Path,
+    study: _Path,
+    output: _Path,
+    *,
+    study_type: Literal["synthetic", "retrospective_temporal", "independent_site"],
+    development_linkage: Optional[_Path] = None,
+    external_linkage: Optional[_Path] = None,
+) -> str:
     """Lock predictions before labels are available and return the independent SHA-256 anchor."""
     if study_type not in ("synthetic", "retrospective_temporal", "independent_site"):
         raise ValueError("Declare the external validation design.")
@@ -600,7 +612,14 @@ def freeze(model, study, output, *, study_type, development_linkage=None, extern
     )
 
 
-def score_site(run, labels, output, *, expected_lock_sha256, expected_labels_sha256=None):
+def score_site(
+    run: _Path,
+    labels: _Path,
+    output: _Path,
+    *,
+    expected_lock_sha256: str,
+    expected_labels_sha256: Optional[str] = None,
+) -> str:
     """Verify a retained prediction digest before joining one outcome per patient."""
     return evaluate(
         argparse.Namespace(
@@ -613,7 +632,9 @@ def score_site(run, labels, output, *, expected_lock_sha256, expected_labels_sha
     )
 
 
-def verify_archive(run, evaluation, *, expected_evaluation_sha256):
+def verify_archive(
+    run: _Path, evaluation: _Path, *, expected_evaluation_sha256: str
+) -> dict[str, str]:
     """Recheck both linked archives against the independently retained evaluation digest."""
     return verify(
         argparse.Namespace(

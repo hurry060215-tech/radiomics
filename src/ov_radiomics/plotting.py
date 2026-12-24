@@ -1,6 +1,7 @@
 """Matplotlib/seaborn plots; no file writes or model refits while plotting."""
 
 from collections.abc import Mapping
+from typing import Union
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -8,8 +9,11 @@ import pandas as pd
 from matplotlib.colors import BoundaryNorm, ListedColormap
 from matplotlib.lines import Line2D
 
+from ._backend import resolve_backend
 from ._style import CATEGORICAL, COLORS, DIVERGING, SEQUENTIAL, style_axes
 from ._validation import probabilities
+from .metrics import _curve, _targets
+from .metrics import _scores as metric_scores
 
 
 def expit(value):
@@ -34,23 +38,23 @@ def _scores(scores):
     return scores if isinstance(scores, (dict, pd.DataFrame)) else {"Model": scores}
 
 
-def plot_roc(y_true, scores, ax=None, figsize=(6, 5), title="ROC", palette=None, backend="auto"):
+def plot_roc(
+    y_true, scores, ax=None, figsize=(6, 5), title: str = "ROC", palette=None, backend: str = "auto"
+):
     ax = _axis(ax, figsize, title)
     previous = sum(" (AUC=" in line.get_label() for line in ax.lines)
     for i, (name, score) in enumerate(_scores(scores).items()):
         y, p = probabilities(y_true, score)
-        from ._backend import resolve_backend
-        from ._native_common import request
-
-        if resolve_backend(backend) is None:
+        native = resolve_backend(backend)
+        if native is None:
             from sklearn.metrics import roc_auc_score, roc_curve
 
             fpr, tpr, _ = roc_curve(y, p)
             area = roc_auc_score(y, p)
         else:
-            curve = request("roc_curve", y=y.tolist(), scores=p.tolist())
+            curve = _curve("roc_curve", y=y, scores=p)
             fpr, tpr = curve["false_positive_rate"], curve["true_positive_rate"]
-            area = request("binary_metrics", y=y.tolist(), scores=p.tolist(), threshold=0.5)["auc"]
+            area = native.auc(_targets(y), metric_scores(p))
         if palette is None:
             color = CATEGORICAL[(previous + i) % len(CATEGORICAL)]
         else:
@@ -76,18 +80,15 @@ def plot_calibration(
     ax = _axis(ax, figsize, title)
     for i, (name, score) in enumerate(_scores(scores).items()):
         y, p = probabilities(y_true, score)
-        from ._backend import resolve_backend
-        from ._native_common import request
-
         if resolve_backend(backend) is None:
             from sklearn.calibration import calibration_curve
 
             observed, predicted = calibration_curve(y, p, n_bins=n_bins, strategy=strategy)
         else:
-            curve = request(
+            curve = _curve(
                 "calibration_curve",
-                y=y.tolist(),
-                scores=p.tolist(),
+                y=y,
+                scores=p,
                 n_bins=n_bins,
                 strategy=strategy,
             )
@@ -134,16 +135,14 @@ def plot_confusion_matrix(
     if not 0 <= threshold <= 1:
         raise ValueError("threshold must be between 0 and 1.")
     # Counts are returned by the shared core, including its threshold convention.
-    from ._backend import resolve_backend
-    from ._native_common import request
-
-    if resolve_backend(backend) is None:
+    native = resolve_backend(backend)
+    if native is None:
         from sklearn.metrics import confusion_matrix
 
         matrix = confusion_matrix(y, p >= threshold, labels=[0, 1])
     else:
-        counts = request("binary_metrics", y=y.tolist(), scores=p.tolist(), threshold=threshold)
-        matrix = np.asarray(counts["confusion"]["counts"]).reshape(2, 2)
+        counts = native.binary_summary(_targets(y), metric_scores(p), threshold)
+        matrix = np.asarray(counts[1:5]).reshape(2, 2)
     if normalize:
         matrix = np.divide(
             matrix,
@@ -252,6 +251,7 @@ def plot_lasso_cv(selector, ax=None, figsize=(7, 5), title="LASSO CV error"):
 def plot_feature_weights(weights, ax=None, figsize=(7, 5), title="Feature weights"):
     weights = pd.Series(weights).sort_values()
     ax = _axis(ax, figsize, title)
+    colors: Union[list[str], str]
     if (weights < 0).any():
         colors = [COLORS["negative"] if w < 0 else COLORS["positive"] for w in weights]
     else:

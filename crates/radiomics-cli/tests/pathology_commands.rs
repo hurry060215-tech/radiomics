@@ -114,8 +114,8 @@ fn tiff(path: &Path, width: u32, height: u32, rgb: bool, values: &[u16]) {
 fn golden(name: &str) -> Value {
     serde_json::from_slice(
         &fs::read(
-            Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../golden/python_golden_v1")
+            Path::new(env!("RAD_GOLDEN_DIR"))
+                .join("python_golden_v1")
                 .join(name),
         )
         .unwrap(),

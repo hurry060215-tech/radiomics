@@ -1,9 +1,11 @@
-"""Optional SimpleITK / PyRadiomics adapters; no image dependencies at import time."""
+"""Native image workflows and optional SimpleITK / PyRadiomics adapters."""
 
 import hashlib
 import json
 from dataclasses import dataclass
+from importlib import import_module
 from pathlib import Path
+from typing import Callable, Union
 
 import numpy as np
 import pandas as pd
@@ -41,7 +43,9 @@ def _sample_roi_label(row, default):
     return default if value is None or pd.isna(value) else _parse_roi_label(value)
 
 
-def match_images(root, image_dir="images", mask_dir="masks"):
+def match_images(
+    root: Union[str, Path], image_dir: str = "images", mask_dir: str = "masks"
+) -> pd.DataFrame:
     """Pair .nii/.nii.gz files by exact filename. IDs retain the filename."""
     root = Path(root)
 
@@ -52,7 +56,7 @@ def match_images(root, image_dir="images", mask_dir="masks"):
         return {
             p.name: p.resolve()
             for p in folder.iterdir()
-            if p.is_file() and (p.name.endswith(".nii") or p.name.endswith(".nii.gz"))
+            if p.is_file() and p.name.lower().endswith((".nii", ".nii.gz"))
         }
 
     images, masks = files(image_dir), files(mask_dir)
@@ -67,30 +71,65 @@ def match_images(root, image_dir="images", mask_dir="masks"):
     )
 
 
-def check_images(samples, roi_label=1, geometry_tolerance=1e-6):
-    """Read each pair and report geometry mismatch and absent ROI without modifying files."""
+def _qc_pair(row, label, sitk, tolerance):
+    if sitk is None:
+        from .mask import read_nifti as read_mask
+
+        image, mask = read_nifti(row["image"]), read_mask(row["mask"])
+        first, second = image.geometry, mask.geometry
+        if first["ndim"] != second["ndim"]:
+            raise ValueError("Image/mask dimensions differ.")
+        mismatch = ["Unit"] if first["unit"] != second["unit"] else []
+        if first["shape"] != second["shape"]:
+            mismatch.append("Size")
+        if not np.allclose(image.affine[:3, :3], mask.affine[:3, :3], atol=tolerance, rtol=0):
+            mismatch.append("AffineAxes")
+        if not np.allclose(image.affine[:3, 3], mask.affine[:3, 3], atol=tolerance, rtol=0):
+            mismatch.append("Origin")
+        return int(np.count_nonzero(mask.array == label)), mismatch
+
+    image, mask = sitk.ReadImage(str(row["image"])), sitk.ReadImage(str(row["mask"]))
+    if image.GetDimension() != mask.GetDimension():
+        raise ValueError("Image/mask dimensions differ.")
+    mismatch = []
+    for name in ("Size", "Spacing", "Origin", "Direction"):
+        a, b = getattr(image, "Get" + name)(), getattr(mask, "Get" + name)()
+        equal = a == b if name == "Size" else np.allclose(a, b, atol=tolerance, rtol=0)
+        if not equal:
+            mismatch.append(name)
+    return int(np.count_nonzero(sitk.GetArrayViewFromImage(mask) == label)), mismatch
+
+
+def check_images(
+    samples: pd.DataFrame,
+    roi_label: int = 1,
+    geometry_tolerance: float = 1e-6,
+    *,
+    backend: str = "rust",
+) -> pd.DataFrame:
+    """Inspect each NIfTI pair without modifying inputs or resampling labels.
+
+    Native checks compare RAS affine entries in the declared spatial unit.
+    The optional Python path compares SimpleITK size, spacing, origin and direction.
+    This preflight never overrides the extraction engine's physical-grid checks.
+    """
+    from ._backend import resolve_backend
+
     unique_ids(samples)
     roi_label = _parse_roi_label(roi_label)
-    sitk = _sitk()
+    if not np.isfinite(geometry_tolerance) or geometry_tolerance < 0:
+        raise ValueError("geometry_tolerance must be finite and nonnegative.")
+    if backend == "python":
+        sitk = _sitk()
+    else:
+        resolve_backend(backend)
+        sitk = None
     rows = []
     for row in samples.to_dict("records"):
         result = {"ID": row["ID"], "ok": False, "error": ""}
         try:
-            image, mask = sitk.ReadImage(str(row["image"])), sitk.ReadImage(str(row["mask"]))
-            if image.GetDimension() != mask.GetDimension():
-                raise ValueError("Image/mask dimensions differ.")
-            mismatch = []
-            for name in ("Size", "Spacing", "Origin", "Direction"):
-                a, b = getattr(image, "Get" + name)(), getattr(mask, "Get" + name)()
-                equal = (
-                    a == b if name == "Size" else np.allclose(a, b, atol=geometry_tolerance, rtol=0)
-                )
-                if not equal:
-                    mismatch.append(name)
-            count = int(
-                np.count_nonzero(
-                    sitk.GetArrayViewFromImage(mask) == _sample_roi_label(row, roi_label)
-                )
+            count, mismatch = _qc_pair(
+                row, _sample_roi_label(row, roi_label), sitk, geometry_tolerance
             )
             result.update(roi_voxels=count, geometry_mismatch=",".join(mismatch))
             if count == 0:
@@ -155,15 +194,17 @@ def extract(
     correct_mask=False,
     n_jobs=1,
     on_error="raise",
-    backend="python",
+    backend="rust",
     profile=None,
     bin_width=None,
     bin_count=None,
     cache=None,
     threads=1,
-):
+) -> ExtractionResult:
     """Extract ROI features with a native JSON config or PyRadiomics parameters.
 
+    The default Rust backend needs a native params configuration or one
+    explicit bin_count or bin_width. Use backend="python" for PyRadiomics YAML.
     Native extraction uses the configured labels, or label 1 without a config.
     An explicit roi_label must agree with the config. A row's roi_label overrides
     the global selection. Legacy Python extraction defaults to label 1.
@@ -197,8 +238,6 @@ def extract(
             'profile/bin_width/bin_count/cache are native options; use backend="rust" or configure'
             " the explicit Python params."
         )
-    from joblib import Parallel, delayed
-
     unique_ids(samples)
     if on_error not in ("raise", "record") or samples.empty:
         raise ValueError("Use nonempty samples and on_error='raise' or 'record'.")
@@ -210,9 +249,8 @@ def extract(
     import copy
 
     if isinstance(params, (str, Path)):
-        import yaml
-
-        config = yaml.safe_load(Path(params).read_text(encoding="utf-8"))
+        load_yaml: Callable[[str], object] = import_module("yaml").safe_load
+        config = load_yaml(Path(params).read_text(encoding="utf-8"))
     else:
         config = copy.deepcopy(params)
     template = (
@@ -229,7 +267,7 @@ def extract(
     def one(row):
         features, diagnostic = {"ID": row["ID"]}, {"ID": row["ID"], "ok": False}
         try:
-            qc = check_images(pd.DataFrame([row]), roi_label=roi_label).iloc[0]
+            qc = check_images(pd.DataFrame([row]), roi_label=roi_label, backend="python").iloc[0]
             if not qc["ok"] and not (
                 correct_mask and str(qc["error"]).startswith("Geometry mismatch:")
             ):
@@ -250,7 +288,15 @@ def extract(
             diagnostic["error"] = str(exc)
         return features, diagnostic
 
-    results = Parallel(n_jobs=n_jobs)(delayed(one)(row) for row in samples.to_dict("records"))
+    records = samples.to_dict("records")
+    if n_jobs == 1:
+        results = [one(row) for row in records]
+    else:
+        try:
+            from joblib import Parallel, delayed
+        except ImportError as exc:
+            raise ImportError("Parallel Python extraction needs joblib or n_jobs=1.") from exc
+        results = Parallel(n_jobs=n_jobs)(delayed(one)(row) for row in records)
     config_out = {
         "effective": effective,
         "pyradiomics_version": radiomics.__version__,
@@ -266,7 +312,7 @@ def extract(
     )
 
 
-def read_cohort(path):
+def read_cohort(path: Union[str, Path]) -> pd.DataFrame:
     """Read native cohort CSV: sample_id/patient_id/image/mask are required.
 
     Paths are relative to the CSV. Output ID is the sample identifier; repeated
@@ -322,7 +368,12 @@ def _extract_native(
         )
     roi_label = _parse_roi_label(roi_label)
     if isinstance(params, (str, Path)):
-        config = json.loads(Path(params).read_text(encoding="utf-8"))
+        try:
+            config = json.loads(Path(params).read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise ValueError(
+                'Supply ExtractConfig JSON or use backend="python" for PyRadiomics YAML.'
+            ) from exc
     elif params is None:
         if (bin_width is None) == (bin_count is None):
             raise ValueError(
@@ -460,96 +511,134 @@ def from_array(values, *, affine=None, spatial_unit="unknown"):
     return ImageVolume._from_array(array, geometry)
 
 
+def _typed_volume(result, volume_type):
+    """Take ownership of a new Rust-produced NumPy allocation."""
+    header, array, fit = result
+    geometry = json.loads(header)
+    if (
+        tuple(array.shape) != tuple(reversed(geometry["shape"]))
+        or not array.flags.c_contiguous
+        or array.dtype != np.dtype(volume_type._dtype)
+    ):
+        raise ValueError("The native output buffer disagrees with its header.")
+    volume = volume_type._from_native(
+        {"geometry": geometry, volume_type._buffer_name: array.reshape(-1)}
+    )
+    return volume, json.loads(fit) if fit is not None else None
+
+
+def _read_nifti(path, *, labels):
+    from ._backend import resolve_backend
+    from ._native_common import request
+    from ._types import ImageVolume, MaskVolume
+
+    filename = str(Path(path).resolve())
+    result_type = MaskVolume if labels else ImageVolume
+    reader = getattr(resolve_backend("rust"), "read_nifti_typed", None)
+    if reader is None:
+        return result_type._from_native(
+            request("read_mask" if labels else "read_nifti", path=filename)
+        )
+    return _typed_volume(reader(filename, labels), result_type)[0]
+
+
 def read_nifti(path):
     """Read scalar NIfTI in Rust, preserving full RAS affine and declared units."""
-    from ._native_common import request
-    from ._types import ImageVolume
-
-    return ImageVolume._from_native(request("read_nifti", path=str(Path(path).resolve())))
+    return _read_nifti(path, labels=False)
 
 
 def _volume_payload(value):
     return value.to_dict() if hasattr(value, "to_dict") else value
 
 
-def resample_spacing(image, spacing_mm, *, interpolation="linear", outside=0.0):
-    """Resample with the explicit generic outer-edge grid, not a PyRadiomics ROI grid."""
-    from ._native_common import request
-    from ._types import ImageVolume
+def _prepare_volume(operation, *, return_transform=False, **fields):
+    """Send only small headers as JSON. Custom serializers keep the legacy request path."""
+    from ._backend import resolve_backend
+    from ._native_common import encode_json, request
+    from ._types import ImageVolume, MaskVolume, _volume_buffer
 
-    payload = request(
+    result_type = ImageVolume if operation.startswith("image_") else MaskVolume
+    native = getattr(resolve_backend("rust"), "image_operation_typed", None)
+    keys = ("image", "mask", "statistical_mask", "organ_mask")
+    if native is not None:
+        header = dict(operation=operation, **fields)
+        buffers = {}
+        for key in keys:
+            if fields.get(key) is None:
+                continue
+            raw = _volume_buffer(fields[key], ImageVolume if key == "image" else MaskVolume)
+            if raw is None:
+                break
+            header[key] = raw[0]
+            buffers["mask" if key == "statistical_mask" else key] = raw[1]
+        else:
+            volume, fitted = _typed_volume(native(encode_json(header), **buffers), result_type)
+            return (volume, fitted) if return_transform else volume
+    for key in keys:
+        if key in fields:
+            fields[key] = _volume_payload(fields[key])
+    result = request(operation, **fields)
+    if operation == "image_normalize":
+        volume = ImageVolume._from_native(result["image"])
+        return (volume, result["fitted"]) if return_transform else volume
+    return result_type._from_native(result)
+
+
+def resample_spacing(image, spacing_mm, *, interpolation="linear", outside=0.0):
+    """Resample using the explicit generic outer-edge grid."""
+    return _prepare_volume(
         "image_resample_spacing",
-        image=_volume_payload(image),
+        image=image,
         spacing_mm=list(spacing_mm),
         interpolation=interpolation,
         outside=outside,
     )
-    return ImageVolume._from_native(payload)
 
 
 def resample_like(image, reference, *, interpolation="linear", outside=0.0):
-    from ._native_common import request
-    from ._types import ImageVolume
-
     geometry = (
         reference.geometry
         if hasattr(reference, "geometry")
         else reference.get("geometry", reference)
     )
-    return ImageVolume._from_native(
-        request(
-            "image_resample_like",
-            image=_volume_payload(image),
-            reference=geometry,
-            interpolation=interpolation,
-            outside=outside,
-        )
+    return _prepare_volume(
+        "image_resample_like",
+        image=image,
+        reference=geometry,
+        interpolation=interpolation,
+        outside=outside,
     )
 
 
 def clip_range(image, lower, upper):
-    from ._native_common import request
-    from ._types import ImageVolume
-
-    return ImageVolume._from_native(
-        request("image_clip_range", image=_volume_payload(image), lower=lower, upper=upper)
-    )
+    return _prepare_volume("image_clip_range", image=image, lower=lower, upper=upper)
 
 
 def _statistics_mask(statistics, mask):
     if statistics == "roi":
         if mask is None:
             raise ValueError("ROI statistics require an explicit statistical mask.")
-        return _volume_payload(mask)
+        return mask
     if statistics != "whole_image" or mask is not None:
         raise ValueError("Choose statistics=roi with a mask, or whole_image without a mask.")
     return None
 
 
 def clip_percentile(image, lower, upper, *, statistics, mask=None):
-    from ._native_common import request
-    from ._types import ImageVolume
-
-    return ImageVolume._from_native(
-        request(
-            "image_clip_percentile",
-            image=_volume_payload(image),
-            lower=lower,
-            upper=upper,
-            statistical_mask=_statistics_mask(statistics, mask),
-        )
+    return _prepare_volume(
+        "image_clip_percentile",
+        image=image,
+        lower=lower,
+        upper=upper,
+        statistical_mask=_statistics_mask(statistics, mask),
     )
 
 
 def normalize(image, *, method, statistics, mask=None, return_transform=False):
-    from ._native_common import request
-    from ._types import ImageVolume
-
-    result = request(
+    return _prepare_volume(
         "image_normalize",
-        image=_volume_payload(image),
+        image=image,
         method={"zscore": "z_score"}.get(method, method),
         statistical_mask=_statistics_mask(statistics, mask),
+        return_transform=return_transform,
     )
-    image = ImageVolume._from_native(result["image"])
-    return (image, result["fitted"]) if return_transform else image

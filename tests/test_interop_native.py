@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 
-def test_external_arrays_and_anndata_rows_reach_the_same_rust_alignment():
+def test_external_arrays_and_anndata_rows_reach_the_same_rust_alignment(monkeypatch):
     from ov_radiomics._backend import try_native
 
     native = try_native()
@@ -28,6 +28,9 @@ def test_external_arrays_and_anndata_rows_reach_the_same_rust_alignment():
         feature_names=[],
         slide_status={slide: "provided" for slide in inputs["slide_patients"]},
         slide_patients=inputs["slide_patients"],
+    )
+    monkeypatch.setattr(
+        native, "align_tile_embeddings", lambda *args: pytest.fail("Embedding crossed JSON ABI")
     )
     values = np.asarray(inputs["embedding_values"], dtype=float)
     arrays = interop.from_arrays(
@@ -52,12 +55,15 @@ def test_external_arrays_and_anndata_rows_reach_the_same_rust_alignment():
     assert table["features"] is None
 
 
-def test_wsidata_real_rust_snapshot_history_namespace_and_stale_geometry():
+def test_wsidata_real_rust_snapshot_history_namespace_and_stale_geometry(monkeypatch):
     from ov_radiomics._backend import try_native
 
     native = try_native()
     if native is None:
         pytest.skip("This source-only environment has no compiled extension.")
+    monkeypatch.setattr(
+        native, "from_wsidata", lambda *args: pytest.fail("WSIData embedding crossed JSON ABI")
+    )
     assert hasattr(native, "wsidata_snapshot") and hasattr(native, "from_wsidata"), (
         "Rebuild the native WSIData contract entry points."
     )
