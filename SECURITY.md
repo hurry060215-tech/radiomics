@@ -3,11 +3,18 @@
 A supported fitted Logistic pipeline or named Logistic/weighted fusion can be exported to a
 new inference-only package with `model.export_inference(path)` or `radiomics export-inference`.
 This package carries class order, threshold, required preprocessing, selected feature names,
-coefficients, measurement contracts and available aggregate numeric ranges. Training and
-holdout membership, individual labels, folds, OOF predictions and fit reports stay with the
-full audit model. KNN retains individual training rows and is refused. Embedding personal
-information in predictor names, categories or free-text measurement metadata still requires
-local review before transfer. Recipient and originating site must establish patient independence
+coefficients, measurement contracts and available aggregate missingness counts. New exports
+omit exact training minima and maxima from the drift reference. Historical packages may
+contain those bounds and should be reviewed before reuse. Training and holdout membership,
+individual labels, folds, OOF predictions and fit reports stay with the full audit model.
+KNN retains individual training rows and is refused.
+
+The exporter checks data-bearing text for recorded sample and patient identifiers and
+identifying paths. This is a safeguard with limited scope. Encodings such as 0/1 and known
+protocol settings can coincide with local IDs. Fitted imputation and scaling constants can
+reveal source statistics, including extrema when using min-max scaling. Treat all parameters
+as sensitive, especially for small cohorts. Review predictor names, classes, categories,
+protocol text and the fitted state before transfer. Recipient and originating site must establish patient independence
 separately since the transfer package has no training cohort roster.
 
 Do not post patient images, clinical tables, identifying paths, credentials or

@@ -105,7 +105,15 @@ def model_inputs(model):
             if fusion
             else {"pipeline": inner["pipeline"]}
         )
-        stats = {n: p["numeric_reference"] for n, p in pipelines.items()}
+        # New transfers omit source extrema. Keep a row for every numeric
+        # predictor even when a historical package has no reference entry.
+        stats = {
+            n: {
+                feature["name"]: p["numeric_reference"].get(feature["name"], {})
+                for feature in p["numeric"]
+            }
+            for n, p in pipelines.items()
+        }
         return (
             fusion,
             stats,
@@ -178,6 +186,7 @@ def numeric_drift(frame, references):
         outside = None if lo is None or hi is None else int(((values < lo) | (values > hi)).sum())
         report[name] = dict(
             training_range=[lo, hi],
+            training_range_status="not_verified" if outside is None else "available",
             training_missing_rate=(
                 missing / (missing + observed)
                 if missing is not None and observed is not None and missing + observed
