@@ -16,8 +16,18 @@ _KNOWN = {"millimeter", "meter", "micron"}
 
 def _digest(array):
     """Include the array shape, independently of scanner metadata."""
-    digest = hashlib.sha256(repr(array.shape).encode("ascii"))
-    digest.update(memoryview(np.ascontiguousarray(array)).cast("B"))
+    # A foreground field is a bit-valued array. Numerical intensities are
+    # represented identically for equivalent integer and floating-point arrays.
+    value = np.asarray(array)
+    if value.dtype.kind == "b":
+        canonical = np.ascontiguousarray(value, dtype="u1")
+        domain = b"foreground"
+    else:
+        canonical = np.array(value, dtype="<f8", order="C", copy=True)
+        canonical[canonical == 0] = 0.0
+        domain = b"intensity"
+    digest = hashlib.sha256(domain + repr(canonical.shape).encode("ascii"))
+    digest.update(memoryview(canonical).cast("B"))
     return digest.hexdigest()
 
 

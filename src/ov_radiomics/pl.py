@@ -138,7 +138,8 @@ def pr(result, *, group=None, target_class=None, ax=None):
         ax.step(
             curve["recall"],
             curve["precision"],
-            where="pre",
+            # Recall is descending. AP assigns precision[i] to the next interval.
+            where="post",
             color=_color(i),
             label=f"{name} · AP {curve['average_precision']:.3f}",
         )
@@ -483,7 +484,9 @@ def shap(result, *, ax=None, top=20):
 
 def embedding(data, groups=None, *, method="pca", seed=42, ax=None, **kwargs):
     if method == "umap":
-        from umap import UMAP
+        from ._optional import umap_class
+
+        UMAP = umap_class()
 
         coords = UMAP(n_components=2, random_state=seed, **kwargs).fit_transform(data)
     elif method == "pca":

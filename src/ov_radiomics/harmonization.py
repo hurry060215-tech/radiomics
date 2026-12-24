@@ -399,7 +399,9 @@ class ComBat:
                     raise ValueError("Provide at least two features for PCA.")
                 matrix = matrix @ np.linalg.svd(matrix, full_matrices=False)[2][:2].T
             elif method == "umap":
-                from umap import UMAP
+                from ._optional import umap_class
+
+                UMAP = umap_class()
 
                 matrix = UMAP(n_components=2, random_state=seed).fit_transform(matrix)
             else:

@@ -93,6 +93,9 @@ def _read(path, labels):
         return (mask if labels else image).read_nifti(path)
     if not path.name.lower().endswith(_FORMATS):
         raise ValueError("Choose NIfTI, NRRD, MHA or MHD.")
+    from ._sidecar import payload
+
+    payload(path)
     return _from_sitk(_sitk().ReadImage(str(path)), labels=labels)
 
 

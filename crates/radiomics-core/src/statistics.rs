@@ -437,7 +437,14 @@ pub fn quantile_linear(values: &[f64], probability: f64) -> RadResult<f64> {
     let position = probability * (sorted.len() - 1) as f64;
     let lower = position.floor() as usize;
     let upper = position.ceil() as usize;
-    Ok(sorted[lower] + (sorted[upper] - sorted[lower]) * (position - lower as f64))
+    let fraction = position - lower as f64;
+    let span = sorted[upper] - sorted[lower];
+    if span.is_finite() {
+        Ok(sorted[lower] + span * fraction)
+    } else {
+        // Opposite finite extrema can overflow when subtracted.
+        Ok(sorted[lower] * (1.0 - fraction) + sorted[upper] * fraction)
+    }
 }
 fn ranks(values: &[f64]) -> (Vec<f64>, Vec<usize>) {
     let mut order: Vec<_> = (0..values.len()).collect();
@@ -730,4 +737,11 @@ mod tests {
             }
         }
     }
+}
+
+#[test]
+fn opposite_finite_extrema_have_a_finite_quantile() {
+    assert_eq!(quantile_linear(&[-f64::MAX, f64::MAX], 0.5).unwrap(), 0.);
+    let x = quantile_linear(&[-f64::MAX, f64::MAX], 0.25).unwrap();
+    assert!(x.is_finite() && (x / f64::MAX + 0.5).abs() < 1e-15);
 }
