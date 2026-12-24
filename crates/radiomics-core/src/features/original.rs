@@ -221,5 +221,10 @@ pub(super) fn size_features(matrix: &CountMatrix, family: &str) -> Vec<(&'static
             vs,
         ));
     }
+    if n == 0. {
+        for (_, value) in &mut out {
+            *value = f64::NAN;
+        }
+    }
     out
 }

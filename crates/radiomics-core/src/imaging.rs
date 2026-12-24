@@ -14,13 +14,14 @@ use crate::contracts::{
     Geometry, ImageVolume, MaskVolume, QualityRecord, RasterImage, RasterPixels, SpatialUnit,
 };
 use crate::errors::{ErrorCode, RadResult, RadiomicsError};
+use flate2::bufread::GzDecoder;
 use nifti::volume::element::NiftiDataRescaler;
-use nifti::{DataElement, InMemNiftiVolume, NiftiObject, NiftiType, ReaderOptions};
+use nifti::{DataElement, InMemNiftiObject, InMemNiftiVolume, NiftiObject, NiftiType};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet, VecDeque},
     fs::File,
-    io::BufReader,
+    io::{BufRead, BufReader},
     path::Path,
 };
 
@@ -49,23 +50,31 @@ fn position(shape: [usize; 3], i: usize) -> [usize; 3] {
     ]
 }
 
-fn check_nifti_path(path: &Path) -> RadResult<()> {
-    let name = path.to_string_lossy();
-    if !name.ends_with(".nii") && !name.ends_with(".nii.gz") {
-        return Err(error(
+fn nifti_gzip(path: &Path) -> RadResult<bool> {
+    let name = path.to_string_lossy().to_ascii_lowercase();
+    if name.ends_with(".nii.gz") {
+        Ok(true)
+    } else if name.ends_with(".nii") {
+        Ok(false)
+    } else {
+        Err(error(
             ErrorCode::Unsupported,
             "Expected .nii or .nii.gz scalar NIfTI.",
-        ));
+        ))
     }
-    Ok(())
 }
 
 /// Inspect a scalar NIfTI-1 grid and diagnostics without reading the voxel payload.
 pub fn read_nifti_geometry(path: impl AsRef<Path>) -> RadResult<Geometry> {
     let path = path.as_ref();
-    check_nifti_path(path)?;
-    let header = nifti::NiftiHeader::from_file(path)
-        .map_err(|e| error(ErrorCode::Io, format!("{}: {e}", path.display())))?;
+    let gzip = nifti_gzip(path)?;
+    let source = BufReader::new(File::open(path)?);
+    let header = if gzip {
+        nifti::NiftiHeader::from_reader(GzDecoder::new(source))
+    } else {
+        nifti::NiftiHeader::from_reader(source)
+    }
+    .map_err(|e| error(ErrorCode::Io, format!("{}: {e}", path.display())))?;
     Ok(nifti_geometry_and_decoder(&header)?.0)
 }
 
@@ -73,10 +82,18 @@ pub fn read_nifti_geometry(path: impl AsRef<Path>) -> RadResult<Geometry> {
 /// No automatic correction, reorientation, resampling, or assumed millimeters is performed.
 pub fn read_nifti(path: impl AsRef<Path>) -> RadResult<ImageVolume> {
     let path = path.as_ref();
-    check_nifti_path(path)?;
-    let object = ReaderOptions::new()
-        .read_file(path)
-        .map_err(|e| error(ErrorCode::Io, format!("{}: {e}", path.display())))?;
+    read_nifti_from(path, BufReader::new(File::open(path)?))
+}
+
+/// Only single-file NIfTI is supported. Decode the exact caller-provided input
+/// stream, including on cache misses, without opening any companion .img file.
+pub(crate) fn read_nifti_from(path: &Path, input: impl BufRead) -> RadResult<ImageVolume> {
+    let object = if nifti_gzip(path)? {
+        InMemNiftiObject::from_reader(GzDecoder::new(input))
+    } else {
+        InMemNiftiObject::from_reader(input)
+    }
+    .map_err(|e| error(ErrorCode::Io, format!("{}: {e}", path.display())))?;
     let header = object.header();
     let (geometry, decoder) = nifti_geometry_and_decoder(header)?;
     let (slope, intercept) = (header.scl_slope, header.scl_inter);
@@ -122,6 +139,12 @@ fn nifti_geometry_and_decoder(header: &nifti::NiftiHeader) -> RadResult<(Geometr
         ));
     }
     let mut diagnostics = vec![];
+    if header.dim[0] == 2
+        && header.pixdim[3] == 0.
+        && (header.qform_code > 0 || header.sform_code == 0)
+    {
+        diagnostics.push(diagnostic("nifti_inactive_axis", "2D pixdim[3] is unset. A unit basis completes the index grid without assigning slice thickness.".into(), "info"));
+    }
     let sform = if header.sform_code > 0 {
         Some([
             header.srow_x.map(f64::from),
@@ -146,7 +169,7 @@ fn nifti_geometry_and_decoder(header: &nifti::NiftiHeader) -> RadResult<(Geometr
         let mut a = [[0.; 4]; 4];
         a[3][3] = 1.;
         for (j, row) in a.iter_mut().enumerate().take(3) {
-            let spacing = header.pixdim[j + 1] as f64;
+            let spacing = axis_spacing(header, j);
             if !spacing.is_finite() || spacing <= 0. {
                 return Err(error(
                     ErrorCode::Geometry,
@@ -227,6 +250,15 @@ fn scalar_decoder(datatype: NiftiType) -> RadResult<ScalarDecoder> {
     })
 }
 
+fn axis_spacing(header: &nifti::NiftiHeader, axis: usize) -> f64 {
+    let spacing = f64::from(header.pixdim[axis + 1]);
+    if axis == 2 && header.dim[0] == 2 && spacing == 0. {
+        1.
+    } else {
+        spacing
+    }
+}
+
 fn qform_affine(h: &nifti::NiftiHeader) -> RadResult<[[f64; 4]; 4]> {
     let mut q = [h.quatern_b as f64, h.quatern_c as f64, h.quatern_d as f64];
     let norm = q.iter().map(|v| v * v).sum::<f64>();
@@ -273,7 +305,7 @@ fn qform_affine(h: &nifti::NiftiHeader) -> RadResult<[[f64; 4]; 4]> {
         return Err(error(ErrorCode::Geometry, "Nonfinite qfac."));
     }
     for j in 0..3 {
-        let s = h.pixdim[j + 1] as f64;
+        let s = axis_spacing(h, j);
         if !s.is_finite() || s <= 0. {
             return Err(error(
                 ErrorCode::Geometry,
@@ -289,7 +321,10 @@ fn qform_affine(h: &nifti::NiftiHeader) -> RadResult<[[f64; 4]; 4]> {
 }
 
 pub fn read_mask(path: impl AsRef<Path>) -> RadResult<MaskVolume> {
-    let image = read_nifti(path)?;
+    as_mask(read_nifti(path)?)
+}
+
+pub(crate) fn as_mask(image: ImageVolume) -> RadResult<MaskVolume> {
     let mut labels = Vec::with_capacity(image.values.len());
     for value in image.values {
         if !value.is_finite() || value < 0. || value > u32::MAX as f64 || value.fract() != 0. {
@@ -620,6 +655,19 @@ fn source_position(
             .sum()
     })
 }
+fn in_voxel_domain(p: [f64; 3], shape: [usize; 3]) -> bool {
+    (0..3).all(|j| p[j] >= -0.5 && p[j] < shape[j] as f64 - 0.5)
+}
+
+fn nearest_index(p: [f64; 3], shape: [usize; 3]) -> usize {
+    // Even after the domain check, adding 0.5 to the predecessor of 0.5
+    // rounds up to 1.0 in binary64. This also applies to an inactive 2D axis.
+    index(
+        shape,
+        std::array::from_fn(|j| ((p[j] + 0.5).floor() as usize).min(shape[j] - 1)),
+    )
+}
+
 /// SITK-style domain: [-0.5,n-0.5), nearest uses floor(index+0.5), linear clamps edge centers.
 fn interpolate(
     values: &[f64],
@@ -629,11 +677,11 @@ fn interpolate(
     mode: Interpolation,
     outside: f64,
 ) -> f64 {
-    if (0..3).any(|j| !p[j].is_finite() || p[j] < -0.5 || p[j] >= shape[j] as f64 - 0.5) {
+    if !in_voxel_domain(p, shape) {
         return outside;
     }
     if mode == Interpolation::Nearest {
-        return values[index(shape, p.map(|v| (v + 0.5).floor() as usize))];
+        return values[nearest_index(p, shape)];
     }
     let clipped = std::array::from_fn::<_, 3, _>(|j| p[j].clamp(0., (shape[j] - 1) as f64));
     let lo = clipped.map(|v| v.floor() as usize);
@@ -722,12 +770,10 @@ pub fn resample_mask_like(
                 &inverse,
                 ratio,
             );
-            if (0..3).any(|j| {
-                !p[j].is_finite() || p[j] < -0.5 || p[j] >= mask.geometry.shape[j] as f64 - 0.5
-            }) {
+            if !in_voxel_domain(p, mask.geometry.shape) {
                 outside
             } else {
-                mask.labels[index(mask.geometry.shape, p.map(|v| (v + 0.5).floor() as usize))]
+                mask.labels[nearest_index(p, mask.geometry.shape)]
             }
         })
         .collect();
@@ -803,7 +849,13 @@ fn quantile(sorted: &[f64], q: f64) -> f64 {
     let index = q * (sorted.len() - 1) as f64;
     let low = index.floor() as usize;
     let high = index.ceil() as usize;
-    sorted[low] + (index - low as f64) * (sorted[high] - sorted[low])
+    let fraction = index - low as f64;
+    let difference = sorted[high] - sorted[low];
+    if difference.is_finite() {
+        sorted[low] + fraction * difference
+    } else {
+        sorted[low] * (1. - fraction) + sorted[high] * fraction
+    }
 }
 pub fn clip_range(image: &ImageVolume, lower: f64, upper: f64) -> RadResult<ImageVolume> {
     image.validate()?;
@@ -1146,48 +1198,66 @@ pub fn dilate_voxels(
 }
 
 // Exact separable squared Euclidean distance transform of sampled voxel centers.
-fn edt_line(f: &[f64], spacing: f64) -> Vec<f64> {
-    let finite: Vec<usize> = f
-        .iter()
-        .enumerate()
-        .filter_map(|(i, v)| v.is_finite().then_some(i))
-        .collect();
-    if finite.is_empty() {
-        return vec![f64::INFINITY; f.len()];
-    }
-    let a = spacing * spacing;
-    let mut v = vec![0usize; finite.len()];
-    let mut z = vec![0.; finite.len() + 1];
-    let mut k = 0;
-    v[0] = finite[0];
-    z[0] = f64::NEG_INFINITY;
-    z[1] = f64::INFINITY;
-    for &q in finite.iter().skip(1) {
-        let mut intersection;
-        loop {
-            let p = v[k];
-            intersection = ((f[q] + a * (q as f64).powi(2)) - (f[p] + a * (p as f64).powi(2)))
-                / (2. * a * (q - p) as f64);
-            if intersection > z[k] || k == 0 {
-                break;
-            }
-            k -= 1;
-        }
-        k += 1;
-        v[k] = q;
-        z[k] = intersection;
-        z[k + 1] = f64::INFINITY;
-    }
-    let mut result = vec![0.; f.len()];
-    let mut k = 0;
-    for (q, out) in result.iter_mut().enumerate() {
-        while z[k + 1] < (q as f64) {
-            k += 1;
-        }
-        *out = a * (q as f64 - v[k] as f64).powi(2) + f[v[k]];
-    }
-    result
+struct EdtScratch {
+    line: Vec<f64>,
+    sites: Vec<usize>,
+    limits: Vec<f64>,
 }
+
+impl EdtScratch {
+    fn new(max_width: usize) -> Self {
+        Self {
+            line: vec![0.; max_width],
+            sites: vec![0; max_width],
+            limits: vec![0.; max_width + 1],
+        }
+    }
+
+    fn transform(&mut self, data: &mut [f64], width: usize, stride: usize, spacing: f64) {
+        let f = &mut self.line[..width];
+        for (j, value) in f.iter_mut().enumerate() {
+            *value = data[j * stride];
+        }
+        let mut finite = f
+            .iter()
+            .enumerate()
+            .filter_map(|(i, x)| x.is_finite().then_some(i));
+        let Some(first) = finite.next() else {
+            return;
+        };
+        let a = spacing * spacing;
+        let v = &mut self.sites;
+        let z = &mut self.limits;
+        let mut k = 0;
+        v[0] = first;
+        z[0] = f64::NEG_INFINITY;
+        z[1] = f64::INFINITY;
+        for q in finite {
+            let mut intersection;
+            loop {
+                let p = v[k];
+                intersection = ((f[q] + a * (q as f64).powi(2)) - (f[p] + a * (p as f64).powi(2)))
+                    / (2. * a * (q - p) as f64);
+                if intersection > z[k] || k == 0 {
+                    break;
+                }
+                k -= 1;
+            }
+            k += 1;
+            v[k] = q;
+            z[k] = intersection;
+            z[k + 1] = f64::INFINITY;
+        }
+        let mut k = 0;
+        for q in 0..width {
+            while z[k + 1] < q as f64 {
+                k += 1;
+            }
+            data[q * stride] = a * (q as f64 - v[k] as f64).powi(2) + f[v[k]];
+        }
+    }
+}
+
 fn squared_distance_to(mask: &MaskVolume, foreground: bool, spacing: [f64; 3]) -> Vec<f64> {
     let shape = mask.geometry.shape;
     let mut values: Vec<f64> = mask
@@ -1201,25 +1271,24 @@ fn squared_distance_to(mask: &MaskVolume, foreground: bool, spacing: [f64; 3]) -
             }
         })
         .collect();
+    // Visit line origins directly. The same three buffers service all axes.
+    let mut scratch = EdtScratch::new(*shape.iter().max().unwrap());
+    let mut stride = 1;
     for axis in 0..mask.geometry.ndim as usize {
-        for start in 0..values.len() {
-            let p = position(shape, start);
-            if p[axis] != 0 {
-                continue;
-            }
-            let stride = match axis {
-                0 => 1,
-                1 => shape[0],
-                _ => shape[0] * shape[1],
-            };
-            let line: Vec<f64> = (0..shape[axis])
-                .map(|j| values[start + j * stride])
-                .collect();
-            let transformed = edt_line(&line, spacing[axis]);
-            for (j, &value) in transformed.iter().enumerate() {
-                values[start + j * stride] = value;
+        let block = stride * shape[axis];
+        if shape[axis] > 1 {
+            for base in (0..values.len()).step_by(block) {
+                for offset in 0..stride {
+                    scratch.transform(
+                        &mut values[base + offset..],
+                        shape[axis],
+                        stride,
+                        spacing[axis],
+                    );
+                }
             }
         }
+        stride = block;
     }
     values
 }

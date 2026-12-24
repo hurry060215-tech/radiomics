@@ -4,12 +4,16 @@ use std::{
     path::{Path, PathBuf},
 };
 fn temp() -> PathBuf {
+    static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let id = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let nonce = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    let path =
-        std::env::temp_dir().join(format!("radiomics-workflow-{}-{nonce}", std::process::id()));
+    let path = std::env::temp_dir().join(format!(
+        "radiomics-workflow-{}-{nonce}-{id}",
+        std::process::id()
+    ));
     fs::create_dir(&path).unwrap();
     path
 }
@@ -116,6 +120,22 @@ fn failed_samples_and_undefined_features_remain_explicit() {
         .position(|f| f.name == "original_glcm_Contrast")
         .unwrap();
     assert!(table.data.missing[column]);
+    let mut extended = config();
+    extended.extraction.profile = "python_original93_v1".into();
+    extended.extraction.aggregation = TextureAggregation::MergeMatrices;
+    extended.families = Some(vec![ov_radiomics_core::features::FeatureFamily::Glrlm]);
+    let merged = extract_batch(&samples[1..], &extended, 1, None).unwrap();
+    assert_eq!(merged.records[0].features.len(), 16);
+    assert!(merged.records[0].features.values().all(Option::is_none));
+    assert!(merged.table.unwrap().data.missing.into_iter().all(|v| v));
+    assert_eq!(
+        merged.records[0]
+            .quality
+            .iter()
+            .filter(|q| q.code == "undefined_feature")
+            .count(),
+        16
+    );
     let all_failed = extract_batch(&samples[..1], &config(), 1, None).unwrap();
     assert_eq!(all_failed.status, BatchStatus::Empty);
     assert!(all_failed.table.is_none());
@@ -137,8 +157,74 @@ fn corrupt_cache_is_diagnosed_and_recomputed() {
         .quality
         .iter()
         .any(|q| q.code == "cache_rejected"));
+    assert_eq!(recomputed.cache_summary.write_failures, 0);
+    let repaired = extract_batch(&samples, &config(), 1, Some(&cache)).unwrap();
+    assert_eq!(repaired.cache_summary.hits, 2);
+    assert_eq!(repaired.cache_summary.rejected, 0);
+    assert_eq!(repaired.records, batch.records);
+    assert_eq!(fs::read_dir(&cache).unwrap().count(), 2);
     fs::remove_dir_all(root).unwrap();
 }
+#[test]
+fn concurrent_cache_publication_has_no_partial_or_stale_entries() {
+    let root = temp();
+    let samples = cohort(&root);
+    let cache = root.join("cache");
+    let cfg = config();
+    let first = extract_batch(&samples, &cfg, 1, None).unwrap();
+    let start = std::sync::Barrier::new(6);
+    std::thread::scope(|scope| {
+        for _ in 0..6 {
+            scope.spawn(|| {
+                start.wait();
+                for _ in 0..5 {
+                    let current = extract_batch(&samples, &cfg, 1, Some(&cache)).unwrap();
+                    assert_eq!(current.records, first.records);
+                    assert_eq!(current.cache_summary.rejected, 0);
+                    assert_eq!(current.cache_summary.write_failures, 0);
+                }
+            });
+        }
+    });
+    assert_eq!(fs::read_dir(&cache).unwrap().count(), 2);
+    let final_batch = extract_batch(&samples, &cfg, 2, Some(&cache)).unwrap();
+    assert_eq!(final_batch.cache_summary.hits, 2);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn compressed_snapshots_use_file_digests_and_preserve_feature_order() {
+    use std::io::Write;
+    let root = temp();
+    let mut samples = cohort(&root);
+    let old = extract_batch(&samples, &config(), 1, None).unwrap();
+    let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+    encoder
+        .write_all(&fs::read(&samples[0].image).unwrap())
+        .unwrap();
+    let mut bytes = encoder.finish().unwrap();
+    bytes.extend_from_slice(&[0; 137]);
+    let source = root.join("image.NII.GZ");
+    fs::write(&source, bytes).unwrap();
+    for item in &mut samples {
+        item.image = source.clone();
+        item.organ_mask = Some(item.mask.clone());
+    }
+    let uncached = extract_batch(&samples, &config(), 1, None).unwrap();
+    let cached = extract_batch(&samples, &config(), 2, Some(&root.join("cache"))).unwrap();
+    assert_eq!(uncached.records, cached.records);
+    for (control, row) in old.records.iter().zip(&cached.records) {
+        assert_eq!(control.features, row.features);
+        assert_eq!(row.input_sha256["image"], file_sha256(&source).unwrap());
+        assert_eq!(row.input_sha256["mask"], row.input_sha256["organ_mask"]);
+    }
+    if std::thread::available_parallelism().unwrap().get() >= 2 {
+        let threads = extract_batch_with_threads(&samples, &config(), 1, None, 2).unwrap();
+        assert_eq!(uncached.records, threads.records);
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
 #[test]
 fn malformed_configuration_and_duplicate_ids_fail_before_processing() {
     let root = temp();

@@ -244,6 +244,74 @@ fn frozen_weighted_inverse_cdf_decimal_ties_and_missing_zero_weights() {
     .is_err());
 }
 #[test]
+fn intersected_tiles_agree_with_pixel_first_ordering_in_clipped_blocks() {
+    let (input, _) = fixtures();
+    let table = aligned(&input);
+    let mut slide = subset(&table, "A");
+    let src = slide.tiles[0].clone();
+    slide.tiles.clear();
+    slide.features = None;
+    slide.feature_names.clear();
+    let mut ids = vec![];
+    let mut scores = vec![];
+    for i in 0..71 {
+        let mut tile = src.clone();
+        tile.tile_id = format!("test-{i:03}");
+        tile.exclusion_reasons.clear();
+        tile.x0 = ((i * 17) % 28) as f64 * 0.21;
+        tile.y0 = ((i * 11) % 23) as f64 * 0.17;
+        tile.width0 = 0.81;
+        tile.height0 = 0.57;
+        ids.push(tile.tile_id.clone());
+        scores.push(match i % 4 {
+            0 => 1e10,
+            1 => -1e10,
+            _ => i as f64 * 0.13,
+        });
+        slide.tiles.push(tile);
+    }
+    let grid = Canvas {
+        width: 19,
+        height: 11,
+        origin0: [0.33, 0.25],
+        pixel_size0: [0.25, 0.27],
+    };
+    let config = OverlayConfig {
+        clip: true,
+        ..OverlayConfig::default()
+    };
+    let mut next = 0;
+    for block in overlay::raster_blocks(&slide, &ids, &scores, &grid, [4, 3], &config).unwrap() {
+        let block = block.unwrap();
+        for i in 0..block.values.len() {
+            let x =
+                grid.origin0[0] + ((block.x + i % block.width) as f64 + 0.5) * grid.pixel_size0[0];
+            let y =
+                grid.origin0[1] + ((block.y + i / block.width) as f64 + 0.5) * grid.pixel_size0[1];
+            let active = slide
+                .tiles
+                .iter()
+                .zip(&scores)
+                .filter_map(|(tile, &score)| {
+                    let [left, top, right, bottom] = valid_bounds(tile).unwrap();
+                    (x >= left && x < right && y >= top && y < bottom).then_some(score)
+                })
+                .collect::<Vec<_>>();
+            assert_eq!(block.coverage[i], active.len() as u64);
+            assert_eq!(block.missing[i], active.is_empty());
+            if !active.is_empty() {
+                assert_eq!(
+                    block.values[i],
+                    active.iter().sum::<f64>() / active.len() as f64
+                );
+            }
+            next += 1;
+        }
+    }
+    assert_eq!(next, grid.width * grid.height);
+}
+
+#[test]
 fn frozen_overlaps_valid_padding_clipping_and_exact_fractional_blocks() {
     let (input, reference) = fixtures();
     let table = aligned(&input);

@@ -184,7 +184,8 @@ class VoxelMaps:
             or not (np.diff(positions) > 0).all()
             or positions[-1] >= np.prod(header["geometry"]["shape"])
             or values.shape != (len(positions), len(header["columns"]))
-            or not np.isfinite(values).all()
+            or values.dtype != np.float64
+            or np.isinf(values).any()
         ):
             raise ValueError("Inconsistent or damaged voxel-map archive.")
         columns = header["columns"]
@@ -193,6 +194,18 @@ class VoxelMaps:
             config["features"]
         ) <= set(FEATURES):
             raise ValueError("Voxel-map columns do not match the measurement specification.")
+        for j, name in enumerate(columns):
+            empty = np.isnan(values[:, j])
+            if name == "homogeneity" or name.startswith("homogeneity_r"):
+                count = name.replace("homogeneity", "pair_count")
+                if config.get("empty_pair_homogeneity") == "nan":
+                    if count in columns and not np.array_equal(
+                        empty, values[:, columns.index(count)] == 0
+                    ):
+                        raise ValueError("Inconsistent empty homogeneity windows.")
+                    continue
+            if empty.any():
+                raise ValueError("Unexpected missing values in voxel-map archive.")
         frame = pd.DataFrame(values, columns=columns, index=pd.Index(positions, name="voxel_index"))
         return cls(frame, header["geometry"], header["metadata"], config, header["fingerprint"])
 
@@ -214,7 +227,8 @@ def maps(
 
     Radius r means a window of side 2*r+1 voxels. Gray levels are fixed over the
     entire selected ROI. Pair measurements pool undirected distance-one pairs
-    within each masked window. When no pair is available pair metrics are zero.
+    within each masked window. Empty pair sets have undefined homogeneity
+    (NaN), zero pair counts and legacy zero contrast and dissimilarity.
     """
     if not isinstance(sample, ImageSample):
         raise TypeError("Supply an ImageSample or use voxel.batch for cohort input.")
@@ -247,7 +261,12 @@ def maps(
     if not len(positions):
         raise ValueError("The selected ROI is empty.")
     n_jobs = positive(n_jobs, "n_jobs")
-    settings = dict(config, device=device, implementation=native.IMPLEMENTATION_SHA256)
+    settings = dict(
+        config,
+        device=device,
+        implementation=native.IMPLEMENTATION_SHA256,
+        empty_pair_homogeneity="nan",
+    )
     fingerprint = _digest(
         dict(schema=_SCHEMA, settings=settings, geometry=geometry, metadata=sample.metadata),
         values,

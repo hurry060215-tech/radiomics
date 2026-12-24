@@ -22,6 +22,23 @@ fn strings(v: &Value) -> Vec<String> {
     serde_json::from_value(v.clone()).unwrap()
 }
 #[test]
+fn slide_edge_roundoff_does_not_admit_real_padding_or_snap_coordinates() {
+    let (_, reference) = fixtures();
+    let mut value = reference["snapshot_payload"].clone();
+    let right = f64::from_bits(4.0f64.to_bits() + 1);
+    value["slide_shape_wh"] = json!([4, 4]);
+    value["shape_rows"] = json!([{"tile_id":"roundoff","geometry_corners":[[0.,0.],[right,0.],[right,4.],[0.,4.],[0.,0.]]}]);
+    assert_eq!(interpret(&value).unwrap().0[0].bounds0[2], right);
+    value["shape_rows"][0]["valid_pixels"] = json!([0, 0, 2, 2]);
+    assert_eq!(interpret(&value).unwrap().0[0].bounds0[2], right);
+    let excess = f64::from_bits(4.0f64.to_bits() + 6);
+    value["shape_rows"][0]["geometry_corners"] =
+        json!([[0., 0.], [excess, 0.], [excess, 4.], [0., 4.], [0., 0.]]);
+    assert!(interpret(&value).is_err());
+    assert!(pathology_aggregate::exceeds_extent(1e16 + 2., 1e16));
+}
+
+#[test]
 fn frozen_snapshot_bytes_float_hex_and_normalized_geometry() {
     let (inputs, reference) = fixtures();
     let payload = reference["snapshot_payload"].clone();

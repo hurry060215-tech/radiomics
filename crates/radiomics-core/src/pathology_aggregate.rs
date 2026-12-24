@@ -248,6 +248,15 @@ pub fn summarize(
     })
 }
 
+/// Roundoff guard for upper extent *validation*. This never adjusts the
+/// stored geometry or changes the exact half-open raster membership rule.
+pub(crate) fn exceeds_extent(value: f64, limit: f64) -> bool {
+    if !value.is_finite() || !limit.is_finite() {
+        return true;
+    }
+    value > limit && (value - limit > 1e-7 || value.to_bits().abs_diff(limit.to_bits()) > 4)
+}
+
 /// Valid half-open rectangle in level-0 pixel edges, independent of padding.
 pub fn valid_bounds(tile: &TileRecord) -> RadResult<[f64; 4]> {
     tile.validate()?;

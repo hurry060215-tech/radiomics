@@ -333,8 +333,10 @@ fn interpret(input: &Value) -> RadResult<InterpretedGeometry> {
                 integer(&values[3], true)?,
             ]
         } else {
-            if shape.is_none_or(|shape| bounds[2] > shape[0] as f64 || bounds[3] > shape[1] as f64)
-            {
+            if shape.is_none_or(|shape| {
+                pathology_aggregate::exceeds_extent(bounds[2], shape[0] as f64)
+                    || pathology_aggregate::exceeds_extent(bounds[3], shape[1] as f64)
+            }) {
                 return Err(invalid(
                     "Edge-padding validity is unknown; supply recorded valid_pixels.",
                 ));
@@ -350,9 +352,13 @@ fn interpret(input: &Value) -> RadResult<InterpretedGeometry> {
         if let Some(shape) = shape {
             let sx = (bounds[2] - bounds[0]) / width as f64;
             let sy = (bounds[3] - bounds[1]) / height as f64;
-            if bounds[0] + (left + w) as f64 * sx > shape[0] as f64
-                || bounds[1] + (top + h) as f64 * sy > shape[1] as f64
-            {
+            if pathology_aggregate::exceeds_extent(
+                bounds[0] + (left + w) as f64 * sx,
+                shape[0] as f64,
+            ) || pathology_aggregate::exceeds_extent(
+                bounds[1] + (top + h) as f64 * sy,
+                shape[1] as f64,
+            ) {
                 return Err(invalid(
                     "Declared valid pixels include padding outside recorded slide.",
                 ));

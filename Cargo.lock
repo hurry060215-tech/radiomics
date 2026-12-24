@@ -829,6 +829,7 @@ name = "ov-radiomics-core"
 version = "0.1.0"
 dependencies = [
  "csv",
+ "flate2",
  "image",
  "libm",
  "minilp",

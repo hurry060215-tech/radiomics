@@ -110,11 +110,13 @@ def cuda_maps(values, positions, bins, config):
                     pair_count=count,
                     contrast=contrast / denominator,
                     dissimilarity=dissimilarity / denominator,
-                    homogeneity=homogeneity / denominator,
+                    homogeneity=(homogeneity / denominator).masked_fill(count == 0, float("nan")),
                 )
             result[group, level] = (
                 torch.stack([moments[name] for name in features], dim=1).cpu().numpy()
             )
-    if not np.isfinite(result).all():
+    if np.isinf(result).any() or any(
+        np.isnan(result[:, :, i]).any() for i, name in enumerate(features) if name != "homogeneity"
+    ):
         raise ValueError("CUDA local measurement overflowed. Check the image scale.")
     return result.reshape(len(positions), -1)

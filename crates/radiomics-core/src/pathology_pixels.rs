@@ -978,13 +978,44 @@ pub fn object_features_for_tile(
         overlapping_tiles,
     )
 }
+/// Use calibrated patch pixels when level-0 microns per pixel and scale are known.
+/// The statistical subset excludes shape, even for the 3D Original profile.
+pub fn texture_features_for_tile(
+    image: &RasterImage,
+    record: &TileRecord,
+    tissue_mask: Option<&[bool]>,
+    config: &ExtractionConfig,
+) -> RadResult<BTreeMap<String, f64>> {
+    if [record.patch_width, record.patch_height] != [image.width, image.height] {
+        return Err(invalid("Patch extent differs from tile metadata."));
+    }
+    texture_with_mpp(
+        image,
+        record.valid_pixels,
+        tissue_mask,
+        config,
+        patch_pixel_mpp(record)?,
+    )
+}
+
 /// Preserve Gray8/Gray16 values and reuse the sole radiomics texture implementation.
+/// Without metadata, the extended TotalEnergy is explicitly undefined.
 /// RGB callers must supply an explicitly converted grayscale image.
 pub fn texture_features(
     image: &RasterImage,
     rect: [usize; 4],
     tissue_mask: Option<&[bool]>,
     config: &ExtractionConfig,
+) -> RadResult<BTreeMap<String, f64>> {
+    texture_with_mpp(image, rect, tissue_mask, config, None)
+}
+
+fn texture_with_mpp(
+    image: &RasterImage,
+    rect: [usize; 4],
+    tissue_mask: Option<&[bool]>,
+    config: &ExtractionConfig,
+    mpp: Option<[f64; 2]>,
 ) -> RadResult<BTreeMap<String, f64>> {
     image.validate()?;
     valid_rect(image.width, image.height, rect)?;
@@ -1003,22 +1034,20 @@ pub fn texture_features(
     for (_, _, i) in indices(image.width, rect) {
         labels[i] = u32::from(tissue_mask.is_none_or(|m| m[i]));
     }
-    let geometry = pixel_geometry(image.width, image.height);
-    let result = features::extract(
+    let mut geometry = pixel_geometry(image.width, image.height);
+    if let Some([sx, sy]) = mpp {
+        geometry.unit = SpatialUnit::Micron;
+        geometry.affine[0][0] = sx;
+        geometry.affine[1][1] = sy;
+    }
+    features::extract_patch_statistics(
         &ImageVolume {
             geometry: geometry.clone(),
             values,
         },
         &MaskVolume { geometry, labels },
-        None,
-        1,
         config,
-    )?;
-    // Shape is defined elsewhere; this adapter advertises only first-order and texture engine outputs.
-    Ok(result
-        .into_iter()
-        .filter(|(name, _)| !name.starts_with("original_shape_basic_"))
-        .collect())
+    )
 }
 
 #[cfg(test)]

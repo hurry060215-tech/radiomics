@@ -1,7 +1,7 @@
 //! Lazy tile-level overlays with exact global-index sampling and explicit missing coverage.
 use crate::contracts::{unique_nonempty, PredictionTable, PredictionUnit, Task, TileTable};
 use crate::errors::{ErrorCode, RadResult, RadiomicsError};
-use crate::{pathology_aggregate::valid_bounds, statistics};
+use crate::pathology_aggregate::{exceeds_extent, valid_bounds};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 fn invalid(message: impl Into<String>) -> RadiomicsError {
@@ -65,9 +65,47 @@ pub struct OverlayBlock {
     pub missing: Vec<bool>,
     pub alpha: Vec<u8>,
 }
+/// Binary search evaluates the same global centers as the scalar reference.
+/// Dividing by pixel size and rounding would move half-open edges by one ULP.
+fn lower_bound(canvas: &Canvas, axis: usize, bound: f64) -> usize {
+    let mut low = 0;
+    let mut high = if axis == 0 {
+        canvas.width
+    } else {
+        canvas.height
+    };
+    while low < high {
+        let mid = low + (high - low) / 2;
+        let center = canvas.origin0[axis] + (mid as f64 + 0.5) * canvas.pixel_size0[axis];
+        if center < bound {
+            low = mid + 1;
+        } else {
+            high = mid;
+        }
+    }
+    low
+}
+
 struct Entry {
-    bounds: [f64; 4],
+    x: std::ops::Range<usize>,
+    y: std::ops::Range<usize>,
     score: f64,
+}
+
+impl Entry {
+    fn visit(&self, x: usize, y: usize, width: usize, height: usize, mut f: impl FnMut(usize)) {
+        let sx = self.x.start.max(x);
+        let ex = self.x.end.min(x + width);
+        if sx >= ex {
+            return;
+        }
+        for py in self.y.start.max(y)..self.y.end.min(y + height) {
+            let start = (py - y) * width + (sx - x);
+            for i in start..start + (ex - sx) {
+                f(i);
+            }
+        }
+    }
 }
 pub struct OverlayBlocks {
     canvas: Canvas,
@@ -134,18 +172,29 @@ pub fn raster_blocks(
         if !config.clip
             && (bounds[0] < canvas.origin0[0]
                 || bounds[1] < canvas.origin0[1]
-                || bounds[2] > canvas.origin0[0] + canvas.width as f64 * canvas.pixel_size0[0]
-                || bounds[3] > canvas.origin0[1] + canvas.height as f64 * canvas.pixel_size0[1])
+                || exceeds_extent(
+                    bounds[2],
+                    canvas.origin0[0] + canvas.width as f64 * canvas.pixel_size0[0],
+                )
+                || exceeds_extent(
+                    bounds[3],
+                    canvas.origin0[1] + canvas.height as f64 * canvas.pixel_size0[1],
+                ))
         {
             return Err(invalid(
                 "Tile valid rectangle lies outside canvas; request explicit clipping.",
             ));
         }
         if tile.exclusion_reasons.is_empty() {
-            entries.push(Entry {
-                bounds,
-                score: *lookup[&tile.tile_id],
-            });
+            let x = lower_bound(canvas, 0, bounds[0])..lower_bound(canvas, 0, bounds[2]);
+            let y = lower_bound(canvas, 1, bounds[1])..lower_bound(canvas, 1, bounds[3]);
+            if !x.is_empty() && !y.is_empty() {
+                entries.push(Entry {
+                    x,
+                    y,
+                    score: *lookup[&tile.tile_id],
+                });
+            }
         }
     }
     Ok(OverlayBlocks {
@@ -197,35 +246,51 @@ impl Iterator for OverlayBlocks {
             alpha
                 .try_reserve_exact(n)
                 .map_err(|e| invalid(format!("Block allocation failed: {e}")))?;
-            let mut contributors = vec![];
-            for dy in 0..height {
-                for dx in 0..width {
-                    // Do not derive centers from block origin: reassociation changes half-open topology.
-                    let px = self.canvas.origin0[0]
-                        + ((x + dx) as f64 + 0.5) * self.canvas.pixel_size0[0];
-                    let py = self.canvas.origin0[1]
-                        + ((y + dy) as f64 + 0.5) * self.canvas.pixel_size0[1];
-                    contributors.clear();
-                    for entry in &self.entries {
-                        if entry.bounds[0] <= px
-                            && px < entry.bounds[2]
-                            && entry.bounds[1] <= py
-                            && py < entry.bounds[3]
-                        {
-                            contributors.push(entry.score);
-                        }
+            values.resize(n, -0.0_f64);
+            coverage.resize(n, 0u64);
+            // Keep tile-ID order for identical floating-point reductions and
+            // visit only covered centers, independent of block boundaries.
+            let mut extreme = false;
+            let safe_score = (f64::MAX / (self.entries.len().max(1) as f64)).sqrt() / 4.;
+            for entry in &self.entries {
+                entry.visit(x, y, width, height, |i| {
+                    values[i] += entry.score;
+                    coverage[i] += 1;
+                    extreme |= entry.score.abs() > safe_score;
+                });
+            }
+            for (value, &count) in values.iter_mut().zip(&coverage) {
+                let empty = count == 0;
+                if empty {
+                    *value = f64::NAN;
+                } else {
+                    *value /= count as f64;
+                    if !value.is_finite() {
+                        return Err(invalid(
+                            "Mean or variance overflows; rescale input explicitly.",
+                        ));
                     }
-                    let count = u64::try_from(contributors.len())
-                        .map_err(|_| invalid("Coverage count overflows u64."))?;
-                    let empty = count == 0;
-                    values.push(if empty {
-                        f64::NAN
-                    } else {
-                        statistics::population_mean_variance(&contributors)?.0
+                }
+                missing.push(empty);
+                alpha.push(if empty { 0 } else { 255 });
+            }
+            if extreme {
+                // Preserve the scalar mean/variance overflow check for very
+                // large inputs without allocating contributor lists per pixel.
+                let mut variance = Vec::new();
+                variance
+                    .try_reserve_exact(n)
+                    .map_err(|e| invalid(format!("Block allocation failed: {e}")))?;
+                variance.resize(n, 0.);
+                for entry in &self.entries {
+                    entry.visit(x, y, width, height, |i| {
+                        variance[i] += (entry.score - values[i]).powi(2)
                     });
-                    coverage.push(count);
-                    missing.push(empty);
-                    alpha.push(if empty { 0 } else { 255 });
+                }
+                if variance.iter().any(|v| !v.is_finite()) {
+                    return Err(invalid(
+                        "Mean or variance overflows; rescale input explicitly.",
+                    ));
                 }
             }
             Ok(OverlayBlock {

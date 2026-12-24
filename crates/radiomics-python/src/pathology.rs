@@ -95,9 +95,9 @@ pub fn execute(payload: &str) -> core::errors::RadResult<String> {
             tissue_mask,
         } => {
             patch.validate()?;
-            let values = core::pathology_pixels::texture_features(
+            let values = core::pathology_pixels::texture_features_for_tile(
                 &patch.image,
-                patch.record.valid_pixels,
+                &patch.record,
                 tissue_mask.as_deref(),
                 &config,
             )?;

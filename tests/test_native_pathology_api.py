@@ -25,6 +25,43 @@ def compare(actual, expected):
         assert actual == expected
 
 
+@pytest.mark.parametrize(
+    "profile", ["python_golden_v1", "python_original93_v1", "python_original_v1"]
+)
+def test_calibrated_grayscale_texture_profiles(profile):
+    data = np.arange(1, 10, dtype="uint16").reshape(3, 3)
+
+    def patch(**calibration):
+        return next(
+            rad.pathology.tile_image(
+                data,
+                patient_id="P",
+                slide_id="S",
+                source="synthetic",
+                patch_size=(3, 3),
+                pixel_size0=(2.0, 3.0),
+                **calibration,
+            )
+        )
+
+    config = dict(
+        profile=profile,
+        discretization=dict(method="fixed_width", width=1.0),
+        aggregation="direction_mean",
+        gldm_alpha=0,
+        voxel_array_shift=0.0,
+    )
+    raw = rad.pathology.texture_features(patch(), config=config)
+    calibrated = rad.pathology.texture_features(patch(mpp_x_um=0.5, mpp_y_um=0.25), config=config)
+    assert len(raw) == len(calibrated) == (55 if profile == "python_golden_v1" else 93)
+    assert raw["original_firstorder_Energy"] == calibrated["original_firstorder_Energy"] == 285.0
+    key = "original_firstorder_TotalEnergy"
+    if profile != "python_golden_v1":
+        assert np.isnan(raw[key])
+        assert calibrated[key] == pytest.approx(285.0 * 0.75e-6)
+    assert not any(name.startswith("original_shape") for name in calibrated)
+
+
 def test_native_patch_qc_color_and_padding_use_independent_golden():
     source = json.loads((ROOT / "pathology_inputs.json").read_text())
     reference = json.loads((ROOT / "pathology_reference.json").read_text())

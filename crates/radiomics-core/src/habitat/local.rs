@@ -113,6 +113,7 @@ impl Window {
             LocalFeature::PairCount => self.pairs as f64,
             LocalFeature::Contrast => self.contrast / edges,
             LocalFeature::Dissimilarity => self.dissimilarity / edges,
+            LocalFeature::Homogeneity if self.pairs == 0 => f64::NAN,
             LocalFeature::Homogeneity => self.homogeneity / edges,
         }
     }
@@ -269,7 +270,9 @@ pub fn maps(image: &ImageVolume, mask: &MaskVolume, config: &LocalConfig) -> Rad
                 .for_each_init(Vec::new, fill)
         });
     }
-    if values.iter().any(|x| !x.is_finite()) {
+    if values.iter().enumerate().any(|(i, x)| {
+        !x.is_finite() && !(x.is_nan() && features[i % features.len()] == LocalFeature::Homogeneity)
+    }) {
         return Err(invalid(
             "Local measurement overflowed. Check intensity scale.",
         ));
@@ -389,6 +392,20 @@ mod tests {
         assert!((result[2] - 14. / 3.).abs() < 1e-12);
         c.in_plane = false;
         assert_eq!(maps(&img, &mask, &c).unwrap()[1], 21.);
+        let mut isolated = mask.clone();
+        isolated.labels.fill(0);
+        isolated.labels[0] = 1;
+        c.features = vec![LocalFeature::Homogeneity, LocalFeature::PairCount];
+        c.radii = vec![1, 2];
+        for threads in [1, 2] {
+            if threads > std::thread::available_parallelism().unwrap().get() {
+                continue;
+            }
+            c.n_jobs = threads;
+            let values = maps(&img, &isolated, &c).unwrap();
+            assert!(values[0].is_nan() && values[2].is_nan());
+            assert_eq!([values[1], values[3]], [0., 0.]);
+        }
         c.radii = vec![0];
         assert!(maps(&img, &mask, &c).is_err());
     }

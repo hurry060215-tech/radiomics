@@ -29,7 +29,7 @@ pub fn extract_planar(
         config,
         &STATISTICS_FAMILIES,
         false,
-        true,
+        super::MeasurementGrid::Planar,
     )?;
     if image.geometry.ndim == 2 {
         insert_family(&mut values, "shape2D", shape_2d(mask, label)?);

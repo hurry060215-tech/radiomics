@@ -64,7 +64,7 @@ def local_reference(img, r, plane):
                 pair_count=len(d),
                 contrast=(d**2).mean() if len(d) else 0.0,
                 dissimilarity=d.mean() if len(d) else 0.0,
-                homogeneity=(1.0 / (1 + d**2)).mean() if len(d) else 0.0,
+                homogeneity=(1.0 / (1 + d**2)).mean() if len(d) else np.nan,
             )
         )
     return pd.DataFrame(expected)
@@ -129,12 +129,21 @@ def test_cache_round_trip_and_invalidation(tmp_path):
         next(streamed)
 
 
-def test_isolated_center_has_an_explicit_empty_pair_convention():
+def test_isolated_center_has_an_explicit_empty_pair_convention(tmp_path):
     img = sample()
     table = voxel.maps(img, roi_label=2, features=voxel.FEATURES)
     assert table.data.pair_count.iloc[0] == 0 and table.data.contrast.iloc[0] == 0
     assert table.data["count"].iloc[0] == 1 and table.data.uniformity.iloc[0] == 1
     assert table.data.entropy.iloc[0] == 0
+    assert np.isnan(table.data.homogeneity.iloc[0])
+    opts = dict(features=["pair_count", "homogeneity"], radii=(1, 2), roi_label=2, cache=tmp_path)
+    first = voxel.maps(img, **opts)
+    cached = voxel.maps(img, **opts)
+    assert not first.cache_hit and cached.cache_hit
+    pd.testing.assert_frame_equal(first.data, cached.data)
+    assert cached.data.filter(like="homogeneity_").isna().all().all()
+    with pytest.raises(ValueError, match="isolated voxels"):
+        rad.habitat.analyze(img, roi_label=2, features=("intensity", "homogeneity"))
 
 
 @pytest.mark.parametrize(
@@ -166,6 +175,11 @@ def test_cuda_matches_all_native_statistics():
         a = voxel.maps(img, **opts)
         b = voxel.maps(img, device="cuda", **opts)
         np.testing.assert_allclose(a.data, b.data, atol=1e-10, rtol=1e-10)
+        isolated = voxel.maps(
+            img, roi_label=2, features=("homogeneity", "pair_count"), device="cuda"
+        )
+        assert isolated.data.pair_count.iloc[0] == 0
+        assert np.isnan(isolated.data.homogeneity.iloc[0])
 
 
 def test_saved_map_keeps_world_coordinates(tmp_path):
