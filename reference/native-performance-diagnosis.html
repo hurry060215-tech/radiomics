@@ -493,7 +493,7 @@
 <li><p>每阶段1次预热、7次实际观测；每轮轮转阶段执行顺序。共98个Python观测、63个Rust观测、7条完整数组调用的实际request trace。预热也另存原始记录。</p></li>
 <li><p>诊断运行前Root协调其他任务停止Sphinx/浏览器/编译；正式v3全部完成后发出all-clear。没有删去慢样本。</p></li>
 </ul>
-<p>测量代码快照为 <code class="docutils literal notranslate"><span class="pre">719612f</span></code>。后续提交只添加证据、说明及独立执行器的错误输出保护，不改变本次已记录的观测。全部原始计时、嵌套trace、源文件及构建身份见<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/24f3e2920a13d7e71884b2736a2496e6d52046ef/docs/native-performance-diagnosis-data-redacted.json">诊断数据</a>。它不包含CT像素或大型请求payload。完整本地目录为 <code class="docutils literal notranslate"><span class="pre">$WORKDIR/native-boundary-diagnosis/baseline-v3/</span></code>。</p>
+<p>测量代码快照为 <code class="docutils literal notranslate"><span class="pre">719612f</span></code>。后续提交只添加证据、说明及独立执行器的错误输出保护，不改变本次已记录的观测。全部原始计时、嵌套trace、源文件及构建身份见<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064/docs/native-performance-diagnosis-data-redacted.json">诊断数据</a>。它不包含CT像素或大型请求payload。完整本地目录为 <code class="docutils literal notranslate"><span class="pre">$WORKDIR/native-boundary-diagnosis/baseline-v3/</span></code>。</p>
 </section>
 <section id="id2">
 <h2>真实调用链和重复工作<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
@@ -711,7 +711,7 @@
 </section>
 <section id="id5">
 <h2>小规模实际内存诊断<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
-<p>时间诊断后另作一次固定内存诊断，没有重测或替换正式性能套件：三条路径各3个fresh process，共9条观测，约4.6秒一次完成。代码快照 <code class="docutils literal notranslate"><span class="pre">bc550cd</span></code>，全部66特征仍与原冻结参考匹配。完整原始绝对RSS、阶段快照、实际PID与构建身份见<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/24f3e2920a13d7e71884b2736a2496e6d52046ef/docs/native-memory-diagnosis-data-redacted.json">内存诊断数据</a>，外置目录为 <code class="docutils literal notranslate"><span class="pre">$WORKDIR/native-boundary-diagnosis/memory-v1/</span></code>。</p>
+<p>时间诊断后另作一次固定内存诊断，没有重测或替换正式性能套件：三条路径各3个fresh process，共9条观测，约4.6秒一次完成。代码快照 <code class="docutils literal notranslate"><span class="pre">bc550cd</span></code>，全部66特征仍与原冻结参考匹配。完整原始绝对RSS、阶段快照、实际PID与构建身份见<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064/docs/native-memory-diagnosis-data-redacted.json">内存诊断数据</a>，外置目录为 <code class="docutils literal notranslate"><span class="pre">$WORKDIR/native-boundary-diagnosis/memory-v1/</span></code>。</p>
 <p>Python worker直接读冻结cropped <code class="docutils literal notranslate"><span class="pre">.npy</span></code>，Rust worker直接读同一cropped typed JSON；协调者事先逐元素核对两种载体的values/labels、完整affine和bin配置。<strong>所有worker都未先读完整NIfTI源卷</strong>，避免全图解码setup峰值覆盖L2阶段。每个worker在自己的进程内调用Windows <code class="docutils literal notranslate"><span class="pre">GetProcessMemoryInfo</span></code>，报告当前WorkingSetSize和PeakWorkingSetSize，最后在写完输出后补footer。</p>
 <p>六个Python worker的venv launcher PID均与实际worker PID不同；工具分别记录两者。实际RSS始终来自worker自身API，其阶段PID和footer PID一致，未把Popen返回的launcher当成算法worker。三个Rust worker的launcher/worker PID相同。</p>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -754,6 +754,13 @@
 <p>第三行的独立Rust启动当前RSS约3.355 MiB，typed JSON解析时当前RSS8.500 MiB/HWM8.992 MiB，释放输入文本后的预载RSS6.559 MiB，核心返回后当前RSS8.125 MiB/HWM11.805 MiB。输入的Rust数值buffer为f64/u32，而Python <code class="docutils literal notranslate"><span class="pre">.npy</span></code>为f64/u8，载体大小也已单列记录。不能把不同启动环境的11.8/103.6之比宣传成Python-facing公共API节省了相同倍数。</p>
 <p>这些数据支持“重复对象/表示有具体内存成本、纯Rust独立核心可以在较小进程中运行”的有限结论。<strong>它们没有建立Rust相对PyRadiomics同公共入口的内存优势</strong>：本轮未运行后者内存对照。对用户选择高层后端，仍需保持结果一致并取得等价接口的速度或内存收益证据。</p>
 <p>PeakWorkingSetSize是截至末尾footer的生命周期HWM，不是可重置的特征阶段峰值；预载解析setup仍计入其中。正的新HWM只证明后续阶段超过此前峰值；<code class="docutils literal notranslate"><span class="pre">peak-loaded</span> <span class="pre">RSS</span></code>和<code class="docutils literal notranslate"><span class="pre">peak-prior</span> <span class="pre">HWM</span></code>都不是精确分配量。未作Linux实际运行、allocator测量、OS cache purge、预算强制或大数据最大内存声明。Root协调短quiet窗口；另worker报告边界处有上一条0.2257秒stdlib标量检查，无原生worker/大扫描；本节不作延迟结论，九条观测全部保留。</p>
+<p>历史 PAT1 记录中，SHA-256 为
+<code class="docutils literal notranslate"><span class="pre">1e7a394f3f949910b7498b12909cff23610c020b1027890f4ea186bc01242da1</span></code>
+的<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/a7ac10b16e481c1c1b51c7cffb63e36c30d00af9/tools/profile_native_memory.py">诊断脚本存档</a>
+仍对应当时的测量。当前脚本增加了 macOS 进程内存查询。在 macOS 上，它按照
+<a class="reference external" href="https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/mach/task_info.h">Apple XNU 的 task_info 定义</a>
+读取当前任务的 <code class="docutils literal notranslate"><span class="pre">resident_size</span></code> 和 <code class="docutils literal notranslate"><span class="pre">resident_size_max</span></code>，单位均为字节。运行时只查询当前进程，
+并记录实际 PID 和来源。此功能不改变既有 Windows 测量，也不构成 macOS 性能结论。</p>
 <p>复现使用新目录，不会改动原854条结果：</p>
 <div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">profile_native_memory</span><span class="p">.</span><span class="n">py</span> <span class="p">`</span>
   <span class="p">-</span><span class="n">-fixtures</span> <span class="nv">$WORKDIR</span><span class="p">/</span><span class="n">benchmark-v2</span><span class="p">/</span><span class="n">radiomics-inputs-a37-ct-v1</span><span class="p">/</span><span class="n">public_ct_pat1</span> <span class="p">`</span>
@@ -900,8 +907,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="24f3e2920a13d7e71884b2736a2496e6d52046ef">
-  Build <code>24f3e29</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
+  Build <code>fd2d32c</code>
 </p></div>
       
     </div>

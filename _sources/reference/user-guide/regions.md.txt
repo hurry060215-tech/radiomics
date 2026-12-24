@@ -71,4 +71,4 @@ print(pooled.features.original_glcm_Contrast)
 
 ## 独立数值验证
 
-六组各向异性合成数据采用固定箱宽 2，在每种方向聚合规则下对照 PyRadiomics 3.0.1。二维部分比较 102 项，2.5D 对三个轴分别比较 93 项，共 4,572 个数值。按 `atol=1e-10, rtol=1e-8` 验算全部通过。附带的[自动回归](https://github.com/hurry060215-tech/radiomics/blob/24f3e2920a13d7e71884b2736a2496e6d52046ef/tests/test_regions.py)还验证了层间绝无邻接、区域互斥、空环、器官边界和不一致坐标网格。
+六组各向异性合成数据采用固定箱宽 2，在每种方向聚合规则下对照 PyRadiomics 3.0.1。二维部分比较 102 项，2.5D 对三个轴分别比较 93 项，共 4,572 个数值。按 `atol=1e-10, rtol=1e-8` 验算全部通过。附带的[自动回归](https://github.com/hurry060215-tech/radiomics/blob/fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064/tests/test_regions.py)还验证了层间绝无邻接、区域互斥、空环、器官边界和不一致坐标网格。

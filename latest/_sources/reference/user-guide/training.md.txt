@@ -18,7 +18,7 @@ orphan: true
 将中心写入 `center`，缺少中心字段时按已声明的外部队列汇总。融合模型沿用具名组件
 输入映射。示例中的 `independent_site` 是研究者声明的数据来源，独立性需要医院自行核实。
 
-可直接复制[字段模板](https://github.com/hurry060215-tech/radiomics/blob/24f3e2920a13d7e71884b2736a2496e6d52046ef/examples/real/external-validation-templates/README.md)，或运行
+可直接复制[字段模板](https://github.com/hurry060215-tech/radiomics/blob/fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064/examples/real/external-validation-templates/README.md)，或运行
 `python examples/real/external_validation.py templates --output site-template`。
 其中包括患者临床表、影像特征表、盲态研究 JSON、延后提供的结局表，以及两个可选
 研究键表，示例行均为虚构。换用真实模型时请同步替换特征、单位、分类和适用的测量定义。
@@ -40,8 +40,12 @@ python examples/real/external_validation.py verify --run external-blind --evalua
 顺序可以改变，重复、额外或缺少 ID 会报错。未观察到的结局保留该患者行、留空 target，
 报告会给出缺失病例数。获得结局文件时可传入数据提供方独立给出的 `--expected-labels-sha256`。
 
-预测归档给出每个来源的病例流、测量协议状态、各数值列的缺失率和超出训练值域的比例，以及
-各中心的患者概率分布。早期模型可能缺少训练缺失计数，报告中保留空值。评价归档保存原始
+预测归档给出每个来源的病例流、测量协议状态、各数值列的缺失率和各中心的患者概率分布。
+新推理包的漂移参考不再携带训练样本的精确最小值与最大值。缺少边界时
+`training_range_status` 为 `not_verified`，超出训练值域的人数和比例均留空。
+旧包保留的边界仍能读取并用于核查。早期模型若缺少缺失计数，缺失率也保留空值。
+最小最大值归一化等模型参数本身可能反映极值。外发前仍须复核列名、编码、协议和参数。
+评价归档保存原始
 结局文件字节、患者级 AUC 与可估计的 DeLong 区间、Brier、对数损失、固定阈值混淆矩阵和五档
 校准。只有单一结局类别的中心单列状态，缺失结局不会进入分母。两份归档都可能含患者资料。
 

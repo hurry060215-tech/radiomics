@@ -570,7 +570,8 @@
 <h2>训练折内的选择与调参<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">selection=&quot;mrmr&quot;</span></code> 和 <code class="docutils literal notranslate"><span class="pre">&quot;rfe&quot;</span></code> 按 <code class="docutils literal notranslate"><span class="pre">top_k</span></code> 选取编码后的特征。原始分类变量只要有一个编码项入选，就计入当折选择次数。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">selection=&quot;lasso&quot;</span></code> 按 <code class="docutils literal notranslate"><span class="pre">alpha</span></code> 进行二分类 L1 Logistic、多分类逐类 L1 Logistic 或平方损失 LASSO。可单独指定 <code class="docutils literal notranslate"><span class="pre">variance</span></code>、<code class="docutils literal notranslate"><span class="pre">correlation</span></code> 和 <code class="docutils literal notranslate"><span class="pre">scale</span></code>。常量列在训练子集内删除。遇到训练时未出现的分类水平会报告错误。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">selection=&quot;lasso&quot;</span></code> 按 <code class="docutils literal notranslate"><span class="pre">alpha</span></code> 进行二分类 L1 Logistic、多分类逐类 L1 Logistic 或平方损失 LASSO。可单独指定 <code class="docutils literal notranslate"><span class="pre">variance</span></code>、<code class="docutils literal notranslate"><span class="pre">correlation</span></code> 和 <code class="docutils literal notranslate"><span class="pre">scale</span></code>。常量列在训练子集内删除。</p></li>
+<li><p>内部验证默认使用 <code class="docutils literal notranslate"><span class="pre">cv_unknown=&quot;mode&quot;</span></code>。某个分类水平只在验证折出现时，使用该训练子集的众数进行编码，并记入 <code class="docutils literal notranslate"><span class="pre">category_audit</span></code>。内层调参、学习曲线及 SVM 校准子折都使用各自训练子集的词表和众数。选择 <code class="docutils literal notranslate"><span class="pre">cv_unknown=&quot;error&quot;</span></code> 或命令行 <code class="docutils literal notranslate"><span class="pre">--cv-unknown</span> <span class="pre">error</span></code> 可以在首次遇到未知的有效输入水平时中止。最终留出预测和新数据预测始终要求入选变量沿用已知水平。请在建模前审查外部数据编码。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">tuning=&quot;grid&quot;</span></code> 检查所有给定候选。<code class="docutils literal notranslate"><span class="pre">&quot;random&quot;</span></code> 从有限网格中无放回抽样。<code class="docutils literal notranslate"><span class="pre">&quot;bayesian&quot;</span></code> 和 <code class="docutils literal notranslate"><span class="pre">&quot;optuna&quot;</span></code> 均使用可选 <code class="docutils literal notranslate"><span class="pre">[optimize]</span></code> 中的 Optuna TPE。在有限候选域内缓存重复建议，最多评价 <code class="docutils literal notranslate"><span class="pre">n_trials</span></code> 组不同位置。固定参数通过 <code class="docutils literal notranslate"><span class="pre">model_params</span></code> 设置。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">class_weight=&quot;balanced&quot;</span></code> 在每一个拟合子集中按类别频率重新计算样本权重，使用支持权重的 Python 估计器。<code class="docutils literal notranslate"><span class="pre">smote=True</span></code> 需要 <code class="docutils literal notranslate"><span class="pre">[smote]</span></code>，仅用于每患者一个观测的纯数值分类训练子集。重采样和类别加权分别运行。</p></li>
 <li><p>选择标准为外层各折的 AUC、多分类宏平均逐类 AUC 或 RMSE 的均值。前两者取最高，RMSE 取最低。完全并列时按候选顺序选取。重复折外概率按患者再次平均后用于描述，留出评价仅使用最终模型。</p></li>
@@ -592,22 +593,25 @@
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">result.tuning</span></code></p></td>
 <td><p>每次候选参数、内层各折分数及赢家</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">result.selection</span></code>、<code class="docutils literal notranslate"><span class="pre">result.selection_stability</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">result.category_audit</span></code></p></td>
+<td><p>发生新水平的折、变量、训练众数及涉及行数。<code class="docutils literal notranslate"><span class="pre">inner_fold</span></code> 和 <code class="docutils literal notranslate"><span class="pre">calibration_fold</span></code> 的 0 表示未细分至该层。<code class="docutils literal notranslate"><span class="pre">training_mode</span></code> 表示使用训练众数，<code class="docutils literal notranslate"><span class="pre">unused</span></code> 表示该变量未参与当折预测。计数为观测行数，重复验证和不同拟合阶段的记录不可直接相加</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">result.selection</span></code>、<code class="docutils literal notranslate"><span class="pre">result.selection_stability</span></code></p></td>
 <td><p>每折和最终保留的原始变量、外层训练折入选频率</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">result.cv_results</span></code>、<code class="docutils literal notranslate"><span class="pre">result.learning_curve</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">result.cv_results</span></code>、<code class="docutils literal notranslate"><span class="pre">result.learning_curve</span></code></p></td>
 <td><p>各次外层验证分数、不同训练规模下的评价</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">result.oof_predictions</span></code>、<code class="docutils literal notranslate"><span class="pre">result.pooled_oof</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">result.oof_predictions</span></code>、<code class="docutils literal notranslate"><span class="pre">result.pooled_oof</span></code></p></td>
 <td><p>每次重复及汇总后的逐患者折外预测</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">result.predictions</span></code>、<code class="docutils literal notranslate"><span class="pre">result.metrics</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">result.predictions</span></code>、<code class="docutils literal notranslate"><span class="pre">result.metrics</span></code></p></td>
 <td><p>各留出组逐患者预测、缺失随访数和患者级指标。二分类留出组各类至少两人时可计算 DeLong 区间</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">result.resources</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">result.resources</span></code></p></td>
 <td><p>预处理和拟合阶段的墙钟时间、进程 CPU 时间、可用时的进程 RSS 与累计峰值工作集，内存按 MiB 记录</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">models/</span></code>、<code class="docutils literal notranslate"><span class="pre">manifest.json</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">models/</span></code>、<code class="docutils literal notranslate"><span class="pre">manifest.json</span></code></p></td>
 <td><p>原生 JSON、可选估计器 Joblib、特征协议、模型配置、版本与文件 SHA-256</p></td>
 </tr>
 </tbody>
@@ -726,8 +730,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="24f3e2920a13d7e71884b2736a2496e6d52046ef">
-  Build <code>24f3e29</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
+  Build <code>fd2d32c</code>
 </p></div>
       
     </div>

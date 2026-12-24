@@ -477,9 +477,32 @@
   <section id="id1">
 <h1>本地中文研究向导<a class="headerlink" href="#id1" title="Link to this heading">#</a></h1>
 <p>从完整仓库或解压后的 sdist 运行 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">examples/wizard/app.py</span></code>。源码方式可在项目根目录安装 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;.[desktop,dicom,filters]&quot;</span></code>，Python 需支持 Tk。Windows 双击根目录的 <code class="docutils literal notranslate"><span class="pre">Radiomics.cmd</span></code>，启动器优先使用同目录的 <code class="docutils literal notranslate"><span class="pre">.venv</span></code>。<a class="reference internal" href="../../installation.html"><span class="std std-doc">安装与首次运行</span></a></p>
-<p>Windows x64 用户也可以从<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/actions/workflows/release.yml">候选构建</a>下载 <code class="docutils literal notranslate"><span class="pre">radiomics-wizard-windows-x86_64</span></code>，解压后双击 <code class="docutils literal notranslate"><span class="pre">Radiomics.cmd</span></code>。电脑需要 Python 3.9–3.12 和 Tk。启动器验证随包 wheel 的 SHA-256，把依赖安装到套件的专属环境。首次安装需联网，后续分析在本机运行。</p>
+<section id="windows">
+<h2>离线安装 Windows 套件<a class="headerlink" href="#windows" title="Link to this heading">#</a></h2>
+<p>从<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/actions/workflows/release.yml">候选构建</a>下载与本机 CPython 次版本相符的桌面套件。先运行 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">--version</span></code>，再核对制品名称和 <code class="docutils literal notranslate"><span class="pre">kit.json</span></code> 的 <code class="docutils literal notranslate"><span class="pre">python</span></code> 字段。3.11 套件沿用 <code class="docutils literal notranslate"><span class="pre">radiomics-wizard-windows-x86_64</span></code>，其他版本看名称中的 Python 标记。</p>
+<ol class="arabic simple">
+<li><p>使用 Windows x64 标准 CPython 3.9 至 3.14，安装时选择 Tk 和 pip。自由线程构建、32 位和 ARM64 Python 暂未覆盖。</p></li>
+<li><p>核对下载来源和制品摘要，完整解压到可写的新目录。不要复制其他电脑创建的 <code class="docutils literal notranslate"><span class="pre">.wizard-env</span></code>。</p></li>
+<li><p>双击 <code class="docutils literal notranslate"><span class="pre">Radiomics.cmd</span></code>。启动器验证主 wheel、依赖清单和所有依赖 wheel 的 SHA-256，首次从本地文件创建专属运行环境。安装过程关闭包索引、网络解析和传递依赖搜索，后续启动复用已验证环境。</p></li>
+<li><p>在“我的研究”运行一个模拟研究。也可在解压目录下先做下列检查。验证命令只读取文件，不创建环境。</p></li>
+</ol>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">examples</span><span class="p">/</span><span class="n">wizard</span><span class="p">/</span><span class="n">bootstrap</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-verify-only</span>
+<span class="n">python</span> <span class="n">examples</span><span class="p">/</span><span class="n">wizard</span><span class="p">/</span><span class="n">bootstrap</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-demo-output</span> <span class="n">results</span><span class="p">/</span><span class="n">offline-demo</span>
+</pre></div>
+</div>
+<p>若校验失败或解释器版本不匹配，请重新解压与本机匹配的完整套件。单个文件的校验不能代替对下载来源的确认。</p>
 <section id="id2">
-<h2>运行示例<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<h3>维护者构建<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">tools/build_wizard_kit.py</span></code> 只组装 <code class="docutils literal notranslate"><span class="pre">desktop</span></code>、<code class="docutils literal notranslate"><span class="pre">dicom</span></code>、<code class="docutils literal notranslate"><span class="pre">filters</span></code> 和基础依赖，包含 NIfTI、Excel、DICOM、滤波所需的二进制 wheel。无需安装 PyRadiomics 参考实现。</p>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">build_wizard_kit</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-wheel</span> <span class="p">&lt;</span><span class="n">Windows候选wheel</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-python</span> <span class="n">3</span><span class="p">.</span><span class="n">11</span> <span class="p">-</span><span class="n">-output</span> <span class="n">desktop-kit</span>
+<span class="n">python</span> <span class="n">tools</span><span class="p">/</span><span class="n">build_wizard_kit</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-wheel</span> <span class="p">&lt;</span><span class="n">Windows候选wheel</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-python</span> <span class="n">3</span><span class="p">.</span><span class="n">11</span> <span class="p">-</span><span class="n">-wheelhouse</span> <span class="n">verified-wheels</span> <span class="p">-</span><span class="n">-output</span> <span class="n">offline-kit</span>
+</pre></div>
+</div>
+<p>第一条在联网的构建机按仓库的 <code class="docutils literal notranslate"><span class="pre">examples/wizard/wheelhouse-lock.json</span></code> 下载依赖，第二条只接受本地目录中同名同摘要的文件。<code class="docutils literal notranslate"><span class="pre">--python</span></code> 默认匹配运行构建脚本的解释器。依赖维护者可用 Python 3.11 及以上版本、<code class="docutils literal notranslate"><span class="pre">packaging</span></code> 和 <code class="docutils literal notranslate"><span class="pre">uv</span></code> 运行 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">tools/lock_wizard_wheels.py</span> <span class="pre">--output</span> <span class="pre">review.json</span></code>，逐版本审阅文件名和摘要后再更新锁文件。每个版本要用断开包索引的全新环境通过实例复验。</p>
+</section>
+</section>
+<section id="id3">
+<h2>运行示例<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
 <p>在「我的研究」直接运行模拟数据，也可以先点「新建项目」。一个项目目录包含 <code class="docutils literal notranslate"><span class="pre">radiomics-project.json</span></code> 及多个独立任务。重启后用「打开项目」恢复历史记录。单次分析目录可在「研究成果」中单独打开。</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -500,13 +523,13 @@
 </tbody>
 </table>
 </div>
-<p>点「查看本次结果」打开结果目录中的索引。影像示例也可在终端运行：</p>
+<p>点「查看本次结果」打开结果目录中的索引。任务运行时可点「取消任务」。关闭窗口时也可确认取消，程序会先结束当前分析进程、保存日志并记录「已取消」。中止后的文件可能不完整，后续步骤不会继续。请在新目录重试。影像示例也可在终端运行。</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/wizard/app.py<span class="w"> </span>--demo-output<span class="w"> </span>results/first-demo
 </pre></div>
 </div>
 </section>
-<section id="id3">
-<h2>使用自己的资料<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<section id="id4">
+<h2>使用自己的资料<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p><strong>数据管理</strong>。在「表格与随访」读取 CSV 或 Excel，核对编号并按需连接临床和随访表。一对一匹配失败会生成未匹配清单。DICOM 入口支持<a class="reference internal" href="dicom-rtstruct.html"><span class="std std-doc">经典 CT/MR 和单序列 RTSTRUCT</span></a>。</p></li>
 <li><p><strong>影像分析</strong>。选择配对文件夹或清单，检查 ROI、物理间距与灰度分箱，再选择<a class="reference internal" href="filters.html"><span class="std std-doc">特征方案</span></a>。支持瘤内、瘤周和严格配对的<a class="reference internal" href="imaging-workflows.html"><span class="std std-doc">多期变化</span></a>。仅在确认头文件舍入的情况下设置正容差。</p></li>
@@ -515,12 +538,15 @@
 <li><p><strong>研究成果</strong>。选择一次任务查看各步记录数、排除原因、命令参数、日志及 Python 复现代码。可把转换清单送到提取页，或把已核对的表格送到建模页。项目中的每次运行保存为项目下的新目录。</p></li>
 </ul>
 </section>
-<section id="id4">
-<h2>复现分析<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">results.html</span></code> 链接图表、结果表、模型及运行记录，<code class="docutils literal notranslate"><span class="pre">workflow.json</span></code> 保存实际命令与位置参数，<code class="docutils literal notranslate"><span class="pre">run.log</span></code> 保存命令输出，<code class="docutils literal notranslate"><span class="pre">receipt.json</span></code> 记录各步骤退出码和病例流。用原 Python 环境重放到新的输出目录：</p>
+<section id="id5">
+<h2>复现分析<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">results.html</span></code> 链接图表、结果表、模型及运行记录。<code class="docutils literal notranslate"><span class="pre">workflow.json</span></code> 保留命令参数、相对位置与外部文件槽位。<code class="docutils literal notranslate"><span class="pre">run.log</span></code> 保存命令输出。<code class="docutils literal notranslate"><span class="pre">receipt.json</span></code> 记录各步骤退出码和病例流。请先检查来源和命令，只执行可信研究产生的复现代码。</p>
+<p>在仓库或桌面套件根目录，用原 Python 环境指定新的结果目录。若工作流含外部输入 <code class="docutils literal notranslate"><span class="pre">{input:1}</span></code>、<code class="docutils literal notranslate"><span class="pre">{input:2}</span></code> 等，按编号顺序重复传入 <code class="docutils literal notranslate"><span class="pre">--input</span></code>。从其他目录调用时可用 <code class="docutils literal notranslate"><span class="pre">--repo</span></code> 指定源码或桌面套件根目录。</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>results/first-demo/replay.py<span class="w"> </span>results/repeated-demo
+python<span class="w"> </span>results/my-study/replay.py<span class="w"> </span>results/new-study<span class="w"> </span>--input<span class="w"> </span>data/patients.csv
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">{project}</span></code> 指原任务的上级目录，<code class="docutils literal notranslate"><span class="pre">{output}</span></code> 指新的结果目录。重放只替换记录为路径的位置一次，路径或标签本身包含的花括号保持原值。</p>
 <p>真实资料的结果目录可以包含个体预测、训练模型及本机路径，适合由研究组在本地管理。</p>
 </section>
 </section>
@@ -572,9 +598,13 @@
   </div>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">运行示例</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">使用自己的资料</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">复现分析</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#windows">离线安装 Windows 套件</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">维护者构建</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">运行示例</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">使用自己的资料</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">复现分析</a></li>
 </ul>
   </nav></div>
 
@@ -622,8 +652,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="24f3e2920a13d7e71884b2736a2496e6d52046ef">
-  Build <code>24f3e29</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="fd2d32c7bfa8328ccc48a7e3b5a95f62e6aa6064">
+  Build <code>fd2d32c</code>
 </p></div>
       
     </div>
