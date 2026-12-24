@@ -313,6 +313,7 @@ def _fit(method, x, time, event, patients, options):
             fractions=options["fractions"],
             screen_k=options["screen_k"],
             selection=options["selection"],
+            cv_loss=options["cv_loss"],
         )
         path = model.path.rename(columns=lambda name: "term::" + name).reset_index()
         tables = dict(
@@ -357,6 +358,7 @@ def compare_survival(
     l1_ratio=0.5,
     screen_k=None,
     selection="min",
+    cv_loss="grouped",
     alphas=None,
     fractions=None,
     tau=None,
@@ -417,6 +419,7 @@ def compare_survival(
         l1_ratio=l1_ratio,
         screen_k=screen_k,
         selection=selection,
+        cv_loss=cv_loss,
         alphas=None if alphas is None else list(map(float, alphas)),
         fractions=None if fractions is None else list(map(float, fractions)),
         trees=trees,
@@ -445,6 +448,9 @@ def compare_survival(
         bins=bins,
         thresholds=thresholds.tolist(),
         ties="breslow",
+        ipcw_event="G(T-)",
+        ipcw_control="G(horizon)",
+        risk_ties="exact",
     )
     fits = {}
     outputs = {

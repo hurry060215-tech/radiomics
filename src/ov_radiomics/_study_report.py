@@ -243,7 +243,8 @@ def write_report(stage, summary, tables, model):
             "brier": "Brier",
             "sensitivity": "敏感度",
             "specificity": "特异度",
-            "calibration_intercept": "校准截距",
+            "calibration_in_the_large": "整体校准截距（CITL）",
+            "calibration_intercept": "联合拟合截距",
             "calibration_slope": "校准斜率",
         }
     )
@@ -271,6 +272,8 @@ def write_report(stage, summary, tables, model):
         '<h2 id="metrics">模型评价</h2>',
         f"<p>每个模型共用 {cfg['folds']} 折训练划分。每折独立填补、编码和筛选特征。"
         f"概率达到 {cfg['threshold']:.4g} 时判为阳性。表中 AUC 的 95% 区间只针对留出组计算。</p>",
+        "<p>CITL 固定校准斜率为 1，正值表示整体低估，负值表示整体高估。"
+        "联合拟合截距和校准斜率则由同一个两参数模型估计。</p>",
         _show(
             metrics[
                 [
@@ -283,7 +286,8 @@ def write_report(stage, summary, tables, model):
                     "Brier",
                     "敏感度",
                     "特异度",
-                    "校准截距",
+                    "整体校准截距（CITL）",
+                    "联合拟合截距",
                     "校准斜率",
                 ]
             ]
@@ -310,7 +314,7 @@ def write_report(stage, summary, tables, model):
     if (tables["metrics"].calibration_status != "ok").any():
         report.append(
             '<p>校准回归中无法估计的结果以空值标记，详见<a href="tables/metrics.csv">'
-            "模型汇总</a>的 calibration_status。</p>"
+            "模型汇总</a>的 citl_status 和 calibration_status。</p>"
         )
     report.append('<div class="grid">')
     if (folder / "roc.png").is_file():

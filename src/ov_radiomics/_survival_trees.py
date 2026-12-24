@@ -45,7 +45,28 @@ def _tree(estimator, x, scale):
     return nodes
 
 
-def _check_steps(times, values, maximum, *, survival):
+def _boost_baseline(time, event, risk):
+    """Breslow baseline using a log-sum-exp denominator for each risk set."""
+    if not np.isfinite(risk).all():
+        raise ValueError("Training produced nonfinite tree scores.")
+    times, counts = np.unique(time[event], return_counts=True)
+    order = np.argsort(time, kind="stable")
+    totals = np.logaddexp.accumulate(risk[order][::-1])[::-1]
+    increments = np.log(counts) - totals[np.searchsorted(time[order], times)]
+    log_hazard = np.logaddexp.accumulate(increments)
+    if not np.isfinite(log_hazard).all():
+        raise ValueError("Nonfinite log cumulative hazard.")
+    # Keep the v1 numeric representation wherever it can carry the curve.
+    # Extreme log hazards must never silently become zero or infinity.
+    limits = np.finfo(float)
+    log_scale = bool(
+        log_hazard.min() < np.log(limits.tiny) or log_hazard.max() >= np.log(limits.max)
+    )
+    hazard = log_hazard if log_scale else np.exp(log_hazard)
+    return [times.tolist(), hazard.tolist()], log_scale
+
+
+def _check_steps(times, values, maximum, *, survival, log_scale=False):
     if not isinstance(times, list) or not isinstance(values, list) or len(times) != len(values):
         raise ValueError("Invalid tree curve lengths.")
     t = np.asarray(times, dtype=float)
@@ -58,7 +79,7 @@ def _check_steps(times, values, maximum, *, survival):
         or np.any(t < 0)
         or np.any(t > maximum)
         or np.any(np.diff(t) <= 0)
-        or np.any(y < 0)
+        or (not log_scale and np.any(y < 0))
     ):
         raise ValueError("Invalid event-time steps.")
     if survival:
@@ -139,9 +160,10 @@ class SurvivalTreeModel:
     risk_cutoff: float
     max_followup: float
     baseline: list
+    log_scale: bool = False
 
     def to_dict(self):
-        return dict(
+        payload = dict(
             schema="ov-radiomics.survival-trees.v1",
             kind=self.kind,
             features=list(self.features),
@@ -150,19 +172,37 @@ class SurvivalTreeModel:
             max_followup=self.max_followup,
             baseline=deepcopy(self.baseline),
         )
+        if self.log_scale:
+            payload["schema"] = "ov-radiomics.survival-trees.v2"
+            payload["log_baseline"] = payload.pop("baseline")
+        return payload
 
     @classmethod
     def from_dict(cls, values):
-        fields = {"schema", "kind", "features", "trees", "risk_cutoff", "max_followup", "baseline"}
+        if not isinstance(values, dict):
+            raise ValueError("Invalid tree survival model schema.")
+        log_scale = values.get("schema") == "ov-radiomics.survival-trees.v2"
+        baseline_field = "log_baseline" if log_scale else "baseline"
+        fields = {
+            "schema",
+            "kind",
+            "features",
+            "trees",
+            "risk_cutoff",
+            "max_followup",
+            baseline_field,
+        }
         if (
-            not isinstance(values, dict)
-            or set(values) != fields
-            or values["schema"] != "ov-radiomics.survival-trees.v1"
+            set(values) != fields
+            or (not log_scale and values["schema"] != "ov-radiomics.survival-trees.v1")
+            or (log_scale and values["kind"] != "boosting")
         ):
             raise ValueError("Invalid tree survival model schema.")
         data = deepcopy(values)
         del data["schema"]
-        model = cls(**data)
+        if log_scale:
+            data["baseline"] = data.pop("log_baseline")
+        model = cls(**data, log_scale=log_scale)
         if (
             model.kind not in ("rsf", "boosting")
             or not isinstance(model.features, list)
@@ -180,7 +220,7 @@ class SurvivalTreeModel:
         if model.kind == "boosting":
             if not isinstance(model.baseline, list) or len(model.baseline) != 2:
                 raise ValueError("A boosted model requires a cumulative baseline hazard.")
-            _check_steps(*model.baseline, model.max_followup, survival=False)
+            _check_steps(*model.baseline, model.max_followup, survival=False, log_scale=log_scale)
         elif model.baseline != []:
             raise ValueError("Forest probabilities must use the fitted leaf curves.")
         return model
@@ -194,9 +234,12 @@ class SurvivalTreeModel:
         if not np.isfinite(risk).all():
             raise ValueError("Nonfinite tree risk score.")
         if self.kind == "boosting":
-            hazards = _step(*self.baseline, times, 0.0)
-            with np.errstate(divide="ignore"):
-                probs = np.exp(-np.exp(np.minimum(risk[:, None] + np.log(hazards), 7.0)))
+            if self.log_scale:
+                log_hazard = _step(*self.baseline, times, -np.inf)
+            else:
+                with np.errstate(divide="ignore"):
+                    log_hazard = np.log(_step(*self.baseline, times, 0.0))
+            probs = np.exp(-np.exp(np.minimum(risk[:, None] + log_hazard, 7.0)))
         probs[:, np.asarray(times) > self.max_followup] = np.nan
         frame = pd.DataFrame(
             dict(risk_score=risk, risk_group=np.where(risk >= self.risk_cutoff, "High", "Low")),
@@ -237,17 +280,12 @@ def fit_survival_tree(
     if model == "rsf":
         fitted = [_tree(tree, x, None) for tree in estimator.estimators_]
         baseline = []
+        log_scale = False
     else:
         fitted = [_tree(tree, x, estimator.learning_rate) for tree in estimator.estimators_[:, 0]]
-        times, counts = np.unique(time[event], return_counts=True)
-        order = np.argsort(time)
-        totals = np.exp(risk[order])[::-1].cumsum()[::-1]
-        baseline = [
-            times.tolist(),
-            np.cumsum(counts / totals[np.searchsorted(time[order], times)]).tolist(),
-        ]
+        baseline, log_scale = _boost_baseline(time, event, risk)
     saved = SurvivalTreeModel(
-        model, list(data), fitted, float(np.median(risk)), float(time.max()), baseline
+        model, list(data), fitted, float(np.median(risk)), float(time.max()), baseline, log_scale
     )
     # An unsupported version of the optional backend must fail closed on conversion.
     check = np.unique(np.quantile(time, [0.25, 0.5, 0.75, 1.0]))

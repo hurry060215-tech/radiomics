@@ -63,6 +63,33 @@ def test_invalid_populations_and_null_comparison():
         evaluation.reclassification([1, 0, 0], a[:3], a[:3])
 
 
+def test_binary_stability_and_direct_selection_use_same_logistic_loss():
+    import ov_radiomics as rad
+
+    data = rad.datasets.binary().dropna(subset=["outcome"])
+    cols = ["volume", "texture", "age", "noise"]
+    train = data.query("split=='train'")
+    y = train.outcome.astype(int)
+    model = rad.FeatureSelector(backend="rust", univariate=None)
+    computed = evaluation.stability(data, cols, method="lasso", cv=3, repeats=1)
+    assert computed.attrs["sparse_method"] == "binary_l1_logistic"
+    flags = computed.set_index("feature")
+    for f, (idx, _) in enumerate(rad.training_folds(train.patient_id, y, cv=3, seed=42), 1):
+        fit = model.fit(train[cols].iloc[idx], y.iloc[idx])
+        assert fit.sparse_method_ == "binary_l1_logistic"
+        assert set(flags.loc[flags[f"repeat_1_fold_{f}"] == 1].index) == set(fit.selected_features_)
+    legacy = evaluation.stability(
+        data, cols, method="lasso", cv=3, repeats=1, sparse_method="squared_lasso"
+    )
+    assert legacy.attrs["sparse_method"] == "squared_lasso"
+    path = model.fit_path(train[cols], y, patients=train.patient_id, alphas=[0.01, 0.02])
+    assert path.sparse_method_ == "squared_lasso"
+    j = list(path.lasso_path_["alphas"]).index(path.alpha_)
+    np.testing.assert_allclose(
+        path.coefficients_, path.lasso_path_["coefficients"][:, j], atol=1e-7
+    )
+
+
 def test_stability_never_learns_from_validation_rows():
     import ov_radiomics as rad
 

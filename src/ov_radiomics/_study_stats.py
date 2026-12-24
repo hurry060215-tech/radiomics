@@ -170,16 +170,40 @@ def _unavailable(n, used, reason):
     return pd.DataFrame([dict(n_used=used, n_dropped=n - used, status=reason)])
 
 
+def _calibration_in_the_large(y, offset):
+    """Fit one intercept at fixed slope 1. The score is monotone in the intercept."""
+    observed = np.mean(y)
+    if not 0.0 < observed < 1.0:
+        return np.nan
+    # At the lower bound all probabilities are <= prevalence, and conversely
+    # for the upper bound. Probabilities were clipped before taking logits.
+    target = np.log(observed) - np.log1p(-observed)
+    lower, upper = target - offset.max(), target - offset.min()
+    for _ in range(64):
+        mid = (lower + upper) / 2
+        if mid == lower or mid == upper:
+            break
+        if np.mean(1 / (1 + np.exp(-mid - offset))) < observed:
+            lower = mid
+        else:
+            upper = mid
+    return float((lower + upper) / 2)
+
+
 def calibration(y, p, patient_ids):
-    """Joint intercept and slope of the held-out logit calibration model."""
+    """Report both fixed-unit-slope CITL and joint logistic recalibration."""
     clipped = np.clip(p, 1e-10, 1 - 1e-10)
+    logits = np.log(clipped) - np.log1p(-clipped)
+    citl = _calibration_in_the_large(y, logits)
     result = dict(
+        calibration_in_the_large=citl,
+        citl_status="ok" if np.isfinite(citl) else "single_observed_class",
         calibration_intercept=np.nan,
         calibration_slope=np.nan,
         n_clipped=int(np.count_nonzero(clipped != p)),
     )
     try:
-        table = _logit_table((np.log(clipped) - np.log1p(-clipped))[:, None], y, patient_ids)
+        table = _logit_table(logits[:, None], y, patient_ids)
     except ValueError as error:
         return dict(**result, calibration_status=str(error))
     result.update(

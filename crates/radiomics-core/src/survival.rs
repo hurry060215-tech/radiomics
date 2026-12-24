@@ -17,7 +17,6 @@ pub use penalized::{fit_cox_path, CoxPath, CoxPathConfig, CoxPathPoint, Penalize
 #[cfg(test)]
 mod tests;
 
-const SCORE_TOLERANCE: f64 = 1e-8;
 const Z95: f64 = 1.959_963_984_540_054;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -404,8 +403,7 @@ pub fn logrank(time: &[f64], event: &[u8], group: &[u8]) -> RadResult<LogrankRes
     })
 }
 
-// Fenwick tree of scores in the current risk set. Ties use the numerical
-// difference itself, avoiding cancellation at values close to the tolerance.
+// Exact score ties preserve ranks after strictly monotone score transformations.
 struct ScoreRanks {
     sorted: Vec<f64>,
     counts: Vec<u64>,
@@ -494,7 +492,7 @@ pub fn time_dependent_roc(
         .iter()
         .map(|&i| {
             if time[i] <= horizon {
-                1. / reverse.at(time[i])
+                1. / reverse.before(time[i])
             } else {
                 0.
             }
@@ -517,7 +515,7 @@ pub fn time_dependent_roc(
         } else {
             positives += weights[k];
         }
-        if k + 1 < order.len() && risk[i] - risk[order[k + 1]] <= SCORE_TOLERANCE {
+        if k + 1 < order.len() && risk[i] == risk[order[k + 1]] {
             continue;
         }
         let point = RocPoint {

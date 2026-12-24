@@ -125,14 +125,19 @@ def stability(
     seed=42,
     alpha=0.01,
     correlation=0.9,
+    sparse_method=None,
 ):
     """Repeat the full screening pipeline on development folds, grouped by patient.
 
     Returns one row per numeric feature including the fold indicators and
-    selection frequency. No downstream validation scores enter the ranking.
+    selection frequency. Binary LASSO uses L1 Logistic as in study and ml.
+    Use sparse_method="squared_lasso" to reproduce squared-loss binary screening.
+    No downstream validation scores enter the ranking.
     """
     if method not in ("mrmr", "rfe", "lasso", "filter") or type(repeats) is not int or repeats < 1:
         raise ValueError("Choose mrmr, rfe, lasso or filter and at least one repeat.")
+    if method != "lasso" and sparse_method is not None:
+        raise ValueError("sparse_method only applies to LASSO stability.")
     if isinstance(features, str) or not data.columns.is_unique:
         raise ValueError("Supply distinct numerical features.")
     features = list(features)
@@ -158,6 +163,7 @@ def stability(
         task=task,
         backend="rust",
         lasso=method == "lasso",
+        sparse_method=sparse_method,
         alpha=alpha,
         univariate=None,
         corr_threshold=correlation,
@@ -176,4 +182,7 @@ def stability(
             flags[f"repeat_{repeat + 1}_fold_{fold + 1}"] = [int(f in selected) for f in features]
     result = pd.DataFrame(flags, index=pd.Index(features, name="feature"))
     result.insert(0, "frequency", result.mean(axis=1))
-    return result.sort_values("frequency", ascending=False, kind="stable").reset_index()
+    result = result.sort_values("frequency", ascending=False, kind="stable").reset_index()
+    if method == "lasso":
+        result.attrs["sparse_method"] = selector.sparse_method_
+    return result

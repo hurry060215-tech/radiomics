@@ -100,7 +100,11 @@ class NativeFeatureSelector:
         preprocessing = dict(scaling=self.scale or "none", all_missing=self.all_missing)
         sparse = self.sparse_method
         if sparse is None and self.lasso:
-            sparse = "ovr_l1_logistic" if task == "multiclass" else "squared_lasso"
+            sparse = {
+                "binary": "binary_l1_logistic",
+                "multiclass": "ovr_l1_logistic",
+                "regression": "squared_lasso",
+            }[task]
         if self.ranking is not None or self.top_k is not None:
             if sparse is not None:
                 raise ValueError("Use lasso=False when ranking by mRMR or RFE.")
@@ -183,7 +187,9 @@ class NativeFeatureSelector:
                 for r in selector["univariate_results"]
             ]
         )
-        self.alpha_ = None if selector["sparse"] is None else selector["sparse"]["spec"]["alpha"]
+        spec = selector["sparse"]["spec"] if selector["sparse"] is not None else {}
+        self.alpha_ = spec.get("alpha")
+        self.sparse_method_ = spec.get("method")
         self.ranking_ = pd.DataFrame(
             [
                 dict(feature=self.feature_names_in_[item["feature_index"]], score=item["score"])
@@ -281,7 +287,11 @@ class NativeFeatureSelector:
             raise ValueError("Non-finite CV loss. Check feature and target scales.")
         chosen = float(grid[mean.argmin()])
         screen, weights, _ = path(np.arange(len(frame)))
-        fitted = NativeFeatureSelector(**dict(self.get_params(), alpha=chosen, alphas=None))
+        # This explicit path is always squared loss. Refit the chosen point
+        # under exactly the same objective even for binary response vectors.
+        fitted = NativeFeatureSelector(
+            **dict(self.get_params(), alpha=chosen, alphas=None, sparse_method="squared_lasso")
+        )
         fitted.fit(frame, y)
         self._adopt(fitted._state)
         self.classes_ = fitted.classes_

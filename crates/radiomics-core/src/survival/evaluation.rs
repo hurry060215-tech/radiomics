@@ -1,7 +1,6 @@
 //! Right-censoring weights, horizon-specific clinical utility and competing risks.
 use super::{
     counts, invalid, ordered, validate, validate_risk, ConcordanceResult, MetricStatus, ScoreRanks,
-    SCORE_TOLERANCE,
 };
 use crate::errors::RadResult;
 use serde::{Deserialize, Serialize};
@@ -21,6 +20,15 @@ impl Censoring {
                 })
                 .collect(),
         )
+    }
+
+    /// A failure precedes censoring at the same instant, so it is observed
+    /// with probability G(t-). An event-free control at h instead needs G(h).
+    pub(super) fn before(&self, t: f64) -> f64 {
+        match self.0.partition_point(|v| v.0 < t) {
+            0 => 1.,
+            k => self.0[k - 1].1,
+        }
     }
 
     pub(super) fn at(&self, t: f64) -> f64 {
@@ -65,23 +73,13 @@ pub(super) fn concordance(
                 if time[i] >= tau {
                     continue;
                 }
-                if let Some(status) = g.unsupported(time[i]) {
-                    return Ok(ConcordanceResult {
-                        status,
-                        comparable_pairs: 0,
-                        c_index: None,
-                    });
-                }
-                1. / g.at(time[i]).powi(2)
+                // Training follow-up and G(tau-) were checked before this loop.
+                1. / g.before(time[i]).powi(2)
             } else {
                 1.
             };
-            let lower = ranks
-                .sorted
-                .partition_point(|&v| risk[i] - v > SCORE_TOLERANCE);
-            let upper = ranks
-                .sorted
-                .partition_point(|&v| risk[i] - v >= -SCORE_TOLERANCE);
+            let lower = ranks.sorted.partition_point(|&v| v < risk[i]);
+            let upper = ranks.sorted.partition_point(|&v| v <= risk[i]);
             credit +=
                 weight * (ranks.count_through(lower) + ranks.count_through(upper)) as f64 / 2.;
             total += weight * at_risk as f64;
@@ -120,7 +118,16 @@ pub fn uno_c_index(
         return Err(invalid("Specify a finite positive Uno truncation time."));
     }
     let g = Censoring::fit(train_time, train_event);
-    if let Some(status) = g.unsupported(tau) {
+    // Uno truncation excludes events exactly at tau, so censoring at tau
+    // itself cannot invalidate earlier pairs.
+    let unsupported = if tau > g.0.last().unwrap().0 {
+        Some(MetricStatus::OutsideTrainingFollowup)
+    } else if g.before(tau) <= 0. {
+        Some(MetricStatus::NoCensoringSupport)
+    } else {
+        None
+    };
+    if let Some(status) = unsupported {
         validate(time, event)?;
         validate_risk(time, risk)?;
         return Ok(ConcordanceResult {
@@ -197,7 +204,7 @@ pub fn score_horizon(
         let (w_pos, w_neg) = if time[i] > horizon {
             (0., 1. / g.at(horizon))
         } else if event[i] == 1 {
-            (1. / g.at(time[i]), 0.)
+            (1. / g.before(time[i]), 0.)
         } else {
             (0., 0.)
         };

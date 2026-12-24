@@ -212,24 +212,45 @@ fn lasso(x: &NumericBuffer, y: &[f64], spec: &SparseSpec) -> RadResult<(Vec<f64>
         .collect();
     let mut residual: Vec<_> = y.iter().map(|v| ymean - v).collect();
     let mut w = vec![0.0; p];
-    for iteration in 0..=spec.max_iterations {
+    let refresh = |weights: &[f64], residual: &mut [f64]| {
+        for (i, r) in residual.iter_mut().enumerate() {
+            *r = ymean - y[i]
+                + weights
+                    .iter()
+                    .zip(&columns)
+                    .map(|(v, c)| v * c[i])
+                    .sum::<f64>();
+        }
+    };
+    let optimality = |weights: &[f64], residual: &[f64]| -> RadResult<f64> {
         let gradient: Vec<_> = columns
             .iter()
-            .map(|column| {
-                column
-                    .iter()
-                    .zip(&residual)
-                    .map(|(a, b)| a * b)
-                    .sum::<f64>()
-                    / n
-            })
+            .map(|column| column.iter().zip(residual).map(|(a, b)| a * b).sum::<f64>() / n)
             .collect();
         if gradient.iter().any(|v| !v.is_finite()) {
             return Err(convergence(
                 "LASSO gradient became nonfinite; check input scale.",
             ));
         }
-        let maximum = kkt(&gradient, &w, spec.alpha, residual.iter().sum::<f64>() / n);
+        Ok(kkt(
+            &gradient,
+            weights,
+            spec.alpha,
+            residual.iter().sum::<f64>() / n,
+        ))
+    };
+    for iteration in 0..=spec.max_iterations {
+        // Incremental updates can drift on long, ill-conditioned paths. Check
+        // convergence against freshly reconstructed residuals as well.
+        let fresh = iteration % 64 == 0 || iteration == spec.max_iterations;
+        if fresh && iteration != 0 {
+            refresh(&w, &mut residual);
+        }
+        let mut maximum = optimality(&w, &residual)?;
+        if !fresh && maximum <= spec.tolerance {
+            refresh(&w, &mut residual);
+            maximum = optimality(&w, &residual)?;
+        }
         if maximum <= spec.tolerance {
             let intercept = ymean - means.iter().zip(&w).map(|(a, b)| a * b).sum::<f64>();
             let objective = residual.iter().map(|r| r * r).sum::<f64>() / (2.0 * n)
@@ -277,15 +298,15 @@ fn lasso(x: &NumericBuffer, y: &[f64], spec: &SparseSpec) -> RadResult<(Vec<f64>
     )))
 }
 
-fn binary_value(logits: &[f64], y: &[f64], w: &[f64], alpha: f64) -> f64 {
+fn logistic_loss(logits: &[f64], y: &[f64]) -> f64 {
     logits
         .iter()
         .zip(y)
-        .map(|(&z, &y)| softplus(z) - y * z)
+        .map(|(&z, &label)| softplus(if label == 1. { -z } else { z }))
         .sum::<f64>()
         / y.len() as f64
-        + alpha * w.iter().map(|v| v.abs()).sum::<f64>()
 }
+
 fn l1_logistic(
     x: &NumericBuffer,
     y: &[f64],
@@ -299,6 +320,16 @@ fn l1_logistic(
     // Cyclic coordinate Newton updates with a composite Armijo line search.
     // The intercept coordinate is updated by the same numerical loop but never penalized.
     for iteration in 0..=spec.max_iterations {
+        // Refresh on each sweep in O(np), bounding cumulative update drift.
+        if iteration > 0 {
+            for (z, row) in logits.iter_mut().zip(x.values.chunks(p)) {
+                *z = b + row
+                    .iter()
+                    .zip(&w)
+                    .map(|(v, weight)| v * weight)
+                    .sum::<f64>();
+            }
+        }
         let residual: Vec<_> = logits
             .iter()
             .zip(y)
@@ -325,7 +356,10 @@ fn l1_logistic(
                 FitReport {
                     converged: true,
                     iterations: iteration,
-                    objective: Some(binary_value(&logits, y, &w, spec.alpha)),
+                    objective: Some(
+                        logistic_loss(&logits, y)
+                            + spec.alpha * w.iter().map(|v| v.abs()).sum::<f64>(),
+                    ),
                     gradient_or_kkt_inf: Some(maximum),
                 },
             ));
@@ -333,6 +367,8 @@ fn l1_logistic(
         if iteration == spec.max_iterations {
             break;
         }
+        let mut smooth = logistic_loss(&logits, y);
+        let mut proposed = vec![0.; x.rows];
         for j in 0..=p {
             let mut g = 0.0;
             let mut h = 0.0;
@@ -352,36 +388,34 @@ fn l1_logistic(
             if delta == 0.0 {
                 continue;
             }
-            let value = binary_value(&logits, y, &w, spec.alpha);
             let slope = g * delta + penalty * (candidate.abs() - old.abs());
             let mut step = 1.0;
             let mut accepted = false;
             for _ in 0..60 {
-                let proposed: Vec<_> = logits
-                    .iter()
-                    .enumerate()
-                    .map(|(i, z)| z + step * delta * if j == p { 1.0 } else { x.values[i * p + j] })
-                    .collect();
-                let proposed_smooth = proposed
-                    .iter()
-                    .zip(y)
-                    .map(|(&z, &y)| softplus(z) - y * z)
-                    .sum::<f64>()
-                    / n;
-                let proposed_value = proposed_smooth
-                    + spec.alpha * w.iter().map(|v| v.abs()).sum::<f64>()
-                    + penalty * ((old + step * delta).abs() - old.abs());
-                if proposed_value.is_finite() && proposed_value <= value + 1e-4 * step * slope {
+                for (i, (next, z)) in proposed.iter_mut().zip(&logits).enumerate() {
+                    *next = z + step * delta * if j == p { 1.0 } else { x.values[i * p + j] };
+                }
+                let next_smooth = logistic_loss(&proposed, y);
+                let next_value = if step == 1. {
+                    candidate
+                } else {
+                    old + step * delta
+                };
+                // Only one penalty term changes. Cancel the others analytically,
+                // avoiding a full coefficient scan for every coordinate trial.
+                let penalty_change = penalty * (next_value.abs() - old.abs());
+                let slack = 16. * f64::EPSILON * smooth.abs().max(1.);
+                if next_smooth.is_finite()
+                    && penalty_change.is_finite()
+                    && next_smooth + penalty_change <= smooth + 1e-4 * step * slope + slack
+                {
                     if j == p {
-                        b += step * delta;
+                        b = next_value;
                     } else {
-                        w[j] += step * delta;
+                        w[j] = next_value;
                     }
-                    // Preserve exact zeros produced by the proximal update.
-                    if step == 1.0 && j < p {
-                        w[j] = candidate;
-                    }
-                    logits = proposed;
+                    smooth = next_smooth;
+                    std::mem::swap(&mut logits, &mut proposed);
                     accepted = true;
                     break;
                 }

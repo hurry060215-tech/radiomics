@@ -47,7 +47,7 @@ def aalen_johansen(time, event, *, cause=1):
 
 
 def uno_c_index(train_time, train_event, time, event, risk, *, tau):
-    """IPCW concordance with training reverse-KM weights and failures strictly before tau."""
+    """Uno concordance with 1/G(T-)² for events strictly before tau."""
     _aligned(time, event, risk)
     train_time, train_event = _outcomes(train_time, train_event)
     time, event = _outcomes(time, event)
@@ -88,7 +88,7 @@ def _scores(train_time, train_event, time, event, survival, horizon, thresholds)
 
 
 def integrated_brier_score(train_time, train_event, time, event, survival, horizons):
-    """Trapezoidal IPCW integrated loss on the explicitly supplied increasing time grid."""
+    """Trapezoidal IPCW loss with event weights 1/G(T-) and control weights 1/G(h)."""
     _aligned(time, event, survival)
     times = _horizons(horizons)
     if len(times) < 2 or times != sorted(times):
@@ -122,7 +122,7 @@ def _integrate(scores):
 
 
 def survival_dca(train_time, train_event, time, event, survival, *, horizon, thresholds=None):
-    """IPCW net benefit of treating when 1-S(horizon) reaches a probability threshold."""
+    """IPCW net benefit with event weights 1/G(T-) and control weights 1/G(h)."""
     thresholds = _thresholds(thresholds)
     result = _scores(
         train_time, train_event, time, event, survival, _horizons([horizon])[0], thresholds

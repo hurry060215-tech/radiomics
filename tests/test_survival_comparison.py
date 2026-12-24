@@ -74,6 +74,41 @@ def test_path_matches_glmnet_and_reloads(l1_ratio, expected, tmp_path):
         sur.PenalizedCoxModel.from_dict(broken)
 
 
+def test_grouped_loss_subtracts_same_fit_breslow_log_likelihoods():
+    cohort = sur.demo_cohort().iloc[:96].copy()
+    t = cohort.duration.to_numpy()
+    event = cohort.event.astype(bool).to_numpy()
+    x = cohort[["age", "score"]].copy()
+    x.loc[::5, "age"] = np.nan
+    args = dict(folds=3, alphas=[0.03])
+    grouped = sur.fit_penalized_cox(x, t, event, patients=cohort.patient_id, **args)
+    separate = sur.fit_penalized_cox(
+        x, t, event, patients=cohort.patient_id, cv_loss="heldout", **args
+    )
+    assert grouped.cv.cv_loss.item() == "grouped"
+    assert separate.cv.cv_loss.item() == "heldout"
+    for fold in range(1, 4):
+        valid = cohort.patient_id.isin(grouped.folds.query("fold == @fold").patient_id).to_numpy()
+        train = ~valid
+        fitted = sur.fit_penalized_cox(x[train], t[train], event[train], **args)
+        eta = x.fillna(x[train].median()).to_numpy() @ fitted.coefficients.coefficient.to_numpy()
+
+        def nll(rows):
+            return sum(
+                np.log(np.exp(eta[rows & (t >= t[i])]).sum()) - eta[i]
+                for i in np.flatnonzero(rows & event)
+            )
+
+        n = (valid & event).sum()
+        expected = (nll(train | valid) - nll(train)) / n
+        assert grouped.cv[f"loss_{fold}"].item() == pytest.approx(expected, abs=1e-10)
+        assert separate.cv[f"loss_{fold}"].item() == pytest.approx(nll(valid) / n, abs=1e-10)
+    with pytest.raises(ValueError, match="two observed events"):
+        sur.fit_penalized_cox(x, t, np.arange(len(x)) < 5, **args)
+    with pytest.raises(ValueError, match="cv_loss"):
+        sur.fit_penalized_cox(x, t, event, cv_loss="unknown", **args)
+
+
 def test_screening_penalty_scale_and_medians_are_fit_per_training_fold():
     d = sur.demo_cohort().iloc[:120].copy()
     rng = np.random.default_rng(144)
@@ -184,18 +219,20 @@ def test_cox_diagnostics_match_r_survival_383_breslow():
 
 
 def test_ipcw_metric_oracles_and_support():
-    # scikit-survival 0.25.0 concordance_index_ipcw, brier_score and integrated_brier_score.
+    # Independent scikit-survival 0.25.0 comparison on an event-before-censor
+    # grid. Keep original predictions, move events 0.25 before their integer
+    # censoring times and move strict tau by the same amount (test below).
     d = sur.demo_cohort()
     tr, val = d.iloc[:160], d.iloc[160:]
     model = sur.fit_cox(tr[["age", "score"]], tr.duration, tr.event)
     score = model.predict(val, [12, 24, 36])
     params = (tr.duration, tr.event, val.duration, val.event)
     concordance = sur.uno_c_index(*params, score.risk_score, tau=36)
-    assert concordance["c_index"] == pytest.approx(0.6064499499956343, abs=1e-12)
+    assert concordance["c_index"] == pytest.approx(0.6076641124434898, abs=1e-12)
     loss = sur.integrated_brier_score(*params, score.iloc[:, 2:], [12, 24, 36])
-    assert loss["ibs"] == pytest.approx(0.2122345303379128, abs=1e-12)
+    assert loss["ibs"] == pytest.approx(0.21094738848211403, abs=1e-10)
     np.testing.assert_allclose(
-        loss["brier"], [0.2137338652501, 0.2100043172733, 0.215195621555], atol=1e-10
+        loss["brier"], [0.21311712965603263, 0.2088146844890051, 0.21304305529441336], atol=1e-10
     )
     assert (
         sur.uno_c_index(*params, score.risk_score, tau=500)["status"] == "outside_training_followup"
@@ -212,12 +249,34 @@ def test_ipcw_metric_oracles_and_support():
         sur.uno_c_index(*params, score.risk_score.iloc[::-1], tau=36)
 
 
+def test_independent_ipcw_reference_at_tied_times():
+    metrics = pytest.importorskip("sksurv.metrics")
+    util = pytest.importorskip("sksurv.util")
+    d = sur.demo_cohort()
+    tr, va = d.iloc[:160], d.iloc[160:]
+    risk = va.score.to_numpy()
+    h = np.array([12, 24, 36])
+    predictions = np.exp(-np.exp(risk[:, None]) * h / 48)
+    # On this integer grid, placing events just before the censoring instants
+    # preserves risk sets, control horizons and all pairwise orderings.
+    ordered = util.Surv.from_arrays(d.event, d.duration - 0.25 * d.event)
+    args = (tr.duration, tr.event, va.duration, va.event)
+    expected_auc = metrics.cumulative_dynamic_auc(ordered[:160], ordered[160:], risk, h)[0]
+    actual_auc = [sur.time_dependent_roc(*args, risk, t)[0]["auc"] for t in h]
+    np.testing.assert_allclose(actual_auc, expected_auc, atol=1e-12, rtol=0)
+    actual = sur.integrated_brier_score(*args, predictions, h)
+    expected = metrics.brier_score(ordered[:160], ordered[160:], predictions, h)[1]
+    np.testing.assert_allclose(actual["brier"], expected, atol=1e-12, rtol=0)
+    expected_c = metrics.concordance_index_ipcw(ordered[:160], ordered[160:], risk, tau=35.75)[0]
+    assert sur.uno_c_index(*args, risk, tau=36)["c_index"] == pytest.approx(expected_c, abs=1e-12)
+
+
 def test_calibration_and_ipcw_net_benefit_keep_prediction_ties():
     args = ([1, 2, 2, 3, 4], [1, 1, 0, 1, 1], [1, 2, 2, 4], [1, 1, 0, 1], [0.2, 0.5, 0.1, 0.75])
     result = sur.survival_dca(*args, horizon=2, thresholds=[0.25, 0.5, 0.9])
     assert result.predicted_high.tolist() == [4, 3, 1]
-    np.testing.assert_allclose(result.net_benefit, [(2.5 - 1.5 / 3) / 4, 2.5 / 4, 0])
-    np.testing.assert_allclose(result.treat_all, [(2.5 - 1.5 / 3) / 4, 1 / 4, (2.5 - 1.5 * 9) / 4])
+    np.testing.assert_allclose(result.net_benefit, [(2 - 1.5 / 3) / 4, 2 / 4, 0])
+    np.testing.assert_allclose(result.treat_all, [(2 - 1.5 / 3) / 4, 0.5 / 4, (2 - 1.5 * 9) / 4])
     with pytest.raises(ValueError):
         sur.survival_dca(*args, horizon=2, thresholds=[1.0])
     km = sur.survival_calibration([1, 2, 2, 4], [1, 1, 0, 1], [0.5] * 4, horizon=2, bins=4)
@@ -321,6 +380,29 @@ def test_cli_comparison_and_report_files(tmp_path):
     np.testing.assert_allclose(compare.risk_score, observed.risk_score, rtol=1e-9)
     with pytest.raises(SystemExit):
         sur.main(["--demo", "--models", "lasso", "--features", "score", "--output", str(dest)])
+
+
+@pytest.mark.parametrize("offset", [-1000.0, 0.0, 1000.0])
+def test_log_domain_boosted_baseline_and_legacy_model_reload(offset):
+    from ov_radiomics._survival_trees import _boost_baseline
+
+    t = np.array([1.0, 2.0, 2.0, 3.0])
+    events = np.array([True, True, False, True])
+    with np.errstate(over="raise", divide="raise"):
+        baseline, logged = _boost_baseline(t, events, np.full(4, offset))
+        model = sur.SurvivalTreeModel(
+            "boosting", ["x"], [[[offset]]], offset, 3.0, baseline, log_scale=logged
+        )
+        payload = json.loads(json.dumps(model.to_dict(), allow_nan=False))
+        assert payload["schema"].endswith("v2" if offset else "v1")
+        restored = sur.SurvivalTreeModel.from_dict(payload)
+        prob = (
+            restored.predict(pd.DataFrame({"x": [0.0]}), [0.5, 1.0, 2.0, 3.0])
+            .iloc[0, 2:]
+            .to_numpy(float)
+        )
+    expected = np.exp(-np.cumsum([0.0, 1 / 4, 1 / 3, 1.0]))
+    np.testing.assert_allclose(prob, expected, atol=1e-12, rtol=0)
 
 
 @pytest.mark.parametrize("method", ["rsf", "boosting"])

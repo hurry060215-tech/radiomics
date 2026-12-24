@@ -41,8 +41,11 @@ Every numerical test, mean/variance and quantile calls the existing shared
 `statistics` module. There is no second test or CDF engine. Student/Welch need
 at least two observed values per outcome group; inadequate groups retain their
 summaries with an insufficient-observations diagnostic. Undefined t-test
-statistics retain the shared test's explicit nonfinite state. Direct undefined
-KW requests keep the shared function's explicit error behavior.
+statistics retain the shared test's explicit nonfinite state. For an all-tied continuous variable,
+the baseline table retains each group summary, records the
+`constant_continuous` diagnostic and leaves the Kruskal–Wallis statistic and
+p-value undefined. Other variables still receive their tests. Direct calls to
+the low-level Kruskal–Wallis function continue to reject all-tied input.
 
 The typed result includes the input row count, class/cohort/feature order,
 configuration, per-variable group summaries, resolved test name, statistic and
