@@ -1,7 +1,7 @@
 """Independent native radiomics with optional reference backends and Python plots."""
 
 from importlib import import_module
-from typing import Any, cast
+from typing import Any
 
 from ._backend import backend_info
 from .split import SplitPlan, training_folds
@@ -11,6 +11,7 @@ __version__ = "0.1.0"
 # Old public symbols still resolve to the same function/class; reference packages
 # are imported only when their functionality is requested.
 _EXPORTS = {
+    "_doctor": ("doctor",),
     "cohort": ("Radiomics",),
     "inference": ("InferenceBundle", "load_inference"),
     "image": ("match_images", "check_images", "extract", "read_cohort", "ExtractionResult"),
@@ -64,6 +65,15 @@ __all__ = [
     "SplitPlan",
     "training_folds",
     "plot_style",
+    "image",
+    "mask",
+    "selection",
+    "plotting",
+    "clinical",
+    "table",
+    "research",
+    "pathology",
+    "interop",
     "dicom",
     "datasets",
     "filters",
@@ -92,40 +102,7 @@ __all__ = [
 
 def __getattr__(name: str) -> Any:
     module: Any
-    if name in {
-        "dicom",
-        "datasets",
-        "selection",
-        "plotting",
-        "clinical",
-        "filters",
-        "study",
-        "survival",
-        "reliability",
-        "harmonization",
-        "features",
-        "io",
-        "pp",
-        "multimodal",
-        "delta",
-        "voxel",
-        "regions",
-        "ml",
-        "explain",
-        "evaluation",
-        "pl",
-        "report",
-        "recipes",
-        "validation",
-        "image",
-        "mask",
-        "interop",
-        "pathology",
-        "research",
-        "habitat",
-        "table",
-        "plot_style",
-    }:
+    if name in __all__ and name not in _LOOKUP and name not in globals():
         module = import_module("." + name, __name__)
         globals()[name] = module
         return module
@@ -135,7 +112,7 @@ def __getattr__(name: str) -> Any:
     try:
         value = getattr(import_module("." + module, __name__), name)
     except ModuleNotFoundError as exc:
-        if cast(str, exc.name).split(".")[0] in {"sklearn", "statsmodels", "scipy", "joblib"}:
+        if (exc.name or "").split(".")[0] in {"sklearn", "statsmodels", "scipy", "joblib"}:
             raise ImportError(
                 f"{name} requires the optional Python reference backend; "
                 "install ov-radiomics[reference]."

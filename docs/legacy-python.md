@@ -72,7 +72,7 @@ import ov_radiomics as radiomics
 samples = radiomics.match_images("study")
 ```
 
-No runtime registration, monkey patching, or changes to OmicVerse are required. If OmicVerse chooses to expose this as `ov.radiomics`, it can use its own normal import mechanism. This repository does **not** claim that current OmicVerse already ships that entry point.
+Current OmicVerse source includes [the optional adapter](https://github.com/omicverse/omicverse/pull/1096). The standalone import above remains available without OmicVerse. OmicVerse 2.5.0 predates the adapter.
 
 ## Method boundaries
 

@@ -25,6 +25,8 @@ Open `binary-demo/index.html` for the report. [Python workflows](https://hurry06
 
 For a complete CT example, run `ov-radiomics recipe 1 --output ct-example` and open `ct-example/index.html`. Use `ov-radiomics recipe 1 --templates --output ct-input` to generate input CSVs for your own study.
 
+**OmicVerse users** can run [the same offline example](https://hurry060215-tech.github.io/radiomics/latest/en/ecosystem.html) through `ov.radiomics` with a compatible build and the standalone wheel. OmicVerse 2.5.0 predates this adapter.
+
 ## Work with your own data
 
 | What you have | Where to start |
