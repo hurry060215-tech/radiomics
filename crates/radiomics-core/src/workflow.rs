@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
     collections::{BTreeMap, BTreeSet},
-    fs::{self, File, OpenOptions},
+    fs::{self, File},
     io::{BufReader, Read, Write},
     path::{Path, PathBuf},
     sync::atomic::{AtomicUsize, Ordering},
@@ -467,29 +467,10 @@ impl Captured {
 }
 
 fn publish_cache(path: &Path, entry: &CacheEntry) -> RadResult<()> {
-    static NEXT: AtomicUsize = AtomicUsize::new(0);
-    let (temporary, mut file) = loop {
-        let ordinal = NEXT.fetch_add(1, Ordering::Relaxed);
-        let temp = path.with_file_name(format!(".rad-cache-{}-{ordinal}.tmp", std::process::id()));
-        match OpenOptions::new().write(true).create_new(true).open(&temp) {
-            Ok(file) => break (temp, file),
-            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
-            Err(e) => return Err(e.into()),
-        }
-    };
-    let outcome = (|| -> RadResult<()> {
+    crate::publication::write_file(path, true, |file| {
         file.write_all(&serde_json::to_vec(entry)?)?;
-        file.sync_all()?;
-        drop(file);
-        // Concurrent writers have the same key. Readers see one complete
-        // entry, even while a rejected or truncated entry is being repaired.
-        fs::rename(&temporary, path)?;
         Ok(())
-    })();
-    if outcome.is_err() {
-        let _ = fs::remove_file(&temporary);
-    }
-    outcome
+    })
 }
 
 fn extract_one(
@@ -798,13 +779,8 @@ pub fn export_extraction(
     directory: impl AsRef<Path>,
     overwrite: bool,
 ) -> RadResult<()> {
-    let directory = directory.as_ref();
-    if directory.exists() && !overwrite {
-        return Err(invalid(
-            "Output directory exists; choose a new location or explicitly allow overwrite.",
-        ));
-    }
-    fs::create_dir_all(directory)?;
+    let staging = crate::publication::Staging::directory(directory.as_ref(), overwrite)?;
+    let directory = staging.path();
     let mut writer = csv::Writer::from_path(directory.join("features.csv")).map_err(csv_error)?;
     let names: Vec<_> = batch
         .table
@@ -829,6 +805,7 @@ pub fn export_extraction(
             .map_err(csv_error)?;
     }
     writer.flush()?;
+    drop(writer);
     let mut metadata = csv::Writer::from_path(directory.join("metadata.csv")).map_err(csv_error)?;
     for sample in batch
         .records
@@ -839,6 +816,7 @@ pub fn export_extraction(
         metadata.serialize(sample).map_err(csv_error)?;
     }
     metadata.flush()?;
+    drop(metadata);
     let mut failure = csv::Writer::from_path(directory.join("failures.csv")).map_err(csv_error)?;
     failure
         .write_record(["sample_id", "patient_id", "code", "message"])
@@ -854,9 +832,10 @@ pub fn export_extraction(
             .map_err(csv_error)?;
     }
     failure.flush()?;
+    drop(failure);
     fs::write(
         directory.join("extraction.json"),
         serde_json::to_vec_pretty(batch)?,
     )?;
-    Ok(())
+    staging.publish()
 }

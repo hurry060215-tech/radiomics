@@ -542,16 +542,10 @@ impl InferencePackage {
         use std::io::Write;
         self.validate()?;
         let bytes = serde_json::to_vec(self)?;
-        let mut file = std::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(path)?;
-        if let Err(e) = file.write_all(&bytes).and_then(|()| file.sync_all()) {
-            drop(file);
-            let _ = std::fs::remove_file(path);
-            return Err(e.into());
-        }
-        Ok(())
+        crate::publication::write_file(path, false, |file| {
+            file.write_all(&bytes)?;
+            Ok(())
+        })
     }
     pub fn from_full_value(value: serde_json::Value) -> RadResult<Self> {
         match value

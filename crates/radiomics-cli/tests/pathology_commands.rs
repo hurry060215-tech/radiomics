@@ -724,6 +724,61 @@ fn chunked_true_tile_overlay_matches_frozen_coverage_and_rejects_patient_broadca
             work.read(&format!("predicted/{name}"))
         );
     }
+    // Replace a multi-block run with one block. Retire only files recorded
+    // in the old manifest, keeping other contents of this directory intact.
+    let previous = fs::read_to_string(work.path("out/blocks.jsonl")).unwrap();
+    let old_blocks: Vec<_> = previous
+        .lines()
+        .map(|s| {
+            let row: Value = serde_json::from_str(s).unwrap();
+            row["path"].as_str().unwrap().to_owned()
+        })
+        .collect();
+    assert!(old_blocks.len() > 1);
+    let user = "out/block-999999999999-999999999999.json";
+    fs::write(work.path(user), b"unrelated").unwrap();
+    let mut larger = config.clone();
+    larger["block_size"] = json!([canvas.width, canvas.height]);
+    work.json("larger.json", &larger);
+    let args = [
+        "pathology",
+        "overlay",
+        "--table",
+        "tiles.json",
+        "--config",
+        "larger.json",
+        "--output",
+        "out",
+        "--overwrite",
+    ];
+    work.checked(&args, 0);
+    assert_eq!(work.read("out/manifest.json")["block_count"], 1);
+    assert!(work.path(&format!("out/{}", old_blocks[0])).is_file());
+    for name in &old_blocks[1..] {
+        assert!(!work.path(&format!("out/{name}")).exists());
+    }
+    assert_eq!(fs::read(work.path(user)).unwrap(), b"unrelated");
+
+    // The previous index cannot retire arbitrary paths on overwrite.
+    let base = fs::read(work.path("out/manifest.json")).unwrap();
+    let prior = fs::read(work.path("out/blocks.jsonl")).unwrap();
+    work.json(
+        "out/blocks.jsonl",
+        &json!({"path":"../tiles.json","x":0,"y":0}),
+    );
+    assert_eq!(work.run(&args).status.code(), Some(1));
+    assert_eq!(fs::read(work.path("out/manifest.json")).unwrap(), base);
+    assert!(work.path("tiles.json").is_file());
+    fs::write(work.path("out/blocks.jsonl"), &prior).unwrap();
+    let blocked = work.path(&format!("out/{}", old_blocks[1]));
+    fs::create_dir(&blocked).unwrap();
+    let mut blocked_args = args;
+    blocked_args[5] = "config.json";
+    assert_eq!(work.run(&blocked_args).status.code(), Some(1));
+    assert_eq!(fs::read(work.path("out/manifest.json")).unwrap(), base);
+    assert_eq!(fs::read(work.path("out/blocks.jsonl")).unwrap(), prior);
+    assert!(blocked.is_dir());
+
     config["source"]["prediction_unit"] = json!("patient");
     work.json("patient.json", &config);
     let failed = work.run(&[

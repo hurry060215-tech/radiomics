@@ -88,7 +88,7 @@ pub fn fuse(args: FuseCommand) -> RadResult<u8> {
         .collect();
     let result = learning::fit_fusion(&inputs, &config)?;
     result.model.validate()?;
-    output.begin()?;
+    let output = output.begin()?;
     result
         .model
         .save(output.checked_path("fusion.rad")?, args.overwrite)?;
@@ -102,6 +102,7 @@ pub fn fuse(args: FuseCommand) -> RadResult<u8> {
     output.json("fusion_config.json", &config)?;
     output.json("component_inputs.json", &resolved_components)?;
     output.json("summary.json",&json!({"format":"radiomics.cli.fusion","schema_version":1,"task":result.model.manifest.task,"classes":result.model.manifest.classes,"unit":result.predictions.unit,"model_file":"fusion.rad","training_prediction_type":result.training_prediction_type,"config":config,"components":components.iter().map(|c|c.name.as_str()).collect::<Vec<_>>(),"split_plan_sha256":result.model.manifest.split_plan_sha256,"meta_training_sha256":result.model.fitted.meta_training_sha256,"runtime":"rust"}))?;
+    output.publish()?;
     println!(
         "{}",
         json!({"status":"complete","command":"fuse","output":args.output,"training_prediction_type":result.training_prediction_type,"components":components.len()})

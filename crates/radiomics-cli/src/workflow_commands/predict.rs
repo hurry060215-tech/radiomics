@@ -194,11 +194,12 @@ pub fn predict(args: PredictCommand) -> RadResult<u8> {
         Model::Fusion(m) => learning::predict_fusion(m, &studies)?,
         Model::External(m) => m.predict(&studies)?,
     };
-    output.begin()?;
+    let output = output.begin()?;
     output.predictions("predictions.json", "predictions.csv", &predictions)?;
     output.json("load_report.json", &reports)?;
     output.json("input_protocol_report.json", &protocols)?;
     output.json("prediction_metadata.json",&json!({"format":"radiomics.cli.prediction","schema_version":1,"task":predictions.task,"classes":predictions.classes,"unit":predictions.unit,"model_kind":kind,"model_schema_version":version,"model_threshold":threshold,"input_specifications":specifications,"rows":predictions.rows.len(),"cohorts":predictions.rows.iter().map(|r|r.cohort.as_str()).collect::<BTreeSet<_>>(),"runtime":"rust","fit_performed":false}))?;
+    output.publish()?;
     println!(
         "{}",
         json!({"status":"complete","command":"predict","rows":predictions.rows.len(),"unit":predictions.unit,"output":args.output})

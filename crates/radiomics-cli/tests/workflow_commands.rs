@@ -404,6 +404,20 @@ fn evaluate_joins_by_actual_ids_rejects_partial_truth_and_never_broadcasts_patie
     let mut spec = json_file(&work.path("binary-data.json"));
     spec["table"] = json!("partial.csv");
     work.json("partial-data.json", &spec);
+    // Directory conflicts must win before fitting per-cohort report statistics.
+    fs::create_dir(work.path("occupied")).unwrap();
+    let rejected = work.cli(&[
+        "evaluate",
+        "--predictions",
+        "pred/predictions.json",
+        "--data",
+        "partial-data.json",
+        "--output",
+        "occupied",
+    ]);
+    assert_eq!(rejected.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&rejected.stderr).contains("Output directory"));
+    assert_eq!(fs::read_dir(work.path("occupied")).unwrap().count(), 0);
     let failure = work.cli(&[
         "evaluate",
         "--predictions",
