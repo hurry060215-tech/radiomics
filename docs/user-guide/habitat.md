@@ -66,6 +66,8 @@ print(validation.summary[["habitat", "voxels", "fraction"]])
 
 基础安装支持 `kmeans`，使用 GMM、SLIC 或 NIfTI 导出时在 wheel 路径末尾添加 `[habitat]`。例如源码方式可用 `python -m pip install ".[habitat]"`。SLIC 的 `n_segments` 是目标超体素数量，`n_clusters` 是最终生境数量。`result.supervoxels` 可单独检查初始超体素。
 
+生成超体素前，每幅图像在 ROI 内逐通道进行标准化，避免强度量纲主导局部纹理。超体素均值仍使用各通道的原始量纲，之后由模型的训练参数统一缩放。新模型在 `training.slic_scaling` 记录 `roi_zscore`。缺少这项记录的旧 SLIC 模型沿用原有未缩放通道，以便重放。使用 homogeneity 时如遇没有邻接对的窗口，分析会指出未定义测量。请核查半径、ROI 和特征选择。
+
 `n_clusters="auto"` 比较训练观察中的指定候选数。优先选择轮廓系数最大的方案；并列时依次选择较高的 Calinski–Harabasz、较低的 Davies–Bouldin、较小的聚类数。超过 `score_size` 时，轮廓系数使用保留每类代表的可重复抽样，默认上限 2,048。另两个指标基于完整拟合矩阵。各候选的失败原因和入选标记记录在 `scores`。固定 k 时，若有效观察不足、出现空类或迭代不收敛，计算会明确中止。
 
 ## 异质性指标

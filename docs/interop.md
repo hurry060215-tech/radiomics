@@ -159,8 +159,10 @@ comparison unreliable, the adapter errors and asks for re-expressed coordinates.
 Known slide dimensions can prove a full rectangle has no edge padding. Otherwise,
 a recorded shape-row `valid_pixels=[left,top,width,height]` is required. If slide
 dimensions are known, even an explicit valid rectangle must map inside the real
-slide. An unsupported edge cannot be declared entirely valid to count padding as
-tissue. Unrecorded physical resolution remains missing.
+slide. Upper-extent metadata checks tolerate a transformed edge exceeding its
+declared limit by at most four binary64 steps and at most 1e-7 level-0 pixels.
+Coordinates and raster membership are unchanged. Wider excess requires valid
+padding metadata. Unrecorded physical resolution remains missing.
 
 ## Lossless snapshot protocol and cache guard
 

@@ -129,8 +129,16 @@ Set `profile="python_original93_v1"` to request 93 named Original descriptors:
 existing `python_golden_v1` configuration and its family selectors retain the
 earlier column contract (55 statistical/texture descriptors plus 11
 `shape_basic` descriptors by default). The 93-column profile excludes shape.
-Use declared physical units for first-order TotalEnergy, which multiplies
-shifted Energy by the product of the active-axis spacings in millimeters.
+First-order TotalEnergy multiplies shifted Energy by the physical voxel
+volume in mm³ for 3D data or pixel area in mm² for 2D. The absolute determinant
+of the affine basis gives 3D volume. The magnitude of the cross product of the
+two in-plane basis vectors gives 2D area. Both handle shear directly. Other
+features requiring an orthogonal grid retain their own checks.
+
+Texture counts operate on the bounding box of the selected intensity region.
+Morphology stays in the original grid. When every run direction is empty, the
+extended profiles report all GLRLM descriptors as undefined. The legacy
+`python_golden_v1` profile preserves its frozen zero for merged RunEntropy.
 
 The additional descriptors use the same ROI, actual gray levels and directional
 aggregation rules as the existing count matrices. MCC uses the second singular value of the symmetrically normalized co-occurrence
