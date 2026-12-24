@@ -25,6 +25,8 @@ result.save("binary-demo")
 
 运行 `ov-radiomics recipe 1 --output ct-example`，打开 `ct-example/index.html` 查看从 CT 测量到模型复核的全过程。运行 `ov-radiomics recipe 1 --templates --output ct-input`，生成自己的研究需要填写的 CSV 表。
 
+**OmicVerse 用户**可在包含适配层的 OV 环境中安装独立 wheel，通过 [`ov.radiomics` 运行相同示例](https://hurry060215-tech.github.io/radiomics/latest/guide/ecosystem.html)。OmicVerse 2.5.0 发布在适配层合并之前，可直接使用上面的独立入口。
+
 ## 使用自己的数据
 
 | 手头的数据 | 从这里开始 |

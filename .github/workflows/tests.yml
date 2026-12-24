@@ -101,6 +101,34 @@ jobs:
           path: |
             dist/*.whl
             dist/SHA256SUMS
+  ov-entry:
+    needs: core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheel-ubuntu-latest-3.11
+          path: dist
+      - uses: actions/checkout@v4
+        with:
+          repository: omicverse/omicverse
+          ref: d8e106a6c00b60861884aad0535a0972cff2bb37
+          path: upstream
+          persist-credentials: false
+          sparse-checkout: |
+            omicverse
+      - name: Check the installed wheel with and without OmicVerse
+        env:
+          MPLBACKEND: Agg
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS)
+          python -m pip install dist/*.whl
+          ov-radiomics doctor --json
+          python -I tools/check_ov_adapter.py upstream --full
   sdist:
     runs-on: ubuntu-latest
     steps:

@@ -12,7 +12,7 @@ from pathlib import Path
 import nbformat
 from build_tutorial_notebooks import generate_notebooks
 from run_recipes import run_recipes
-from run_tutorials import EXPECTED, run
+from run_tutorials import EXPECTED, execute_one, run
 
 
 def copy_public_notebook(executed, destination):
@@ -57,6 +57,19 @@ def prepare(root, output):
         raise RuntimeError("Research notebook execution failed. See execution/recipes/receipt.json")
     for path in sorted((stage / "recipes").glob("*.ipynb")):
         copy_public_notebook(recipes / path.stem / path.name, path)
+    entry = stage / "tutorials/12_ov_ct_study.ipynb"
+    proof = execute_one(
+        entry,
+        output / "execution",
+        root,
+        output / "execution/kernels",
+        expected_outputs=["study/index.html", "study/model.json"],
+        source_bindings={},
+        capture_runtime=True,
+    )
+    if proof["status"] != "passed":
+        raise RuntimeError("Entry point study failed. Inspect its individual receipt.")
+    copy_public_notebook(proof["executed_path"], entry)
     return stage
 
 

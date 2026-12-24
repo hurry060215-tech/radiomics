@@ -6,12 +6,28 @@ The independent package owns feature extraction and modeling through its Rust
 core. An optional OmicVerse adapter provides a convenient namespace while
 retaining separate installation and licensing boundaries.
 
-At this publication checkpoint, `ov.radiomics` is the candidate adapter in
-[upstream PR #1096](https://github.com/omicverse/omicverse/pull/1096), awaiting
-maintainer merge and a release. The public-registry extra remains an inactive
-commented placeholder. To evaluate it, install an accepted local wheel and use
-an importable OmicVerse checkout containing that PR; a released OmicVerse
-registry-install command is not yet promised.
+## Use the OmicVerse entry point
+
+Try the [dual-entry notebook](../tutorials/12_ov_ct_study.ipynb). Run `ov-radiomics doctor` to check a standalone wheel. Add `--require-ov --json` to require the adapter.
+
+OmicVerse merged [the optional adapter in PR #1096](https://github.com/omicverse/omicverse/pull/1096) on December 20, 2026. [OmicVerse 2.5.0](https://github.com/omicverse/omicverse/releases/tag/v2.5.0) predates the merge and lacks `ov.radiomics`. Check both packages in the active interpreter.
+
+1. Follow the [installation guide](installation.md) to install a matching standalone wheel. Use `import ov_radiomics as rad` for independent analysis.
+2. To use the adapter, select an OmicVerse build containing it in the same environment. The tested [upstream source revision](https://github.com/omicverse/omicverse/tree/d8e106a6c00b60861884aad0535a0972cff2bb37) can be evaluated in a separate environment.
+3. Check the actual backend and catalog. Different development wheels can share version `0.1.0`.
+
+```python
+import omicverse as ov
+
+rad = ov.radiomics
+print(rad.backend_info())
+print(len(rad.Radiomics.from_images(rad.datasets.phantom()).features))  # 107
+print(len(rad.recipes.catalog()))  # 16
+```
+
+If the namespace is missing, check `"radiomics" in dir(ov)`. For missing workflows or a backend import error, check the wheel source and active environment. The optional `radiomics` dependency group is still inactive in OmicVerse. Try the [16 executable studies](../recipes/index.md).
+
+## Choosing an entry point
 
 | Entry point | Responsibility | Dependency boundary |
 |---|---|---|
@@ -34,9 +50,7 @@ Existing arrays and external embeddings enter only through their documented,
 identified contracts. Optional interoperation does not add an OmicVerse runtime
 dependency to the independent package.
 
-The adapter becomes an installation promise only when a compatible independent
-wheel and the corresponding OmicVerse extra are actually released. Importing
-OmicVerse must not eagerly import that optional package or new imaging backends.
+The adapter exposes an [explicit set of public names](https://github.com/omicverse/omicverse/blob/d8e106a6c00b60861884aad0535a0972cff2bb37/omicverse/radiomics/__init__.py). Use `rad.io.read_study` and `rad.io.convert_rtstruct` with either entry point. Some standalone functions require a direct import. OmicVerse loads the external package only when an exported workflow is accessed.
 
 The independent package is MIT licensed; OmicVerse is GPL-3.0. The GPL project
 may depend on MIT code. GPL implementations must not be copied back and

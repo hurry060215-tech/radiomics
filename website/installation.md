@@ -2,6 +2,18 @@
 
 发行包名为 **`ov-radiomics`**，导入名为 **`ov_radiomics`**。版本仍为0.1.0；仓库构建和 Actions 产物不代表已在 PyPI/crates.io 正式发布。
 
+使用 OmicVerse 时，先看[两个入口的版本与环境检查](guide/ecosystem.md)。独立包可以单独运行。要区分同为 0.1.0 的多个构建，请核对 `SOURCE_REVISION`、`SHA256SUMS` 和 `rad.backend_info()`。
+
+## 检查当前环境
+
+```bash
+ov-radiomics doctor
+ov-radiomics doctor --require-ov --json
+ov-radiomics doctor --demo ct-check
+```
+
+默认检查不会安装依赖或读取个人资料。它对模拟体模计算 107 列并检查课题目录，另列可选模块的发现状态。`--gpu` 才会调用 PyTorch 检查 CUDA。`--demo` 在新目录完成模拟二分类研究和模型重放。退出码 1 表示独立分析不可用，2 表示所要求的 OV 入口不可用，3 表示演练失败。可选依赖的模块检测不等于算法已运行。
+
 ## 选择安装方式
 
 | 情况 | 安装方式 | 是否需要 Rust |

@@ -7,6 +7,7 @@ from importlib import import_module
 from . import __version__
 
 COMMANDS = {
+    "doctor": ("_doctor", "Check the native wheel, optional modules and OV entry point"),
     "recipe": ("recipes", "List or run an end-to-end study template"),
     "validate": ("validation", "Freeze site predictions, join outcomes or verify archives"),
     "ml": ("ml", "Compare and tune estimators with patient-grouped folds"),
