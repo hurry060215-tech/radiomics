@@ -128,6 +128,14 @@ Python worker直接读冻结cropped `.npy`，Rust worker直接读同一cropped t
 
 PeakWorkingSetSize是截至末尾footer的生命周期HWM，不是可重置的特征阶段峰值；预载解析setup仍计入其中。正的新HWM只证明后续阶段超过此前峰值；`peak-loaded RSS`和`peak-prior HWM`都不是精确分配量。未作Linux实际运行、allocator测量、OS cache purge、预算强制或大数据最大内存声明。Root协调短quiet窗口；另worker报告边界处有上一条0.2257秒stdlib标量检查，无原生worker/大扫描；本节不作延迟结论，九条观测全部保留。
 
+历史 PAT1 记录中，SHA-256 为
+`1e7a394f3f949910b7498b12909cff23610c020b1027890f4ea186bc01242da1`
+的[诊断脚本存档](https://github.com/hurry060215-tech/radiomics/blob/a7ac10b16e481c1c1b51c7cffb63e36c30d00af9/tools/profile_native_memory.py)
+仍对应当时的测量。当前脚本增加了 macOS 进程内存查询。在 macOS 上，它按照
+[Apple XNU 的 task_info 定义](https://github.com/apple-oss-distributions/xnu/blob/main/osfmk/mach/task_info.h)
+读取当前任务的 `resident_size` 和 `resident_size_max`，单位均为字节。运行时只查询当前进程，
+并记录实际 PID 和来源。此功能不改变既有 Windows 测量，也不构成 macOS 性能结论。
+
 复现使用新目录，不会改动原854条结果：
 
 ```powershell

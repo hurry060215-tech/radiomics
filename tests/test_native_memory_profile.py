@@ -41,8 +41,30 @@ def test_setup_or_invalid_peak_cannot_be_misrepresented_as_phase_evidence():
         memory.validate_worker(worker, footer)
 
 
+def test_mac_kernel_word_count_and_byte_units_are_preserved():
+    def task_info(port, flavor, info, count):
+        assert (port, flavor, count[0]) == (123, 20, 12)
+        info.contents.resident_size = 2**33
+        info.contents.resident_size_max = 2**34
+        return 0
+
+    assert memory._mach_memory(task_info, 123) == (2**33, 2**34)
+
+
+@pytest.mark.parametrize("status,words", [(1, 12), (0, 4)])
+def test_mac_failed_or_truncated_snapshot_is_not_evidence(status, words):
+    def task_info(port, flavor, info, count):
+        count[0] = words
+        return status
+
+    with pytest.raises(OSError, match="task_info"):
+        memory._mach_memory(task_info, 123)
+
+
 def test_live_memory_snapshot_is_this_process():
     snapshot = memory.own_memory("test")
     assert snapshot["pid"] == os.getpid()
+    if sys.platform == "darwin":
+        assert snapshot["source"] == "own task_info(MACH_TASK_BASIC_INFO)"
     assert snapshot["rss_bytes"] > 0
     assert snapshot["lifetime_peak_rss_bytes"] >= snapshot["rss_bytes"]

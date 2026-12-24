@@ -16,6 +16,41 @@ from pathlib import Path
 from profile_native_boundary import ROOT, check_features, host_info, load_inputs, sha, write_json
 
 
+class _MachTaskBasicInfo(ctypes.Structure):
+    """XNU mach/task_info.h, MACH_TASK_BASIC_INFO. Both resident sizes are bytes."""
+
+    _fields_ = [
+        ("virtual_size", ctypes.c_uint64),
+        ("resident_size", ctypes.c_uint64),
+        ("resident_size_max", ctypes.c_uint64),
+        ("user_time", ctypes.c_int32 * 2),
+        ("system_time", ctypes.c_int32 * 2),
+        ("policy", ctypes.c_int32),
+        ("suspend_count", ctypes.c_int32),
+    ]
+
+
+def _mach_memory(task_info, task_port):
+    # Both values come from one kernel call for this task. The count is in
+    # natural_t words, not bytes. Never substitute a launcher PID or ru_maxrss.
+    task_info.argtypes = [
+        ctypes.c_uint32,
+        ctypes.c_uint32,
+        ctypes.POINTER(_MachTaskBasicInfo),
+        ctypes.POINTER(ctypes.c_uint32),
+    ]
+    task_info.restype = ctypes.c_int32
+    info = _MachTaskBasicInfo()
+    words = ctypes.sizeof(info) // ctypes.sizeof(ctypes.c_uint32)
+    count = ctypes.c_uint32(words)
+    status = task_info(task_port, 20, ctypes.pointer(info), ctypes.pointer(count))
+    if status != 0 or count.value != words:
+        raise OSError(f"task_info(MACH_TASK_BASIC_INFO) failed ({status}, {count.value} words)")
+    if not 0 < info.resident_size <= info.resident_size_max:
+        raise ValueError("Invalid own-process Mach resident sizes.")
+    return info.resident_size, info.resident_size_max
+
+
 def own_memory(stage):
     if os.name == "nt":
 
@@ -53,8 +88,13 @@ def own_memory(stage):
         }
         rss, peak = fields["VmRSS"], fields["VmHWM"]
         source = "own /proc/self/status"
+    elif sys.platform == "darwin":
+        system = ctypes.CDLL("/usr/lib/libSystem.B.dylib")
+        port = ctypes.c_uint32.in_dll(system, "mach_task_self_").value
+        rss, peak = _mach_memory(system.task_info, port)
+        source = "own task_info(MACH_TASK_BASIC_INFO)"
     else:
-        raise RuntimeError("Memory diagnostic supports Windows/Linux.")
+        raise RuntimeError("Memory diagnostic supports Windows, Linux and macOS.")
     return dict(
         stage=stage, pid=os.getpid(), rss_bytes=rss, lifetime_peak_rss_bytes=peak, source=source
     )
@@ -330,7 +370,7 @@ def run(args):
         full_source_nifti_loaded_in_workers=False,
         limitations=[
             (
-                "Own-process Windows PeakWorkingSetSize is lifetime HWM, not a resettable"
+                "Own-process peak RSS is a lifetime high-water mark, not a resettable"
                 " feature-phase peak. Setup cannot be subtracted to obtain an exact phase peak."
             ),
             (
@@ -348,7 +388,7 @@ def run(args):
                 " API."
             ),
             (
-                "No OS cache purge, no Linux execution in this run, no allocator instrumentation,"
+                "No OS cache purge, no allocator instrumentation,"
                 " no memory-budget enforcement or general maximum-memory claim."
             ),
         ],
