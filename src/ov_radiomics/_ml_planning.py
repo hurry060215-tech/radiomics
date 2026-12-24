@@ -231,16 +231,21 @@ class Design:
     check: np.ndarray
     state: dict
     calibration: list
+    category_audit: list
 
 
-def transform_partition(data, train, check, config, seed, *, calibrate=True):
+def transform_partition(data, train, check, config, seed, *, calibrate=True, holdout=False):
     train = np.asarray(train, dtype=int)
     check = np.asarray(check, dtype=int)
     x = data.x.iloc[train]
     y = training_target(data, train, config)
     state = fit_transformer(x, y, config)
     fitted = design(state, x)
-    evaluation = design(state, data.x.iloc[check]) if len(check) else fitted.iloc[:1]
+    category_audit = []
+    audit = category_audit if not holdout and config["cv_unknown"] == "mode" else None
+    evaluation = (
+        design(state, data.x.iloc[check], fold_audit=audit) if len(check) else fitted.iloc[:1]
+    )
     calibration = []
     if calibrate and "SVM" in config["models"] and config["task"] != "regression":
         # SVC's built-in probability mode uses row-wise folds. Keep every
@@ -255,4 +260,4 @@ def transform_partition(data, train, check, config, seed, *, calibrate=True):
             calibration.append((fold, training_target(data, valid, config)))
     if config["smote"]:
         fitted, y = resample(fitted, y, seed)
-    return Design(fitted, y, evaluation, check, state, calibration)
+    return Design(fitted, y, evaluation, check, state, calibration, category_audit)

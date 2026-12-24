@@ -2,7 +2,7 @@
 
 from collections import Counter
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -60,6 +60,7 @@ class Comparison:
     learning_curve: pd.DataFrame
     ovr: pd.DataFrame
     exclusions: pd.DataFrame
+    category_audit: pd.DataFrame = field(default_factory=pd.DataFrame)
 
     @property
     def tables(self):
@@ -173,6 +174,8 @@ def _settings(data, options):
     categories = _names(options["categorical"], "categorical")
     if not features or not set(categories) <= set(features):
         raise ValueError("Provide features including all categorical predictors.")
+    if options["cv_unknown"] not in ("mode", "error"):
+        raise ValueError("Choose cv_unknown='mode' or 'error'.")
     if options["class_weight"] not in (None, "balanced") or not isinstance(options["smote"], bool):
         raise ValueError("Use class_weight='balanced' or None and a Boolean smote setting.")
     if options["smote"] and (categories or options["class_weight"] is not None):
@@ -322,6 +325,7 @@ def compare(
     validation_label=None,
     cv=5,
     inner_cv=3,
+    cv_unknown="mode",
     repeats=1,
     split_plan=None,
     selection=None,
@@ -346,6 +350,9 @@ def compare(
     Supply patient-level data or specify a distinct sample key for repeated
     observations. All fitted transforms and model searches use development rows.
     Repeats are pooled per patient; model selection uses outer CV only.
+    A level absent in a CV training subset maps to that subset's mode and
+    is recorded in category_audit. Use cv_unknown="error" to stop instead.
+    Final holdout and future predictions always require known active levels.
     """
     config = _settings(data, locals())
     dataset = prepare(data, config)
@@ -360,6 +367,7 @@ def compare(
     scores, outer_predictions, holdouts = [], [], []
     folds, nested_folds, selection_rows, search_rows, curves = [], [], [], [], []
     fitted = {}
+    category_rows = []
 
     def run(train, valid, inner, repeat, fold, fraction=1.0):
         final = fold == 0
@@ -373,7 +381,7 @@ def compare(
                     for identifier in np.unique(dataset.patients[check])
                 )
         with resources.measure(stage, "__preprocessing__", **scope):
-            design = transform_partition(dataset, train, valid, config, current_seed)
+            design = transform_partition(dataset, train, valid, config, current_seed, holdout=final)
             inner_designs = (
                 [
                     transform_partition(dataset, fit, check, config, seed_for(current_seed, 0, i))
@@ -382,6 +390,22 @@ def compare(
                 if tune
                 else []
             )
+        # One audit per fitted transformation, independent of model and trial
+        # count. Index zero denotes a non-nested or non-calibration partition.
+        for inner_fold, part in enumerate([design, *inner_designs]):
+            for calibration_fold, subset in enumerate(
+                [part, *(fold for fold, _ in part.calibration)]
+            ):
+                category_rows.extend(
+                    dict(
+                        stage=stage,
+                        **scope,
+                        inner_fold=inner_fold,
+                        calibration_fold=calibration_fold,
+                        **row,
+                    )
+                    for row in subset.category_audit
+                )
         sources = selected_sources(design.state)
         if fraction == 1.0:
             selection_rows.extend(
@@ -492,6 +516,7 @@ def compare(
         learning_curve=pd.DataFrame(curves),
         ovr=ovr,
         exclusions=dataset.exclusions,
+        category_audit=pd.DataFrame(category_rows),
     )
 
 
@@ -541,6 +566,7 @@ def main(argv=None):
     parser.add_argument("--validation-label")
     parser.add_argument("--cv", type=int, default=5)
     parser.add_argument("--inner-cv", type=int, default=3)
+    parser.add_argument("--cv-unknown", choices=["mode", "error"], default="mode")
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--threshold", type=float, default=0.5)
