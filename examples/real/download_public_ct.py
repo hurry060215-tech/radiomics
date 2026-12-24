@@ -3,12 +3,12 @@
 import argparse
 import csv
 import json
-import shutil
+import os
 import urllib.request
-import uuid
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from _common import sha256, write_json
+from _common import sha256
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -38,6 +38,31 @@ def verify_source_file(path, spec):
         raise ValueError("Fixed source byte size differs: " + path.name)
     if sha256(path) != spec["sha256"]:
         raise ValueError("Fixed source SHA256 differs: " + path.name)
+
+
+def bounded_copy(source, destination, limit):
+    """Stop reading at the advertised file size plus one overflow byte."""
+    if type(limit) is not int or limit < 0:
+        raise ValueError("Expected a nonnegative fixed byte count.")
+    remaining = limit
+    while True:
+        chunk = source.read(min(1024 * 1024, remaining + 1))
+        if not chunk:
+            if remaining:
+                raise ValueError("Downloaded source is shorter than its fixed size.")
+            return
+        if len(chunk) > remaining:
+            raise ValueError("Downloaded source exceeds its fixed byte limit.")
+        destination.write(chunk)
+        remaining -= len(chunk)
+
+
+def publish_new(temporary, target):
+    """Publish a verified complete file without replacing a competing writer."""
+    if os.name == "nt":
+        temporary.rename(target)  # MoveFile rejects an existing destination on Windows.
+    else:
+        os.link(temporary, target)
 
 
 def main():
@@ -71,10 +96,17 @@ def main():
     records = {}
     for name, spec in protocol["source"]["files"].items():
         target = output / name
+        if (
+            not name
+            or Path(name).name != name
+            or target.is_symlink()
+            or target.resolve().parent != output
+        ):
+            raise ValueError("Each cache file must stay inside the designated output directory.")
         method = "existing_verified"
         if not target.exists():
-            temporary = output / (name + "." + uuid.uuid4().hex + ".part")
-            try:
+            with TemporaryDirectory(dir=output) as staging:
+                temporary = Path(staging) / "download.part"
                 cached = None if args.from_cache is None else args.from_cache / name
                 if (
                     cached is not None
@@ -82,20 +114,20 @@ def main():
                     and cached.stat().st_size == spec["bytes"]
                     and sha256(cached) == spec["sha256"]
                 ):
-                    shutil.copyfile(cached, temporary)
+                    source = cached.open("rb")
                     method = "copied_verified_external_cache"
                 else:
-                    with (
-                        urllib.request.urlopen(spec["url"], timeout=60) as source,
-                        temporary.open("xb") as destination,
-                    ):
-                        shutil.copyfileobj(source, destination)
+                    source = urllib.request.urlopen(spec["url"], timeout=60)
                     method = "downloaded_fixed_revision"
+                with source, temporary.open("xb") as destination:
+                    bounded_copy(source, destination, spec["bytes"])
                 verify_source_file(temporary, spec)
-                temporary.rename(target)
-            finally:
-                if temporary.exists():
-                    temporary.unlink()
+                try:
+                    publish_new(temporary, target)
+                except FileExistsError:
+                    method = "existing_verified"
+                    if target.is_symlink():
+                        raise ValueError("The destination changed during the download.") from None
         verify_source_file(target, spec)
         records[name] = dict(
             path=str(target), sha256=spec["sha256"], source_url=spec["url"], method=method
@@ -133,7 +165,7 @@ def main():
     )
     manifest_path = output / "source-manifest.json"
     if not manifest_path.exists():
-        write_json(manifest_path, manifest)
+        exclusive_text(manifest_path, json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
     else:
         existing = json.loads(manifest_path.read_text(encoding="utf-8"))
         if existing.get("source") != manifest["source"] or any(

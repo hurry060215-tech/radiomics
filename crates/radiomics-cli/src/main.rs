@@ -3,15 +3,10 @@ mod workflow_commands;
 use ov_radiomics_core::{
     contracts::MaskVolume,
     errors::{ErrorCode, RadResult, RadiomicsError},
-    imaging,
+    imaging, publication,
     workflow::{self, BatchStatus, ExtractConfig},
 };
-use std::{
-    fs::{self, OpenOptions},
-    io::Write,
-    path::PathBuf,
-    process::ExitCode,
-};
+use std::{fs, io::Write, path::PathBuf, process::ExitCode};
 
 #[derive(Parser)]
 #[command(
@@ -81,13 +76,17 @@ enum Command {
 fn run(cli: Cli) -> RadResult<u8> {
     match cli.command {
         Command::Survival { input, output } => {
+            if let Some(path) = &output {
+                publication::validate_file(path, false)?;
+            }
             let request = serde_json::from_slice(&fs::read(input)?)?;
             let result = ov_radiomics_core::survival::analyze(&request)?;
             let bytes = serde_json::to_vec_pretty(&result)?;
             if let Some(path) = output {
-                let mut file = OpenOptions::new().write(true).create_new(true).open(path)?;
-                file.write_all(&bytes)?;
-                file.sync_all()?;
+                publication::write_file(&path, false, |file| {
+                    file.write_all(&bytes)?;
+                    Ok(())
+                })?;
             } else {
                 std::io::stdout().write_all(&bytes)?;
             }
@@ -109,6 +108,9 @@ fn run(cli: Cli) -> RadResult<u8> {
             output,
             overwrite,
         } => {
+            if let Some(path) = &output {
+                publication::validate_file(path, overwrite)?;
+            }
             let samples = workflow::read_cohort(cohort)?;
             let mut report = Vec::new();
             let mut failed = false;
@@ -137,16 +139,10 @@ fn run(cli: Cli) -> RadResult<u8> {
             report.sort_by(|a, b| a["sample_id"].as_str().cmp(&b["sample_id"].as_str()));
             let bytes = serde_json::to_vec_pretty(&report)?;
             if let Some(path) = output {
-                let mut options = OpenOptions::new();
-                options.write(true);
-                if overwrite {
-                    options.create(true).truncate(true);
-                } else {
-                    options.create_new(true);
-                }
-                let mut file = options.open(path)?;
-                file.write_all(&bytes)?;
-                file.sync_all()?;
+                publication::write_file(&path, overwrite, |file| {
+                    file.write_all(&bytes)?;
+                    Ok(())
+                })?;
             } else {
                 println!(
                     "{}",

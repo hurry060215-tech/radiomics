@@ -21,6 +21,7 @@ pub mod overlay;
 pub mod pathology_aggregate;
 pub mod pathology_pixels;
 pub mod preprocessing;
+pub mod publication;
 pub mod random;
 pub mod reliability;
 pub mod research;

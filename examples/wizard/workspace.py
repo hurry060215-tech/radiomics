@@ -62,7 +62,7 @@ def runs(folder):
         if not path.is_dir() or path.resolve().parent != root:
             continue
         receipt = read_json(path / "receipt.json")
-        if receipt.get("status") in ("success", "failed", "running"):
+        if receipt.get("status") in ("success", "failed", "running", "cancelled"):
             entries.append((path, receipt))
     return sorted(entries, key=lambda pair: str(pair[1].get("started", "")), reverse=True)
 
@@ -184,6 +184,8 @@ def step_name(args):
 def next_step(output, status):
     if status == "running":
         return "尚未记录完成状态，请核对运行日志。"
+    if status == "cancelled":
+        return "本次分析已取消，目录内可能包含不完整的文件。请核对日志并在新目录重新运行。"
     if status == "failed":
         return "打开运行日志和失败清单，核对输入与参数后在新目录重试。"
     if (output / "inference/model.rad-inference").is_file():

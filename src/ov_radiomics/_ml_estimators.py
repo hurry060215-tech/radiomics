@@ -187,8 +187,8 @@ def fit_transformer(x, y, config):
     )
 
 
-def design(state, frame):
-    """Use saved training vocabularies and median/mode in every prediction path."""
+def design(state, frame, *, fold_audit=None):
+    """Use the frozen vocabulary. Only internal CV may supply a fallback audit."""
     prep = state["preprocessing"]
     numeric = [item["name"] for item in prep["numeric"]]
     categories = [item["name"] for item in prep["categorical"]]
@@ -197,14 +197,29 @@ def design(state, frame):
     active = set(selected_sources(state))
     for item in prep["categorical"]:
         name = item["name"]
+        novel = x[name].notna() & ~x[name].isin(item["categories"])
+        if novel.any() and fold_audit is not None:
+            fold_audit.append(
+                dict(
+                    feature=name,
+                    training_levels=len(item["categories"]),
+                    reference=item["mode"],
+                    novel_in_evaluation=int(novel.sum()),
+                    evaluated_rows=len(x),
+                    action="training_mode" if name in active else "unused",
+                )
+            )
         if name not in active:
             # The native transform keeps a full training vocabulary. Omitted
             # design columns must not block an otherwise applicable model.
             x[name] = item["mode"]
             continue
-        unknown = x[name].notna() & ~x[name].isin(item["categories"])
-        if unknown.any():
-            raise ValueError(f"Unseen category in {name!r}. Review the declared encoding.")
+        if novel.any():
+            if fold_audit is None:
+                raise ValueError(f"Unseen category in {name!r}. Review the declared encoding.")
+            # Reuse the mode of this training subset. Never add a held-out level
+            # to the learned vocabulary or inspect outcomes to choose a level.
+            x.loc[novel, name] = item["mode"]
     inputs = tabular(x, categorical=categories)
     if selected is None:
         result = request("preprocess_transform", state=prep, data=inputs)

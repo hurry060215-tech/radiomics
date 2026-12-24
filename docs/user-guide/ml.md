@@ -79,7 +79,8 @@ assert image.folds.equals(clinical.folds)
 ## 训练折内的选择与调参
 
 - `selection="mrmr"` 和 `"rfe"` 按 `top_k` 选取编码后的特征。原始分类变量只要有一个编码项入选，就计入当折选择次数。
-- `selection="lasso"` 按 `alpha` 进行二分类 L1 Logistic、多分类逐类 L1 Logistic 或平方损失 LASSO。可单独指定 `variance`、`correlation` 和 `scale`。常量列在训练子集内删除。遇到训练时未出现的分类水平会报告错误。
+- `selection="lasso"` 按 `alpha` 进行二分类 L1 Logistic、多分类逐类 L1 Logistic 或平方损失 LASSO。可单独指定 `variance`、`correlation` 和 `scale`。常量列在训练子集内删除。
+- 内部验证默认使用 `cv_unknown="mode"`。某个分类水平只在验证折出现时，使用该训练子集的众数进行编码，并记入 `category_audit`。内层调参、学习曲线及 SVM 校准子折都使用各自训练子集的词表和众数。选择 `cv_unknown="error"` 或命令行 `--cv-unknown error` 可以在首次遇到未知的有效输入水平时中止。最终留出预测和新数据预测始终要求入选变量沿用已知水平。请在建模前审查外部数据编码。
 - `tuning="grid"` 检查所有给定候选。`"random"` 从有限网格中无放回抽样。`"bayesian"` 和 `"optuna"` 均使用可选 `[optimize]` 中的 Optuna TPE。在有限候选域内缓存重复建议，最多评价 `n_trials` 组不同位置。固定参数通过 `model_params` 设置。
 - `class_weight="balanced"` 在每一个拟合子集中按类别频率重新计算样本权重，使用支持权重的 Python 估计器。`smote=True` 需要 `[smote]`，仅用于每患者一个观测的纯数值分类训练子集。重采样和类别加权分别运行。
 - 选择标准为外层各折的 AUC、多分类宏平均逐类 AUC 或 RMSE 的均值。前两者取最高，RMSE 取最低。完全并列时按候选顺序选取。重复折外概率按患者再次平均后用于描述，留出评价仅使用最终模型。
@@ -91,6 +92,7 @@ assert image.folds.equals(clinical.folds)
 |---|---|
 | `result.folds`、`result.inner_folds` | 外层样本与患者分配、各次调参的内层验证患者 |
 | `result.tuning` | 每次候选参数、内层各折分数及赢家 |
+| `result.category_audit` | 发生新水平的折、变量、训练众数及涉及行数。`inner_fold` 和 `calibration_fold` 的 0 表示未细分至该层。`training_mode` 表示使用训练众数，`unused` 表示该变量未参与当折预测。计数为观测行数，重复验证和不同拟合阶段的记录不可直接相加 |
 | `result.selection`、`result.selection_stability` | 每折和最终保留的原始变量、外层训练折入选频率 |
 | `result.cv_results`、`result.learning_curve` | 各次外层验证分数、不同训练规模下的评价 |
 | `result.oof_predictions`、`result.pooled_oof` | 每次重复及汇总后的逐患者折外预测 |

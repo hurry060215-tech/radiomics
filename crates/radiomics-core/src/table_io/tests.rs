@@ -146,6 +146,36 @@ fn feature_table() -> FeatureTable {
     }
 }
 #[test]
+fn concurrent_feature_pair_publication_keeps_manifest_and_payload_together() {
+    let work = Workspace::new();
+    let path = work.path("same.csv");
+    let barrier = std::sync::Barrier::new(6);
+    std::thread::scope(|scope| {
+        for i in 0..6 {
+            let barrier = &barrier;
+            let path = &path;
+            scope.spawn(move || {
+                let mut table = feature_table();
+                table.data.values[0] = i as f64;
+                table
+                    .effective_parameters
+                    .insert("publication".into(), json!(i));
+                barrier.wait();
+                write_feature_table(&table, path, true, "").unwrap();
+            });
+        }
+    });
+    let observed = read_feature_table(&path, None).unwrap();
+    assert_eq!(
+        observed.effective_parameters["publication"]
+            .as_u64()
+            .unwrap() as f64,
+        observed.data.values[0]
+    );
+    assert_eq!(fs::read_dir(&work.0).unwrap().count(), 2);
+}
+
+#[test]
 fn feature_csv_parquet_round_trip_preserves_contract_nulls_hash_and_metadata() {
     let work = Workspace::new();
     let mut table = feature_table();

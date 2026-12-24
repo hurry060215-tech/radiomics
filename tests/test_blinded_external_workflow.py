@@ -21,6 +21,29 @@ def workflow():
     return example
 
 
+def test_historical_reference_bounds_and_missing_reference_records(tmp_path, native_backend):
+    api = workflow()
+    args, _ = train_and_setup(tmp_path, True)
+    payload = json.loads(args.model.read_bytes())
+    refs = payload["model"]["pipeline"]["numeric_reference"]
+    refs["size"].update(min=0.0, max=4.3)
+    args.model.write_text(json.dumps(payload), encoding="utf8")
+    api.predict(args)
+    report = json.loads((args.output / "input-report.json").read_bytes())
+    drift = report["numeric_drift"]["pipeline"]["size"]
+    assert drift["training_range_status"] == "available"
+    assert drift["outside_training_range"] == 1
+    refs.clear()
+    args.model.write_text(json.dumps(payload), encoding="utf8")
+    args.output = tmp_path / "without-reference"
+    api.predict(args)
+    report = json.loads((args.output / "input-report.json").read_bytes())
+    drift = report["numeric_drift"]["pipeline"]["size"]
+    assert drift["training_range_status"] == "not_verified"
+    assert drift["training_missing_rate"] is None
+    assert drift["external_missing"] == 1
+
+
 def test_two_external_centers_retain_separate_patient_flows(tmp_path, native_backend):
     api = workflow()
     args, _ = train_and_setup(tmp_path, True)
@@ -189,7 +212,15 @@ def test_blinded_prediction_and_anchored_evaluation(tmp_path, portable, native_b
     assert audit["protocol"]["status"] == "compatible"
     assert audit["shared_key_linkage"]["status"] == "not_verified"
     drift = audit["numeric_drift"]["pipeline"]["size"]
-    assert drift["outside_training_range"] == 1 and drift["external_missing"] == 1
+    assert drift["external_missing"] == 1
+    if portable:
+        assert drift["training_range_status"] == "not_verified"
+        assert drift["training_range"] == [None, None]
+        assert drift["outside_training_range"] is None
+        assert drift["outside_training_range_fraction"] is None
+    else:
+        assert drift["training_range_status"] == "available"
+        assert drift["outside_training_range"] == 1
     assert drift["training_missing_rate"] == pytest.approx(1 / 24)
     flow = json.loads((args.output / "patient-flow.json").read_text())
     assert flow["components"]["pipeline"] == dict(rows=8, patients=4)

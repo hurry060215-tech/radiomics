@@ -154,12 +154,16 @@ def report(directory):
     labels = pd.read_csv(root / "inputs" / "labels.csv", dtype={"ID": str})
     models = root / "models"
     scores = pd.read_csv(models / "holdout-predictions.csv", dtype={"ID": str})
-    metrics = pd.read_csv(models / "holdout-metrics.csv").set_index("view", verify_integrity=True)
+    metrics = pd.read_csv(models / "holdout-metrics.csv").set_index("view")
+    if not metrics.index.is_unique:
+        raise ValueError("Each holdout view must have a single metric row.")
     extraction = root / "extraction"
     provenance = json.loads((extraction / "provenance.json").read_text(encoding="utf-8"))
     protocols = json.loads((models / "protocol.json").read_text(encoding="utf-8"))
     wide = scores.pivot(index="ID", columns="view", values="probability")
-    truth = labels.loc[labels.group.eq("val")].set_index("ID", verify_integrity=True).label
+    truth = labels.loc[labels.group.eq("val")].set_index("ID").label
+    if not truth.index.is_unique:
+        raise ValueError("The holdout must contain one outcome per ID.")
     views = {"image": "影像", "clinical": "临床", "fusion": "联合"}
     if (
         set(wide.index) != set(truth.index)

@@ -11,8 +11,11 @@ For example, declare a volume measurement as follows.
 {"schema_version":1,"features":{"volume":{"definition":"voxel-counting volume","unit":"mm3","roi":{"label":1},"discretization":"not_applicable","normalization":"none","implementation":"study-protocol-v1"}}}
 ```
 
-The model keeps declarations for its required input columns and numerical ranges and missing
-counts from its training rows. Reordering columns or declarations preserves alignment.
+The full audit model keeps declarations for required inputs and numerical ranges
+and missing counts from training. Current external inference packages omit source
+minima and maxima from drift references. The recipient records
+`training_range_status="not_verified"` when these bounds are unavailable.
+Older packages with bounds remain readable. Review all fitted settings before sharing. Reordering columns or declarations preserves alignment.
 `bundle.check_input_protocol(protocol)` returns `compatible`, `conflict`, or `unknown`, with
 expected and supplied values for each conflicting or missing field. A known conflict stops
 prediction. Missing evidence remains visible and permits historical models and external tables

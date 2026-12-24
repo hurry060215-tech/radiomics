@@ -83,6 +83,8 @@ def test_pipeline_exports_only_inference_state_and_rejects_stored_rows(tmp_path,
     )
     artifact = rad.load_inference(out)
     assert artifact.manifest["threshold"] == 0.42
+    for row in artifact.to_dict()["model"]["pipeline"]["numeric_reference"].values():
+        assert set(row) == {"observed", "missing"}
     external = fresh()
     got = artifact.predict(external[list(reversed(external.columns))]).dataframe
     np.testing.assert_array_equal(full.predict(external).dataframe.probability, got.probability)
@@ -98,6 +100,85 @@ def test_pipeline_exports_only_inference_state_and_rejects_stored_rows(tmp_path,
     with pytest.raises(ValueError, match="KNN"):
         fit(cohort(), ["x"], models=["KNN"]).models["KNN"].export_inference(
             tmp_path / "knn.rad-inference"
+        )
+
+
+@pytest.mark.parametrize(
+    ("identifier", "metadata"),
+    [
+        ("x", {"definition": "X"}),
+        ("B3", {"definition": "from b3 visit"}),
+        ("ç78", {"roi": {"note": "Ç78"}}),
+        ("P-104", {"normalization": {"x": "ref=P-104"}}),
+        ("subject-04", {"discretization": {"fieldSUBJECT-04text": "bad"}}),
+        ("P1", {"roi": {"p1": "user supplied identifier"}}),
+        ("P1", {"implementation": "file:///tmp/demo"}),
+    ],
+)
+def test_export_rejects_short_and_case_changed_ids_in_protocol(
+    tmp_path, native_backend, identifier, metadata
+):
+    data = cohort()
+    data.loc[0, "ID"] = identifier
+    protocol = {"schema_version": 1, "features": {"size": metadata}}
+    full = fit(data, ["size"], input_protocol=protocol).models["LR"]
+    out = tmp_path / "review.rad-inference"
+    with pytest.raises(ValueError, match="identity or a local path"):
+        full.export_inference(out)
+    assert not out.exists()
+
+
+def test_export_inspects_user_terms_but_ignores_literal_schema_keys(tmp_path, native_backend):
+    data = cohort()
+    # Both transport keys and protocol constants can be valid local study IDs.
+    ids = [
+        "0",
+        "1",
+        "model",
+        "pipeline",
+        "numeric",
+        "normalization",
+        "none",
+        "label",
+        "features",
+        "method",
+        "fixed_count",
+        "count",
+        "mm3",
+        "definition",
+    ]
+    data.loc[: len(ids) - 1, "ID"] = ids
+    data["region"] = data["target"]
+    declared = {
+        "schema_version": 1,
+        "features": {
+            "size": {
+                "unit": "mm3",
+                "roi": {"label": 1},
+                "normalization": "none",
+                "discretization": {"method": "fixed_count", "count": 16},
+            }
+        },
+    }
+    model = fit(data, ["size", "region"], input_protocol=declared, categorical=["region"]).models[
+        "LR"
+    ]
+    out = tmp_path / "valid"
+    model.export_inference(out)
+    exported = rad.load_inference(out)
+    current = fresh().assign(region=["0", "1"])
+    np.testing.assert_array_equal(
+        exported.predict(current).dataframe.probability,
+        model.predict(current).dataframe.probability,
+    )
+    data.loc[0, "ID"] = "SiZe"
+    with pytest.raises(ValueError, match="fitted identity"):
+        fit(data, ["size"]).models["LR"].export_inference(tmp_path / "named")
+    data.loc[0, "ID"] = "aB"
+    data["region"] = np.where(data.target.eq("0"), "AB", "CD")
+    with pytest.raises(ValueError, match="fitted identity"):
+        fit(data, ["size", "region"], categorical=["region"]).models["LR"].export_inference(
+            tmp_path / "category"
         )
 
 
@@ -140,6 +221,9 @@ def test_external_fusion_uses_named_components_and_original_patient_aggregation(
     out = tmp_path / "fusion.export"
     full.export_inference(out)
     artifact = rad.load_inference(out)
+    for component in artifact.to_dict()["model"]["components"]:
+        for reference in component["pipeline"]["numeric_reference"].values():
+            assert "min" not in reference and "max" not in reference
     assert "PATIENT-SECRET" not in out.read_text() and '"oof"' not in out.read_text()
     inputs = {
         k: study(fresh(), None, [col], task="binary", classes=["0", "1"])[0]

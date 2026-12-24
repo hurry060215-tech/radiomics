@@ -789,6 +789,9 @@ pub fn evaluate(args: EvaluateCommand) -> RadResult<u8> {
             "Evaluation threshold/confidence or bootstrap replicate count is invalid.",
         ));
     }
+    // Reject an occupied result directory even before loading the input tables.
+    // A second check below validates all data-dependent report filenames.
+    Output::preflight(&args.output, args.overwrite, std::iter::empty())?;
     let source: PredictionTable = read_json(&args.predictions)?;
     source.validate()?;
     if source.rows.is_empty() {
@@ -798,11 +801,41 @@ pub fn evaluate(args: EvaluateCommand) -> RadResult<u8> {
     let study_spec_directory = std::fs::canonicalize(parent(&args.data))?;
     let (predictions, truth, alignment) =
         evaluation_rows(&source, &loaded.data, args.prediction_unit)?;
+    // Derive the complete output set before any bootstrap or center-specific fit.
+    let inputs = if args.by_center {
+        center_sources(&source, &loaded.data)?
+    } else {
+        BTreeMap::new()
+    };
+    let mut names: Vec<PathBuf> = [
+        "source-predictions.json",
+        "predictions.json",
+        "predictions.csv",
+        "load_report.json",
+        "alignment_report.json",
+        "evaluation_config.json",
+        "summary.json",
+    ]
+    .into_iter()
+    .map(PathBuf::from)
+    .collect();
+    for index in 0..cohort_groups(&predictions).len() {
+        report_files(&mut names, &format!("cohort-{index:03}"), &source);
+    }
+    for (i, input) in inputs.values().enumerate() {
+        for suffix in ["-predictions.json", "-predictions.csv", "-alignment.json"] {
+            names.push(format!("center-{i:03}{suffix}").into());
+        }
+        for j in 0..cohort_groups(input).len() {
+            report_files(&mut names, &format!("center-{i:03}-cohort-{j:03}"), &source);
+        }
+    }
+    let output = Output::preflight(&args.output, args.overwrite, names)?;
     let thresholds: Vec<_> = (1..100).map(|i| i as f64 / 100.0).collect();
     let reports = grouped_reports(&predictions, &truth, source.unit, &args, &thresholds, None)?;
     let mut centers = Vec::new();
     if args.by_center {
-        for (center, input) in center_sources(&source, &loaded.data)? {
+        for (center, input) in inputs {
             let (center_predictions, center_truth, mut center_alignment) =
                 evaluation_rows(&input, &loaded.data, args.prediction_unit)?;
             center_alignment["center"] = json!(center);
@@ -828,31 +861,7 @@ pub fn evaluate(args: EvaluateCommand) -> RadResult<u8> {
             });
         }
     }
-    let mut names: Vec<PathBuf> = [
-        "source-predictions.json",
-        "predictions.json",
-        "predictions.csv",
-        "load_report.json",
-        "alignment_report.json",
-        "evaluation_config.json",
-        "summary.json",
-    ]
-    .into_iter()
-    .map(PathBuf::from)
-    .collect();
-    for index in 0..reports.len() {
-        report_files(&mut names, &format!("cohort-{index:03}"), &source);
-    }
-    for (i, center) in centers.iter().enumerate() {
-        for suffix in ["-predictions.json", "-predictions.csv", "-alignment.json"] {
-            names.push(format!("center-{i:03}{suffix}").into());
-        }
-        for j in 0..center.reports.len() {
-            report_files(&mut names, &format!("center-{i:03}-cohort-{j:03}"), &source);
-        }
-    }
-    let output = Output::preflight(&args.output, args.overwrite, names)?;
-    output.begin()?;
+    let output = output.begin()?;
     output.json("source-predictions.json", &source)?;
     output.predictions("predictions.json", "predictions.csv", &predictions)?;
     output.json("load_report.json", &loaded.report)?;
@@ -892,6 +901,7 @@ pub fn evaluate(args: EvaluateCommand) -> RadResult<u8> {
         summary["centers"] = json!(center_summary);
     }
     output.json("summary.json", &summary)?;
+    output.publish()?;
     println!(
         "{}",
         json!({"status":status,"command":"evaluate","output":args.output,"cohorts":reports.len(),"prediction_unit":predictions.unit})

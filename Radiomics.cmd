@@ -1,7 +1,7 @@
 @echo off
 setlocal
 if exist "%~dp0kit.json" (
-  python "%~dp0examples\wizard\bootstrap.py" %*
+  python -E -s -X utf8 "%~dp0examples\wizard\bootstrap.py" %*
 ) else if exist "%~dp0.venv\Scripts\python.exe" (
   "%~dp0.venv\Scripts\python.exe" "%~dp0examples\wizard\app.py" %*
 ) else (

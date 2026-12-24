@@ -2,6 +2,7 @@ use ov_radiomics_core::{
     contracts::*,
     errors::{ErrorCode, RadResult, RadiomicsError},
     learning::StudyTableSpec,
+    publication::{validate_file, Staging},
     table_io::{self, LoadedStudy},
 };
 use serde::{de::DeserializeOwned, Serialize};
@@ -49,6 +50,7 @@ pub(super) struct Output {
     directory: PathBuf,
     overwrite: bool,
     files: BTreeSet<PathBuf>,
+    stage: Option<Staging>,
 }
 impl Output {
     pub fn preflight(
@@ -61,36 +63,31 @@ impl Output {
         }
         let files: BTreeSet<_> = files.into_iter().collect();
         for relative in &files {
-            if relative.as_os_str().is_empty()
+            if relative.components().count() != 1
                 || relative
                     .components()
                     .any(|c| !matches!(c, Component::Normal(_)))
             {
                 return Err(schema("Command output filenames must be fixed relative paths without parent/root components."));
             }
-            let path = directory.join(relative);
-            if path.exists()
-                && (!overwrite
-                    || !path.is_file()
-                    || fs::symlink_metadata(&path)?.file_type().is_symlink())
-            {
-                return Err(invalid(format!("Known output '{}' exists without overwrite permission or is not an ordinary file.",path.display())));
-            }
+            validate_file(&directory.join(relative), overwrite)?;
         }
         Ok(Self {
             directory: directory.to_owned(),
             overwrite,
             files,
+            stage: None,
         })
     }
-    pub fn begin(&self) -> RadResult<()> {
-        fs::create_dir_all(&self.directory)?;
-        for name in &self.files {
-            let path = self.directory.join(name);
-            fs::create_dir_all(parent(&path))?;
-            self.checked_path(name)?;
-        }
-        Ok(())
+    pub fn begin(mut self) -> RadResult<Self> {
+        self.stage = Some(Staging::directory(&self.directory, self.overwrite)?);
+        Ok(self)
+    }
+    pub fn staged_directory(&self) -> RadResult<&Path> {
+        self.stage
+            .as_ref()
+            .map(Staging::path)
+            .ok_or_else(|| schema("Start staging before writing outputs."))
     }
     pub fn checked_path(&self, relative: impl AsRef<Path>) -> RadResult<PathBuf> {
         let relative = relative.as_ref();
@@ -99,48 +96,27 @@ impl Output {
                 "Attempted to write a file outside this command's declared output set.",
             ));
         }
-        let path = self.directory.join(relative);
-        if self.directory.exists() && parent(&path).exists() {
-            let root = fs::canonicalize(&self.directory)?;
-            let target_parent = fs::canonicalize(parent(&path))?;
-            if !target_parent.starts_with(root) {
-                return Err(invalid(
-                    "A known output parent resolves outside the requested output directory.",
-                ));
-            }
+        let root = self.staged_directory()?;
+        if fs::symlink_metadata(root)?.file_type().is_symlink() {
+            return Err(invalid("The staging directory cannot be a symbolic link."));
         }
-        Ok(path)
+        Ok(root.join(relative))
+    }
+    pub fn publish(self) -> RadResult<()> {
+        self.publish_replacing(BTreeSet::new())
+    }
+    pub fn publish_replacing(self, obsolete: BTreeSet<PathBuf>) -> RadResult<()> {
+        self.stage
+            .ok_or_else(|| schema("Missing staged outputs."))?
+            .publish_replacing(obsolete)
     }
     fn write(&self, name: &str, write: impl FnOnce(&mut File) -> RadResult<()>) -> RadResult<()> {
         let path = self.checked_path(name)?;
-        if path.exists() && !self.overwrite {
-            return Err(invalid(format!(
-                "Output '{}' was created before publishing; overwrite was not authorized.",
-                path.display()
-            )));
-        }
-        let stamp = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_err(|e| RadiomicsError::new(ErrorCode::Io, e.to_string()))?
-            .as_nanos();
-        let temporary =
-            parent(&path).join(format!(".radiomics-cli-{}-{stamp}.tmp", std::process::id()));
-        let result = (|| -> RadResult<()> {
-            let mut file = OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(&temporary)?;
-            write(&mut file)?;
-            file.flush()?;
-            file.sync_all()?;
-            drop(file);
-            fs::rename(&temporary, &path)?;
-            Ok(())
-        })();
-        if result.is_err() {
-            let _ = fs::remove_file(&temporary);
-        }
-        result
+        let mut file = OpenOptions::new().create_new(true).write(true).open(path)?;
+        write(&mut file)?;
+        file.flush()?;
+        file.sync_all()?;
+        Ok(())
     }
     pub fn json<T: Serialize>(&self, name: &str, value: &T) -> RadResult<()> {
         self.write(name, |file| {

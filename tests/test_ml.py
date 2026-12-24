@@ -248,6 +248,116 @@ def test_named_protocol_and_sample_identity_survive_reload(tmp_path):
         ml.load(path)
 
 
+@pytest.mark.parametrize("task", ["binary", "multiclass", "regression"])
+def test_novel_cv_levels_use_each_training_modes_without_leaking_across_patients(task):
+    frame = cohort(task, repeated=True)
+    patient = frame.patient_id == "0000"
+    frame.loc[patient, "stage"] = "seen-only-in-one-patient"
+    opts = dict(
+        task=task,
+        models=["Ridge" if task == "regression" else "LR"],
+        sample="scan",
+        features=["texture", "stage"],
+        categorical=["stage"],
+        cv=3,
+        repeats=2,
+    )
+    result = ml.compare(frame, **opts)
+    assert result.config["cv_unknown"] == "mode"
+    audit = result.category_audit
+    assert len(audit) == 2 and audit.action.eq("training_mode").all()
+    assert audit.novel_in_evaluation.eq(2).all()  # two scans from one person
+    train = frame.query("split=='train'")
+    for row in audit.itertuples():
+        validation = result.folds.query("repeat==@row.repeat and fold==@row.fold")
+        assert "0000" in set(validation.patient_id)
+        fitting = train.loc[~train.patient_id.isin(validation.patient_id)]
+        assert row.reference == fitting.stage.mode().iloc[0]
+        replaced = frame.copy()
+        replaced.loc[patient, "stage"] = row.reference
+        reference = ml.compare(replaced, **opts)
+
+        # Only the fold with this patient held out has identical fit rows.
+        def oof(fit):
+            table = fit.oof_predictions
+            return table.loc[(table["repeat"] == row.repeat) & (table["fold"] == row.fold)]
+
+        pd.testing.assert_frame_equal(oof(result), oof(reference), check_exact=True)
+    with pytest.raises(ValueError, match="Unseen category"):
+        ml.compare(frame, cv_unknown="error", **opts)
+    with pytest.raises(ValueError, match="cv_unknown"):
+        ml.compare(frame, cv_unknown="learn_from_holdout", **opts)
+
+
+def test_nested_category_audit_is_saved_but_external_vocabulary_stays_strict(tmp_path):
+    data = cohort()
+    data["stage"] = data.stage.map({"I": "001", "II": "002", "III": "003"})
+    data.loc[0, "stage"] = "rare"
+    params = dict(
+        features=["stage", "age"],
+        categorical=["stage"],
+        models=["LR"],
+        param_grid={"LR": {"lambda": [0.02, 0.4]}},
+        cv=3,
+        inner_cv=2,
+        learning_sizes=[0.65, 1],
+    )
+    result = ml.compare(data, **params)
+    records = result.category_audit
+    assert set(records.stage) == {"outer", "learning", "final"}
+    assert (records.inner_fold > 0).any() and records.calibration_fold.eq(0).all()
+    assert records.query("stage=='final'").inner_fold.gt(0).all()
+    assert records.reference.str.startswith("00").all()
+    folder = tmp_path / "comparison"
+    result.save(folder)
+    assert "折内新分类水平" in (folder / "index.html").read_text(encoding="utf8")
+    restored = ml.load(folder)
+    pd.testing.assert_frame_equal(records, restored.category_audit)
+    future = data.query("split=='val'").assign(stage="future-only")
+    with pytest.raises(ValueError, match="Unseen category"):
+        restored.predict(future)
+    with pytest.raises(ValueError, match="Unseen category"):
+        ml.compare(
+            data.assign(stage=data.stage.where(data.split == "train", "future-only")), **params
+        )
+    audit = folder / "tables/category_audit.csv"
+    audit.write_bytes(audit.read_bytes() + b"changed")
+    with pytest.raises(ValueError, match="modified"):
+        ml.load(folder)
+
+
+def test_previous_comparison_without_category_table_remains_readable(tmp_path):
+    from shutil import copytree, ignore_patterns
+
+    data = cohort()
+    current = ml.compare(data, features=FEATURES, models=["LR"], cv=2)
+    where = tmp_path / "current"
+    current.save(where)
+    old = tmp_path / "previous"
+    copytree(where, old, ignore=ignore_patterns("category_audit.csv"))
+    manifest = old / "manifest.json"
+    payload = json.loads(manifest.read_bytes())
+    payload["config"].pop("cv_unknown")
+    payload["sha256"].pop("tables/category_audit.csv")
+    manifest.write_text(json.dumps(payload), encoding="utf8")
+    restored = ml.load(old)
+    assert restored.category_audit.empty
+    new = data.query("split=='val'")
+    pd.testing.assert_frame_equal(restored.predict(new), current.predict(new))
+
+
+def test_svm_calibration_reports_subfold_category_mappings():
+    pytest.importorskip("sklearn.svm")
+    data = cohort()
+    data.loc[0, "stage"] = "rare"
+    result = ml.compare(
+        data, features=["texture", "stage"], categorical=["stage"], models=["SVM"], cv=3
+    )
+    records = result.category_audit
+    assert (records.calibration_fold > 0).any()
+    assert records.query("stage=='final'").calibration_fold.gt(0).all()
+
+
 def test_unused_categories_do_not_change_a_selected_numerical_pipeline():
     frame = cohort()
     frame["signal"] = frame["outcome"] * 2

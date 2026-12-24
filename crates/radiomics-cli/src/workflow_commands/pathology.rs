@@ -8,9 +8,9 @@ use ov_radiomics_core::{
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     fs::{File, OpenOptions},
-    io::{BufWriter, Write},
+    io::{BufRead, BufReader, BufWriter, Write},
     path::{Path, PathBuf},
 };
 
@@ -389,16 +389,21 @@ fn json_line(writer: &mut BufWriter<File>, value: &Value) -> RadResult<()> {
     writer.write_all(b"\n")?;
     Ok(())
 }
-fn stream_file(output: &Output, name: &str, overwrite: bool) -> RadResult<BufWriter<File>> {
-    let mut options = OpenOptions::new();
-    options.write(true);
-    if overwrite {
-        options.create(true).truncate(true);
-    } else {
-        options.create_new(true);
-    }
-    Ok(BufWriter::new(options.open(output.checked_path(name)?)?))
+fn stream_file(output: &Output, name: &str) -> RadResult<BufWriter<File>> {
+    Ok(BufWriter::new(
+        OpenOptions::new()
+            .create_new(true)
+            .write(true)
+            .open(output.checked_path(name)?)?,
+    ))
 }
+
+fn finish_stream(mut writer: BufWriter<File>) -> RadResult<()> {
+    writer.flush()?;
+    writer.get_ref().sync_all()?;
+    Ok(())
+}
+
 fn read_hashed_json<T: serde::de::DeserializeOwned>(path: &Path) -> RadResult<(T, String)> {
     let digest = workflow::file_sha256(path)?;
     let value = read_json(path)?;
@@ -474,9 +479,10 @@ fn patches(args: PatchesCommand) -> RadResult<u8> {
     }
     separate_output_inputs(&args.output, &[&args.cohort, &args.config])?;
     let output = Output::preflight(&args.output, args.overwrite, files)?;
-    output.begin()?;
-    let mut qc_writer = stream_file(&output, "qc.jsonl", args.overwrite)?;
-    let mut details = stream_file(&output, "patch-details.jsonl", args.overwrite)?;
+    let output = output.begin()?;
+    let mut qc_writer = stream_file(&output, "qc.jsonl")?;
+    let mut details = stream_file(&output, "patch-details.jsonl")?;
+    let mut stream_failed = false;
     let mut results = vec![];
     let mut quality = vec![];
     let base = parent(&args.cohort);
@@ -687,11 +693,11 @@ fn patches(args: PatchesCommand) -> RadResult<u8> {
                 json_line(
                     &mut qc_writer,
                     &json!({"tile_id":patch.record.tile_id,"patient_id":patch.record.patient_id,"slide_id":patch.record.slide_id,"scores":qc.as_ref().map(|q|&q.scores),"valid_pixels":patch.record.valid_pixels,"valid_pixel_count":qc.as_ref().map(|q|q.valid_pixels),"border_pixels":qc.as_ref().map(|q|q.border_pixels),"laplacian_pixels":qc.as_ref().map(|q|q.laplacian_pixels),"qc_accepted":qc.as_ref().map(|q|q.accepted),"stage_exclusion_reasons":patch.record.exclusion_reasons,"final_status_source":"tiles.json exclusion_reasons and slide_status"}),
-                )?;
+                ).inspect_err(|_| stream_failed=true)?;
                 json_line(
                     &mut details,
                     &json!({"tile_id":patch.record.tile_id,"colors":color,"objects":objects,"annotation":annotation,"texture_status":if texture.is_some(){"computed"}else{"not_available"},"note":"Hue mean is circular metadata, excluded from linear feature schema; objects are patch_local, never summed as a whole-slide total; no patch pixels retained."}),
-                )?;
+                ).inspect_err(|_| stream_failed=true)?;
                 table.tiles.push(patch.record);
             }
             if workflow::file_sha256(&image_path)? != result.image_sha256.clone().unwrap() {
@@ -715,6 +721,9 @@ fn patches(args: PatchesCommand) -> RadResult<u8> {
             .filter(|t| t.exclusion_reasons.is_empty())
             .count();
         if let Err(error) = processing {
+            if stream_failed {
+                return Err(error);
+            }
             result.status = "failed".into();
             result.error = Some(error.to_string());
             // Partially computed rows cannot silently count as accepted input.
@@ -744,8 +753,8 @@ fn patches(args: PatchesCommand) -> RadResult<u8> {
             .insert(result.slide_id.clone(), result.status.clone());
         results.push(result);
     }
-    qc_writer.flush()?;
-    details.flush()?;
+    finish_stream(qc_writer)?;
+    finish_stream(details)?;
     table.validate()?;
     let tile_features = scalar_table(&table, &config, quality);
     tile_features.validate()?;
@@ -765,6 +774,7 @@ fn patches(args: PatchesCommand) -> RadResult<u8> {
     let summary = json!({"status":if partial{"partial_or_empty"}else{"complete"},"slides":results,"tiles":table.tiles.len(),"accepted_tiles":table.tiles.iter().filter(|t|t.exclusion_reasons.is_empty()).count(),"runtime":"rust","python_required":false});
     output.json("summary.json", &summary)?;
     output.json("manifest.json",&json!({"schema":"radiomics.pathology.patches.v1","config":config,"cohort":slides,"input_cohort_sha256":cohort_sha256,"input_config_sha256":config_sha256,"implementation_sha256":workflow::implementation_sha256(),"coordinate_space":"level0_pixel_edges","mpp_policy":"explicit optional level0 micrometers per pixel; no DPI/magnification inference","objects":"No whole-slide instance total is inferred from overlapping patches.","source_images_decoded_at_once":"one primary, optional explicit co-gridded gray image and label mask; patches streamed"}))?;
+    output.publish()?;
     println!("{}", serde_json::to_string(&summary)?);
     Ok(if partial { 2 } else { 0 })
 }
@@ -841,11 +851,12 @@ fn aggregate_command(args: AggregateCommand) -> RadResult<u8> {
     }
     separate_output_inputs(&args.output, &inputs)?;
     let output = Output::preflight(&args.output, args.overwrite, files)?;
-    output.begin()?;
+    let output = output.begin()?;
     output.json("aggregation.json", &report)?;
     write_table(&output, "slide-features", &slides, args.overwrite)?;
     write_table(&output, "patient-features", &patients, args.overwrite)?;
     output.json("manifest.json",&json!({"schema":"radiomics.pathology.aggregate.v1","config":config,"input_sha256":table_sha256,"input_config_sha256":config_sha256,"embedding_sha256":embedding_sha256,"embedding_manifest_sha256":embedding_manifest_sha256,"implementation_sha256":workflow::implementation_sha256(),"coordinate_space":"level0_pixel_edges","object_count_scope":"patch_local_only"}))?;
+    output.publish()?;
     let empty = report.slides.iter().any(|s| s.accepted_tiles == 0);
     println!(
         "{}",
@@ -881,6 +892,52 @@ enum OverlaySource {
         class: Option<String>,
     },
 }
+fn block_name(y: usize, x: usize) -> String {
+    format!("block-{y:012}-{x:012}.json")
+}
+
+/// Retire only actual files named by a prior overlay index. A glob would
+/// also remove unrelated user files with similar basenames.
+fn previous_blocks(directory: &Path) -> RadResult<BTreeSet<PathBuf>> {
+    let mut retired = BTreeSet::new();
+    let manifest = directory.join("manifest.json");
+    if !manifest.try_exists()? {
+        return Ok(retired);
+    }
+    let manifest: Value = read_json(&manifest)?;
+    if manifest["schema"] != "radiomics.pathology.overlay.v1" {
+        return Ok(retired);
+    }
+    if manifest["block_index"] != "blocks.jsonl" {
+        return Err(invalid("Invalid previous overlay index."));
+    }
+    let path = directory.join("blocks.jsonl");
+    if !path.try_exists()? {
+        return Ok(retired);
+    }
+    #[derive(Deserialize)]
+    struct PreviousBlock {
+        path: String,
+        x: usize,
+        y: usize,
+    }
+    for line in BufReader::new(File::open(path)?).lines() {
+        let item: PreviousBlock = serde_json::from_str(&line?)?;
+        let name = block_name(item.y, item.x);
+        if item.path != name || !retired.insert(name.into()) {
+            return Err(invalid(
+                "Previous overlay index has an invalid or duplicate block name.",
+            ));
+        }
+    }
+    if manifest["block_count"] != json!(retired.len()) {
+        return Err(invalid(
+            "Previous overlay index has an inconsistent block count.",
+        ));
+    }
+    Ok(retired)
+}
+
 fn overlay_command(args: OverlayCommand) -> RadResult<u8> {
     let (table, table_sha256): (TileTable, _) = read_hashed_json(&args.table)?;
     table.validate()?;
@@ -949,36 +1006,25 @@ fn overlay_command(args: OverlayCommand) -> RadResult<u8> {
         args.overwrite,
         ["manifest.json".into(), "blocks.jsonl".into()],
     )?;
-    output.begin()?;
-    let mut index = stream_file(&output, "blocks.jsonl", args.overwrite)?;
-    let root = std::fs::canonicalize(&args.output)?;
+    let retired = if args.overwrite {
+        previous_blocks(&args.output)?
+    } else {
+        BTreeSet::new()
+    };
+    let output = output.begin()?;
+    let mut index = stream_file(&output, "blocks.jsonl")?;
+    let root = output.staged_directory()?;
     let mut block_count = 0usize;
     for block in blocks {
         let block = block?;
-        let name = format!("block-{:012}-{:012}.json", block.y, block.x);
-        // Generated basename only; do not allocate a list of every canvas block.
-        if std::fs::canonicalize(&args.output)? != root {
-            return Err(invalid(
-                "Overlay output directory changed during execution.",
-            ));
-        }
-        let path = args.output.join(&name);
-        if path.exists() {
-            let metadata = std::fs::symlink_metadata(&path)?;
-            if !args.overwrite || !metadata.is_file() || metadata.file_type().is_symlink() {
-                return Err(invalid("Overlay block exists without overwrite authorization or is not an ordinary file."));
-            }
-        }
-        let mut options = OpenOptions::new();
-        options.write(true);
-        if args.overwrite {
-            options.create(true).truncate(true);
-        } else {
-            options.create_new(true);
-        }
-        let mut writer = BufWriter::new(options.open(path)?);
+        let name = block_name(block.y, block.x);
+        let file = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(root.join(&name))?;
+        let mut writer = BufWriter::new(file);
         serde_json::to_writer(&mut writer, &block)?;
-        writer.flush()?;
+        finish_stream(writer)?;
         json_line(
             &mut index,
             &json!({"path":name,"x":block.x,"y":block.y,"width":block.width,"height":block.height,"origin0":block.origin0,"pixel_size0":block.pixel_size0}),
@@ -987,8 +1033,9 @@ fn overlay_command(args: OverlayCommand) -> RadResult<u8> {
             .checked_add(1)
             .ok_or_else(|| invalid("Overlay block count overflows usize."))?;
     }
-    index.flush()?;
+    finish_stream(index)?;
     output.json("manifest.json",&json!({"schema":"radiomics.pathology.overlay.v1","config":config,"canvas":config.canvas,"block_index":"blocks.jsonl","block_count":block_count,"input_tile_table_sha256":table_sha256,"input_config_sha256":config_sha256,"input_predictions_sha256":predictions_sha256,"implementation_sha256":workflow::implementation_sha256(),"coordinate_space":"level0_pixel_edges","sampling":"global-index pixel centers; half-open rectangles; overlap mean","uncovered":"NaN values, zero coverage and zero alpha","runtime":"rust"}))?;
+    output.publish_replacing(retired)?;
     println!(
         "{}",
         json!({"status":"complete","blocks":block_count,"runtime":"rust"})

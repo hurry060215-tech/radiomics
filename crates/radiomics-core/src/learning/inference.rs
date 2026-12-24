@@ -16,6 +16,60 @@ use std::collections::{BTreeMap, BTreeSet};
 
 const FORMAT: &str = "radiomics.external-inference";
 
+/// Check free text and user-defined metadata keys, excluding structural
+/// fields and known protocol enum values that also occur as short ID codes.
+fn protocol_disclosure(v: &serde_json::Value, unsafe_text: &impl Fn(&str) -> bool) -> bool {
+    use serde_json::Value;
+    match v {
+        Value::String(s) => {
+            !matches!(
+                s.as_str(),
+                "not_applicable"
+                    | "none"
+                    | "standard"
+                    | "minmax"
+                    | "robust"
+                    | "zscore"
+                    | "fixed_count"
+                    | "fixed_width"
+                    | "identity"
+                    | "direction_mean"
+                    | "merge_matrices"
+            ) && unsafe_text(s)
+        }
+        Value::Array(a) => a.iter().any(|item| protocol_disclosure(item, unsafe_text)),
+        Value::Object(o) => o.iter().any(|(key, value)| {
+            let fixed = matches!(
+                key.as_str(),
+                "label"
+                    | "labels"
+                    | "method"
+                    | "count"
+                    | "width"
+                    | "filter"
+                    | "type"
+                    | "name"
+                    | "source"
+                    | "sequence"
+                    | "reference"
+                    | "registration"
+                    | "aggregation"
+                    | "gldm_alpha"
+                    | "voxel_array_shift"
+                    | "sigma"
+                    | "level"
+                    | "wavelet"
+                    | "radius"
+                    | "normalization"
+                    | "discretization"
+                    | "roi"
+            );
+            (!fixed && unsafe_text(key)) || protocol_disclosure(value, unsafe_text)
+        }),
+        _ => false,
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct NumericInput {
@@ -36,7 +90,11 @@ pub struct CategoricalInput {
 pub struct ReferenceRange {
     pub observed: Option<usize>,
     pub missing: Option<usize>,
+    // Older schema-one exports may include bounds. New exports never
+    // transfer these exact training observations.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub min: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub max: Option<f64>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -115,12 +173,14 @@ impl Pipeline {
             selected.contains(name) && prep.numeric.iter().any(|col| col.name == *name)
         });
         for col in numeric.clone() {
-            reference.entry(col.name.clone()).or_insert(ReferenceRange {
+            let summary = reference.entry(col.name.clone()).or_insert(ReferenceRange {
                 observed: None,
                 missing: None,
-                min: Some(col.minimum),
-                max: Some(col.maximum),
+                min: None,
+                max: None,
             });
+            summary.min = None;
+            summary.max = None;
         }
         let required: Vec<_> = numeric
             .clone()
@@ -208,7 +268,9 @@ impl Pipeline {
         for (n, r) in &self.numeric_reference {
             if !self.numeric.iter().any(|v| v.name == *n)
                 || r.min.is_some() != r.max.is_some()
-                || r.observed.is_some_and(|n| (n > 0) != r.min.is_some())
+                || (r.observed == Some(0) && r.min.is_some())
+                || r.min.is_some_and(|v| !v.is_finite())
+                || r.max.is_some_and(|v| !v.is_finite())
                 || r.min > r.max
             {
                 return Err(invalid("Invalid external training range."));
@@ -351,28 +413,76 @@ impl InferencePackage {
         Ok(out)
     }
     fn check_disclosure<'a>(&self, ids: impl Iterator<Item = &'a str>) -> RadResult<()> {
-        // Even required measurement/category names can identify a patient if incorrectly configured.
-        let forbidden: BTreeSet<_> = ids.collect();
-        fn inspect(v: &serde_json::Value, ids: &BTreeSet<&str>) -> bool {
-            let unsafe_text = |s: &str| {
-                (s.len() >= 4 && ids.contains(s))
-                    || ids.iter().any(|id| id.len() >= 8 && s.contains(*id))
-                    || s.starts_with('/')
-                    || s.starts_with("\\\\")
-                    || s.as_bytes().windows(3).any(|v| {
-                        v[0].is_ascii_alphabetic() && v[1] == b':' && matches!(v[2], b'/' | b'\\')
-                    })
-            };
-            match v {
-                serde_json::Value::String(s) => unsafe_text(s),
-                serde_json::Value::Array(a) => a.iter().any(|v| inspect(v, ids)),
-                serde_json::Value::Object(o) => {
-                    o.iter().any(|(k, v)| unsafe_text(k) || inspect(v, ids))
+        // Inspect only data-bearing fields: schema keys, fit-unit names and
+        // generated enum tags cannot contain fitted identities. Scanning a
+        // serialized object wholesale would reject IDs such as "model".
+        let forbidden: BTreeSet<String> = ids
+            .map(|s| s.trim().to_lowercase())
+            .filter(|s| !s.is_empty())
+            .collect();
+        let unsafe_text = |text: &str| {
+            let s = text.trim().to_lowercase();
+            s.starts_with('/')
+                || s.starts_with('\\')
+                || s.starts_with("~/")
+                || s.starts_with("file:")
+                || s.as_bytes().windows(3).any(|v| {
+                    v[0].is_ascii_alphabetic() && v[1] == b':' && matches!(v[2], b'/' | b'\\')
+                })
+                || forbidden.contains(&s)
+                || forbidden.iter().any(|id| {
+                    if id.chars().count() >= 8 {
+                        return s.contains(id);
+                    }
+                    // Short tokens are common within words. Only match at
+                    // token boundaries, in addition to exact equality above.
+                    id.chars().count() >= 2
+                        && s.match_indices(id).any(|(pos, _)| {
+                            !s[..pos].ends_with(char::is_alphanumeric)
+                                && !s[pos + id.len()..].starts_with(char::is_alphanumeric)
+                        })
+                })
+        };
+        let labels_leak = |labels: &[String]| {
+            let binary_codes =
+                labels.len() <= 2 && labels.iter().all(|s| matches!(s.as_str(), "0" | "1"));
+            !binary_codes && labels.iter().any(|s| unsafe_text(s))
+        };
+        let mut leaked = labels_leak(&self.classes);
+        for (name, pipeline) in self.pipelines() {
+            if matches!(&self.model, ExternalModel::Fusion { .. }) && unsafe_text(name) {
+                leaked = true;
+            }
+            // Selected encoded names consist of these raw names and categories.
+            // The mode is validated to belong to the same vocabulary.
+            leaked |= pipeline.required().iter().any(|n| unsafe_text(n));
+            leaked |= pipeline
+                .categorical
+                .iter()
+                .any(|c| labels_leak(&c.categories));
+            if let Some(protocol) = &pipeline.input_protocol {
+                for feature in protocol.features.values() {
+                    leaked |= feature.definition.as_deref().is_some_and(unsafe_text);
+                    leaked |= feature.implementation.as_deref().is_some_and(unsafe_text);
+                    leaked |= feature.unit.as_deref().is_some_and(|unit| {
+                        !matches!(
+                            unit,
+                            "mm" | "mm2" | "mm3" | "HU" | "cm" | "cm2" | "cm3" | "1" | "unitless"
+                        ) && unsafe_text(unit)
+                    });
+                    leaked |= [
+                        &feature.roi,
+                        &feature.discretization,
+                        &feature.normalization,
+                        &feature.calculation,
+                    ]
+                    .into_iter()
+                    .flatten()
+                    .any(|v| protocol_disclosure(v, &unsafe_text));
                 }
-                _ => false,
             }
         }
-        if inspect(&serde_json::to_value(self)?, &forbidden) {
+        if leaked {
             return Err(invalid("An external measurement name, category or protocol value contains a fitted identity or a local path; review the inputs before sharing."));
         }
         Ok(())
@@ -432,16 +542,10 @@ impl InferencePackage {
         use std::io::Write;
         self.validate()?;
         let bytes = serde_json::to_vec(self)?;
-        let mut file = std::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(path)?;
-        if let Err(e) = file.write_all(&bytes).and_then(|()| file.sync_all()) {
-            drop(file);
-            let _ = std::fs::remove_file(path);
-            return Err(e.into());
-        }
-        Ok(())
+        crate::publication::write_file(path, false, |file| {
+            file.write_all(&bytes)?;
+            Ok(())
+        })
     }
     pub fn from_full_value(value: serde_json::Value) -> RadResult<Self> {
         match value

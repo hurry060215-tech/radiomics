@@ -111,25 +111,6 @@ fn manifest(table: &FeatureTable, csv_null_value: Option<String>) -> FeatureTabl
         table_sha256: None,
     }
 }
-fn unique_temp(path: &Path, kind: &str) -> RadResult<PathBuf> {
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_err(|e| RadiomicsError::new(ErrorCode::Io, e.to_string()))?
-        .as_nanos();
-    Ok(parent(path).join(format!(
-        ".radiomics-{kind}-{}-{stamp}.tmp",
-        std::process::id()
-    )))
-}
-fn validate_destination(path: &Path, overwrite: bool) -> RadResult<()> {
-    if path.exists() && (!overwrite || !path.is_file()) {
-        return Err(invalid(format!(
-            "Output '{}' exists or is not a file; use a new location or explicit overwrite.",
-            path.display()
-        )));
-    }
-    Ok(())
-}
 fn csv_write(table: &FeatureTable, path: &Path, null: &str) -> RadResult<()> {
     let file = OpenOptions::new().write(true).create_new(true).open(path)?;
     let mut writer = csv::Writer::from_writer(file);
@@ -274,35 +255,32 @@ pub fn write_feature_table(
         }
     }
     let sidecar = feature_manifest_path(path);
-    validate_destination(path, overwrite)?;
-    validate_destination(&sidecar, overwrite)?;
-    fs::create_dir_all(parent(path))?;
-    let temp = unique_temp(path, "table")?;
-    let manifest_temp = unique_temp(&sidecar, "manifest")?;
+    crate::publication::validate_file(path, overwrite)?;
+    crate::publication::validate_file(&sidecar, overwrite)?;
+    let staging = crate::publication::Staging::files(parent(path), overwrite)?;
+    let temp = staging.path().join(
+        path.file_name()
+            .ok_or_else(|| invalid("Expected a feature table filename."))?,
+    );
+    let manifest_temp = feature_manifest_path(&temp);
     let mut manifest = manifest(
         table,
         (kind == TableFormat::Csv).then(|| csv_null_value.to_string()),
     );
     manifest.validate()?;
-    let result = (|| -> RadResult<()> {
-        match kind {
-            TableFormat::Csv => csv_write(table, &temp, csv_null_value)?,
-            TableFormat::Parquet => parquet_write(table, &temp, &manifest, Compression::SNAPPY)?,
-        }
-        manifest.table_sha256 = Some(sha256_file(&temp)?);
-        let out = OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&manifest_temp)?;
-        serde_json::to_writer_pretty(out, &manifest)?;
-        fs::rename(&temp, path)?;
-        fs::rename(&manifest_temp, &sidecar)?;
-        Ok(())
-    })();
-    if result.is_err() {
-        let _ = fs::remove_file(&temp);
-        let _ = fs::remove_file(&manifest_temp);
+    match kind {
+        TableFormat::Csv => csv_write(table, &temp, csv_null_value)?,
+        TableFormat::Parquet => parquet_write(table, &temp, &manifest, Compression::SNAPPY)?,
     }
-    result?;
+    manifest.table_sha256 = Some(sha256_file(&temp)?);
+    OpenOptions::new().write(true).open(&temp)?.sync_all()?;
+    let out = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&manifest_temp)?;
+    serde_json::to_writer_pretty(&out, &manifest)?;
+    out.sync_all()?;
+    drop(out);
+    staging.publish()?;
     Ok(manifest)
 }

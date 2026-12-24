@@ -22,6 +22,7 @@ _TABLES = {
     "cv_results": "交叉验证",
     "folds": "患者与分折",
     "inner_folds": "内层分折",
+    "category_audit": "折内新分类水平",
     "selection_stability": "特征选择频率",
     "selection": "各折入选特征",
     "tuning": "内层参数搜索",
@@ -197,6 +198,16 @@ def _html(result, folder):
         "类别缺失或统计量无定义时以横线表示。分组明细见下载表格。</p>",
         show(result.metrics[fields]),
     ]
+    if not result.category_audit.empty:
+        text.extend(
+            [
+                "<h2>折内新分类水平</h2>",
+                "<p>内部验证中的新水平映射到该训练子集的众数（training_mode）。"
+                "未参与预测的变量标为 unused。计数按观测行计算，跨折、重复和学习曲线不可直接相加。"
+                "最终留出和新数据只接受模型所需变量的已知水平。</p>",
+                show(result.category_audit.head(20)),
+            ]
+        )
     if result.classes:
         text.append(
             f"<p>类别顺序为 {escape(str(result.classes))}。二分类与逐类二分类阈值为 "
@@ -366,13 +377,23 @@ def load_comparison(directory, trusted):
         "label",
         "model",
         "feature",
+        "reference",
         "params",
         "fold_scores",
     }
     if config["classes"]:
         strings.update(["prediction", "outcome"])
     for key in _TABLES:
-        path = verified("tables/" + key + ".csv")
+        filename = "tables/" + key + ".csv"
+        if (
+            key == "category_audit"
+            and "cv_unknown" not in config
+            and filename not in manifest["sha256"]
+        ):
+            # Comparisons saved before fold-level category auditing were strict.
+            tables[key] = pd.DataFrame()
+            continue
+        path = verified(filename)
         if path.stat().st_size <= 2:
             tables[key] = pd.DataFrame()
         else:

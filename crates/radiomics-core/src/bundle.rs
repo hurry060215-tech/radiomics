@@ -2,12 +2,7 @@
 use crate::contracts::{unique_nonempty, Task};
 use crate::errors::{ErrorCode, RadResult, RadiomicsError};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
-use std::{
-    collections::BTreeMap,
-    fs::{self, OpenOptions},
-    io::Write,
-    path::Path,
-};
+use std::{collections::BTreeMap, fs, io::Write, path::Path};
 
 pub const MODEL_SCHEMA_VERSION: u32 = 1;
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -106,34 +101,10 @@ impl<S: FittedState> ModelBundle<S> {
         let path = path.as_ref();
         // Serialize before opening any output, so malformed states cannot truncate a model.
         let bytes = serde_json::to_vec(self)?;
-        if !overwrite {
-            let mut file = OpenOptions::new().write(true).create_new(true).open(path)?;
+        crate::publication::write_file(path, overwrite, |file| {
             file.write_all(&bytes)?;
-            file.sync_all()?;
-        } else {
-            let parent = path.parent().unwrap_or_else(|| Path::new("."));
-            let nonce = std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .map_err(|e| RadiomicsError::new(ErrorCode::Io, e.to_string()))?
-                .as_nanos();
-            let temp = parent.join(format!(".radiomics-{}-{nonce}.tmp", std::process::id()));
-            let result = (|| -> RadResult<()> {
-                let mut file = OpenOptions::new()
-                    .write(true)
-                    .create_new(true)
-                    .open(&temp)?;
-                file.write_all(&bytes)?;
-                file.sync_all()?;
-                drop(file);
-                fs::rename(&temp, path)?;
-                Ok(())
-            })();
-            if result.is_err() {
-                let _ = fs::remove_file(temp);
-            }
-            result?;
-        }
-        Ok(())
+            Ok(())
+        })
     }
     pub fn load(path: impl AsRef<Path>) -> RadResult<Self> {
         let bytes = fs::read(path)?;

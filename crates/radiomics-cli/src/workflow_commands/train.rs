@@ -92,7 +92,7 @@ pub fn train(args: TrainCommand) -> RadResult<u8> {
     };
     let result = learning::train(&loaded.data, &plan, &config, args.n_jobs)?;
     result.validate()?;
-    output.begin()?;
+    let output = output.begin()?;
     output.json("split_plan.json", &plan)?;
     output.json("training.json", &result)?;
     output.json("load_report.json", &loaded.report)?;
@@ -161,6 +161,7 @@ pub fn train(args: TrainCommand) -> RadResult<u8> {
         .position(|m| m.name == result.best_model)
         .ok_or_else(|| schema("Core training result did not contain its declared best model."))?;
     output.json("summary.json",&json!({"format":"radiomics.cli.training-summary","schema_version":1,"task":config.task,"classes":config.classes,"fit_unit":config.fit_unit,"score_unit":config.scoring_unit,"best_model":result.best_model,"best_model_file":format!("model-{best:03}.rad"),"selection_metric":metric,"selection_direction":direction,"models":summaries}))?;
+    output.publish()?;
     println!(
         "{}",
         json!({"status":"complete","command":"train","best_model":result.best_model,"output":args.output,"models":result.models.len()})
