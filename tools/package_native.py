@@ -96,6 +96,8 @@ def frozen_assets(root):
 
 
 def _readme(kind):
+    source = Path(__file__).resolve().parents[1] / "website/project-links.json"
+    repository = json.loads(source.read_text(encoding="utf-8"))["repository"]
     description = {
         "core": (
             "Shared native image, feature, table, model, evaluation and lightweight pathology"
@@ -121,7 +123,7 @@ def _readme(kind):
         + "\n\nThis is a development source artifact. Packaging is not a formal publication,"
         " clinical validation or proof that every release gate passed.\n\nProject source and"
         " current support/limitations:"
-        " [hurry060215-tech/radiomics](https://github.com/hurry060215-tech/radiomics).\n\nThe"
+        f" [project repository]({repository}).\n\nThe"
         " software source is MIT licensed; see [LICENSE](LICENSE). Test data and references"
         " retain their own terms; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No"
         " blanket MIT license is asserted over third-party test data.\n\n" + datasets

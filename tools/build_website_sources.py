@@ -14,6 +14,9 @@ from pathlib import Path
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
+REPOSITORY = json.loads((ROOT / "website/project-links.json").read_text(encoding="utf-8"))[
+    "repository"
+]
 PAGES = (
     "api.md",
     "support-matrix.md",
@@ -128,7 +131,8 @@ def build(root=ROOT, source_ref=None, check=False):
                 return "{download}`" + label + " <" + download + ">`"
             elif resolved.is_relative_to(root):
                 href = (
-                    "https://github.com/hurry060215-tech/radiomics/blob/"
+                    REPOSITORY
+                    + "/blob/"
                     + quote(source_ref, safe="")
                     + "/"
                     + quote(resolved.relative_to(root).as_posix())

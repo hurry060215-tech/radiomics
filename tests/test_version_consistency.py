@@ -80,3 +80,17 @@ def test_python_rust_and_import_versions_are_consistent():
     assert len(versions) == 1
     assert project["project"]["version"] == cargo["workspace"]["package"]["version"]
     assert versions[0] == project["project"]["version"]
+
+
+def test_packaging_links_agree_with_documentation_builders(tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    for name in ("Cargo.toml", "pyproject.toml", "CITATION.cff", "website/project-links.json"):
+        dst = tmp_path / name
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(root / name, dst)
+    checker = release_check()
+    checker.check_links(tmp_path)
+    path = tmp_path / "CITATION.cff"
+    path.write_text(path.read_text(encoding="utf8").replace("repository-code:", "old:"), "utf8")
+    with pytest.raises(ValueError, match="Project URLs disagree"):
+        checker.check_links(tmp_path)
