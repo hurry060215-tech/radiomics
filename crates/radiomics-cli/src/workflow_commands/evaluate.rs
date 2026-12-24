@@ -789,6 +789,9 @@ pub fn evaluate(args: EvaluateCommand) -> RadResult<u8> {
             "Evaluation threshold/confidence or bootstrap replicate count is invalid.",
         ));
     }
+    // Reject an occupied result directory even before loading the input tables.
+    // A second check below validates all data-dependent report filenames.
+    Output::preflight(&args.output, args.overwrite, std::iter::empty())?;
     let source: PredictionTable = read_json(&args.predictions)?;
     source.validate()?;
     if source.rows.is_empty() {

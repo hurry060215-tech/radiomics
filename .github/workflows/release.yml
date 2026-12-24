@@ -53,8 +53,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        python: ['3.9', '3.10', '3.11', '3.12']
+        os: [ubuntu-latest, windows-latest, ubuntu-24.04-arm, macos-15, macos-15-intel]
+        python: ['3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
@@ -70,7 +70,7 @@ jobs:
         env:
           RELEASE_VERSION: ${{ inputs.version }}
         run: |
-          (cd dist && sha256sum -c SHA256SUMS)
+          if [[ "$RUNNER_OS" == macOS ]]; then (cd dist && shasum -a 256 -c SHA256SUMS); else (cd dist && sha256sum -c SHA256SUMS); fi
           uv python install "${{ matrix.python }}"
           uv venv --managed-python --python "${{ matrix.python }}" --seed .release-smoke
           uv pip install --python .release-smoke dist/*.whl
@@ -102,14 +102,14 @@ jobs:
         run: |
           (cd tested-source && sha256sum -c SHA256SUMS)
           mkdir -p candidate/dist
-          for platform in ubuntu-latest windows-latest; do
+          for platform in ubuntu-latest windows-latest ubuntu-24.04-arm macos-15 macos-15-intel; do
             wheel_dir="tested-wheels/wheel-${platform}-3.11"
             (cd "$wheel_dir" && sha256sum -c SHA256SUMS)
             cp "$wheel_dir"/*.whl candidate/dist/
           done
           cp tested-source/*.tar.gz candidate/dist/
           cd candidate
-          test "$(find dist -name '*.whl' | wc -l)" -eq 2
+          test "$(find dist -name '*.whl' | wc -l)" -eq 5
           test "$(find dist -name '*.tar.gz' | wc -l)" -eq 1
           test -s cli/windows-x86_64/radiomics.exe
           test -s cli/linux-x86_64/radiomics
