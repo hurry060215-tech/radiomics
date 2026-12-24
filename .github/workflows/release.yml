@@ -53,7 +53,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, ubuntu-24.04-arm, macos-15, macos-15-intel]
+        os: [ubuntu-latest, windows-latest, ubuntu-24.04-arm, macos-26, macos-15-intel]
         python: ['3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
     steps:
       - uses: actions/checkout@v4
@@ -102,7 +102,7 @@ jobs:
         run: |
           (cd tested-source && sha256sum -c SHA256SUMS)
           mkdir -p candidate/dist
-          for platform in ubuntu-latest windows-latest ubuntu-24.04-arm macos-15 macos-15-intel; do
+          for platform in ubuntu-latest windows-latest ubuntu-24.04-arm macos-26 macos-15-intel; do
             wheel_dir="tested-wheels/wheel-${platform}-3.11"
             (cd "$wheel_dir" && sha256sum -c SHA256SUMS)
             cp "$wheel_dir"/*.whl candidate/dist/
