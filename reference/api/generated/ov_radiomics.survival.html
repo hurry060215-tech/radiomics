@@ -600,7 +600,7 @@
 <td><p>Fit a random survival forest or Cox gradient boosting with optional scikit-survival.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">integrated_brier_score</span></code>(train_time, ...)</p></td>
-<td><p>Trapezoidal IPCW integrated loss on the explicitly supplied increasing time grid.</p></td>
+<td><p>Trapezoidal IPCW loss with event weights 1/G(T-) and control weights 1/G(h).</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_survival_models</span></code>(path)</p></td>
 <td><p>Load a numeric comparison bundle from models.json or its report directory.</p></td>
@@ -612,13 +612,13 @@
 <td><p>Group predicted failure risk by quantile, preserving ties.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">survival_dca</span></code>(train_time, train_event, time, ...)</p></td>
-<td><p>IPCW net benefit of treating when 1-S(horizon) reaches a probability threshold.</p></td>
+<td><p>IPCW net benefit with event weights 1/G(T-) and control weights 1/G(h).</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">univariate_cox</span></code>(data, time, event, *[, backend])</p></td>
 <td><p>Fit each development predictor separately.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">uno_c_index</span></code>(train_time, train_event, time, ...)</p></td>
-<td><p>IPCW concordance with training reverse-KM weights and failures strictly before tau.</p></td>
+<td><p>Uno concordance with 1/G(T-)² for events strictly before tau.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">analyze_survival</span></code>(data, features, *[, ...])</p></td>
 <td><p>Fit once on training rows and report apparent and validation results separately.</p></td>
@@ -642,7 +642,7 @@
 <td><p>Run a UTF-8 CSV study.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">time_dependent_roc</span></code>(train_time, train_event, ...)</p></td>
-<td><p>Cumulative/dynamic ROC with reverse-KM censoring weights fitted on training data.</p></td>
+<td><p>Cumulative/dynamic ROC using 1/G(T-) for cases and exact score ties.</p></td>
 </tr>
 </tbody>
 </table>
@@ -759,8 +759,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="a400d06e4136866565487bfb5edf66324305737b">
-  Build <code>a400d06</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="24f3e2920a13d7e71884b2736a2496e6d52046ef">
+  Build <code>24f3e29</code>
 </p></div>
       
     </div>

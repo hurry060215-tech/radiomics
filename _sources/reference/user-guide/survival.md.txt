@@ -116,8 +116,8 @@ radiomics survival --input request.json --output result.json
 - `predictions.csv` 包含每位纳入患者的中心化对数相对风险、风险组、KM 分层和各时点生存概率。`baseline_hazard.csv` 给出训练特征均值处的累积基线风险。对时点 t，预测生存率为 `exp(-H0(t) * exp(risk_score))`。超出训练随访范围的预测留空。
 - `nomogram.csv` 记录各变量计分规则。单项得分为 `(取值 - zero_at) × points_per_unit`。把各项得分相加后对照列线图的总分轴读取生存率。图中范围取自训练集。所有系数均为零时省略列线图。
 - `kaplan_meier.csv` 给出各时点前的在险人数、事件、删失、生存率和 Greenwood 对数双变换的 95% 区间。同一时点先计事件再计删失。两组 log-rank 检验使用含并列事件校正的方差。
-- Harrell C 使用可比患者对。较早发生事件的患者具有更高评分时记 1 分，评分并列记半分。相同时间的两个事件不作比较，事件与同一时点的删失可以比较。缺少可比患者对时记录原因。
-- `roc.csv` 给出累积病例、动态对照的 ROC 坐标。病例为截至该时点观察到事件者，对照为随访超过该时点者。通过训练集反向 Kaplan–Meier 法估计删失生存函数 G，在病例事件时间取权重 `1 / G(t)`。时点前已删失者不进入比较。该估计假设独立删失且训练集的删失分布适用于验证集。没有病例或对照、权重不可用或超出训练随访时显示原因。
+- Harrell C 使用可比患者对。较早发生事件的患者具有更高评分时记 1 分，评分数值完全相等才记半分。所有可区分的风险值分别排序，避免固定容差合并不同阈值。相同时间的两个事件不作比较，事件与同一时点的删失可以比较。缺少可比患者对时记录原因。
+- `roc.csv` 给出累积病例、动态对照的 ROC 坐标。病例为截至该时点观察到事件者，对照为随访超过该时点者。通过训练集反向 Kaplan–Meier 法估计删失生存函数 G，在病例事件前取权重 `1 / G(T−)`。对照在同一评价时点共享 `1 / G(h)`，计算假阳性率时该权重约去。评价时点及此前已删失者不进入比较。该估计假设独立删失且训练集的删失分布适用于验证集。没有病例或对照、权重不可用或超出训练随访时显示原因。
 
 上述 Cox 工作流针对单个右删失结局与固定协变量。左截断、重复事件或时变协变量需要相应设计。
 
@@ -155,11 +155,11 @@ scores = restored.predict(features.loc[valid.index], horizons=[12, 24, 36])
 print(scores.head())
 ```
 
-每个训练折独立计算中位数填补、均值、总体标准差及候选变量排序。全缺失或恒定的列会被排除。可选的 `screen_k` 使用零系数 Cox 模型的单变量得分统计量绝对值，只保留前 k 项可估计变量。未指定时保留全部可估计变量。每名患者只能有一行，每折至少需要一次事件。若缺省 `patients`，行索引须能唯一标识患者。
+每个训练折独立计算中位数填补、均值、总体标准差及候选变量排序。全缺失或恒定的列会被排除。可选的 `screen_k` 使用零系数 Cox 模型的单变量得分统计量绝对值，只保留前 k 项可估计变量。未指定时保留全部可估计变量。每名患者只能有一行，每个验证折至少需要两个观察到的事件。若事件数不足，请减少折数或在报告中说明当前样本不支持交叉验证。若缺省 `patients`，行索引须能唯一标识患者。
 
 原生求解器最小化按训练人数平均的负偏对数似然，并对标准化系数施加 L1、L2 混合惩罚。并列事件按 Breslow 处理。`l1_ratio=1` 为 LASSO-Cox，0 与 1 之间为弹性网。使用 `fractions` 时，每折从其自身训练数据计算可使系数全为零的最小惩罚强度，再乘以给定比例。也可以直接指定正数 `alphas`，两种网格互斥。
 
-各折损失按该折验证病例的风险集和事件数计算。`selection="min"` 取平均验证损失最小的点，`"one_se"` 在最小值加一个标准误的范围内优先选择更强的惩罚。最终系数、基线风险和风险分层阈值由整个开发集重拟合。查阅 `model.path`、`model.screening`、`model.folds` 和 `model.cv` 可复核变量、划分及收敛。选中零变量时模型仅使用基线生存函数。惩罚模型输出原始量纲系数，选后推断需单独设计。
+默认 `cv_loss="grouped"` 采用 [Verweij–van Houwelingen 差值法](https://rdrr.io/cran/glmnet/f/vignettes/Coxnet.Rmd)。每折先用训练患者拟合。固定该折的填补值、系数和中心后，用整个开发组的负偏对数似然减去折内训练组的负偏对数似然，再除以该折验证事件数。这里的开发组不含最终留出患者。`cv_loss="heldout"` 仅使用折内验证风险集计算每次事件的平均损失。命令行对应 `--cv-loss grouped` 和 `--cv-loss heldout`。`cv.csv` 的 `cv_loss` 记录实际选择。`selection="min"` 取平均验证损失最小的点，`"one_se"` 在最小值加一个标准误的范围内优先选择更强的惩罚。最终系数、基线风险和风险分层阈值由整个开发集重拟合。查阅 `model.path`、`model.screening`、`model.folds` 和 `model.cv` 可复核变量、划分及收敛。选中零变量时模型仅使用基线生存函数。惩罚模型输出原始量纲系数，选后推断需单独设计。
 
 (survival-comparison)=
 ## 同一验证队列上的多模型比较
@@ -214,11 +214,15 @@ print(package.predict(unlabeled).head())
 | `dca.csv` | 对每个时点以预测失败风险达到阈值判为干预，报告删失加权净获益、全部干预和全部不干预的比较。 |
 | `predictions.csv` 和 `models.json` | 逐例评价表保留结局。模型 JSON 仅保存评分参数与特征名称，重载时按列名匹配输入。 |
 
-使用训练组反向 KM 删失生存函数 G。Uno C 仅计较早事件时间严格小于 `tau` 的可比对，权重为 1/G(t)²，缺省 `tau` 为最后一个评价时点。Brier 和 DCA 使用截至时点的事件权重 1/G(事件时间)、仍处于风险集中者的权重 1/G(评价时点)；时点前已删失者的贡献为零。IBS 在用户指定的时间网格上做梯形积分并除以时间跨度。需要至少两个有支持的时点。各项要求所选删失模型适用于目标人群。
+删失生存函数 G 仅用训练组反向 KM 估计。同一时刻先发生事件、后删失。观察到的事件使用左极限 G(T−)，对照使用评价时点的 G(h)。例如在第 2 个月先出现事件、后出现删失，该事件不受同月删失跳变影响。可用 [pec 的 subjectTimesLag 定义](https://rdrr.io/cran/pec/man/ipcw.html)核对取值方向。
+
+- Uno C 仅计较早事件时间严格小于 `tau` 的可比对，权重为 `1 / G(T−)²`。缺省 `tau` 为最后一个评价时点。截断时点上的删失不改变更早事件的可比性。详见[Uno 权重定义](https://www.randomforestsrc.org/articles/uno)。
+- Brier 和 DCA 使用截至时点 h 的事件权重 `1 / G(T−)`，随访超过 h 的对照权重为 `1 / G(h)`。在 h 及此前已删失者贡献为零。IBS 在指定网格上做梯形积分并除以时间跨度。至少需要两个有支持的时点。
+- `summary.json` 保存 `ipcw_event`、`ipcw_control` 和 `risk_ties`。估计依赖独立删失及删失分布可迁移等假设。
 
 ### 可选生存树模型
 
-在具有相应额外依赖的环境中安装 `ov-radiomics` 的 `survival-ml` 扩展。源码目录可运行 `python -m pip install ".[survival-ml]"`。组合中加入 `rsf` 或 `boosting`，使用 scikit-survival 的随机生存森林、Cox 梯度提升。模型在训练后转换为独立的数值决策树，并核对评分和生存概率。重载已导出的模型只需基础包。森林风险值为累积风险汇总，其绝对数值与 Cox 对数风险的量纲不同。
+在具有相应额外依赖的环境中安装 `ov-radiomics` 的 `survival-ml` 扩展。源码目录可运行 `python -m pip install ".[survival-ml]"`。组合中加入 `rsf` 或 `boosting`，使用 scikit-survival 的随机生存森林、Cox 梯度提升。模型在训练后转换为独立的数值决策树，并核对评分和生存概率。重载已导出的模型只需基础包。提升树的 Breslow 基线在对数尺度计算，常规范围保持原有 v1 格式。超出常规浮点范围时使用带 `log_baseline` 的 v2 模型，需以支持该格式的版本重载。森林风险值为累积风险汇总，其绝对数值与 Cox 对数风险的量纲不同。
 
 ```console
 ov-radiomics survival --demo --models cox lasso elastic_net rsf boosting --trees 100 --output results/survival-ml
@@ -242,10 +246,10 @@ print(incidence[["time", "at_risk", "cumulative_incidence"]])
 
 ## 独立数值对照
 
-在相同的 160 条模拟开发记录上，使用 R `glmnet` 5.0（Breslow 并列处理）对照 5 个惩罚强度和两种 L1 比例，原始量纲系数最大绝对差约 3.2 × 10⁻⁸。R `survival` 的 `cox.zph(transform="identity")` 给出的整体卡方为 3.177963。在验证组，scikit-survival 0.25.0 对照的 36 个月截断 Uno C 为 0.606450，12、24、36 个月网格 IBS 为 0.212235。详见[扩展生存测试](https://github.com/hurry060215-tech/radiomics/blob/a400d06e4136866565487bfb5edf66324305737b/tests/test_survival_comparison.py)和[原生核对](https://github.com/hurry060215-tech/radiomics/blob/a400d06e4136866565487bfb5edf66324305737b/crates/radiomics-core/src/survival/tests.rs)。
+在相同的 160 条模拟开发记录上，使用 R `glmnet` 5.0（Breslow 并列处理）对照 5 个惩罚强度和两种 L1 比例，原始量纲系数最大绝对差约 3.2 × 10⁻⁸。R `survival` 的 `cox.zph(transform="identity")` 给出的整体卡方为 3.177963。采用左极限规则后，验证组 36 个月截断 Uno C 为 0.607664，12、24、36 个月网格 IBS 为 0.210947。详见[扩展生存测试](https://github.com/hurry060215-tech/radiomics/blob/24f3e2920a13d7e71884b2736a2496e6d52046ef/tests/test_survival_comparison.py)和[原生核对](https://github.com/hurry060215-tech/radiomics/blob/24f3e2920a13d7e71884b2736a2496e6d52046ef/crates/radiomics-core/src/survival/tests.rs)。
 
 [惩罚 Cox 的参考接口](https://scikit-survival.readthedocs.io/en/stable/api/generated/sksurv.linear_model.CoxnetSurvivalAnalysis.html) · [IPCW 一致性指数](https://scikit-survival.readthedocs.io/en/stable/api/generated/sksurv.metrics.concordance_index_ipcw.html) · [Brier 分数定义](https://scikit-survival.readthedocs.io/en/stable/api/generated/sksurv.metrics.brier_score.html) · [竞争风险累积发生率](https://scikit-survival.readthedocs.io/en/stable/api/generated/sksurv.nonparametric.cumulative_incidence_competing_risks.html)
 
 在上述固定模拟表上，用 R `survival` 3.8.3 的 `coxph(ties="breslow")`、`survfit`、`survdiff` 和 `concordance(reverse=TRUE)` 独立验算。80 位验证患者的 240 个时点生存概率与参考的最大绝对差小于 1e-12。验证集 Harrell C 为 0.599545，两组 log-rank 统计量为 6.602454。
 
-使用 scikit-survival 0.17.2 的 Cox 模型与 `cumulative_dynamic_auc` 对照，12、24、36 个月模拟验证集 AUC 分别为 0.642684、0.663180、0.663557。上述数值仅用于软件回归测试。校验命令为 `python -m pytest -q tests/test_survival.py`。[时间依赖 AUC 定义](https://scikit-survival.readthedocs.io/en/stable/api/generated/sksurv.metrics.cumulative_dynamic_auc.html) · [一致性指数定义](https://scikit-survival.readthedocs.io/en/stable/api/generated/sksurv.metrics.concordance_index_censored.html)
+使用 scikit-survival 0.25.0 对照上述整数月份模拟数据，12、24、36 个月验证集 AUC 分别为 0.642782、0.663747、0.665838。独立核对保持原始模型拟合、预测值及评价时点不变，仅为使参考库在并列时刻也先计事件，将参考评价输入的事件时间和严格截断上限各提前 0.25 个月。该处理仅用于此整数网格测试。实际分析不调整随访时间。直接用[参考库原有时点取值](https://github.com/sebp/scikit-survival/blob/v0.25.0/sksurv/nonparametric.py)可复现旧右连续口径下的 AUC 0.642684、0.663180、0.663557，Uno C 0.606450 和 IBS 0.212235。上述数值仅用于软件回归测试。校验命令为 `python -m pytest -q tests/test_survival.py`。[时间依赖 AUC 定义](https://scikit-survival.readthedocs.io/en/stable/api/generated/sksurv.metrics.cumulative_dynamic_auc.html) · [一致性指数定义](https://scikit-survival.readthedocs.io/en/stable/api/generated/sksurv.metrics.concordance_index_censored.html)

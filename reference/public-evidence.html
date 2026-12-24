@@ -436,12 +436,13 @@
                   
   <section id="public-historical-evidence-and-redaction">
 <h1>Public historical evidence and redaction<a class="headerlink" href="#public-historical-evidence-and-redaction" title="Link to this heading">#</a></h1>
-<p>Historical measurement evidence is immutable. Some original run receipts contain
-machine-local working directories and interpreter locations. The public tree
-provides separately named <code class="docutils literal notranslate"><span class="pre">*-redacted.json</span></code> and <code class="docutils literal notranslate"><span class="pre">*-redacted.jsonl.gz</span></code> derivatives
-of those receipts, while the original files are preserved byte for byte in an
-external evidence archive outside every Git repository.</p>
-<p>The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/a400d06e4136866565487bfb5edf66324305737b/docs/public-evidence-manifest.json">public evidence manifest</a> records each
+<p>Historical measurements are preserved. The public tree contains both separately
+named derivatives and in-place path-redacted views of active file names. The
+first set retains the archive revision in the manifest header. A second set
+contains 15 additional files from commit <code class="docutils literal notranslate"><span class="pre">3676780</span></code>, including a plain pip log and
+a compressed JSON Lines stream. Each of those records supplies its own
+<code class="docutils literal notranslate"><span class="pre">source_revision</span></code>. The original bytes were retained outside the Git worktree.</p>
+<p>The <a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/24f3e2920a13d7e71884b2736a2496e6d52046ef/docs/public-evidence-manifest.json">public evidence manifest</a> records each
 original repository-relative filename, original SHA256 and byte count, and its
 public derivative’s filename, SHA256 and byte count. The external archive’s
 <code class="docutils literal notranslate"><span class="pre">MANIFEST.json</span></code> also records the source paths and archival timestamps.
@@ -462,22 +463,29 @@ paths were redacted with the same rule. The derivative JSON serialization and
 the compressed derivative’s bytes therefore have their own SHA256 identities.
 No experiment, Golden reference or benchmark observation was rerun or rerecorded
 to create these public views.</p>
-<p>Run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">tools/redact_public_evidence.py</span> <span class="pre">--check</span></code> to verify every derivative
-and its manifest identity. The manifest records <code class="docutils literal notranslate"><span class="pre">values_unchanged:</span> <span class="pre">true</span></code> and an
-<code class="docutils literal notranslate"><span class="pre">observation_sha256</span></code> over the exact bytes outside JSON string tokens. This retains
-numeric spellings, whitespace and observation order; it is not a new measurement.</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">tools/redact_public_evidence.py</span> <span class="pre">--check</span></code> to check all tracked source
+files for local paths, including escaped strings in JSON, notebooks and
+gzip-compressed text. Every declared derivative also has a byte count and a
+SHA-256 digest. The checker reads the working copies of indexed paths so it
+can catch an edited file before commit. An unpacked source distribution scans
+its distributed files. Public CT references marked <code class="docutils literal notranslate"><span class="pre">source_only</span></code> are omitted
+from the source distribution by design.</p>
+<p>For JSON, <code class="docutils literal notranslate"><span class="pre">observation_sha256</span></code> identifies the bytes outside string tokens,
+including numeric spellings, whitespace and observation order. In Markdown
+and plain text it covers the full published text after prefix replacement.
+The writer refuses changed source identities. It does not update a digest to
+accept an edited measurement.</p>
 </section>
 <section id="how-to-interpret-historical-artifact-indexes">
 <h2>How to interpret historical artifact indexes<a class="headerlink" href="#how-to-interpret-historical-artifact-indexes" title="Link to this heading">#</a></h2>
-<p>The historical <code class="docutils literal notranslate"><span class="pre">benchmarks/results/*/artifact-index.json</span></code> files remain unchanged.
-Their original filenames, hashes and compressed/uncompressed byte identities
-refer to the original archived artifacts. They do not claim that a public
-derivative has the original artifact’s hash.</p>
-<p>Use the public evidence manifest to map an original hash to the separately
-identified public derivative. In particular, the original compressed raw
-observation SHA remains an identity of the archived original, while the public
-compressed path-redacted view has a different identity. Numeric observations
-retain their historical measurement scope and hardware limitations.</p>
+<p>The published <code class="docutils literal notranslate"><span class="pre">benchmarks/results/*/artifact-index.json</span></code> files have redacted
+directory fields. The indexed hashes and byte counts still describe the
+archived originals. Use the manifest for the SHA-256 of each public copy. For
+compressed streams the manifest also identifies the uncompressed public bytes.</p>
+<p>The historical deployment plan digest starts with <code class="docutils literal notranslate"><span class="pre">d807983c</span></code> and its public
+copy with <code class="docutils literal notranslate"><span class="pre">ff049505</span></code>. The historical 2D dimension binding starts with <code class="docutils literal notranslate"><span class="pre">36730dda</span></code>
+and its public copy with <code class="docutils literal notranslate"><span class="pre">2efe2d20</span></code>. Use the full digest of the exact local
+file when reviewing a fresh run. A new run cannot replace the original.</p>
 <p>Public derivative receipts document past execution; they are not replacement
 runtime configurations. Reproduction uses the maintained tools with explicit
 input, interpreter, work-directory and output arguments.</p>
@@ -562,8 +570,8 @@ input, interpreter, work-directory and output arguments.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="a400d06e4136866565487bfb5edf66324305737b">
-  Build <code>a400d06</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="24f3e2920a13d7e71884b2736a2496e6d52046ef">
+  Build <code>24f3e29</code>
 </p></div>
       
     </div>

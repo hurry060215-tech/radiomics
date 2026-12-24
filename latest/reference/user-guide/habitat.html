@@ -567,7 +567,7 @@
 <section id="id5">
 <h2>导出及核查<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">result.save(&quot;new-result&quot;,</span> <span class="pre">features=True,</span> <span class="pre">nifti=True)</span></code> 将模型、标签、各区域的独立掩膜、分区对照表、叠加图和区域测量写入新目录。默认开启 NumPy 掩膜导出；<code class="docutils literal notranslate"><span class="pre">nifti=True</span></code> 会改用保留原仿射的 NIfTI 区域文件。PNG 和 PDF 叠加图只显示真实切面中的分区。</p>
-<p><a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/a400d06e4136866565487bfb5edf66324305737b/tests/test_habitat_spatial.py">自动测试</a> 将三个聚类指标逐项对照 scikit-learn，将三维连通域计数对照 SciPy，并核查模型重载、扰动留出影像、输入行乱序和缺失生境。研究中还应复查各中心标签比例及预处理差异，检查使用同一共享模型后是否出现整片区域空缺。</p>
+<p><a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/24f3e2920a13d7e71884b2736a2496e6d52046ef/tests/test_habitat_spatial.py">自动测试</a> 将三个聚类指标逐项对照 scikit-learn，将三维连通域计数对照 SciPy，并核查模型重载、扰动留出影像、输入行乱序和缺失生境。研究中还应复查各中心标签比例及预处理差异，检查使用同一共享模型后是否出现整片区域空缺。</p>
 </section>
 </section>
 
@@ -670,8 +670,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="a400d06e4136866565487bfb5edf66324305737b">
-  Build <code>a400d06</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="24f3e2920a13d7e71884b2736a2496e6d52046ef">
+  Build <code>24f3e29</code>
 </p></div>
       
     </div>

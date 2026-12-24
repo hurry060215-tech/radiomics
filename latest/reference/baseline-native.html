@@ -614,8 +614,11 @@ summaries, undefined statistic/p-value and an explanatory diagnostic.</p></li>
 <code class="docutils literal notranslate"><span class="pre">statistics</span></code> module. There is no second test or CDF engine. Student/Welch need
 at least two observed values per outcome group; inadequate groups retain their
 summaries with an insufficient-observations diagnostic. Undefined t-test
-statistics retain the shared test’s explicit nonfinite state. Direct undefined
-KW requests keep the shared function’s explicit error behavior.</p>
+statistics retain the shared test’s explicit nonfinite state. For an all-tied continuous variable,
+the baseline table retains each group summary, records the
+<code class="docutils literal notranslate"><span class="pre">constant_continuous</span></code> diagnostic and leaves the Kruskal–Wallis statistic and
+p-value undefined. Other variables still receive their tests. Direct calls to
+the low-level Kruskal–Wallis function continue to reject all-tied input.</p>
 <p>The typed result includes the input row count, class/cohort/feature order,
 configuration, per-variable group summaries, resolved test name, statistic and
 p-value, categorical level order, raw contingency counts and expected counts.
@@ -720,8 +723,8 @@ cohort separation with undefined one-observation SD.</p>
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="a400d06e4136866565487bfb5edf66324305737b">
-  Build <code>a400d06</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="24f3e2920a13d7e71884b2736a2496e6d52046ef">
+  Build <code>24f3e29</code>
 </p></div>
       
     </div>

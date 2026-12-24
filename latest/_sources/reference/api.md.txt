@@ -89,5 +89,5 @@ python -m sphinx -W --keep-going -b html website website/_build/html
 
 Native semantics, input roles, saved model contracts and known limitations remain
 in the linked native guides and [support matrix](support-matrix.md). The
-[legacy Python guide](https://github.com/hurry060215-tech/radiomics/blob/a400d06e4136866565487bfb5edf66324305737b/docs/legacy-python.md) describes optional estimator objects and
+[legacy Python guide](https://github.com/hurry060215-tech/radiomics/blob/24f3e2920a13d7e71884b2736a2496e6d52046ef/docs/legacy-python.md) describes optional estimator objects and
 its independent-row workflow; historical interfaces are not native promises.

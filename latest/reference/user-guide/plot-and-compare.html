@@ -556,6 +556,7 @@
 <span class="n">rad</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">stability</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">matrix</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">figure</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"folds.svg"</span><span class="p">,</span> <span class="n">bbox_inches</span><span class="o">=</span><span class="s2">"tight"</span><span class="p">)</span>
 </pre></div>
 </div>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">rad.evaluation.stability(method=&quot;lasso&quot;,</span> <span class="pre">...)</span></code> 和 <code class="docutils literal notranslate"><span class="pre">rad.FeatureSelector(backend=&quot;rust&quot;,</span> <span class="pre">lasso=True).fit(...)</span></code> 时，二分类默认选择 L1 Logistic，多分类用逐类 L1 Logistic 的变量并集，回归使用平方损失 LASSO。结果的 <code class="docutils literal notranslate"><span class="pre">attrs[&quot;sparse_method&quot;]</span></code> 和选择器的 <code class="docutils literal notranslate"><span class="pre">sparse_method_</span></code> 可核对实际求解器。复核旧二分类平方损失结果时显式指定 <code class="docutils literal notranslate"><span class="pre">sparse_method=&quot;squared_lasso&quot;</span></code>。单独调用 <code class="docutils literal notranslate"><span class="pre">fit_path</span></code> 画系数路径仍按平方损失与折内均方误差选择及重拟合。</p>
 <p>筛选频率来自开发集反复分折，每次只在训练部分重拟合预处理和筛选器。模型评价仍应在隔离的外层验证或独立队列上进行。</p>
 </section>
 <section id="id5">
@@ -669,8 +670,8 @@
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="a400d06e4136866565487bfb5edf66324305737b">
-  Build <code>a400d06</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="24f3e2920a13d7e71884b2736a2496e6d52046ef">
+  Build <code>24f3e29</code>
 </p></div>
       
     </div>

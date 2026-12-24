@@ -515,8 +515,8 @@ PyRadiomics 结果为 0.0。参见<a class="reference internal" href="reference/
 <td><p>237/237 例前景与原掩膜一致。15、180、42 例分别出现一个、两个和三个生境</p></td>
 </tr>
 <tr class="row-odd"><td><p>生存指标</p></td>
-<td><p>60 组模拟随访，对照 scikit-survival 0.25.0</p></td>
-<td><p>Uno C、Brier、IBS 和 Aalen–Johansen 累计发生率的最大绝对差均低于 6e-16</p></td>
+<td><p>60 组模拟随访与 scikit-survival 0.25.0 的历史对照</p></td>
+<td><p>原结果使用右连续删失权重。本版事件先于同一时点删失，采用事件发生前的权重。并列随访的独立对照先按该顺序展开时点，详见<a class="reference internal" href="reference/user-guide/survival.html"><span class="std std-doc">生存分析</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p>ComBat</p></td>
 <td><p>8 个种子、3 种方法及有无参考中心，对照 neuroCombat</p></td>
@@ -638,8 +638,8 @@ PyRadiomics 结果为 0.0。参见<a class="reference internal" href="reference/
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="a400d06e4136866565487bfb5edf66324305737b">
-  Build <code>a400d06</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="24f3e2920a13d7e71884b2736a2496e6d52046ef">
+  Build <code>24f3e29</code>
 </p></div>
       
     </div>

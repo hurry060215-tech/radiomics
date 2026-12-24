@@ -4,13 +4,14 @@ orphan: true
 
 # Public historical evidence and redaction
 
-Historical measurement evidence is immutable. Some original run receipts contain
-machine-local working directories and interpreter locations. The public tree
-provides separately named `*-redacted.json` and `*-redacted.jsonl.gz` derivatives
-of those receipts, while the original files are preserved byte for byte in an
-external evidence archive outside every Git repository.
+Historical measurements are preserved. The public tree contains both separately
+named derivatives and in-place path-redacted views of active file names. The
+first set retains the archive revision in the manifest header. A second set
+contains 15 additional files from commit `3676780`, including a plain pip log and
+a compressed JSON Lines stream. Each of those records supplies its own
+`source_revision`. The original bytes were retained outside the Git worktree.
 
-The [public evidence manifest](https://github.com/hurry060215-tech/radiomics/blob/a400d06e4136866565487bfb5edf66324305737b/docs/public-evidence-manifest.json) records each
+The [public evidence manifest](https://github.com/hurry060215-tech/radiomics/blob/24f3e2920a13d7e71884b2736a2496e6d52046ef/docs/public-evidence-manifest.json) records each
 original repository-relative filename, original SHA256 and byte count, and its
 public derivative's filename, SHA256 and byte count. The external archive's
 `MANIFEST.json` also records the source paths and archival timestamps.
@@ -34,23 +35,31 @@ the compressed derivative's bytes therefore have their own SHA256 identities.
 No experiment, Golden reference or benchmark observation was rerun or rerecorded
 to create these public views.
 
-Run `python tools/redact_public_evidence.py --check` to verify every derivative
-and its manifest identity. The manifest records `values_unchanged: true` and an
-`observation_sha256` over the exact bytes outside JSON string tokens. This retains
-numeric spellings, whitespace and observation order; it is not a new measurement.
+Run `python tools/redact_public_evidence.py --check` to check all tracked source
+files for local paths, including escaped strings in JSON, notebooks and
+gzip-compressed text. Every declared derivative also has a byte count and a
+SHA-256 digest. The checker reads the working copies of indexed paths so it
+can catch an edited file before commit. An unpacked source distribution scans
+its distributed files. Public CT references marked `source_only` are omitted
+from the source distribution by design.
+
+For JSON, `observation_sha256` identifies the bytes outside string tokens,
+including numeric spellings, whitespace and observation order. In Markdown
+and plain text it covers the full published text after prefix replacement.
+The writer refuses changed source identities. It does not update a digest to
+accept an edited measurement.
 
 ## How to interpret historical artifact indexes
 
-The historical `benchmarks/results/*/artifact-index.json` files remain unchanged.
-Their original filenames, hashes and compressed/uncompressed byte identities
-refer to the original archived artifacts. They do not claim that a public
-derivative has the original artifact's hash.
+The published `benchmarks/results/*/artifact-index.json` files have redacted
+directory fields. The indexed hashes and byte counts still describe the
+archived originals. Use the manifest for the SHA-256 of each public copy. For
+compressed streams the manifest also identifies the uncompressed public bytes.
 
-Use the public evidence manifest to map an original hash to the separately
-identified public derivative. In particular, the original compressed raw
-observation SHA remains an identity of the archived original, while the public
-compressed path-redacted view has a different identity. Numeric observations
-retain their historical measurement scope and hardware limitations.
+The historical deployment plan digest starts with `d807983c` and its public
+copy with `ff049505`. The historical 2D dimension binding starts with `36730dda`
+and its public copy with `2efe2d20`. Use the full digest of the exact local
+file when reviewing a fresh run. A new run cannot replace the original.
 
 Public derivative receipts document past execution; they are not replacement
 runtime configurations. Reproduction uses the maintained tools with explicit
