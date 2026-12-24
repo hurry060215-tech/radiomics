@@ -1,4 +1,15 @@
-"""Small deterministic examples. No network, filesystem or patient data is required."""
+"""Offline simulations and explicitly selected, local public research inputs."""
+
+
+def public_brain_mri(directory):
+    """Measure Jun Cheng Figshare 1512427 v8 from a local, authorized copy.
+
+    Place the four original ZIPs, cvind.mat and README 2024.txt in directory.
+    No download occurs. Validate the fixed patient folds with cohort.validate(output).
+    """
+    from ._public_mri import load
+
+    return load(directory)
 
 
 def phantom(seed=42):
