@@ -106,10 +106,11 @@ pub fn intensity_transform<'py>(
     kind: &str,
     spacing_mm: Option<[f64; 3]>,
 ) -> PyResult<Bound<'py, PyArray3<f64>>> {
-    if !image_buffer.is_c_contiguous() {
-        return Err(error("Typed arrays require C-contiguous layout."));
+    if !image_buffer.is_c_contiguous() || !image_buffer.is_aligned() {
+        return Err(error("Typed arrays require aligned C-contiguous layout."));
     }
-    let shape = image_buffer.as_array().raw_dim();
+    let dims = image_buffer.shape();
+    let shape = [dims[0], dims[1], dims[2]];
     // Detach from caller-owned storage before releasing the GIL. Pointwise
     // filters can reuse this allocation for the output ndarray.
     let values = image_buffer.as_slice().map_err(error)?.to_vec();

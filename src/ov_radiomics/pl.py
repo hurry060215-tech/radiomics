@@ -10,16 +10,17 @@ from matplotlib import pyplot as plt
 from matplotlib.colors import is_color_like
 
 from . import plotting
-from ._native_common import request
 from ._style import CATEGORICAL, COLORS, DIVERGING, SEQUENTIAL, style_axes
 from ._validation import probabilities, verified_index
-from .metrics import decision_curve
+from .metrics import _curve, decision_curve
 
 _DEFAULT = (CATEGORICAL, 10, 110)
-_STYLE = ContextVar("radiomics_style", default=_DEFAULT)
+_STYLE: ContextVar[tuple[tuple[object, ...], float, float]] = ContextVar(
+    "radiomics_style", default=_DEFAULT
+)
 
 
-def set_style(*, palette="radiomics", font_size=10, dpi=110):
+def set_style(*, palette="radiomics", font_size: float = 10, dpi: float = 110):
     """Set defaults for this context without mutating matplotlib.rcParams."""
     colors = CATEGORICAL if isinstance(palette, str) and palette == "radiomics" else palette
     if isinstance(colors, str) or not len(colors) or not all(is_color_like(c) for c in colors):
@@ -107,7 +108,7 @@ def _band(y, p, draws, confidence, seed):
     curves = []
     for _ in range(draws):
         idx = np.concatenate([rng.choice(part, len(part)) for part in (positive, negative)])
-        curve = request("roc_curve", y=y[idx], scores=p[idx])
+        curve = _curve("roc_curve", y=y[idx], scores=p[idx])
         # Interpolate at the top of vertical ROC segments, including tied scores.
         fpr = np.asarray(curve["false_positive_rate"])
         tpr = np.asarray(curve["true_positive_rate"])
@@ -136,7 +137,7 @@ def pr(result, *, group=None, target_class=None, ax=None):
     ax = _axes(ax)
     for i, name in enumerate(scores):
         truth, p = probabilities(y, scores[name])
-        curve = request("precision_recall_curve", y=truth, scores=p)
+        curve = _curve("precision_recall_curve", y=truth, scores=p)
         ax.step(
             curve["recall"],
             curve["precision"],
@@ -408,19 +409,19 @@ def waterfall(scores, *, baseline=0.0, ax=None):
     return _format(ax)
 
 
-def nomogram(result, *, page=1):
+def nomogram(result, *, page: int = 1):
     """Display the fitted Logistic or Cox points scale without refitting."""
     if hasattr(result, "tables") and "nomogram" in result.tables:
-        from ._study_report import _nomogram
+        from ._study_report import _nomogram as logistic_nomogram
 
-        pages = _nomogram(None, result.model, result.tables["nomogram"])
+        pages = logistic_nomogram(None, result.model, result.tables["nomogram"])
         if type(page) is not int or not 1 <= page <= len(pages):
             raise ValueError("Unknown nomogram page.")
         return pages[page - 1]
     if hasattr(getattr(result, "model", None), "effects"):
-        from ._survival_report import _nomogram
+        from ._survival_report import _nomogram as survival_nomogram
 
-        ax = _nomogram(result, None)
+        ax = survival_nomogram(result, None)
         if ax is False:
             raise ValueError("No nonzero survival effect to plot.")
         return ax

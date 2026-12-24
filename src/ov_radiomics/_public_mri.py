@@ -13,6 +13,7 @@ from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
+from typing import Union
 
 import numpy as np
 import pandas as pd
@@ -130,9 +131,11 @@ def _series(folder, files):
 
 
 def _choose(records):
-    best, counts, seen = {}, Counter(), set()
-    shapes = Counter()
-    class_counts = Counter()
+    best: dict[str, tuple[tuple[Fraction, int], int, int, np.ndarray, np.ndarray]] = {}
+    counts: Counter[str] = Counter()
+    shapes: Counter[str] = Counter()
+    class_counts: Counter[str] = Counter()
+    seen: set[tuple[tuple[int, ...], bytes]] = set()
     for pid, ordinal, label, fold, pixels, roi in records:
         # A file-order change must not put one patient into multiple folds or classes.
         if pid in best and best[pid][1:3] != (label, fold):
@@ -243,7 +246,7 @@ class BrainMRICohort:
         return _validate(self, output)
 
 
-def load(directory):
+def load(directory: Union[str, Path]) -> BrainMRICohort:
     frame, features, summary = _measure(_series(Path(directory), FILES))
     if (
         summary["patients"] != 233
@@ -413,7 +416,7 @@ def _validate(cohort, output):
         frame.to_csv(stage / "patients.csv", index=False)
         forecast = []
         check = []
-        chosen = []
+        chosen: list[dict[str, object]] = []
         for fold in range(1, 6):
             part, selected, error = _run_fold(frame, cohort.features, fold, stage / f"fold-{fold}")
             forecast.append(part)

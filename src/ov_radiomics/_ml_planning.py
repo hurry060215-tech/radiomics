@@ -212,7 +212,7 @@ def smaller_training(data, train, fraction, config, seed):
         if config["task"] == "regression"
         else [patients[labels == i] for i in range(len(config["classes"]))]
     )
-    selected = []
+    selected: list[str] = []
     rng = np.random.default_rng(seed)
     for group in groups:
         ids = np.unique(group)
@@ -230,8 +230,8 @@ class Design:
     evaluation: pd.DataFrame
     check: np.ndarray
     state: dict
-    calibration: list
-    category_audit: list
+    calibration: list[tuple["Design", np.ndarray]]
+    category_audit: list[dict[str, object]]
 
 
 def transform_partition(data, train, check, config, seed, *, calibrate=True, holdout=False):
@@ -241,7 +241,7 @@ def transform_partition(data, train, check, config, seed, *, calibrate=True, hol
     y = training_target(data, train, config)
     state = fit_transformer(x, y, config)
     fitted = design(state, x)
-    category_audit = []
+    category_audit: list[dict[str, object]] = []
     audit = category_audit if not holdout and config["cv_unknown"] == "mode" else None
     evaluation = (
         design(state, data.x.iloc[check], fold_audit=audit) if len(check) else fitted.iloc[:1]

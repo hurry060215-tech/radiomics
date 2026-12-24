@@ -1,7 +1,24 @@
 """Selector construction with lazy, explicit reference dependencies."""
 
+from __future__ import annotations
 
-def rank_features(X, y, *, method="mrmr", top_k=8, task="binary", positive_label=1):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
+
+    from ._native_selection import _Matrix, _Vector
+
+
+def rank_features(
+    X: _Matrix,
+    y: _Vector,
+    *,
+    method: str = "mrmr",
+    top_k: int = 8,
+    task: str = "binary",
+    positive_label: object = 1,
+) -> pd.DataFrame:
     """Rank complete, preprocessed training columns by mRMR or recursive elimination.
 
     Use a native FeatureSelector inside train_models to fit ranking separately
@@ -30,7 +47,7 @@ def rank_features(X, y, *, method="mrmr", top_k=8, task="binary", positive_label
     return result
 
 
-def _resolve_positive(positive_label, selector):
+def _resolve_positive(positive_label: object, selector: object) -> object:
     """Ensure that a selector and its enclosing pipeline agree on the positive class."""
     from ._native_common import string_value
 
@@ -63,7 +80,8 @@ class FeatureSelector:
             raise ValueError("backend must be python, rust, or auto.")
         from ._native_selection import NativeFeatureSelector
 
-        return NativeFeatureSelector(*args, backend=backend, **kwargs)
+        kwargs["backend"] = backend
+        return NativeFeatureSelector(*args, **kwargs)
 
 
 def __getattr__(name):

@@ -79,8 +79,10 @@ def _label(value):
         return "1" if value else "0"
     # pandas may promote the entire target column when only external labels become
     # missing. Preserve the training class identity of numerically equal 1 and 1.0.
-    if isinstance(value, numbers.Real) and float(value).is_integer():
+    if isinstance(value, numbers.Integral):
         return str(int(value))
+    if isinstance(value, numbers.Real) and float(value).is_integer():
+        return str(int(float(value)))
     return str(value)
 
 

@@ -5,6 +5,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
+from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -285,19 +286,19 @@ class SpatialModel:
 
     method: str
     settings: dict
-    columns: list
+    columns: list[str]
     center: np.ndarray
     scale: np.ndarray
     means: np.ndarray
-    variances: object
-    weights: object
+    variances: Optional[np.ndarray]
+    weights: Optional[np.ndarray]
     n_segments: int
     compactness: float
     scores: pd.DataFrame
     training: dict
 
     @property
-    def n_clusters(self):
+    def n_clusters(self) -> int:
         return len(self.means)
 
     @property
@@ -370,7 +371,7 @@ class SpatialModel:
         elif self.variances is not None or self.weights is not None:
             raise ValueError("Unexpected Gaussian mixture state.")
 
-    def predict(self, data):
+    def predict(self, data: pd.DataFrame) -> pd.Series:
         """Predict positive integer habitat labels for a named feature DataFrame."""
         self._validate()
         if (
@@ -438,7 +439,7 @@ def _fit_candidate(x, k, method, seed):
             from sklearn.mixture import GaussianMixture
         except ImportError as exc:
             raise ImportError("GMM requires scikit-learn. Install ov-radiomics[habitat].") from exc
-        fit = GaussianMixture(
+        mixture = GaussianMixture(
             n_components=k,
             covariance_type="diag",
             random_state=seed,
@@ -446,9 +447,9 @@ def _fit_candidate(x, k, method, seed):
             reg_covar=1e-6,
             max_iter=300,
         ).fit(x)
-        if not fit.converged_:
+        if not mixture.converged_:
             raise ValueError("Gaussian mixture did not converge.")
-        means, var, weights = fit.means_, fit.covariances_, fit.weights_
+        means, var, weights = mixture.means_, mixture.covariances_, mixture.weights_
     else:
         from .habitat import fit
 

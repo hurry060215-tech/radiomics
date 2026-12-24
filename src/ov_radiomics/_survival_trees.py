@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from dataclasses import dataclass
+from typing import Iterable
 
 import numpy as np
 import pandas as pd
@@ -58,7 +59,7 @@ def _boost_baseline(time, event, risk):
         raise ValueError("Nonfinite log cumulative hazard.")
     # Keep the v1 numeric representation wherever it can carry the curve.
     # Extreme log hazards must never silently become zero or infinity.
-    limits = np.finfo(float)
+    limits: np.finfo[np.float64] = np.finfo(float)
     log_scale = bool(
         log_hazard.min() < np.log(limits.tiny) or log_hazard.max() >= np.log(limits.max)
     )
@@ -155,11 +156,11 @@ class SurvivalTreeModel:
     """Serialized numeric decision trees with per-leaf KM steps or a Cox baseline."""
 
     kind: str
-    features: list
+    features: list[str]
     trees: list
     risk_cutoff: float
     max_followup: float
-    baseline: list
+    baseline: list[list[float]]
     log_scale: bool = False
 
     def to_dict(self):
@@ -220,12 +221,13 @@ class SurvivalTreeModel:
         if model.kind == "boosting":
             if not isinstance(model.baseline, list) or len(model.baseline) != 2:
                 raise ValueError("A boosted model requires a cumulative baseline hazard.")
-            _check_steps(*model.baseline, model.max_followup, survival=False, log_scale=log_scale)
+            knots, values = model.baseline
+            _check_steps(knots, values, model.max_followup, survival=False, log_scale=log_scale)
         elif model.baseline != []:
             raise ValueError("Forest probabilities must use the fitted leaf curves.")
         return model
 
-    def predict(self, data, horizons):
+    def predict(self, data: pd.DataFrame, horizons: Iterable[float]) -> pd.DataFrame:
         if not set(self.features) <= set(data) or data.columns.has_duplicates:
             raise ValueError("Supply each fitted tree predictor once.")
         times = _horizons(horizons)
@@ -234,11 +236,12 @@ class SurvivalTreeModel:
         if not np.isfinite(risk).all():
             raise ValueError("Nonfinite tree risk score.")
         if self.kind == "boosting":
+            knots, values = self.baseline
             if self.log_scale:
-                log_hazard = _step(*self.baseline, times, -np.inf)
+                log_hazard = _step(knots, values, times, -np.inf)
             else:
                 with np.errstate(divide="ignore"):
-                    log_hazard = np.log(_step(*self.baseline, times, 0.0))
+                    log_hazard = np.log(_step(knots, values, times, 0.0))
             probs = np.exp(-np.exp(np.minimum(risk[:, None] + log_hazard, 7.0)))
         probs[:, np.asarray(times) > self.max_followup] = np.nan
         frame = pd.DataFrame(

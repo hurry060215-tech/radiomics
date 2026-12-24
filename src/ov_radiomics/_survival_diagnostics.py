@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from math import erfc, sqrt
 from numbers import Integral
+from typing import Optional, TypedDict
 
 import numpy as np
 import pandas as pd
@@ -19,7 +20,7 @@ from ._survival_stats import (
 )
 
 
-def aalen_johansen(time, event, *, cause=1):
+def aalen_johansen(time, event, *, cause: int = 1) -> pd.DataFrame:
     """Cumulative incidence of one cause. Zero means censored, other positive codes compete."""
     _aligned(time, event)
     time = np.asarray(time, dtype=float)
@@ -27,7 +28,7 @@ def aalen_johansen(time, event, *, cause=1):
     if (
         not isinstance(cause, Integral)
         or isinstance(cause, bool)
-        or not 0 < cause < 2**32
+        or not 0 < int(cause) < 2**32
         or time.ndim != 1
         or codes.shape != time.shape
         or not np.isfinite(codes).all()
@@ -87,7 +88,16 @@ def _scores(train_time, train_event, time, event, survival, horizon, thresholds)
     )
 
 
-def integrated_brier_score(train_time, train_event, time, event, survival, horizons):
+class _IntegratedBrier(TypedDict):
+    times: list[float]
+    brier: list[Optional[float]]
+    ibs: Optional[float]
+    status: str
+
+
+def integrated_brier_score(
+    train_time, train_event, time, event, survival, horizons
+) -> _IntegratedBrier:
     """Trapezoidal IPCW loss with event weights 1/G(T-) and control weights 1/G(h)."""
     _aligned(time, event, survival)
     times = _horizons(horizons)
@@ -102,8 +112,8 @@ def integrated_brier_score(train_time, train_event, time, event, survival, horiz
     return _integrate(scores)
 
 
-def _integrate(scores):
-    result = dict(
+def _integrate(scores) -> _IntegratedBrier:
+    result: _IntegratedBrier = dict(
         times=[row["horizon"] for row in scores],
         brier=[row["brier"] for row in scores],
         ibs=None,
@@ -164,7 +174,7 @@ def survival_calibration(time, event, survival, *, horizon, bins=5):
     risk = 1.0 - p
     bounds = np.unique(np.quantile(risk, np.linspace(0.0, 1.0, min(int(bins), len(time)) + 1)))
     groups = np.searchsorted(bounds[1:-1], risk, side="left")
-    rows = []
+    rows: list[dict[str, object]] = []
     for i in np.unique(groups):
         mask = groups == i
         km = kaplan_meier(time[mask], event[mask])

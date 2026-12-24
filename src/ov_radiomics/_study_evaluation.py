@@ -5,7 +5,7 @@ import pandas as pd
 
 from ._native_common import request
 from ._study_stats import calibration
-from .metrics import binary_metrics, decision_curve, delong_test
+from .metrics import _curve, binary_metrics, decision_curve, delong_test
 
 MODELS = ("Logistic", "RandomForest")
 
@@ -82,7 +82,7 @@ def _heterogeneity(sites, metric):
     weights = 1 / valid[metric + "_variance"].to_numpy()
     values = valid[metric].to_numpy()
     pooled = np.average(values, weights=weights)
-    q = np.sum(weights * (values - pooled) ** 2)
+    q: float = np.sum(weights * (values - pooled) ** 2)
     df = len(valid) - 1
     result.update(
         pooled=pooled,
@@ -182,10 +182,10 @@ def _calibration_bins(y, scores):
         if np.unique(y).size == 1:
             rows.append(dict(model=name, bin=1, n=len(y), predicted=p.mean(), observed=y[0]))
             continue
-        curve = request(
+        curve = _curve(
             "calibration_curve",
-            y=y.tolist(),
-            scores=p.tolist(),
+            y=y,
+            scores=p,
             n_bins=min(10, len(y)),
             strategy="quantile",
         )
@@ -195,8 +195,8 @@ def _calibration_bins(y, scores):
             rows.append(
                 dict(
                     model=name,
-                    bin=group + 1,
-                    n=curve["bin_counts"][group],
+                    bin=int(group) + 1,
+                    n=int(curve["bin_counts"][group]),
                     predicted=expected,
                     observed=observed,
                 )
@@ -204,7 +204,7 @@ def _calibration_bins(y, scores):
     return pd.DataFrame(rows)
 
 
-def evaluate_comparison(predictions, threshold):
+def evaluate_comparison(predictions: pd.DataFrame, threshold: float):
     """Keep held-out estimates separate from descriptive pooled OOF results."""
     summaries, folds = [], []
     train = predictions.loc[predictions.stage == "oof"]
@@ -234,7 +234,8 @@ def evaluate_comparison(predictions, threshold):
     y = holdout.outcome.to_numpy(dtype=int)
     scores = {name: holdout[name].to_numpy() for name in MODELS}
     if np.bincount(y, minlength=2).min() >= 2:
-        test = dict(**delong_test(y, *scores.values(), backend="rust").to_dict(), status="ok")
+        first, second = scores.values()
+        test = dict(**delong_test(y, first, second, backend="rust").to_dict(), status="ok")
     else:
         test = dict(
             status="too_few_for_delong",

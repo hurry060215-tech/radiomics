@@ -18,7 +18,7 @@ def positive(value, name):
     return int(value)
 
 
-def checked_label(value):
+def checked_label(value) -> int:
     result = positive(value, "ROI label")
     if result > np.iinfo(np.uint32).max:
         raise ValueError("ROI labels must fit in uint32.")
@@ -72,14 +72,14 @@ def array3(array):
     return np.ascontiguousarray(array[None] if array.ndim == 2 else array)
 
 
-def spacing_mm(geometry):
+def spacing_mm(geometry: dict) -> np.ndarray:
     scale = {"millimeter": 1.0, "meter": 1000.0, "micron": 0.001}.get(geometry["unit"])
     if scale is None:
         raise ValueError("Physical measurement requires known spatial units.")
     axes = np.asarray(geometry["affine"], dtype=float)[:3, :3]
     lengths = np.linalg.norm(axes, axis=0)
     unit = axes / lengths
-    if not np.allclose(unit.T @ unit, np.eye(3), atol=2 * np.finfo(np.float32).eps, rtol=0):
+    if not np.allclose(unit.T @ unit, np.eye(3), atol=float(2 * np.finfo(np.float32).eps), rtol=0):
         raise ValueError("Physical measurement requires an orthogonal voxel grid.")
     return (lengths * scale)[: geometry["ndim"]]
 

@@ -60,7 +60,7 @@ class _Filter(BaseEstimator, TransformerMixin):
             raise ValueError('No features pass the univariate threshold. Adjust it explicitly.')
         self.correlation_ = X[columns].corr(method=self.corr_method)
         # Stable input-column order; use absolute correlation, including anticorrelation.
-        selected = []
+        selected: list[str] = []
         for column in columns:
             if self.corr_threshold is None or not any(abs(self.correlation_.loc[column, other]) > self.corr_threshold for other in selected):
                 selected.append(column)
@@ -165,7 +165,7 @@ class FeatureSelector(_Filter):
             if key.endswith('_'):
                 setattr(self, key, value)
         self.pre_lasso_features_ = list(self.selected_features_)
-        if self.lasso:
+        if self.lasso_model_ is not None:
             Z = fitted_filter.transform(X)
             path_alpha, coefs, _ = lasso_path(np.asarray(Z - Z.mean()), y - y.mean(), n_alphas=50)
             self.lasso_path_ = {'alphas': path_alpha, 'coefficients': coefs, 'features': list(Z)}

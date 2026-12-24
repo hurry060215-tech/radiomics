@@ -14,6 +14,8 @@
 :maxdepth: 1
 :caption: 按操作顺序阅读
 
+公开脑肿瘤 MRI 患者级研究 <../reference/user-guide/public-brain-mri>
+研究对象、H5AD 和重载 <../reference/user-guide/cohort-views>
 课题输入与结果复核 <../reference/user-guide/recipes>
 Python 研究对象与完整示例 <../reference/user-guide/python-cohort>
 滤波与多尺度特征 <../reference/user-guide/filters>

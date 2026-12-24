@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any, Iterable, Iterator, Optional
 
 import numpy as np
 import pandas as pd
@@ -18,7 +19,7 @@ from ._region_io import (
     write_json,
     write_volume,
 )
-from ._types import ImageSample, MaskVolume
+from ._types import ImageSample, ImageVolume, MaskVolume
 from ._validation import verified_index
 from .filters import _discretization, _roi_crop
 
@@ -30,7 +31,9 @@ def _boundary(selected):
     )
 
 
-def _section(volume, selected, axis, index):
+def _section(
+    volume: ImageVolume, selected: np.ndarray, axis: int, index: int
+) -> tuple[np.ndarray, np.ndarray, dict]:
     """Use the selected slice's in-plane affine and original world origin."""
     geometry = volume.geometry
     transform = volume.affine.copy()
@@ -160,20 +163,20 @@ def _regions(sample, labels, rings_mm, organ_mask, names):
 
 
 def extract(
-    sample,
+    sample: ImageSample,
     *,
-    labels=(1,),
-    rings_mm=(),
-    organ_mask=None,
-    mode=None,
-    slice_axis=0,
-    slice_aggregation="largest",
-    aggregation="direction_mean",
-    bin_count=None,
-    bin_width=None,
-    on_empty="record",
-    _prefix="roi",
-):
+    labels: Iterable[int] = (1,),
+    rings_mm: Iterable[float] = (),
+    organ_mask: Optional[MaskVolume] = None,
+    mode: Optional[str] = None,
+    slice_axis: int = 0,
+    slice_aggregation: str = "largest",
+    aggregation: str = "direction_mean",
+    bin_count: Optional[int] = None,
+    bin_width: Optional[float] = None,
+    on_empty: str = "record",
+    _prefix: str = "roi",
+) -> RegionResult:
     """Extract a labelled 2D image, independent 2D slices, pooled 2.5D or 3D measurements.
 
     Rings use consecutive physical outer edges in mm and exclude all nonzero
@@ -224,7 +227,8 @@ def extract(
     )
     identity = dict(ID=sample.metadata["sample_id"], patient_id=sample.metadata["patient_id"])
     names = {v: f"{_prefix}-{v}" for v in labels}
-    values, checks, sections, masks = [], [], [], {}
+    values, checks, masks = [], [], {}
+    sections: list[dict[str, object]] = []
     for region, selected in _regions(sample, labels, rings, organ_mask, names):
         base = dict(**identity, region=region)
         voxels = int(selected.sum())
@@ -271,7 +275,7 @@ def extract(
     )
 
 
-def batch(samples, *, max_header_drift_mm=0.0, **kwargs):
+def batch(samples, *, max_header_drift_mm: float = 0.0, **kwargs: Any) -> Iterator[RegionResult]:
     """Yield one RegionResult at a time. Explicit labels override manifest defaults."""
     for sample, label, audit in samples_from(samples, max_header_drift_mm=max_header_drift_mm):
         options = dict(kwargs)

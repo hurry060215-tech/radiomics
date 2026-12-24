@@ -37,6 +37,8 @@ the Python console entry points. The standalone Rust executable is `radiomics`.
 
 ## Research workflows
 
+Use [`rad.read` and the study object](user-guide/cohort-views.md) for persistent analysis. `rad.settings.Settings` scopes parameters to explicit calls. `rad.tl` selects statistical, training and survival operations. For raw images from an OV reading session use [`rad.io.from_dicom_series`](user-guide/physical-imaging.md).
+
 | Public entry point | Task |
 |---|---|
 | [`rad.recipes` and `rad.validation`](user-guide/recipes.md) | Generate blank study inputs, run a study, reload predictors or lock external-site results |

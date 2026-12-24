@@ -10,6 +10,20 @@ fn error(e: core::errors::RadiomicsError) -> PyErr {
 fn encode<T: Serialize>(value: &T) -> core::errors::RadResult<String> {
     Ok(serde_json::to_string(value)?)
 }
+pub(super) fn encode_texture(
+    values: std::collections::BTreeMap<String, f64>,
+) -> core::errors::RadResult<String> {
+    // Undefined scalar features keep explicit states on both transport routes.
+    #[derive(Serialize)]
+    struct Scalar(#[serde(with = "core::statistics::float_state")] f64);
+    encode(
+        &values
+            .into_iter()
+            .map(|(name, value)| (name, Scalar(value)))
+            .collect::<std::collections::BTreeMap<_, _>>(),
+    )
+}
+
 #[derive(Deserialize)]
 #[serde(tag = "operation", rename_all = "snake_case", deny_unknown_fields)]
 enum Request {
@@ -101,15 +115,7 @@ pub fn execute(payload: &str) -> core::errors::RadResult<String> {
                 tissue_mask.as_deref(),
                 &config,
             )?;
-            // Undefined scalar features keep explicit states, not JSON null/zero.
-            #[derive(Serialize)]
-            struct Scalar(#[serde(with = "core::statistics::float_state")] f64);
-            encode(
-                &values
-                    .into_iter()
-                    .map(|(name, value)| (name, Scalar(value)))
-                    .collect::<std::collections::BTreeMap<_, _>>(),
-            )
+            encode_texture(values)
         }
         Request::Annotation {
             width,

@@ -5,11 +5,12 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Optional, Sequence, Union
 
 import numpy as np
 
 from . import image, mask
-from ._types import ImageSample, MaskVolume
+from ._types import ImageSample, ImageVolume, MaskVolume
 from .image import clip_percentile, clip_range, normalize, resample_like, resample_spacing
 from .io import _sitk, _to_sitk
 
@@ -28,14 +29,20 @@ __all__ = [
 
 
 def prepare(
-    sample, *, spacing=None, clip=None, normalization=None, roi_label=1, bias_correct=False
-):
+    sample: ImageSample,
+    *,
+    spacing: Optional[Sequence[float]] = None,
+    clip: Optional[tuple[float, float]] = None,
+    normalization: Optional[str] = None,
+    roi_label: int = 1,
+    bias_correct: bool = False,
+) -> ImageSample:
     """Apply ordered bias correction, resampling, range clipping and ROI normalization."""
     from ._preparation import prepare_sample
 
     if bias_correct:
         sample = ImageSample(sample.metadata, n4(sample.image, sample.mask), sample.mask)
-    steps = []
+    steps: list[dict[str, object]] = []
     if spacing is not None:
         steps.append(dict(operation="resample_spacing", spacing_mm=list(spacing)))
     if clip is not None:
@@ -132,10 +139,10 @@ class Registration:
     """A transform maps fixed physical coordinates to the moving image's coordinates."""
 
     transform: object
-    fixed: object
+    fixed: ImageVolume
     source_geometry: dict
-    image: object
-    mask: object
+    image: ImageVolume
+    mask: Optional[MaskVolume]
     qc: dict
 
     def propagate(self, volume, *, outside=0.0):
@@ -196,7 +203,13 @@ class Registration:
         return path
 
 
-def load_registration(folder, fixed, moving, *, moving_mask=None):
+def load_registration(
+    folder: Union[str, Path],
+    fixed: ImageVolume,
+    moving: ImageVolume,
+    *,
+    moving_mask: Optional[MaskVolume] = None,
+) -> Registration:
     """Reload a physical transform with exact original reference and source grid checks."""
     path = Path(folder)
     record = json.loads((path / "registration.json").read_text(encoding="utf8"))
@@ -224,17 +237,17 @@ def load_registration(folder, fixed, moving, *, moving_mask=None):
 
 
 def register(
-    fixed,
-    moving,
+    fixed: ImageVolume,
+    moving: ImageVolume,
     *,
-    moving_mask=None,
-    fixed_mask=None,
-    method="rigid",
-    metric="mutual_information",
-    iterations=100,
-    mesh_size=4,
-    outside=0.0,
-):
+    moving_mask: Optional[MaskVolume] = None,
+    fixed_mask: Optional[MaskVolume] = None,
+    method: str = "rigid",
+    metric: str = "mutual_information",
+    iterations: int = 100,
+    mesh_size: int = 4,
+    outside: float = 0.0,
+) -> Registration:
     """Register two scalar 3D volumes. Masks are used for QC and propagation, not optimization."""
     sitk = _sitk()
     if method not in ("rigid", "affine", "bspline") or metric not in (

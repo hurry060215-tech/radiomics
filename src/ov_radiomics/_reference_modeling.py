@@ -2,6 +2,7 @@
 import json
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Protocol
 
 import joblib
 import numpy as np
@@ -348,12 +349,16 @@ def fusion_data(results, model='LR', cohort='oof'):
     return merged
 
 
+class _ProbabilityModel(Protocol):
+    def predict_proba(self, X: pd.DataFrame) -> np.ndarray: ...
+
+
 @dataclass
 class FusionResult:
-    model: object
-    score_columns: list
+    model: _ProbabilityModel
+    score_columns: list[str]
 
-    def predict_proba(self, data):
+    def predict_proba(self, data: pd.DataFrame) -> pd.Series:
         values = data[self.score_columns].astype(float)
         if not np.isfinite(values).all().all() or ((values < 0) | (values > 1)).any().any():
             raise ValueError('Fusion inputs must be valid probabilities.')

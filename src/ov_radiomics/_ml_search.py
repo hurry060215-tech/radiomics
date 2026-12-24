@@ -1,9 +1,11 @@
 """Training-only search spaces and timing for nested comparisons."""
 
 import json
+import sys
 import time
 from contextlib import contextmanager
 from itertools import product
+from typing import Sequence
 
 import numpy as np
 
@@ -37,7 +39,7 @@ def _defaults(name, backend, task):
     }.get(name, {})
 
 
-def candidates(name, config, model_params, param_grid):
+def candidates(name, config, model_params, param_grid) -> list[dict[str, object]]:
     defaults = model_params.get(name, {})
     if not isinstance(defaults, dict):
         raise ValueError("Supply a dictionary of fixed parameters per model.")
@@ -46,6 +48,7 @@ def candidates(name, config, model_params, param_grid):
     grid = param_grid.get(name)
     if grid is None:
         grid = _defaults(name, config["backends"][name], config["task"]) if not param_grid else {}
+    choices: Sequence[dict[str, object]]
     if isinstance(grid, dict):
         if any(not isinstance(v, (tuple, list)) or not v for v in grid.values()):
             raise ValueError("Each parameter grid field must provide a nonempty list of values.")
@@ -104,7 +107,7 @@ def search(space, config, seed, evaluate):
     if len(space) == 1:
         return space[0], []
     count = min(len(space), config["n_trials"])
-    scores = {}
+    scores: dict[int, float] = {}
     if config["tuning"] == "random":
         indices = np.random.default_rng(seed).choice(len(space), size=count, replace=False).tolist()
     elif config["tuning"] in ("bayesian", "optuna"):
@@ -156,10 +159,9 @@ class Resources:
             rss = memory.rss / (1024**2)
             if hasattr(memory, "peak_wset"):
                 peak = memory.peak_wset / (1024**2)
-        if peak is None:
+        if peak is None and sys.platform != "win32":
             try:
                 import resource
-                import sys
             except ImportError:
                 pass
             else:

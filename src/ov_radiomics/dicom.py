@@ -12,6 +12,7 @@ import io
 import json
 import tempfile
 from pathlib import Path
+from typing import Any, Optional, Union
 
 import numpy as np
 
@@ -116,7 +117,7 @@ def _headers(directory, pydicom):
 
     if not directory.is_dir():
         raise ValueError("The image series directory does not exist.")
-    result = {}
+    result: dict[str, list[tuple[Path, Any]]] = {}
     for path in sorted(directory.rglob("*")):
         if not path.is_file():
             continue
@@ -199,7 +200,7 @@ def _geometry(items):
     if not np.allclose(orientation @ orientation.T, np.eye(2), atol=1e-5, rtol=0):
         raise ValueError("Image orientation is not orthonormal.")
     u = orientation[0] / np.linalg.norm(orientation[0])
-    normal = np.cross(u, orientation[1])
+    normal: np.ndarray = np.cross(u, orientation[1])
     normal /= np.linalg.norm(normal)
     v = np.cross(normal, u)
     spacing = _numbers(first.PixelSpacing, 2, "PixelSpacing")
@@ -321,7 +322,7 @@ def _raster(contours, items, affine, declared_sops):
     if len(modes) != 1 or not modes <= {"CLOSED_PLANAR", "CLOSEDPLANAR_XOR"}:
         raise ValueError("ROI requires one supported closed contour type; mixed types are invalid.")
     mode = modes.pop()
-    dz = np.linalg.norm(affine[:3, 2])
+    dz = float(np.linalg.norm(affine[:3, 2]))
     tol = min(PLANE_MM, dz / 4)
     inverse = np.linalg.inv(affine[:3, :3])
     by_plane = 0
@@ -372,16 +373,16 @@ def _raster(contours, items, affine, declared_sops):
 
 
 def convert_rtstruct(
-    series_dir,
-    rtstruct,
-    output,
+    series_dir: Union[str, Path],
+    rtstruct: Union[str, Path],
+    output: Union[str, Path],
     *,
-    sample_id,
-    patient_id,
-    roi_number=None,
-    roi_name=None,
-    series_uid=None,
-):
+    sample_id: str,
+    patient_id: str,
+    roi_number: Optional[int] = None,
+    roi_name: Optional[str] = None,
+    series_uid: Optional[str] = None,
+) -> dict[str, Any]:
     """Convert a referenced series and a named or numbered ROI to a new output directory."""
     pydicom, _ = _deps()
     if not all(isinstance(x, str) and x.strip() for x in (sample_id, patient_id)):
@@ -508,7 +509,7 @@ def _publish(items, affine, residual, mask, number, info, output, sample_id, pat
         FigureCanvasAgg(fig)
         ax = fig.subplots()
         plane = volume[:, :, k].T
-        lo, hi = np.percentile(plane, [1, 99])
+        lo, hi = np.asarray(np.percentile(plane, [1, 99]))
         cmap = "gray_r" if first.PhotometricInterpretation == "MONOCHROME1" else "gray"
         ax.imshow(plane, cmap=cmap, origin="lower", vmin=lo, vmax=hi, interpolation="nearest")
         overlay = np.zeros((*plane.shape, 4))
@@ -547,16 +548,16 @@ def _frame_geometry(group, shared, sequence, attribute, size):
 
 
 def convert_seg(
-    series_dir,
-    seg,
-    output,
+    series_dir: Union[str, Path],
+    seg: Union[str, Path],
+    output: Union[str, Path],
     *,
-    sample_id,
-    patient_id,
-    segment_number,
-    threshold=None,
-    series_uid=None,
-):
+    sample_id: str,
+    patient_id: str,
+    segment_number: int,
+    threshold: Optional[float] = None,
+    series_uid: Optional[str] = None,
+) -> dict[str, Any]:
     """Map one same-grid binary or explicitly thresholded fractional SEG segment to CT/MR."""
     pydicom, _ = _deps()
     if not all(isinstance(x, str) and x.strip() for x in (sample_id, patient_id)):

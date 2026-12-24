@@ -29,5 +29,6 @@
 
 07_public_ct
 08_public_tabular
+13_public_brain_mri
 数据与许可 <../datasets>
 ```

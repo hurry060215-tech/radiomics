@@ -242,6 +242,8 @@ def _views(m, folder):
     for i, (name, fitted) in enumerate(result.models.items()):
         paths[name] = f"view-{i:02d}.rad"
         fitted.models["LR"].save(folder / paths[name])
+    if result.fusion is None:
+        raise RuntimeError("Missing fitted out-of-fold fusion model.")
     result.fusion.save(folder / "stacked.rad")
     write_json(folder / "views.json", paths)
     joint = "+".join(m.views)
@@ -365,7 +367,7 @@ def _time_to_event(m, folder, models, horizons, endpoint, unit):
 
 
 def _binary(m, folder):
-    names = sum(m.views.values(), [])
+    names = [column for group in m.views.values() for column in group]
     fixed = m.inputs.number == 16
     result = study.analyze_study(
         m.data,
@@ -592,7 +594,7 @@ def run(
             kind, expected = _time_to_event(m, folder, models, horizons, endpoint, unit)
         else:
             kind, expected = _binary(m, folder)
-        columns = sum(m.views.values(), [])
+        columns = [column for group in m.views.values() for column in group]
         source = inputs.data if number == 15 else m.data
         if number == 15:
             columns += ["age", "sex", "center"]

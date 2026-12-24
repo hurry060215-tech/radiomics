@@ -31,11 +31,12 @@ def binary_metrics(y_true, y_score, threshold=0.5, positive_label=1, ci_method='
     if not 0 <= threshold <= 1 or not 0 < confidence < 1:
         raise ValueError('Invalid threshold or confidence.')
     native = resolve_backend(backend)
-    native_summary = native.binary_summary(y.tolist(), p.tolist(), float(threshold)) if native else None
+    labels = y.astype(np.uint8, copy=False) if native else y
+    native_summary = native.binary_summary(labels, p, float(threshold)) if native else None
     auc = native_summary[0] if native_summary else roc_auc_score(y, p)
     if ci_method == 'delong':
         if native:
-            _, variance = native.delong_summary(y.tolist(), p.tolist())
+            _, variance = native.delong_summary(labels, p)
         else:
             v10, v01 = _delong_components(y, p)
             variance = np.var(v10, ddof=1)/len(v10) + np.var(v01, ddof=1)/len(v01)
@@ -50,8 +51,8 @@ def binary_metrics(y_true, y_score, threshold=0.5, positive_label=1, ci_method='
         estimates = []
         for _ in range(n_bootstrap):
             idx = np.r_[rng.choice(positives, len(positives)), rng.choice(negatives, len(negatives))]
-            estimates.append(native.auc(y[idx].tolist(), p[idx].tolist()) if native else roc_auc_score(y[idx], p[idx]))
-        low, high = np.quantile(estimates, [(1-confidence)/2, (1+confidence)/2])
+            estimates.append(native.auc(labels[idx], p[idx]) if native else roc_auc_score(y[idx], p[idx]))
+        low, high = np.asarray(np.quantile(estimates, [(1-confidence)/2, (1+confidence)/2]))
     elif ci_method is None:
         low, high = np.nan, np.nan
     else:
@@ -84,7 +85,7 @@ def delong_test(y_true, score_a, score_b, positive_label=1, backend='auto'):
     _, b = probabilities(y_true, score_b, positive_label)
     native = resolve_backend(backend)
     if native:
-        auc_a, auc_b, variance = native.paired_delong_summary(y.tolist(), a.tolist(), b.tolist())
+        auc_a, auc_b, variance = native.paired_delong_summary(y.astype(np.uint8, copy=False), a, b)
     else:
         a10, a01 = _delong_components(y, a)
         b10, b01 = _delong_components(y, b)
@@ -104,12 +105,12 @@ def decision_curve(y_true, scores, thresholds=None, positive_label=1, backend='a
         raise ValueError('DCA thresholds must lie strictly between 0 and 1.')
     if len(scores) == 0 or set(scores) & {'Treat all', 'Treat none'}:
         raise ValueError('Supply models with non-reserved names.')
-    rows = []
+    rows: list[tuple[object, float, float]] = []
     native = resolve_backend(backend)
     for name in scores:
         y, p = probabilities(y_true, scores[name], positive_label)
         if native:
-            benefits = native.net_benefit(y.tolist(), p.tolist(), thresholds.tolist())
+            benefits = native.net_benefit(y.astype(np.uint8, copy=False), p, thresholds.astype(float, copy=False))
             rows.extend((name, t, benefit) for t, benefit in zip(thresholds, benefits))
         else:
             for t in thresholds:
@@ -135,7 +136,9 @@ def hosmer_lemeshow(y_true, y_score, n_bins=10, positive_label=1, backend='auto'
     if (denominator <= 0).any():
         raise ValueError('H-L is undefined for bins with expected probability 0 or 1.')
     native = resolve_backend(backend)
-    statistic = (native.hl_statistic(grouped.n.tolist(), grouped.observed.tolist(), grouped.expected.tolist())
+    statistic = (native.hl_statistic(grouped.n.to_numpy(dtype=np.uint64),
+                                     grouped.observed.to_numpy(dtype=float),
+                                     grouped.expected.to_numpy(dtype=float))
                  if native else float(((grouped.observed-grouped.expected)**2/denominator).sum()))
     df = len(grouped)-2
     return {'statistic': statistic, 'df': df, 'p_value': float(chi2.sf(statistic, df)), 'table': grouped}

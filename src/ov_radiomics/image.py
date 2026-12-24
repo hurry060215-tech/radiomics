@@ -3,7 +3,9 @@
 import hashlib
 import json
 from dataclasses import dataclass
+from importlib import import_module
 from pathlib import Path
+from typing import Callable, Union
 
 import numpy as np
 import pandas as pd
@@ -41,7 +43,9 @@ def _sample_roi_label(row, default):
     return default if value is None or pd.isna(value) else _parse_roi_label(value)
 
 
-def match_images(root, image_dir="images", mask_dir="masks"):
+def match_images(
+    root: Union[str, Path], image_dir: str = "images", mask_dir: str = "masks"
+) -> pd.DataFrame:
     """Pair .nii/.nii.gz files by exact filename. IDs retain the filename."""
     root = Path(root)
 
@@ -96,7 +100,13 @@ def _qc_pair(row, label, sitk, tolerance):
     return int(np.count_nonzero(sitk.GetArrayViewFromImage(mask) == label)), mismatch
 
 
-def check_images(samples, roi_label=1, geometry_tolerance=1e-6, *, backend="rust"):
+def check_images(
+    samples: pd.DataFrame,
+    roi_label: int = 1,
+    geometry_tolerance: float = 1e-6,
+    *,
+    backend: str = "rust",
+) -> pd.DataFrame:
     """Inspect each NIfTI pair without modifying inputs or resampling labels.
 
     Native checks compare RAS affine entries in the declared spatial unit.
@@ -190,7 +200,7 @@ def extract(
     bin_count=None,
     cache=None,
     threads=1,
-):
+) -> ExtractionResult:
     """Extract ROI features with a native JSON config or PyRadiomics parameters.
 
     The default Rust backend needs a native params configuration or one
@@ -239,9 +249,8 @@ def extract(
     import copy
 
     if isinstance(params, (str, Path)):
-        import yaml
-
-        config = yaml.safe_load(Path(params).read_text(encoding="utf-8"))
+        load_yaml: Callable[[str], object] = import_module("yaml").safe_load
+        config = load_yaml(Path(params).read_text(encoding="utf-8"))
     else:
         config = copy.deepcopy(params)
     template = (
@@ -303,7 +312,7 @@ def extract(
     )
 
 
-def read_cohort(path):
+def read_cohort(path: Union[str, Path]) -> pd.DataFrame:
     """Read native cohort CSV: sample_id/patient_id/image/mask are required.
 
     Paths are relative to the CSV. Output ID is the sample identifier; repeated

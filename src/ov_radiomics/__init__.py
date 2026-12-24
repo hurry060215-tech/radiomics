@@ -6,7 +6,7 @@ from typing import Any
 from ._backend import backend_info
 from .split import SplitPlan, training_folds
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 # Old public symbols still resolve to the same function/class; reference packages
 # are imported only when their functionality is requested.

@@ -162,6 +162,14 @@ def test_typed_buffer_roles_layout_shapes_and_invalid_geometry_are_checked():
         action(payload, image.array.reshape(5, 4, 6))
     with pytest.raises(ValueError, match="contiguous"):
         action(payload, image.array[:, :, ::-1])
+    unaligned = np.ndarray(
+        image.array.shape, dtype=np.float64, buffer=bytearray(image.array.nbytes + 1), offset=1
+    )
+    assert unaligned.flags.c_contiguous and not unaligned.flags.aligned
+    with pytest.raises(ValueError, match="aligned"):
+        action(payload, unaligned)
+    with pytest.raises(ValueError, match="aligned"):
+        resolve_backend("rust").intensity_transform(unaligned, "square")
     with pytest.raises(TypeError):
         action(payload, image.array.astype(np.int32))
     with pytest.raises(InvalidInputError, match="unexpected"):

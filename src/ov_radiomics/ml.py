@@ -3,13 +3,16 @@
 from collections import Counter
 from copy import deepcopy
 from dataclasses import dataclass, field
+from os import PathLike
 from pathlib import Path
+from typing import Any, Iterable, Optional, Sequence, Union
 
 import numpy as np
 import pandas as pd
 
 from ._ml_estimators import (
     FittedModel,
+    _InputTable,
     choose_backend,
     models,
     registry,
@@ -35,17 +38,22 @@ from ._ml_scores import (
 )
 from ._ml_search import Resources, candidates, search
 from ._native_common import clean_json, measurement_protocol, string_value
+from .split import SplitPlan
 from .study import _labels, _names, _read
 
 __all__ = ["compare", "models", "load", "Comparison", "FittedModel", "compare_ovr"]
+
+
+_Plan = Union[SplitPlan, dict[str, Any]]
+_Rows = list[dict[str, object]]
 
 
 @dataclass
 class Comparison:
     """Final estimators, their training and validation evidence, and reproducible settings."""
 
-    config: dict
-    models: dict
+    config: dict[str, Any]
+    models: dict[str, FittedModel]
     best_model: str
     metrics: pd.DataFrame
     predictions: pd.DataFrame
@@ -63,19 +71,19 @@ class Comparison:
     category_audit: pd.DataFrame = field(default_factory=pd.DataFrame)
 
     @property
-    def tables(self):
+    def tables(self) -> dict[str, pd.DataFrame]:
         return {k: v for k, v in vars(self).items() if isinstance(v, pd.DataFrame)}
 
     @property
-    def classes(self):
+    def classes(self) -> list[str]:
         return self.config["classes"].copy()
 
     @property
-    def task(self):
+    def task(self) -> str:
         return self.config["task"]
 
     @property
-    def summary(self):
+    def summary(self) -> dict[str, Any]:
         train = self.oof_predictions.patient_id.nunique()
         holdout = self.predictions.patient_id.nunique()
         unobserved = self.predictions.loc[self.predictions.y_true.isna(), "patient_id"].nunique()
@@ -96,10 +104,10 @@ class Comparison:
         )
 
     @property
-    def pooled_oof(self):
+    def pooled_oof(self) -> pd.DataFrame:
         return pooled_oof(self.oof_predictions, self.config)
 
-    def predict(self, data, model=None):
+    def predict(self, data: _InputTable, model: Optional[str] = None) -> pd.DataFrame:
         """Predict unlabeled observations and return an aligned row per patient."""
         pipeline = self.models[model or self.best_model]
         frame = _read(data)
@@ -114,11 +122,13 @@ class Comparison:
         results.attrs["input_protocol_report"] = pipeline.check_input_protocol(protocol)
         return results
 
-    def patient_scores(self, group=None, target_class=None):
+    def patient_scores(
+        self, group: Optional[str] = None, target_class: object = None
+    ) -> tuple[pd.Series, pd.DataFrame]:
         """Return aligned, paired patient scores for a chosen class and validation group."""
         return self._view(group, target_class)
 
-    def _view(self, group, target_class):
+    def _view(self, group: Optional[str], target_class: object) -> tuple[pd.Series, pd.DataFrame]:
         if group == "oof" or (group is None and self.predictions.empty):
             rows = self.pooled_oof
         else:
@@ -154,14 +164,14 @@ class Comparison:
 
         return learning_curve(self, ax)
 
-    def save(self, directory):
+    def save(self, directory: Union[str, PathLike[str]]) -> dict[str, Any]:
         """Save per-model parameters, predictive objects, tables, plots and a local report."""
         from ._ml_report import save
 
         return save(self, Path(directory))
 
 
-def load(directory, *, trusted=False):
+def load(directory: Union[str, PathLike[str]], *, trusted: bool = False) -> Comparison:
     """Load a comparison. Only opt in to Joblib loading for a trusted local directory."""
     from ._ml_report import load_comparison
 
@@ -313,42 +323,42 @@ def _subset(global_protocol, state):
 
 
 def compare(
-    data,
+    data: _InputTable,
     *,
-    features,
-    models=("LR", "RandomForest"),
-    task="binary",
-    outcome="outcome",
-    split="split",
-    patient="patient_id",
-    sample=None,
-    categorical=(),
-    positive=1,
-    classes=None,
-    train_label="train",
-    validation_label=None,
-    cv=5,
-    inner_cv=3,
-    cv_unknown="mode",
-    repeats=1,
-    split_plan=None,
-    selection=None,
-    top_k=8,
-    variance=0.0,
-    correlation=None,
-    alpha=0.01,
-    scale="standard",
-    tuning=None,
-    param_grid=None,
-    model_params=None,
-    n_trials=12,
-    class_weight=None,
-    smote=False,
-    seed=42,
-    threshold=0.5,
-    backend="auto",
-    learning_sizes=(),
-):
+    features: Iterable[str],
+    models: Iterable[str] = ("LR", "RandomForest"),
+    task: str = "binary",
+    outcome: str = "outcome",
+    split: str = "split",
+    patient: str = "patient_id",
+    sample: Optional[str] = None,
+    categorical: Iterable[str] = (),
+    positive: object = 1,
+    classes: Optional[Sequence[object]] = None,
+    train_label: object = "train",
+    validation_label: object = None,
+    cv: int = 5,
+    inner_cv: int = 3,
+    cv_unknown: str = "mode",
+    repeats: int = 1,
+    split_plan: Optional[Union[_Plan, Sequence[_Plan]]] = None,
+    selection: Optional[str] = None,
+    top_k: int = 8,
+    variance: float = 0.0,
+    correlation: Optional[float] = None,
+    alpha: float = 0.01,
+    scale: Optional[str] = "standard",
+    tuning: Optional[str] = None,
+    param_grid: Optional[dict[str, Any]] = None,
+    model_params: Optional[dict[str, Any]] = None,
+    n_trials: int = 12,
+    class_weight: Optional[str] = None,
+    smote: bool = False,
+    seed: int = 42,
+    threshold: float = 0.5,
+    backend: Union[str, dict[str, str]] = "auto",
+    learning_sizes: Iterable[float] = (),
+) -> Comparison:
     """Compare estimators with shared group folds, inner tuning and a locked evaluation.
 
     Supply patient-level data or specify a distinct sample key for repeated
@@ -369,9 +379,13 @@ def compare(
     config.update(best_params={}, search_space=clean_json(spaces))
     resources = Resources()
     scores, outer_predictions, holdouts = [], [], []
-    folds, nested_folds, selection_rows, search_rows, curves = [], [], [], [], []
-    fitted = {}
-    category_rows = []
+    folds: _Rows = []
+    nested_folds: _Rows = []
+    selection_rows: _Rows = []
+    search_rows: _Rows = []
+    category_rows: _Rows = []
+    curves: _Rows = []
+    fitted: dict[str, FittedModel] = {}
 
     def run(train, valid, inner, repeat, fold, fraction=1.0):
         final = fold == 0
@@ -524,7 +538,14 @@ def compare(
     )
 
 
-def compare_ovr(data, *, outcome="outcome", split="split", train_label="train", **options):
+def compare_ovr(
+    data: _InputTable,
+    *,
+    outcome: str = "outcome",
+    split: str = "split",
+    train_label: object = "train",
+    **options: Any,
+) -> dict[str, Comparison]:
     """Fit a distinct binary comparison for every class, retaining the original cohorts."""
     frame = _read(data)
     labels = _labels(frame[outcome])

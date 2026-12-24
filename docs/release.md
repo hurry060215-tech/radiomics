@@ -8,20 +8,18 @@ archives and prepared installation sdists are different artifacts; see the
 Registry publication is a separate approval action. No token is stored in this
 repository. The manual `release.yml` workflow defaults to `destination=artifacts`:
 it checks the requested version against Python, Cargo and CITATION metadata,
-runs the acceptance workflow, and collects the tested Linux and Windows x86-64 abi3 wheels
-plus a prepared sdist from the selected, immutable Actions commit SHA.
+runs the acceptance workflow and collects the verified wheels and sdist from
+that exact GitHub revision. The CPython 3.11 builders supply one abi3 wheel
+for each of Linux x86-64/ARM64, macOS Intel/Apple Silicon and Windows x86-64.
+Install the same files on standard CPython 3.9 through 3.14. Python 3.9
+remains a legacy compatibility check. Verify the workflow results before
+selecting a candidate. Standalone CLI support is Windows and Linux x86-64.
 
-Two `cp39-abi3` wheels cover the eight Python 3.9–3.12/platform combinations.
-The same two candidate wheels are smoke-tested across all eight combinations;
-eight duplicate filenames must not be uploaded to the registry. The acceptance
-workflow also tests installation from the prepared sdist without a checkout.
-macOS, ARM and Python versions beyond the tested matrix are not release claims.
-
-The artifact named `accepted-distributions` binds all five files to one
-`SOURCE_REVISION`. The two CPython 3.11 matrix wheels are installed unchanged
-on 3.9–3.12 and run the public quickstart. Both CLI executables check the digital
-phantom (74 selected voxels) on their own platform. The Linux executable also
-runs the offline Python-free workflows. The `cli/` directory is separate from
+The artifact `accepted-distributions` contains five wheels, one source archive
+and two standalone programs. `SOURCE_REVISION` identifies the source tree.
+Use `SHA256SUMS` to verify each file. Windows desktop bundles for each Python
+minor include locally installable, digest-locked dependencies. The Linux CLI
+runs offline with no interpreter. The `cli/` directory is separate from
 the registry payload in `dist/`. After extracting the artifact:
 
 ```sh
@@ -44,12 +42,12 @@ after extracting the Actions ZIP.
 2. Dispatch the workflow on `main` with the exact version and `artifacts` first.
    Review the commit SHA, acceptance checks, wheel installation matrix and sdist
    installation results. Source changes still require normal PR review.
-3. After explicit approval, dispatch to `testpypi` on the same main revision, passing the successful artifacts run ID as `candidate_run`. The upload verifies the stored hashes of both tested wheels and the sdist tested by the acceptance workflow. In a new environment, install
+3. After explicit approval, dispatch to `testpypi` on the same main revision, passing the successful artifacts run ID as `candidate_run`. The upload verifies the stored hashes of all five tested wheels and the tested sdist. In a new environment, install
    base dependencies from PyPI and the candidate from TestPyPI only:
 
    ```bash
    python -m pip install numpy pandas matplotlib
-   python -m pip install --index-url https://test.pypi.org/simple/ --no-deps ov-radiomics==0.1.0
+   python -m pip install --index-url https://test.pypi.org/simple/ --no-deps ov-radiomics==0.1.1
    python -c "import ov_radiomics as r; print(r.__version__, r.backend_info())"
    ```
 

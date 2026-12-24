@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from typing import Mapping
 
 import numpy as np
 import pandas as pd
@@ -56,7 +57,10 @@ def summarize(records, names):
     """Attach flags per present input. A shared delineation alone is allowed."""
     if not records:
         return pd.DataFrame()
-    images, rois, patients, sequences = {}, {}, {}, {}
+    images: dict[tuple[str, str], dict] = {}
+    rois: dict[tuple[str, str], str] = {}
+    patients: dict[str, set[str]] = {}
+    sequences: dict[str, set[str]] = {}
     for row in records:
         pid = row["patient_id"]
         known = sequences.setdefault(pid, set())
@@ -114,7 +118,9 @@ def _headers(entry):
     )
 
 
-def audit(series, *, max_header_drift_mm=0.0, headers_only=False):
+def audit(
+    series: Mapping[str, object], *, max_header_drift_mm: float = 0.0, headers_only: bool = False
+) -> pd.DataFrame:
     """Inspect named visits or sequences before deciding which inputs can be measured.
 
     Pass paths, tables or ImageSample collections by sequence. File-backed data

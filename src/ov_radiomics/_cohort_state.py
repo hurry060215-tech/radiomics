@@ -2,8 +2,10 @@
 
 import hashlib
 import json
+from abc import ABC, abstractmethod
 from copy import deepcopy
 from pathlib import Path
+from typing import Any, Optional
 
 import numpy as np
 import pandas as pd
@@ -135,8 +137,24 @@ def verify(folder, manifest, expected=None):
     return meta
 
 
-class CohortViews:
+class CohortViews(ABC):
     """Storage backed by the original sample-keyed study table."""
+
+    features: tuple[str, ...]
+    sample: str
+    patient: str
+    _data: pd.DataFrame
+
+    @abstractmethod
+    def __init__(self, data, *, features, patient="patient_id", sample=None):
+        """Validate the roles and populate the underlying sample table."""
+
+    @property
+    def input_protocol(self) -> Optional[dict[str, Any]]:
+        """Return the full detached per-feature contract, or None for undeclared inputs."""
+        from ._native_common import measurement_protocol
+
+        return deepcopy(measurement_protocol(self._data))
 
     def _init_views(self):
         self._layers = {}
@@ -162,7 +180,7 @@ class CohortViews:
             key = f"{name}-{count}"
         self._models[key] = fit
         # Record analysis controls only. Never copy a patient table, model or path here.
-        params = {
+        params: dict[str, Any] = {
             k: v
             for k, v in parameters.items()
             if isinstance(v, (int, str, float, bool))
@@ -192,19 +210,19 @@ class CohortViews:
         return fit
 
     @property
-    def X(self):
+    def X(self) -> np.ndarray:
         """Detached sample-by-predictor matrix in the declared order."""
         return self._data[list(self.features)].to_numpy(copy=True)
 
     @property
-    def obs(self):
+    def obs(self) -> pd.DataFrame:
         """Sample-indexed metadata. Patient identifiers may repeat across lesions."""
         return (
             self._data.drop(columns=list(self.features)).set_index(self.sample, drop=False).copy()
         )
 
     @property
-    def var(self):
+    def var(self) -> pd.DataFrame:
         """Per-feature units, region, measurement settings and protocol definitions."""
         protocol = (self.input_protocol or {}).get("features", {})
         rows = []
@@ -232,7 +250,7 @@ class CohortViews:
         return pd.DataFrame(rows).set_index("feature")
 
     @property
-    def uns(self):
+    def uns(self) -> dict[str, Any]:
         """Detached cohort identity, computational history and measurement protocol."""
         return {
             "sample": self.sample,
@@ -244,20 +262,20 @@ class CohortViews:
         }
 
     @property
-    def history(self):
+    def history(self) -> list[dict[str, Any]]:
         return deepcopy(self._history)
 
     @property
-    def models(self):
+    def models(self) -> dict[str, Any]:
         """Named fitted analyses. Each value exposes predict or the stored model API."""
         return dict(self._models)
 
     @property
-    def layers(self):
+    def layers(self) -> dict[str, np.ndarray]:
         return {k: v.copy() for k, v in self._layers.items()}
 
     @property
-    def obsm(self):
+    def obsm(self) -> dict[str, np.ndarray]:
         return {k: v.copy() for k, v in self._obsm.items()}
 
     def add_layer(self, name, table):

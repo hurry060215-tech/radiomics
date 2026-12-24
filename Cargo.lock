@@ -837,7 +837,7 @@ dependencies = [
 
 [[package]]
 name = "ov-radiomics-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "clap",
  "csv",
@@ -848,7 +848,7 @@ dependencies = [
 
 [[package]]
 name = "ov-radiomics-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "csv",
  "flate2",
@@ -872,13 +872,14 @@ dependencies = [
 
 [[package]]
 name = "ov-radiomics-python"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "numpy",
  "ov-radiomics-core",
  "pyo3",
  "serde",
  "serde_json",
+ "sha2",
 ]
 
 [[package]]

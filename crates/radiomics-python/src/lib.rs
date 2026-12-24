@@ -5,8 +5,10 @@ use pyo3::prelude::*;
 mod gateway;
 mod habitat_arrays;
 mod image_arrays;
+mod metric_arrays;
 mod pathology;
 mod typed_arrays;
+mod wsi_arrays;
 
 fn exception(name: &str, value: String) -> PyErr {
     // Import Python classes on the error path only. All retain ValueError
@@ -52,6 +54,13 @@ mod _native {
 
     #[pymodule_export]
     use crate::image_arrays::{image_operation_typed, read_nifti_typed};
+
+    #[pymodule_export]
+    use crate::wsi_arrays::{
+        align_tile_embeddings_typed, from_wsidata_typed, pathology_aggregate_typed,
+        pathology_masks_typed, pathology_overlay_typed, pathology_patch_typed,
+        pathology_raster_typed, pathology_tiles_typed, validate_tile_table_typed,
+    };
 
     #[pymodule_export]
     use crate::typed_arrays::{
@@ -211,7 +220,7 @@ mod _native {
 
     // Increment when a request/typed-array boundary changes within schema v1.
     #[pymodule_export]
-    const API_REVISION: u32 = 5;
+    const API_REVISION: u32 = 6;
 
     #[pymodule_export]
     const IMPLEMENTATION_SHA256: &str = core::workflow::implementation_sha256();
@@ -250,60 +259,10 @@ mod _native {
         .map_err(native_error)
     }
 
-    #[pyfunction]
-    fn auc(py: Python<'_>, y: Vec<u8>, scores: Vec<f64>) -> PyResult<f64> {
-        py.detach(|| core::auc(&y, &scores)).map_err(input_error)
-    }
-
-    #[pyfunction]
-    fn binary_summary(
-        py: Python<'_>,
-        y: Vec<u8>,
-        scores: Vec<f64>,
-        threshold: f64,
-    ) -> PyResult<(f64, u64, u64, u64, u64, f64)> {
-        let s = py
-            .detach(|| core::binary_summary(&y, &scores, threshold))
-            .map_err(input_error)?;
-        Ok((s.auc, s.tn, s.fp, s.fn_count, s.tp, s.brier))
-    }
-
-    #[pyfunction]
-    fn delong_summary(py: Python<'_>, y: Vec<u8>, scores: Vec<f64>) -> PyResult<(f64, f64)> {
-        py.detach(|| core::delong_summary(&y, &scores))
-            .map_err(input_error)
-    }
-
-    #[pyfunction]
-    fn paired_delong_summary(
-        py: Python<'_>,
-        y: Vec<u8>,
-        a: Vec<f64>,
-        b: Vec<f64>,
-    ) -> PyResult<(f64, f64, f64)> {
-        py.detach(|| core::paired_delong_summary(&y, &a, &b))
-            .map_err(input_error)
-    }
-
-    #[pyfunction]
-    fn net_benefit(
-        py: Python<'_>,
-        y: Vec<u8>,
-        scores: Vec<f64>,
-        thresholds: Vec<f64>,
-    ) -> PyResult<Vec<f64>> {
-        py.detach(|| core::net_benefit(&y, &scores, &thresholds))
-            .map_err(input_error)
-    }
-
-    #[pyfunction]
-    fn hl_statistic(
-        py: Python<'_>,
-        counts: Vec<u64>,
-        observed: Vec<f64>,
-        expected: Vec<f64>,
-    ) -> PyResult<f64> {
-        py.detach(|| core::hl_statistic(&counts, &observed, &expected))
-            .map_err(input_error)
-    }
+    #[pymodule_export]
+    use crate::metric_arrays::{
+        auc, binary_report_typed, binary_summary, calibration_curve_typed, decision_curves_typed,
+        delong_summary, hl_statistic, hosmer_lemeshow_typed, net_benefit, paired_delong_summary,
+        paired_delong_typed, precision_recall_curve_typed, roc_curve_typed,
+    };
 }

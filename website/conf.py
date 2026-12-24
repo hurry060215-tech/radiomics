@@ -32,6 +32,7 @@ nb_execution_raise_on_error = True
 # Public-data licenses/downloads and private inputs require explicit user steps.
 nb_execution_excludepatterns = [
     "tutorials/07_public_ct.ipynb",
+    "tutorials/13_public_brain_mri.ipynb",
     "tutorials/08_public_tabular.ipynb",
     "tutorials/09_local_image_features.ipynb",
     "tutorials/10_local_modeling.ipynb",

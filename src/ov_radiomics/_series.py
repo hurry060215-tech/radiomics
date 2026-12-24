@@ -7,6 +7,7 @@ import hashlib
 from numbers import Integral, Real
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Any, Optional, Protocol, Sequence, Union
 
 import numpy as np
 
@@ -19,7 +20,23 @@ from .filters import align_mask
 _LPS_TO_RAS = np.diag([-1.0, -1.0, 1.0, 1.0])
 
 
-def _uid(value):
+class _DecodedSeries(Protocol):
+    """Only the public, decoded DicomSeries contract is needed."""
+
+    @property
+    def uid(self) -> str: ...
+
+    @property
+    def instance_numbers(self) -> Sequence[int]: ...
+
+    def slice_positions(self) -> Any: ...
+
+    def pixels(self, instance_number: int) -> np.ndarray: ...
+
+    def pixel_to_patient(self, instance_number: int, row: int, col: int) -> np.ndarray: ...
+
+
+def _uid(value: str) -> str:
     if not isinstance(value, str) or value.strip() != value:
         raise ValueError("Expected a nonempty DICOM UID without surrounding whitespace.")
     return dicom._identity({"UID": value}, "UID")
@@ -29,7 +46,7 @@ def _digest(text):
     return hashlib.sha256(text.encode("ascii")).hexdigest()
 
 
-def _records(series):
+def _records(series: _DecodedSeries) -> tuple[str, list[int], dict[int, str]]:
     """Resolve instance numbers and source SOPs independently of list order."""
     if getattr(series, "is_localizer", False):
         raise ValueError("Select a diagnostic series instead of a localizer.")
@@ -61,10 +78,12 @@ def _records(series):
     return uid, [int(n) for n in numbers], by_number
 
 
-def _decode(series, numbers):
+def _decode(
+    series: _DecodedSeries, numbers: Sequence[int]
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
     """Derive each in-plane basis from the series' public LPS pixel mapping."""
     positions = []
-    volume = None
+    volume: np.ndarray
     for index, n in enumerate(numbers):
         # The OV contract already applies the linear rescale. Never apply it twice.
         frame = np.asarray(series.pixels(n))
@@ -276,26 +295,26 @@ def _mask_on_grid(mask, mask_sop_uids, ordered_sops, volume, sample_id, patient_
 
 
 def from_dicom_series(
-    series,
-    mask=None,
+    series: _DecodedSeries,
+    mask: Optional[Union[MaskVolume, ImageSample, str, Path, np.ndarray]] = None,
     *,
-    sample_id,
-    patient_id,
-    roi_label=1,
-    mask_sop_uids=None,
-    mask_series_uid=None,
-    mask_frame_uid=None,
-    rtstruct=None,
-    seg=None,
-    series_dir=None,
-    roi_number=None,
-    roi_name=None,
-    segment_number=None,
-    threshold=None,
-    max_header_drift_mm=0.0,
-    return_qc=False,
-    **metadata,
-):
+    sample_id: str,
+    patient_id: str,
+    roi_label: int = 1,
+    mask_sop_uids: Optional[Sequence[str]] = None,
+    mask_series_uid: Optional[str] = None,
+    mask_frame_uid: Optional[str] = None,
+    rtstruct: Optional[Union[str, Path]] = None,
+    seg: Optional[Union[str, Path]] = None,
+    series_dir: Optional[Union[str, Path]] = None,
+    roi_number: Optional[int] = None,
+    roi_name: Optional[str] = None,
+    segment_number: Optional[int] = None,
+    threshold: Optional[float] = None,
+    max_header_drift_mm: float = 0.0,
+    return_qc: bool = False,
+    **metadata: Any,
+) -> Union[ImageSample, tuple[ImageSample, dict[str, Any]]]:
     """Convert one OV DicomSeries and an explicit ROI to a native ImageSample.
 
     Supply a MaskVolume or spatial mask path, a z,y,x label array with

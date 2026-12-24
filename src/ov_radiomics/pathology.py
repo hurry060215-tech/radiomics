@@ -10,6 +10,7 @@ import json
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -17,6 +18,14 @@ import pandas as pd
 from ._backend import resolve_backend
 from ._native_common import encode_json
 from ._types import FeatureTable, PredictionTable, TileTable
+from ._wsi_buffers import (
+    prediction_buffer,
+    raster_input,
+    raster_record,
+    restore_summary,
+    score_buffer,
+    table_handle,
+)
 
 
 def _dumps(value):
@@ -30,36 +39,57 @@ def _call(operation, **kwargs):
 
 
 class RasterImage:
+    """Detached decoded pixels with explicit list export for interchange."""
+
+    _handle = None
+
     def __init__(self, value):
+        native = resolve_backend("rust")
+        if hasattr(native, "pathology_raster_typed"):
+            source = raster_record(value)
+            if source is not None:
+                self._handle = native.pathology_raster_typed(**source)
+                return
         self._payload = _call("validate_image", image=value)
 
     @classmethod
     def _from_native(cls, value):
         instance = cls.__new__(cls)
-        instance._payload = value
+        if isinstance(value, dict):
+            instance._payload = value
+        else:
+            instance._handle = value
         return instance
 
     def to_dict(self):
-        return deepcopy(self._payload)
+        if self._handle is None:
+            return deepcopy(self._payload)
+        array = self.array
+        kind, _ = raster_input(array)
+        return dict(
+            width=array.shape[1],
+            height=array.shape[0],
+            pixels={kind: array.ravel().tolist()},
+        )
+
+    def __reduce__(self):
+        return type(self), (self.to_dict(),)
 
     @property
     def array(self):
+        if self._handle is not None:
+            return self._handle.array()
         kind, values = next(iter(self._payload["pixels"].items()))
         shape = (self._payload["height"], self._payload["width"]) + ((3,) if kind == "Rgb8" else ())
         return np.asarray(values, dtype=np.uint16 if kind == "Gray16" else np.uint8).reshape(shape)
 
 
 def from_array(array):
-    values = np.asarray(array)
-    if values.ndim == 3 and values.shape[2] == 3 and values.dtype == np.uint8:
-        kind = "Rgb8"
-    elif values.ndim == 2 and values.dtype in (np.dtype("uint8"), np.dtype("uint16")):
-        kind = "Gray8" if values.dtype == np.uint8 else "Gray16"
-    else:
-        raise ValueError(
-            "Decoded pathology input must be RGB8 or 2D Gray8/Gray16; no implicit color or"
-            " bit-depth conversion."
-        )
+    kind, source = raster_input(array)
+    native = resolve_backend("rust")
+    if hasattr(native, "pathology_raster_typed"):
+        return RasterImage._from_native(native.pathology_raster_typed(**source))
+    values = next(iter(source.values()))
     return RasterImage(
         dict(
             width=values.shape[1],
@@ -70,16 +100,41 @@ def from_array(array):
 
 
 def read_image(path):
+    native = resolve_backend("rust")
+    if hasattr(native, "pathology_raster_typed"):
+        return RasterImage._from_native(native.pathology_raster_typed(path=str(path)))
     return RasterImage._from_native(_call("read_image", path=str(path)))
 
 
 class Patch:
+    _handle = None
+
     def __init__(self, payload, qc=None):
+        if isinstance(payload, dict) and set(payload) == {"image", "record"}:
+            native = resolve_backend("rust")
+            if hasattr(native, "pathology_patch_typed"):
+                source = raster_record(payload["image"])
+                if source is not None:
+                    self._handle = native.pathology_raster_typed(**source)
+                    payload = dict(record=payload["record"])
         self._payload = deepcopy(payload)
         self._qc = deepcopy(qc)
 
+    @classmethod
+    def _from_buffer(cls, record, handle, qc=None):
+        instance = cls.__new__(cls)
+        instance._payload = dict(record=record)
+        instance._qc = qc
+        instance._handle = handle
+        return instance
+
     def to_dict(self):
+        if self._handle is not None:
+            return dict(record=self.record, image=self.image.to_dict())
         return deepcopy(self._payload)
+
+    def __reduce__(self):
+        return type(self), (self.to_dict(), self.qc)
 
     @property
     def record(self):
@@ -87,10 +142,15 @@ class Patch:
 
     @property
     def image(self):
+        if self._handle is not None:
+            return RasterImage._from_native(self._handle)
         return RasterImage._from_native(deepcopy(self._payload["image"]))
 
     @property
     def qc(self):
+        if isinstance(self._qc, dict) and isinstance(self._qc.get("tissue_mask"), np.ndarray):
+            metadata = {k: deepcopy(v) for k, v in self._qc.items() if k != "tissue_mask"}
+            return dict(metadata, tissue_mask=self._qc["tissue_mask"].tolist())
         return deepcopy(self._qc)
 
 
@@ -102,7 +162,11 @@ class PatchStream:
         return self
 
     def __next__(self):
-        return Patch(json.loads(next(self._iterator)))
+        patch = next(self._iterator)
+        if isinstance(patch, str):
+            return Patch(json.loads(patch))
+        metadata, raster = patch
+        return Patch._from_buffer(json.loads(metadata), raster)
 
 
 def tile_image(
@@ -121,15 +185,27 @@ def tile_image(
     mpp_y_um=None,
 ):
     """Stream patches; sizes/stride are (width,height) in decoded patch pixels."""
+    native = resolve_backend("rust")
+    typed = getattr(native, "pathology_tiles_typed", None)
     if isinstance(image, (str, Path)):
         source = str(image) if source is None else source
-        image = read_image(image)
-    if not isinstance(image, RasterImage):
+        if typed is not None:
+            buffers = dict(path=str(image))
+        else:
+            image = read_image(image)
+    elif typed is not None:
+        if isinstance(image, RasterImage):
+            if image._handle is None:
+                _, buffers = raster_input(image.array)
+            else:
+                buffers = dict(raster=image._handle)
+        else:
+            _, buffers = raster_input(image)
+    elif not isinstance(image, RasterImage):
         image = from_array(image)
     if source is None:
         raise ValueError("Provide explicit provenance source for an already decoded image.")
     payload = dict(
-        image=image.to_dict(),
         spec=dict(
             patch_size=list(patch_size),
             stride=list(stride or patch_size),
@@ -146,7 +222,9 @@ def tile_image(
             mpp_y_um=mpp_y_um,
         ),
     )
-    return PatchStream(resolve_backend("rust").pathology_tiles(_dumps(payload)))
+    if typed is not None:
+        return PatchStream(typed(_dumps(payload), **buffers))
+    return PatchStream(native.pathology_tiles(_dumps(dict(payload, image=image.to_dict()))))
 
 
 _QC_DEFAULTS = dict(
@@ -169,26 +247,40 @@ def qc_patches(patches, *, config=None):
     """Yield every patch with raw QC and exclusion reasons; never delete files."""
     effective = {**_QC_DEFAULTS, **(config or {})}
     for patch in patches:
+        if getattr(patch, "_handle", None) is not None:
+            payload = _dumps(dict(operation="qc", record=patch.record, config=effective))
+            metadata, tissue = resolve_backend("rust").pathology_patch_typed(patch._handle, payload)
+            record, qc = json.loads(metadata)
+            qc["tissue_mask"] = tissue
+            yield Patch._from_buffer(record, patch._handle, qc)
+            continue
         output = _call("qc", patch=patch.to_dict(), config=effective)
         yield Patch(dict(record=output["record"], image=patch.to_dict()["image"]), output["qc"])
 
 
 def color_features(patch, *, config, tissue_mask=None):
     """sRGB/D65 fixed-bin statistics. Hue is circular; no linear mean of angles."""
-    return _call(
-        "color", patch=patch.to_dict(), config=config, tissue_mask=_tissue_mask(patch, tissue_mask)
-    )
+    return _measurement("color", patch, config, tissue_mask)
 
 
 def texture_features(patch, *, config, tissue_mask=None):
     """Explicit Gray8/Gray16; reuse the same radiomics feature engine."""
-    values = _call(
-        "texture",
+    values = _measurement("texture", patch, config, tissue_mask)
+    return {name: float(value) for name, value in values.items()}
+
+
+def _measurement(operation, patch, config, mask):
+    tissue = _tissue_mask(patch, mask)
+    if getattr(patch, "_handle", None) is not None:
+        metadata = _dumps(dict(operation=operation, record=patch.record, config=config))
+        result, _ = resolve_backend("rust").pathology_patch_typed(patch._handle, metadata, tissue)
+        return json.loads(result)
+    return _call(
+        operation,
         patch=patch.to_dict(),
         config=config,
-        tissue_mask=_tissue_mask(patch, tissue_mask),
+        tissue_mask=None if tissue is None else tissue.ravel().tolist(),
     )
-    return {name: float(value) for name, value in values.items()}
 
 
 def _tissue_mask(patch, mask):
@@ -210,7 +302,7 @@ def _tissue_mask(patch, mask):
         raise ValueError(
             "Tissue masks require finite Boolean or explicit binary 0/1 values; NaN is not tissue."
         )
-    return values.astype(bool).ravel(order="C").tolist()
+    return np.require(values, dtype=bool, requirements=["C", "A"]).reshape(shape)
 
 
 def _mask(labels):
@@ -227,14 +319,24 @@ def _mask(labels):
     return array
 
 
+def _mask_measurement(operation, array, **params):
+    native = resolve_backend("rust")
+    if hasattr(native, "pathology_masks_typed"):
+        labels = np.require(array, dtype=np.uint32, requirements=["C", "A"])
+        return json.loads(
+            native.pathology_masks_typed(_dumps(dict(operation=operation, **params)), labels)
+        )
+    if operation != "objects_for_tile":
+        params["height"], params["width"] = array.shape
+    return _call(operation, labels=array.ravel().tolist(), **params)
+
+
 def annotation_coverage(labels, *, classes, valid_pixels=None):
     array = _mask(labels)
     height, width = array.shape
-    return _call(
+    return _mask_measurement(
         "annotation",
-        width=width,
-        height=height,
-        labels=array.ravel().tolist(),
+        array,
         rect=list(valid_pixels or (0, 0, width, height)),
         classes=list(classes),
     )
@@ -263,19 +365,17 @@ def object_features(
         record = tile.record if isinstance(tile, Patch) else tile
         if [width, height] != [record["patch_width"], record["patch_height"]]:
             raise ValueError("Mask dimensions differ from TileRecord.")
-        return _call(
+        return _mask_measurement(
             "objects_for_tile",
-            labels=array.ravel().tolist(),
+            array,
             record=record,
             kind=kind,
             connectivity=connectivity,
             overlapping_tiles=overlapping_tiles,
         )
-    return _call(
+    return _mask_measurement(
         "objects",
-        width=width,
-        height=height,
-        labels=array.ravel().tolist(),
+        array,
         rect=list(valid_pixels or (0, 0, width, height)),
         kind=kind,
         connectivity=connectivity,
@@ -299,6 +399,56 @@ class AggregationResult:
         return pd.DataFrame(self.report["patients"])
 
 
+class _SummaryTable(FeatureTable):
+    """Expose copies to callers and retain the native zero-plus-missing convention."""
+
+    def __init__(self, metadata, arrays):
+        self._payload = metadata
+        self._values, self._missing = arrays[:2]
+
+    def _copy_payload(self):
+        result = deepcopy(self._payload)
+        result["data"].update(
+            values=self._values.ravel().tolist(),
+            missing=self._missing.ravel().tolist(),
+        )
+        return result
+
+    @property
+    def features(self):
+        data = self._values.copy()
+        data[self._missing] = np.nan
+        frame = pd.DataFrame(data, columns=[f["name"] for f in self._payload["features"]])
+        frame.insert(0, "ID", [s["sample_id"] for s in self._payload["samples"]])
+        return frame
+
+
+class _TypedAggregation(AggregationResult):
+    """Avoid constructing per-feature dictionaries until a report is requested."""
+
+    def __init__(self, header, slides, patients):
+        metadata = json.loads(header)
+        self.slide_features = _SummaryTable(metadata["slide_features"], slides)
+        self.patient_features = _SummaryTable(metadata["patient_features"], patients)
+        self._report = metadata["report"]
+        self._summaries: Optional[tuple] = (slides, patients)
+
+    @property
+    def report(self):
+        if self._summaries is not None:
+            for key, arrays in zip(("slide", "patient"), self._summaries):
+                restore_summary(
+                    self._report[key + "s"], self._report[key + "_feature_names"], arrays
+                )
+            self._summaries = None
+        return self._report
+
+    @report.setter
+    def report(self, value):
+        self._report = value
+        self._summaries = None
+
+
 def aggregate(
     table,
     *,
@@ -307,14 +457,20 @@ def aggregate(
     patient_stats=("mean", "std", "max", "q25", "q50", "q75"),
 ):
     """Six tile→slide summaries, then declared slide→patient summaries; equal slides by default."""
+    native = resolve_backend("rust")
+    config = dict(
+        tile_weight=tile_weight,
+        patient_weight=patient_weight,
+        patient_stats=list(patient_stats),
+    )
+    if hasattr(native, "pathology_aggregate_typed"):
+        return _TypedAggregation(
+            *native.pathology_aggregate_typed(table_handle(table), _dumps(config))
+        )
     payload = _call(
         "aggregate",
         table=table.to_dict() if isinstance(table, TileTable) else table,
-        config=dict(
-            tile_weight=tile_weight,
-            patient_weight=patient_weight,
-            patient_stats=list(patient_stats),
-        ),
+        config=config,
     )
     return AggregationResult(
         payload["report"],
@@ -337,7 +493,22 @@ class OverlayStream:
         return self
 
     def __next__(self):
-        block = json.loads(next(self._iterator))
+        output = next(self._iterator)
+        if not isinstance(output, str):
+            x, y, origin, spacing, values, coverage, missing, alpha = output
+            return dict(
+                x=x,
+                y=y,
+                width=values.shape[1],
+                height=values.shape[0],
+                origin0=list(origin),
+                pixel_size0=list(spacing),
+                values=values,
+                coverage=coverage,
+                missing=missing,
+                alpha=alpha,
+            )
+        block = json.loads(output)
         shape = (block["height"], block["width"])
         block["values"] = np.asarray([float(v) for v in block["values"]]).reshape(shape)
         for key, dtype in [("coverage", np.uint64), ("missing", bool), ("alpha", np.uint8)]:
@@ -395,18 +566,30 @@ def rasterize_predictions(
     clip=False,
 ):
     """Actual tile scores/features only; patient probability broadcasting is an error."""
-    table = table.to_dict() if isinstance(table, TileTable) else table
-    common = dict(table=table, canvas=canvas, block_size=list(block_size))
+    native = resolve_backend("rust")
+    typed = getattr(native, "pathology_overlay_typed", None)
+    matrix = None
+    common = {}
+    if typed is None:
+        common["table"] = table.to_dict() if isinstance(table, TileTable) else table
+    common.update(canvas=canvas, block_size=list(block_size))
     if predictions is not None:
         if feature is not None or scores is not None or tile_ids is not None:
             raise ValueError(
                 "Select one overlay source: predictions, feature, or explicit tile scores."
             )
+        if isinstance(predictions, PredictionTable):
+            # The adapter builds fresh metadata rows without mutating the score source.
+            predictions = (
+                predictions._payload
+                if typed is not None and type(predictions) is PredictionTable
+                else predictions.to_dict()
+            )
+        if typed is not None:
+            predictions, matrix = prediction_buffer(predictions)
         payload = dict(
             operation="predictions",
-            predictions=(
-                predictions.to_dict() if isinstance(predictions, PredictionTable) else predictions
-            ),
+            predictions=predictions,
             slide_id=slide_id,
             **{"class": class_name},
             clip=clip,
@@ -424,17 +607,26 @@ def rasterize_predictions(
         payload = dict(
             operation="scores",
             ids=list(tile_ids),
-            scores=list(scores),
+            **({"scores": list(scores)} if typed is None else {}),
             config=dict(prediction_unit=prediction_unit, clip=clip),
             **common,
         )
-    serialized = _dumps(payload)
+        if typed is not None:
+            matrix = score_buffer(scores)
+    if typed is not None:
+        iterator, digest = typed(table_handle(table), _dumps(payload), matrix)
+    else:
+        serialized = _dumps(payload)
+        iterator = native.pathology_overlay(serialized)
+        digest = hashlib.sha256(serialized.encode("utf-8")).hexdigest()
     provenance = dict(
-        input_configuration_sha256=hashlib.sha256(serialized.encode("utf-8")).hexdigest(),
+        input_configuration_sha256=digest,
         source=payload["operation"],
         slide_id=slide_id,
         feature=feature,
         class_name=class_name,
-        package_version=resolve_backend("rust").CORE_VERSION,
+        package_version=native.CORE_VERSION,
     )
-    return OverlayStream(resolve_backend("rust").pathology_overlay(serialized), canvas, provenance)
+    if typed is not None:
+        provenance["digest_format"] = "radiomics.overlay.typed.v1"
+    return OverlayStream(iterator, canvas, provenance)

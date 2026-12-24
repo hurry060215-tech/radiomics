@@ -9,7 +9,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Optional
+from typing import Any, Iterable, Optional, Union
 
 import numpy as np
 import pandas as pd
@@ -77,23 +77,25 @@ class SurvivalResult:
     """A training fit and aligned patient, outcome and evaluation tables."""
 
     model: CoxModel
-    summary: dict
+    summary: dict[str, Any]
     predictions: pd.DataFrame
     exclusions: pd.DataFrame
     km: pd.DataFrame
     roc: pd.DataFrame
     _demo_csv: Optional[bytes] = field(default=None, repr=False)
 
-    def predict(self, data, horizons=None):
+    def predict(
+        self, data: pd.DataFrame, horizons: Optional[Iterable[float]] = None
+    ) -> pd.DataFrame:
         """Score unlabeled covariates at the study horizons or new prespecified times."""
         return self.model.predict(data, self.summary["horizons"] if horizons is None else horizons)
 
-    def save(self, output):
+    def save(self, output: Union[str, Path]) -> dict[str, Any]:
         """Write the fitted study's results without refitting. Return its summary."""
         return _write(self, _destination(output))
 
 
-def demo_cohort():
+def demo_cohort() -> pd.DataFrame:
     """Generate two fixed, synthetic patient groups with right-censored follow-up."""
     rng = np.random.default_rng(20261214)
     n = 240
@@ -155,7 +157,7 @@ def _prepare(data, features, columns, train_label, validation_label):
     ):
         raise ValueError("Need exactly the specified training and validation splits.")
     frame[split] = splits
-    reasons = [[] for _ in range(len(frame))]
+    reasons: list[list[str]] = [[] for _ in range(len(frame))]
     numeric = [columns["time"], columns["event"], *features]
     for name in numeric:
         series = frame[name]
@@ -243,21 +245,21 @@ def _evaluate(predictions, horizons, train_label, validation_label, backend):
 
 
 def analyze_survival(
-    data,
-    features,
+    data: pd.DataFrame,
+    features: Iterable[str],
     *,
-    id_col="patient_id",
-    time="duration",
-    event="event",
-    split="split",
-    group=None,
-    train_label="train",
-    validation_label=None,
-    horizons=(12, 24, 36),
-    endpoint="OS",
-    unit="months",
-    backend="rust",
-):
+    id_col: str = "patient_id",
+    time: str = "duration",
+    event: str = "event",
+    split: str = "split",
+    group: Optional[str] = None,
+    train_label: str = "train",
+    validation_label: Optional[str] = None,
+    horizons: Iterable[float] = (12, 24, 36),
+    endpoint: str = "OS",
+    unit: str = "months",
+    backend: str = "rust",
+) -> SurvivalResult:
     """Fit once on training rows and report apparent and validation results separately.
 
     Supply one row per patient. Time is nonnegative, event is 1 for the event of

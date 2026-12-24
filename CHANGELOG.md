@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Prepare the 0.1.1 candidate, retaining the stable 0.1 adapter series. Native extraction, selection, clinical inference and training now default to Rust. Use explicit `backend="python"` for legacy reference workflows.
+- Add cohort archives, optional H5AD views, unified fold arguments and saved-curve replay. Connect DICOM series from the OmicVerse imaging module and add an opt-in public MRI study with patient-level validation.
+- Fix tied event weights, calibration-in-the-large, degenerate texture and geometry cases, cache recovery and artifact publication. Screen detached image references and restrict the training information in new inference packages.
+- Add digest-locked offline wizard installations, a read-only environment check and broader architecture checks. No registry publication is implied.
+
 - Inspect NIfTI headers without decoding voxel buffers. Report undeclared units,
   mismatched geometry, missing sequences, repeated image content and shared
   masks before interpreting multisequence or longitudinal results.
@@ -15,7 +20,7 @@
   stability and publication figures. Keep third-party engines optional.
 
 - Add the standalone Radiomics cohort API, offline example datasets and an
-  installed `ov-radiomics` command. The native bridge now requires API revision 5.
+  installed `ov-radiomics` command. The native bridge now requires API revision 6.
 - Extract complete 3D Original, intensity, gradient and optional Wavelet/LoG/LBP
   profiles. Keep the channel settings in per-feature prediction checks.
 - Rank features within patient folds with mRMR or RFE. Add LASSO paths, grouped
@@ -30,10 +35,9 @@
   patients in the reference holdout, and align tile-level model selection with
   slide-weighted patient evaluation. The external-study example checks identity
   before producing predictions. See the [migration checks](docs/user-guide/training.md).
-- Build the source distribution, two abi3 wheels and independent native CLI
-  executables into a checksum-verified candidate bundle. Promote the selected
-  wheels from the tested platform jobs and run the first-use example on all
-  eight supported platform/Python pairs.
+- Bundle an sdist, five abi3 wheels and two independent CLI executables with
+  checksums. Run the first-use example across five architecture and platform
+  combinations on each of CPython 3.9 through 3.14.
 - Validate detached array volumes from their headers and shape, and decode real
   NIfTI buffers in native storage order with the existing scalar rescaling rules.
 - Add a file-driven tumor and physical-margin ring workflow with explicit label

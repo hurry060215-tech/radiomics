@@ -4,6 +4,7 @@ import itertools
 import json
 from copy import deepcopy
 from pathlib import Path
+from typing import Any, Mapping, Optional, Sequence, Union
 
 import numpy as np
 import pandas as pd
@@ -16,8 +17,8 @@ from .selection import _resolve_positive
 from .split import SplitPlan
 
 
-def _model_spec(name, task, params, seed):
-    defaults = {
+def _model_spec(name: str, task: str, params: Mapping[str, object], seed: int) -> dict[str, object]:
+    defaults: dict[str, dict[str, object]] = {
         "LR": dict(model="LR", **{"lambda": 0.1}, tolerance=1e-10, max_iterations=5000),
         "Linear": dict(model="Linear", rank_tolerance=1e-12),
         "Ridge": dict(model="Ridge", **{"lambda": 0.1}, rank_tolerance=1e-12),
@@ -55,13 +56,14 @@ def _model_spec(name, task, params, seed):
                 " mean-loss lambda."
             )
         if name == "RandomForest" and key == "max_features" and not isinstance(value, dict):
-            value = (
-                dict(method="all")
-                if value is None or value == "all"
-                else dict(method="sqrt")
-                if value == "sqrt"
-                else dict(method="count", count=value)
-            )
+            features: dict[str, object]
+            if value is None or value == "all":
+                features = dict(method="all")
+            elif value == "sqrt":
+                features = dict(method="sqrt")
+            else:
+                features = dict(method="count", count=value)
+            value = features
         result[key] = value
     return result
 
@@ -103,10 +105,12 @@ class NativeTrainingResult:
             ]
         )
 
-    def to_dict(self):
+    def to_dict(self) -> dict[str, Any]:
         return deepcopy(self._payload)
 
-    def predict_proba(self, data, model="LR", *, input_protocol=None):
+    def predict_proba(
+        self, data: pd.DataFrame, model: str = "LR", *, input_protocol=None
+    ) -> Union[pd.Series, pd.DataFrame]:
         probabilities = self.models[model].predict_proba(data, input_protocol=input_protocol)
         return (
             pd.Series(probabilities[:, 1], index=data.index, name=model)
@@ -114,7 +118,14 @@ class NativeTrainingResult:
             else pd.DataFrame(probabilities, index=data.index, columns=self.classes)
         )
 
-    def predict(self, data, model=None, *, cohort="external", input_protocol=None):
+    def predict(
+        self,
+        data: pd.DataFrame,
+        model: Optional[str] = None,
+        *,
+        cohort: str = "external",
+        input_protocol=None,
+    ) -> PredictionTable:
         model = model or self.best_model
         bundle = self.models[model]
         fitted = bundle.to_dict()["fitted"]["preprocessing"]
@@ -135,7 +146,7 @@ class NativeTrainingResult:
         )
         return bundle.predict_study(converted)
 
-    def save(self, directory, *, overwrite=False):
+    def save(self, directory: Union[str, Path], *, overwrite: bool = False) -> None:
         path = Path(directory)
         known = [
             "training.json",
@@ -283,7 +294,7 @@ def train_models(
         )
     if native_config is None:
         preprocessing = dict(scaling=scale or "none", all_missing="error")
-        selections = [None]
+        selections: Sequence[Optional[dict[str, Any]]] = [None]
         if selector is not None:
             if not isinstance(selector, NativeFeatureSelector):
                 raise ValueError(
@@ -355,7 +366,7 @@ class NativeFusionData:
         for result in results.values():
             first.split_plan.assert_shared(result.split_plan)
         self.raw_tables = {}
-        frames = []
+        frames: list[pd.DataFrame] = []
         self.classes = first.classes
         self.task = first.task
         for name, result in results.items():
@@ -422,7 +433,7 @@ class NativeFusionData:
         self._frame = merged
 
     @property
-    def frame(self):
+    def frame(self) -> pd.DataFrame:
         return self._frame.copy(deep=True)
 
     def __getitem__(self, key):
@@ -445,7 +456,7 @@ class NativeFusionResult:
         self._study = None if not inputs else next(iter(inputs.values()))._study
         self.predictions = prediction_frame(payload["predictions"], "Fusion")
 
-    def predict_proba(self, data):
+    def predict_proba(self, data: NativeFusionData) -> Union[pd.Series, pd.DataFrame]:
         if not isinstance(data, NativeFusionData) or data.cohort == "oof":
             raise ValueError(
                 "Predict fusion from verified final base predictions; base OOF scores are meta"
@@ -500,6 +511,7 @@ def fit_fusion(
         )
     if not sources or not all(isinstance(r, NativeTrainingResult) for r in sources.values()):
         raise TypeError("Every fusion source must be a native TrainingResult.")
+    specification: dict[str, object]
     if method == "weighted":
         if weights is None:
             raise ValueError("Weighted fusion requires explicit component weights.")
@@ -529,7 +541,7 @@ def fit_fusion(
 def _truth_groups(converted, unit, selected_ids=None):
     outcome = converted["outcome"]
     values = outcome.get("values", [None] * len(converted["samples"]))
-    groups = {}
+    groups: dict[str, tuple[object, str, str]] = {}
     for sample, cohort, value in zip(converted["samples"], converted["cohorts"], values):
         key = sample["patient_id"] if unit == "patient" else sample["sample_id"]
         if selected_ids is not None and key not in selected_ids:
@@ -549,7 +561,7 @@ def _truth_groups(converted, unit, selected_ids=None):
 
 def _center_tables(source, converted):
     unit = source["unit"]
-    centers = {}
+    centers: dict[str, set[Optional[str]]] = {}
     for sample in converted["samples"]:
         key = (
             sample["patient_id"]
@@ -559,7 +571,7 @@ def _center_tables(source, converted):
             else sample["sample_id"]
         )
         centers.setdefault(key, set()).add(sample.get("center"))
-    partitions = {}
+    partitions: dict[str, list[dict[str, Any]]] = {}
     for row in source["rows"]:
         key = (
             row["patient_id"]
@@ -569,12 +581,12 @@ def _center_tables(source, converted):
             else row["sample_id"]
         )
         values = centers.get(key, set())
-        if len(values) != 1 or next(iter(values)) is None or not next(iter(values)).strip():
+        center = next(iter(values), None)
+        if len(values) != 1 or center is None or not center.strip():
             raise ValueError(
                 "Center evaluation needs one known center per actual prediction unit; an already"
                 " aggregated multi-center score cannot be disaggregated."
             )
-        center = next(iter(values))
         partitions.setdefault(center, []).append(row)
     return [(center, dict(source, rows=rows)) for center, rows in sorted(partitions.items())]
 
@@ -651,12 +663,12 @@ def evaluate(
     truth = _truth_groups(converted, prediction_unit)
     rows = []
     details = []
-    tables = [
+    scoped_tables = [
         (name, center, source)
         for name, table in tables
         for center, source in (_center_tables(table, converted) if by_center else [(None, table)])
     ]
-    for name, center, source in tables:
+    for name, center, source in scoped_tables:
         effective_threshold = threshold if threshold is not None else thresholds[name]
         effective_threshold = 0.5 if effective_threshold is None else effective_threshold
         if prediction_unit == "sample" and source["unit"] != "sample":
@@ -696,6 +708,7 @@ def evaluate(
                 if ci_method == "auto"
                 else ci_method
             )
+            prediction: dict[str, object]
             if task == "regression":
                 prediction = dict(task="regression", values=[r["value"] for r in subset])
                 target_value = dict(task="regression", values=outcomes)

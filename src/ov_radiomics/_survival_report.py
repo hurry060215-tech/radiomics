@@ -35,7 +35,7 @@ def _km_figure(result, directory):
     grid = fig.add_gridspec(2, 2, height_ratios=(4, 1))
     overall = result.predictions.duration.max()
     span = max(float(overall), 1.0)
-    ticks = MaxNLocator(nbins=5).tick_values(0, span)
+    ticks: np.ndarray = MaxNLocator(nbins=5).tick_values(0, span)
     ticks = ticks[(ticks >= 0) & (ticks <= span)]
     groups = sorted(
         result.km.group.unique(), reverse=result.summary["km_grouping"] == "training_median"
@@ -75,7 +75,7 @@ def _km_figure(result, directory):
                 fontsize=9,
             )
             time = np.sort(rows.duration[rows.km_group == group])
-            counts = len(time) - np.searchsorted(time, ticks)
+            counts = len(time) - np.asarray(np.searchsorted(time, ticks))
             for tick, count in zip(ticks, counts):
                 risk.text(tick, j, str(count), ha="center", va="center", fontsize=9)
         ax.set(

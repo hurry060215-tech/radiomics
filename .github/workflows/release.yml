@@ -6,7 +6,7 @@ name: release candidates and approved registry publication
       version:
         description: Version matching all four source metadata files
         required: true
-        default: '0.1.0'
+        default: '0.1.1'
         type: string
       destination:
         description: Build artifacts first; registry uploads require environment approval

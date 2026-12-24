@@ -3,6 +3,7 @@
 import json
 from dataclasses import dataclass
 from itertools import combinations
+from typing import TYPE_CHECKING, Any, Mapping, Optional, TypedDict
 
 import numpy as np
 import pandas as pd
@@ -15,21 +16,29 @@ from ._validation import join_data, verified_index
 from .cohort import Radiomics
 from .modeling import evaluate, fit_fusion
 
+if TYPE_CHECKING:
+    from ._native_learning import NativeFusionResult
+
+
+class _MeasurementProtocol(TypedDict):
+    schema_version: int
+    features: dict[str, object]
+
 
 @dataclass
 class AlignedSeries:
     reference: str
-    samples: dict
-    registrations: dict
+    samples: dict[str, ImageSample]
+    registrations: dict[str, pp.Registration]
     qc: pd.DataFrame
 
-    def extract(self, *, profile="original", **options):
+    def extract(self, *, profile: str = "original", **options: Any) -> pd.DataFrame:
         """One row per matched examination, retaining per-sequence protocols."""
         if not {"bin_width", "bin_count"}.intersection(options):
             options["bin_count"] = 32
         record = self.samples[self.reference].metadata
         frame = pd.DataFrame([dict(ID=record["sample_id"], patient_id=record["patient_id"])])
-        protocol = dict(schema_version=1, features={})
+        protocol: _MeasurementProtocol = dict(schema_version=1, features={})
         parts = [frame]
         for key, sample in self.samples.items():
             result = filters.extract(sample, profile=profile, **options)
@@ -52,7 +61,14 @@ class AlignedSeries:
         return combined
 
 
-def align(series, *, reference, method="rigid", use_reference_mask=False, **options):
+def align(
+    series: dict[str, ImageSample],
+    *,
+    reference: str,
+    method: str = "rigid",
+    use_reference_mask: bool = False,
+    **options: Any,
+) -> AlignedSeries:
     """Register named, same-patient ImageSamples on one fixed grid.
 
     Use method='identity' only when all grids already coincide. Select the fixed
@@ -114,12 +130,14 @@ def align(series, *, reference, method="rigid", use_reference_mask=False, **opti
     return AlignedSeries(reference, aligned, registrations, qc)
 
 
-def combine(tables, *, sample="ID", patient="patient_id"):
+def combine(
+    tables: Mapping[str, pd.DataFrame], *, sample: str = "ID", patient: str = "patient_id"
+) -> pd.DataFrame:
     """Strict feature-level fusion of named, already measured sequence tables."""
     if len(tables) < 2 or sample == patient:
         raise ValueError("Use at least two sources and distinct sample and patient columns.")
     combined = None
-    protocol = dict(schema_version=1, features={})
+    protocol: _MeasurementProtocol = dict(schema_version=1, features={})
     for name, frame in tables.items():
         if (
             not isinstance(name, str)
@@ -151,6 +169,8 @@ def combine(tables, *, sample="ID", patient="patient_id"):
             if not combined[sample].map(current).eq(combined[patient]).all():
                 raise ValueError("Patient identities or sample sets differ between sequences.")
             combined = join_data(combined, data.drop(columns=patient), on=sample)
+    if combined is None:
+        raise ValueError("No sequence measurement tables were provided.")
     if protocol["features"]:
         combined.attrs["ov_radiomics_protocol_json"] = json.dumps(protocol, ensure_ascii=False)
     return combined
@@ -161,7 +181,7 @@ class Comparison:
     models: dict
     metrics: pd.DataFrame
     predictions: pd.DataFrame
-    fusion: object
+    fusion: Optional["NativeFusionResult"]
     split_plan: object
 
     @property
@@ -212,7 +232,7 @@ def compare(
     seed=42,
     threshold=0.5,
     selector=None,
-):
+) -> Comparison:
     """Compare individual and combined views on identical patient folds, plus OOF fusion."""
     if len(feature_sets) < 2 or combinations_mode not in ("all", "joint", "individual"):
         raise ValueError("Specify two or more groups and all, joint or individual combinations.")

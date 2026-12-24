@@ -45,6 +45,8 @@
 
 [12 · 两种入口完成同一个 CT 课题](12_ov_ct_study.ipynb)展示独立安装、OmicVerse 适配、图表与模型重放。在同一内核中操作，无需下载影像。
 
+[13 · 公开脑肿瘤 MRI](13_public_brain_mri.ipynb)使用同一公开队列的患者编号、原始诊断与人工 ROI，完整演示患者级五折验证。参见[数据来源和获取范围](../reference/user-guide/public-brain-mri.md)。
+
 ## 下载与替换数据
 
 01–08 展示当前教程代码生成的图与表，发布副本用 `$TUTORIAL_RUN` 表示本机结果目录。真实数据来源、类别和数值按执行结果保留。历史验收记录对应其标注的源码快照。
@@ -62,6 +64,7 @@
 {download}`09 本地图像 <09_local_image_features.ipynb>` ·
 {download}`10 本地建模 <10_local_modeling.ipynb>` ·
 {download}`11 独立包研究流程 <11_python_study.ipynb>` ·
-{download}`12 OmicVerse 与独立入口 <12_ov_ct_study.ipynb>`
+{download}`12 OmicVerse 与独立入口 <12_ov_ct_study.ipynb>` ·
+{download}`13 公开 MRI <13_public_brain_mri.ipynb>`
 
 换用自有数据时，按[用户指南](../user-guide/index.md)准备文件、列角色、患者单位和坐标。`examples/real/` 入口读取提供的身份与结局，不生成临床标签。

@@ -6,6 +6,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from numbers import Integral, Real
 from pathlib import Path
+from typing import Optional, Union
 
 import numpy as np
 import pandas as pd
@@ -255,22 +256,22 @@ def _assemble(records, diagnostics, workflow):
 
 
 def extract(
-    samples,
+    samples: Union[ImageSample, str, Path, pd.DataFrame],
     *,
-    profile="standard",
-    bin_width=None,
-    bin_count=None,
-    roi_label=1,
+    profile: str = "standard",
+    bin_width: Optional[float] = None,
+    bin_count: Optional[int] = None,
+    roi_label: int = 1,
     sigmas=(1.0, 2.0, 3.0),
     wavelet="coif1",
     levels=1,
     voxel_array_shift=0.0,
     preparation=(),
-    max_header_drift_mm=0.0,
-    n_jobs=1,
-    on_error="raise",
-    cache=None,
-):
+    max_header_drift_mm: float = 0.0,
+    n_jobs: int = 1,
+    on_error: str = "raise",
+    cache: Optional[Union[str, Path]] = None,
+) -> image.ExtractionResult:
     """Extract filtered 3D features from an ImageSample, cohort frame or cohort CSV.
 
     Supply one discretization, e.g. bin_width=25. The standard profile includes
@@ -299,6 +300,7 @@ def extract(
         raise ValueError("voxel_array_shift must be finite.")
     bins = _discretization(bin_width, bin_count)
     channels = channel_plan(profile, sigmas, wavelet, levels)
+    software = filter_versions(channels)
     workflow = dict(
         extraction=dict(
             profile="filtered_v1" if channels else "python_original_v1",
@@ -313,7 +315,7 @@ def extract(
             profile=profile,
             channel_names=["original", *channels],
             channels=channels,
-            software=filter_versions(channels),
+            software=software,
             max_header_drift_mm=float(max_header_drift_mm),
         ),
     )
@@ -325,7 +327,7 @@ def extract(
     ):
         from .io import _sitk
 
-        workflow["filters"]["software"]["SimpleITK"] = _sitk().Version_VersionString()
+        software["SimpleITK"] = _sitk().Version_VersionString()
     storage = None
     if cache is not None:
         from ._measurement_cache import MeasurementCache

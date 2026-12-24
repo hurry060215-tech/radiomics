@@ -4,12 +4,13 @@ import csv
 import json
 from copy import deepcopy
 from pathlib import Path
+from typing import Any, Optional, Sequence
 
 import numpy as np
 import pandas as pd
 
 from ._cohort_state import CohortViews
-from ._native_common import measurement_protocol, string_value
+from ._native_common import string_value
 from ._validation import unique_ids
 
 
@@ -67,7 +68,15 @@ class Radiomics(CohortViews):
         self._init_views()
 
     @classmethod
-    def from_images(cls, samples, *, profile="original", bin_count=None, bin_width=None, **kwargs):
+    def from_images(
+        cls,
+        samples: Any,
+        *,
+        profile: str = "original",
+        bin_count: Optional[int] = None,
+        bin_width: Optional[float] = None,
+        **kwargs: Any,
+    ) -> "Radiomics":
         """Extract a 3D sample or cohort manifest; use 32 bins unless a width/count is given."""
         from .filters import extract
 
@@ -102,11 +111,6 @@ class Radiomics(CohortViews):
             table.input_protocol, ensure_ascii=False, separators=(",", ":")
         )
         return cls(data, features=names, sample="ID")
-
-    @property
-    def input_protocol(self):
-        """Return the full detached per-feature contract, or None for undeclared inputs."""
-        return deepcopy(measurement_protocol(self._data))
 
     @property
     def data(self):
@@ -162,14 +166,14 @@ class Radiomics(CohortViews):
     def train(
         self,
         *,
-        target="outcome",
-        split="split",
-        task="binary",
-        features=None,
-        train_label="train",
-        validation_label=None,
-        **kwargs,
-    ):
+        target: str = "outcome",
+        split: str = "split",
+        task: str = "binary",
+        features: Optional[Sequence[str]] = None,
+        train_label: Any = "train",
+        validation_label: Any = None,
+        **kwargs: Any,
+    ) -> Any:
         """Fit portable native models. Map a named validation group to the test cohort."""
         from .modeling import train_models
 
@@ -210,14 +214,14 @@ class Radiomics(CohortViews):
     def compare(
         self,
         *,
-        categorical=(),
-        models=None,
-        task=None,
-        workflow=None,
-        cv=None,
-        folds=None,
-        **kwargs,
-    ):
+        categorical: Sequence[str] = (),
+        models: Optional[Sequence[str]] = None,
+        task: Optional[str] = None,
+        workflow: Optional[str] = None,
+        cv: Optional[int] = None,
+        folds: Optional[int] = None,
+        **kwargs: Any,
+    ) -> Any:
         """Compare models on declared patients with one explicit fold-count contract.
 
         The default binary study includes clinical analysis. Setting models,
@@ -283,12 +287,19 @@ class Radiomics(CohortViews):
         if count is not None:
             kwargs["folds"] = count
         numeric = [name for name in self.features if name not in categorical]
-        result = analyze_study(
+        study_result = analyze_study(
             self.data, patient=self.patient, features=numeric, categorical=categorical, **kwargs
         )
-        return self._remember("study", result, kwargs)
+        return self._remember("study", study_result, kwargs)
 
-    def survival(self, *, features=None, feature_sets=None, models=None, **kwargs):
+    def survival(
+        self,
+        *,
+        features: Optional[Sequence[str]] = None,
+        feature_sets: Optional[dict[str, Sequence[str]]] = None,
+        models: Optional[Sequence[str]] = None,
+        **kwargs: Any,
+    ) -> Any:
         """Fit Cox or compare specified survival methods under one patient split."""
         from .survival import analyze_survival, compare_survival
 
@@ -312,8 +323,8 @@ class Radiomics(CohortViews):
                 **kwargs,
             )
             return self._remember("survival", result, dict(kwargs, models=models))
-        result = analyze_survival(self.data, chosen, id_col=self.patient, **kwargs)
-        return self._remember("cox", result, kwargs)
+        cox_result = analyze_survival(self.data, chosen, id_col=self.patient, **kwargs)
+        return self._remember("cox", cox_result, kwargs)
 
     @classmethod
     def load(cls, path, *, expected_sha256=None, trusted=False):

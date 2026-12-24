@@ -5,6 +5,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Any, Iterable, Optional, Union
 
 import pandas as pd
 
@@ -22,6 +23,7 @@ from ._survival_stats import CoxModel, fit_cox
 from ._survival_trees import SurvivalTreeModel, fit_survival_tree
 
 MODELS = ("cox", "lasso", "elastic_net", "rsf", "boosting")
+_FittedModels = dict[str, dict[str, Union[CoxModel, PenalizedCoxModel, SurvivalTreeModel]]]
 
 
 def _stack(tables):
@@ -53,13 +55,13 @@ def _load_model(name, payload):
 class SurvivalModels:
     """Prediction state only. No outcomes, patient identifiers or fitting commands."""
 
-    models: dict
-    horizons: list
+    models: _FittedModels
+    horizons: list[float]
     id_col: str
     endpoint: str
     unit: str
 
-    def to_dict(self):
+    def to_dict(self) -> dict[str, object]:
         return dict(
             schema="ov-radiomics.survival-models.v1",
             horizons=list(self.horizons),
@@ -72,7 +74,9 @@ class SurvivalModels:
             },
         )
 
-    def predict(self, data, horizons=None):
+    def predict(
+        self, data: pd.DataFrame, horizons: Optional[Iterable[float]] = None
+    ) -> pd.DataFrame:
         """Return one prediction per patient, feature set and fitted method."""
         from .survival import _labels
 
@@ -97,7 +101,7 @@ class SurvivalModels:
         return _stack(results)
 
 
-def load_survival_models(path):
+def load_survival_models(path: Union[str, Path]) -> SurvivalModels:
     """Load a numeric comparison bundle from models.json or its report directory."""
     path = Path(path)
     if path.is_dir():
@@ -135,12 +139,12 @@ class SurvivalComparison:
     """Observed comparisons, development diagnostics and reusable model parameters."""
 
     bundle: SurvivalModels
-    summary: dict
-    tables: dict
-    _demo: object = None
+    summary: dict[str, Any]
+    tables: dict[str, pd.DataFrame]
+    _demo: Optional[bytes] = None
 
     @property
-    def models(self):
+    def models(self) -> _FittedModels:
         return self.bundle.models
 
     @property
@@ -187,10 +191,12 @@ class SurvivalComparison:
     def exclusions(self):
         return self.tables["exclusions"]
 
-    def predict(self, data, horizons=None):
+    def predict(
+        self, data: pd.DataFrame, horizons: Optional[Iterable[float]] = None
+    ) -> pd.DataFrame:
         return self.bundle.predict(data, horizons)
 
-    def save(self, output):
+    def save(self, output: Union[str, Path]) -> dict[str, Any]:
         """Atomically publish a new report, numeric-only models and all computed tables."""
         from ._survival_comparison_report import write_comparison
         from .survival import _destination
@@ -367,7 +373,7 @@ def compare_survival(
     trees=100,
     max_depth=4,
     min_samples_leaf=5,
-):
+) -> SurvivalComparison:
     """Compare fixed feature sets and survival methods on exactly the same patient rows.
 
     Input may be a DataFrame or UTF-8 CSV. Patients missing any required field
@@ -452,8 +458,8 @@ def compare_survival(
         ipcw_control="G(horizon)",
         risk_ties="exact",
     )
-    fits = {}
-    outputs = {
+    fits: _FittedModels = {}
+    outputs: dict[str, list[pd.DataFrame]] = {
         key: []
         for key in (
             "calibration",

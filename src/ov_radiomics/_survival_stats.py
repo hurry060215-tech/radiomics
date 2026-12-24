@@ -103,7 +103,7 @@ def logrank(time, event, group, *, backend="rust"):
     n1 = len(sorted_times) - np.searchsorted(sorted_times, times)
     p = n1 / n
     difference = (first & event).sum() - np.dot(d, p)
-    variance = np.sum(p * (1 - p) * d * (n - d) / np.maximum(n - 1, 1))
+    variance: np.float64 = np.sum(p * (1 - p) * d * (n - d) / np.maximum(n - 1, 1))
     if variance <= 0:
         return dict(status="no_informative_events", chi_square=None, p_value=None)
     chi_square = float(difference**2 / variance)
