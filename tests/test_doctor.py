@@ -1,7 +1,9 @@
 """The installed package can explain both supported entry points offline."""
 
 import json
+import runpy
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import ov_radiomics as rad
@@ -86,3 +88,14 @@ def test_ov_demo_replays_and_refuses_to_overwrite(monkeypatch, capsys, tmp_path)
     assert main(command) == 3
     assert "FileExistsError" in json.loads(capsys.readouterr().out)["demo"]["error"]
     assert previous == (dest / "index.html").read_bytes()
+
+
+def test_support_matrix_names_extras_and_examples():
+    root = Path(__file__).resolve().parents[1]
+    module = runpy.run_path(str(root / "tools/check_ov_adapter.py"))
+    routes, _ = module["check_routes"](rad)
+    assert {"read_study", "train_models", "plot_lasso_cv", "plot_lasso_path"} <= set(routes)
+    assert "pathology.aggregate" in routes
+    assert {"smote", "public-mri", "anndata", "report", "habitat", "image"} <= set(
+        rad.doctor(check_ov=False)["optional"]
+    )

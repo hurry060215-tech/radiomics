@@ -13,7 +13,7 @@ OmicVerse 于 2026 年 12 月 20 日合并了[可选适配层 #1096](https://git
 
 1. 按[安装指南](../installation.md)安装独立 wheel。在只需要影像分析时可直接使用 `import ov_radiomics as rad`。
 2. 在相同环境中使用已包含该入口的 OmicVerse。本次核对使用了 [OmicVerse 源码 d8e106a](https://github.com/omicverse/omicverse/tree/d8e106a6c00b60861884aad0535a0972cff2bb37)。无需改动当前稳定版环境，建议在独立环境中试用。
-3. 检查模块、原生接口和示例数量。仅看 `0.1.0` 无法区分同版本的早期开发构建。
+3. 检查模块、原生接口和示例数量。当前候选是 0.1.1，原生接口修订号为 6。早期部分 0.1.0 开发构建共用版本号，仍需核对制品摘要。
 
 ```python
 import omicverse as ov
@@ -25,6 +25,22 @@ print(len(rad.recipes.catalog()))  # 16
 ```
 
 如遇 `AttributeError`，先检查 `"radiomics" in dir(ov)`。若适配层能找到但缺少独立包或某项工作流，检查 wheel 来源与上面的运行结果。当前 OV 安装元数据尚未启用 `radiomics` 扩展依赖。完整演练见[16 套研究课题](../recipes/index.md)。
+
+## 我的操作可以从哪里调用
+
+[逐项功能对照](../reference/support-matrix.md)列出独立 API、已合并的 OV 入口、额外依赖、示例和核验边界。两种入口都用同一个独立 wheel 计算。下面的命令以独立包导入名 `rad` 和 OmicVerse 导入名 `ov` 为准。
+
+| 操作 | 独立包 | 已合并的 OV 入口 |
+|---|---|---|
+| 从阅片序列接入影像和 ROI | `rad.io.from_dicom_series` | `ov.radiomics.io.from_dicom_series` |
+| 读取带有字段定义的特征表 | `rad.read_study` | `ov.radiomics.io.read_study` |
+| 以明确的预测列训练 | `rad.train_models` | `ov.radiomics.Radiomics.train`，在队列实例上调用 |
+| 从已存队列恢复分析 | `rad.read` | `ov.radiomics.Radiomics.load` |
+| 回读影像 H5AD | `rad.Radiomics.from_anndata` | `ov.radiomics.Radiomics.from_anndata` |
+| 查看 LASSO 系数与折内损失 | `rad.plot_lasso_path` 和 `rad.plot_lasso_cv` | 同一环境直接导入独立包 |
+| 病理图块分析 | `rad.pathology` | 图块表可用 `ov.radiomics.interop` 交接，病理计算直接用独立包 |
+
+要从阅片开始，可运行[斜轴 CT 与 RTSTRUCT 示例](../reference/user-guide/physical-imaging.md)。保存和重载见[影像研究对象与 H5AD](../reference/user-guide/cohort-views.md)。[上游 PR #1156](https://github.com/omicverse/omicverse/pull/1156) 单列检索、附加入口和报告支持。是否可用请以实际安装的 OV 版本为准。
 
 ## 选择入口
 
@@ -61,7 +77,6 @@ flowchart TD
 
 ## 文档版本与后续工作
 
-`latest/` 跟随维护分支。`v0.1.0/` 从实际发行 tag 构建并保留，tag 和部署尚未发生时
-明确记为待发布。页脚的提交号说明本次页面由哪个源码版本生成。
+`latest/` 跟随维护分支，`v0.1.0/` 保留实际发行标签对应的历史文档。页脚的提交号说明本次页面由哪个源码版本生成。
 
 Read the Docs、conda-forge 和 Docker 发行均为后续事项，不属于本轮发布承诺。

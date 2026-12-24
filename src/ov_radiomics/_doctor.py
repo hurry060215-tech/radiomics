@@ -15,6 +15,24 @@ from ._backend import NATIVE_API_REVISION, backend_info
 _GROUPS = {
     "dicom": {"pydicom": "pydicom", "nibabel": "nibabel"},
     "registration": {"SimpleITK": "SimpleITK"},
+    "public-mri": {"h5py": "h5py"},
+    "smote": {"imbalanced-learn": "imblearn"},
+    "optimize": {"optuna": "optuna"},
+    "desktop": {"openpyxl": "openpyxl"},
+    "habitat": {
+        "scikit-image": "skimage",
+        "scikit-learn": "sklearn",
+        "scipy": "scipy",
+        "nibabel": "nibabel",
+    },
+    "reference": {
+        "scikit-learn": "sklearn",
+        "scipy": "scipy",
+        "statsmodels": "statsmodels",
+        "joblib": "joblib",
+        "seaborn": "seaborn",
+    },
+    "image": {"SimpleITK": "SimpleITK", "pyradiomics": "radiomics", "PyYAML": "yaml"},
     "filters": {
         "SimpleITK": "SimpleITK",
         "PyWavelets": "pywt",

@@ -149,7 +149,8 @@ jobs:
           (cd dist && sha256sum -c SHA256SUMS)
           python -m pip install dist/*.whl
           ov-radiomics doctor --json
-          python -I tools/check_ov_adapter.py upstream --full
+          python -m pip download --no-deps --only-binary=:all: omicverse==2.5.0 -d previous
+          python -I tools/check_ov_adapter.py upstream --legacy-wheel previous/*.whl --full
           python -m pip install 'pydicom>=2.4,<4' 'nibabel>=5,<6'
           PYTHONPATH="$GITHUB_WORKSPACE/upstream" python tools/check_ov_dicom.py --output "$RUNNER_TEMP/series-check"
   sdist:
