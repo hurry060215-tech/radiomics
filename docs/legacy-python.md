@@ -3,10 +3,13 @@
 These examples use independent patient rows, binary outcomes, PyRadiomics and
 sklearn pipelines. New calls default to the [native workflow](python-native.md)
 with patient-grouped fitting and typed `.rad` files. To reproduce these examples
-install the optional dependencies from the repository root.
+use a separate CPython 3.10 environment. Build the historical reference
+against its active NumPy headers. From the source root run
 
 ```bash
-python -m pip install -e ".[reference,image,test]"
+python -m pip install -c docs/reference-310.txt numpy setuptools wheel SimpleITK PyWavelets pykwalify
+python -m pip install --no-build-isolation "pyradiomics==3.0.1"
+python -m pip install -c docs/reference-310.txt -e ".[reference,image,test]"
 ```
 
 Select `backend="python"` for image checks, PyRadiomics extraction, selection,

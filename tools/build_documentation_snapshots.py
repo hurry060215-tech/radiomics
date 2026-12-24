@@ -21,7 +21,9 @@ from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE_URL = "https://hurry060215-tech.github.io/radiomics/"
+BASE_URL = json.loads((ROOT / "website/project-links.json").read_text(encoding="utf-8"))[
+    "documentation"
+]
 VERSION_DIRECTORY = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?")
 
 

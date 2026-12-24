@@ -27,6 +27,8 @@ The default positive class is 1 when no order or label is supplied. Fit a direct
 selector only on development rows. For performance estimates pass an unfitted
 selector to `train_models` so preprocessing is refitted within each fold.
 
+See the [workflow comparison](support-matrix.md) for corresponding OV entry points, examples and dependencies.
+
 ## Current native interfaces
 
 Start with [Radiomics and offline datasets](user-guide/python-cohort.md). The

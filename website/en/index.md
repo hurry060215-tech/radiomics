@@ -15,7 +15,7 @@ Extract features from CT or MR images and ROI masks, combine them with clinical 
 
 Follow the [installation guide](installation.md) and run your [first Python extraction](quickstart.md). Windows users can also run the [desktop wizard (Chinese)](../reference/user-guide/local-wizard.md).
 
-[First study with the OV adapter](../tutorials/12_ov_ct_study.ipynb) · [Public MRI example](../tutorials/13_public_brain_mri.ipynb) · [Cohort archives and H5AD](../reference/user-guide/cohort-views.md)
+[First study with the OV adapter](../tutorials/12_ov_ct_study.ipynb) · [Public MRI example](../tutorials/13_public_brain_mri.ipynb) · [Cohort archives and H5AD](../reference/user-guide/cohort-views.md) · [Standalone and OV comparison](../reference/support-matrix.md)
 
 ## Work with your own data
 

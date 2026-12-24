@@ -2,6 +2,7 @@
 
 import argparse
 import functools
+import json
 import re
 import subprocess
 import tempfile
@@ -13,7 +14,10 @@ from urllib.parse import unquote, urlencode, urlsplit
 from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = "https://hurry060215-tech.github.io/radiomics/latest/"
+PAGES = (
+    json.loads((ROOT / "website/project-links.json").read_text(encoding="utf-8"))["documentation"]
+    + "latest/"
+)
 
 
 def check_readme_links(html):

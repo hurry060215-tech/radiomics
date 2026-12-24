@@ -1,3 +1,4 @@
+import json
 import os
 import shutil
 import sys
@@ -22,7 +23,10 @@ html_title = "Radiomics · 教程与文档"
 html_logo = "_static/brand/mark.png"
 html_favicon = "_static/brand/favicon.ico"
 documentation_version = os.environ.get("RADIOMICS_DOC_VERSION", "latest")
-html_baseurl = "https://hurry060215-tech.github.io/radiomics/" + documentation_version + "/"
+project_links = json.loads(
+    Path(__file__).with_name("project-links.json").read_text(encoding="utf-8")
+)
+html_baseurl = project_links["documentation"] + documentation_version + "/"
 language = "zh_CN"
 html_search_language = "zh"
 html_search_options = {"dict": str(Path(__file__).with_name("search-terms-zh.txt"))}
@@ -40,7 +44,7 @@ nb_execution_excludepatterns = [
 exclude_patterns = ["_build"]
 html_theme_options = {
     "logo": {"text": "Radiomics"},
-    "github_url": "https://github.com/hurry060215-tech/radiomics",
+    "github_url": project_links["repository"],
     "navigation_depth": 3,
     "show_toc_level": 2,
     "header_links_before_dropdown": 5,

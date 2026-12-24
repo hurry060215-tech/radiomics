@@ -2,6 +2,7 @@
 
 import argparse
 import ast
+import json
 import re
 from pathlib import Path
 
@@ -85,6 +86,28 @@ def versions(root):
     }
 
 
+def check_links(root):
+    """Use the same canonical project for built links, citations and registries."""
+    root = Path(root)
+    urls = _toml(root / "pyproject.toml")["project"]["urls"]
+    cargo = _toml(root / "Cargo.toml")["workspace"]["package"]["repository"]
+    citation = (root / "CITATION.cff").read_text(encoding="utf-8")
+    links = json.loads((root / "website/project-links.json").read_text(encoding="utf-8"))
+    repository, pages = links["repository"], links["documentation"]
+    if (
+        not repository.startswith("https://github.com/")
+        or not pages.startswith("https://")
+        or not pages.endswith("/")
+        or urls["Repository"] != repository
+        or urls["Issues"] != repository + "/issues"
+        or urls["Documentation"] != pages
+        or cargo != repository
+        or f'repository-code: "{repository}"' not in citation.splitlines()
+        or f'url: "{pages}"' not in citation.splitlines()
+    ):
+        raise ValueError("Project URLs disagree across Python, Cargo, citation and website.")
+
+
 def check(root, expected):
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", expected):
         raise ValueError("Use an explicit stable version, for example 0.1.0.")
@@ -99,4 +122,5 @@ if __name__ == "__main__":
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--version", required=True)
     args = parser.parse_args()
+    check_links(args.root)
     print(check(args.root, args.version))
