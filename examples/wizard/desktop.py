@@ -5,6 +5,7 @@ import queue
 import threading
 import tkinter as tk
 import webbrowser
+from concurrent.futures import CancelledError
 from datetime import datetime
 from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
@@ -121,6 +122,8 @@ class Wizard:
     def __init__(self, root):
         self.root = root
         self.running = False
+        self.closing = False
+        self.cancel_event = threading.Event()
         self.events = queue.Queue()
         self.result = self.project = None
         self.pages, self.buttons, self.panels, self.tabs = {}, {}, {}, {}
@@ -152,7 +155,7 @@ class Wizard:
         self.show("我的研究")
         root.bind_all("<MouseWheel>", self.wheel, add="+")
         root.protocol("WM_DELETE_WINDOW", self.close)
-        root.after(80, self.poll)
+        self._poll_id = root.after(80, self.poll)
 
     def sidebar(self):
         rail = tk.Frame(self.root, bg=INK, width=177)
@@ -203,7 +206,7 @@ class Wizard:
         frame.grid(row=2, column=1, sticky="ew")
         frame.columnconfigure(0, weight=1)
         self.progress = ttk.Progressbar(frame, mode="determinate", length=135)
-        self.progress.grid(row=0, column=0, columnspan=3, sticky="ew", pady=(0, 8))
+        self.progress.grid(row=0, column=0, columnspan=4, sticky="ew", pady=(0, 8))
         ttk.Label(frame, textvariable=self.status, wraplength=455, style="Hint.TLabel").grid(
             row=1, column=0, sticky="w"
         )
@@ -212,6 +215,8 @@ class Wizard:
             frame, text="查看本次结果", command=self.open_results, state="disabled"
         )
         self.open_button.grid(row=1, column=2)
+        self.stop_button = ttk.Button(frame, text="取消任务", command=self.cancel, state="disabled")
+        self.stop_button.grid(row=1, column=3, padx=(7, 0))
         self.log = ScrolledText(
             frame,
             height=6,
@@ -227,7 +232,7 @@ class Wizard:
         if self.log.winfo_ismapped():
             self.log.grid_remove()
         else:
-            self.log.grid(row=2, column=0, columnspan=3, sticky="ew", pady=(6, 0))
+            self.log.grid(row=2, column=0, columnspan=4, sticky="ew", pady=(6, 0))
 
     def wheel(self, event):
         widget = event.widget
@@ -455,9 +460,12 @@ class Wizard:
         for i, (folder, receipt) in enumerate(data):
             key = str(i)
             self.history[key] = (folder, receipt)
-            state = {"success": "已完成", "failed": "失败", "running": "尚未完成"}.get(
-                receipt.get("status"), "未核实"
-            )
+            state = {
+                "success": "已完成",
+                "failed": "失败",
+                "running": "尚未完成",
+                "cancelled": "已取消",
+            }.get(receipt.get("status"), "未核实")
             activity = receipt.get("activity", [])
             flow = activity[-1].get("population", {}) if activity else {}
             self.listing.insert("", tk.END, iid=key, values=(folder.name, state, describe(flow)))
@@ -564,6 +572,7 @@ class Wizard:
                 "success",
                 "failed",
                 "running",
+                "cancelled",
             ):
                 return messagebox.showerror("无法打开", "请选择含有效分析记录的目录。")
             self.result = path
@@ -610,14 +619,23 @@ class Wizard:
         self.open_button.configure(state="disabled")
         self.fill(self.log, "")
         self.running = True
+        self.cancel_event = threading.Event()
+        self.stop_button.configure(state="normal")
         self.progress.configure(mode="indeterminate")
         self.progress.start(15)
         self.status.set("正在准备数据…")
 
         def worker():
             try:
-                run(commands, output, lambda line: self.events.put(("log", line)))
+                run(
+                    commands,
+                    output,
+                    lambda line: self.events.put(("log", line)),
+                    cancel=self.cancel_event,
+                )
                 self.events.put(("done", ("已完成", output)))
+            except CancelledError:
+                self.events.put(("done", ("已取消", output)))
             except Exception as exc:
                 self.events.put(("done", (f"运行失败：{exc}", output)))
 
@@ -639,7 +657,11 @@ class Wizard:
             else:
                 status, output = item
                 self.running = False
+                self.stop_button.configure(state="disabled")
                 self.progress.stop()
+                if self.closing:
+                    self.root.destroy()
+                    return
                 self.progress.configure(mode="determinate", value=0)
                 self.status.set(status)
                 if (output / "results.html").is_file():
@@ -650,14 +672,25 @@ class Wizard:
                     self.toggle_log()
                 if "cohort" in self.pages:
                     self.set_output(self.pages["cohort"])
-        self.root.after(80, self.poll)
+        self._poll_id = self.root.after(80, self.poll)
 
     def open_results(self):
         if self.result and (self.result / "results.html").is_file():
             webbrowser.open((self.result / "results.html").as_uri())
 
+    def cancel(self):
+        if self.running:
+            self.cancel_event.set()
+            self.stop_button.configure(state="disabled")
+            self.status.set("正在停止任务并保存日志…")
+
     def close(self):
         if self.running:
-            messagebox.showinfo("分析进行中", "请在任务完成后关闭窗口。")
+            if not self.closing and messagebox.askyesno(
+                "分析进行中", "是否取消本次分析并关闭窗口？已产生的文件和日志会保留。"
+            ):
+                self.closing = True
+                self.cancel()
         else:
+            self.root.after_cancel(self._poll_id)
             self.root.destroy()

@@ -123,11 +123,15 @@ jobs:
   wizard-windows:
     needs: candidate
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: ${{ matrix.python }}
       - uses: actions/download-artifact@v4
         with:
           name: accepted-distributions
@@ -143,12 +147,15 @@ jobs:
         run: |
           $smokeKit = Join-Path $env:RUNNER_TEMP "wizard-smoke-kit"
           Copy-Item -LiteralPath desktop-kit -Destination $smokeKit -Recurse
+          python "$smokeKit/examples/wizard/bootstrap.py" --verify-only
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:PIP_NO_INDEX="1"
           python "$smokeKit/examples/wizard/bootstrap.py" --demo-output "${{ runner.temp }}/wizard-example"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Test-Path "${{ runner.temp }}/wizard-example/results.html")) { throw 'Missing example report' }
       - uses: actions/upload-artifact@v4
         with:
-          name: radiomics-wizard-windows-x86_64
+          name: ${{ matrix.python == '3.11' && 'radiomics-wizard-windows-x86_64' || format('radiomics-wizard-windows-x86_64-py{0}', matrix.python) }}
           path: |
             desktop-kit/
             !desktop-kit/.wizard-env/**

@@ -94,14 +94,20 @@ def table_command(mode, fields, columns, numeric, categorical, output):
     if len(set(selected.values())) != len(selected):
         raise ValueError("不同字段角色必须分别指定。")
     if mode == "assemble":
-        args = ["assemble", "--input", table, "--id", fields["id"], "--output", output / "data"]
+        args = ["assemble", "--input", table, "--id=" + fields["id"], "--output", output / "data"]
         if fields["sheet"]:
-            args.extend(["--sheet", fields["sheet"]])
+            args.append("--sheet=" + fields["sheet"])
         for key in ("clinical", "followup"):
             if fields[key]:
                 if not fields[key + "_key"].strip():
                     raise ValueError("请指定补充表中的编号列。")
-                args.extend(["--add", input_path(fields[key], "补充表"), fields[key + "_key"]])
+                args.extend(
+                    [
+                        "--add-table",
+                        input_path(fields[key], "补充表"),
+                        "--add-key=" + fields[key + "_key"],
+                    ]
+                )
         return run_io(*args)
     if not numeric or set(numeric).intersection(categorical):
         raise ValueError("至少选择一个数值变量，并将数值和类别列分开。")
@@ -123,29 +129,29 @@ def table_command(mode, fields, columns, numeric, categorical, output):
     args.extend([mode, "--"])
     for key, name in selected.items():
         flag = {"patient": "id", "duration": "time"}.get(key, key) if mode == "survival" else key
-        args.extend(["--" + flag, name])
+        args.append(f"--{flag}={name}")
     if mode in ("study", "survival"):
         if not fields["train"] or not fields["test"] or fields["train"] == fields["test"]:
             raise ValueError("请指定两个不同的训练和留出组原值。")
-        args.extend(["--train-label", fields["train"], "--validation-label", fields["test"]])
+        args.extend(["--train-label=" + fields["train"], "--validation-label=" + fields["test"]])
     if mode == "study":
         for key in ("positive", "method", "top-k", "folds", "threshold", "variance", "correlation"):
-            args.extend(["--" + key, fields[key]])
+            args.append(f"--{key}={fields[key]}")
         if fields["method"] == "lasso":
-            args.extend(["--alpha", fields["alpha"]])
+            args.append("--alpha=" + fields["alpha"])
     elif mode == "survival":
         values = numbers(fields["horizons"], "评价时间点")
         if min(values) <= 0 or not fields["endpoint"] or not fields["unit"]:
             raise ValueError("请指定终点、时间单位和正数评价时点。")
         args.extend(
-            ["--endpoint", fields["endpoint"], "--unit", fields["unit"], "--horizons", *values]
+            ["--endpoint=" + fields["endpoint"], "--unit=" + fields["unit"], "--horizons", *values]
         )
     elif mode == "delta":
         for key in ("baseline", "followup", "zero"):
-            args.extend(["--" + key, fields[key]])
+            args.append(f"--{key}={fields[key]}")
     else:
         for key in ("kind", "confidence", "threshold", "criterion"):
-            args.extend(["--" + key, fields[key]])
+            args.append(f"--{key}={fields[key]}")
     destination = mode if mode in ("icc", "delta") else "report"
     return run_io(*args, "--output", output / destination)
 

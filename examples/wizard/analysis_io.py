@@ -246,6 +246,8 @@ def main(argv=None):
     join = actions.add_parser("assemble")
     join.add_argument("--sheet")
     join.add_argument("--add", nargs=2, action="append", default=[], metavar=("TABLE", "KEY"))
+    join.add_argument("--add-table", type=Path, action="append", default=[])
+    join.add_argument("--add-key", action="append", default=[])
     join.set_defaults(run=assemble)
     change = actions.add_parser("delta")
     for name in ("patient", "time", "lesion", "modality", "region", "baseline", "followup"):
@@ -271,6 +273,10 @@ def main(argv=None):
     run.add_argument("options", nargs=argparse.REMAINDER)
     run.set_defaults(run=dispatch)
     args = parser.parse_args(argv)
+    if args.command == "assemble":
+        if len(args.add_table) != len(args.add_key):
+            parser.error("Pair each --add-table with exactly one --add-key.")
+        args.add.extend(zip(args.add_table, args.add_key))
     return args.run(args)
 
 

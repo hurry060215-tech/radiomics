@@ -9,7 +9,11 @@ import pandas as pd
 import pytest
 
 DIRECTORY = Path(__file__).resolve().parents[1] / "examples/real"
-sys.path.insert(0, str(DIRECTORY))
+
+
+@pytest.fixture(autouse=True)
+def example_modules(monkeypatch):
+    monkeypatch.syspath_prepend(str(DIRECTORY))
 
 
 def load(name):
@@ -168,6 +172,33 @@ def test_patch_entry_never_guesses_ids_layout_or_physical_scale(tmp_path):
     )
     with pytest.raises(ValueError, match="one complete source-image"):
         example.load_manifest(manifest, "image-local")
+
+
+def test_download_bound_reads_at_most_one_byte_past_the_declared_size():
+    from io import BytesIO
+
+    example = load("download_public_ct")
+    for data, reason in ((b"123", "shorter"), (b"x" * 2048, "exceeds")):
+        source = BytesIO(data)
+        with pytest.raises(ValueError, match=reason):
+            example.bounded_copy(source, BytesIO(), 4)
+        assert source.tell() <= 5
+    destination = BytesIO()
+    example.bounded_copy(BytesIO(b"data"), destination, 4)
+    assert destination.getvalue() == b"data"
+
+
+def test_download_publication_never_replaces_a_racing_writer(tmp_path):
+    example = load("download_public_ct")
+    first = tmp_path / "finished.file"
+    other = tmp_path / "download.part"
+    first.write_bytes(b"already written")
+    other.write_bytes(b"new")
+    with pytest.raises(FileExistsError):
+        example.publish_new(other, first)
+    assert first.read_bytes() == b"already written"
+    example.publish_new(other, tmp_path / "new.file")
+    assert (tmp_path / "new.file").read_bytes() == b"new"
 
 
 def test_download_cache_refuses_git_worktree_and_unapproved_overwrite(tmp_path):

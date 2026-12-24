@@ -1,19 +1,22 @@
 """Wizard commands preserve the blinded workflow and paired-region CLI contracts."""
 
-import sys
 from pathlib import Path
 
 import pytest
 
 pytest.importorskip("tkinter")
 WIZARD = Path(__file__).resolve().parents[1] / "examples" / "wizard"
-sys.path.insert(0, str(WIZARD))
-from external import external_command  # noqa: E402
-from regions import region_command  # noqa: E402
-from validation_fields import fresh_run_directory  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def wizard_imports(monkeypatch):
+    monkeypatch.syspath_prepend(str(WIZARD))
 
 
 def test_delayed_evaluation_uses_the_retained_digest_and_distinct_output(tmp_path):
+    from external import external_command
+    from validation_fields import fresh_run_directory
+
     prior = tmp_path / "yesterday" / "predictions"
     prior.mkdir(parents=True)
     (prior / "prediction-lock.json").write_text("changed since the prediction")
@@ -40,6 +43,8 @@ def test_delayed_evaluation_uses_the_retained_digest_and_distinct_output(tmp_pat
 
 
 def test_predict_requires_explicit_study_type_and_complete_linkage_pair(tmp_path):
+    from external import external_command
+
     model = tmp_path / "m.rad-inference"
     study = tmp_path / "unlabeled.json"
     model.touch()
@@ -65,6 +70,8 @@ def test_predict_requires_explicit_study_type_and_complete_linkage_pair(tmp_path
 
 
 def test_regions_passes_radii_feature_scope_and_preview_to_existing_script(tmp_path):
+    from regions import region_command
+
     cohort = tmp_path / "paired inputs.csv"
     cohort.touch()
     out = tmp_path / "run"
