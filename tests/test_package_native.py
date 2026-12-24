@@ -141,3 +141,11 @@ def test_artifact_only_lock_pruning_rejects_any_dependency_identity_drift():
     ]:
         with pytest.raises(ValueError, match="changes a package"):
             package.verify_pruned_lock(original, changed)
+
+
+def test_package_readme_retains_the_canonical_repository_label():
+    root = Path(__file__).resolve().parents[1]
+    repository = json.loads((root / "website/project-links.json").read_bytes())["repository"]
+    slug = repository.split("github.com/", 1)[1]
+    for kind in package.PACKAGES:
+        assert f"[{slug}]({repository})" in package._readme(kind).decode("utf-8")
