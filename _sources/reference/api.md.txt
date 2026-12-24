@@ -12,7 +12,7 @@ capability. A missing extension or unsupported option raises an error.
 
 For a previous independent-row analysis, select `backend="python"` on the
 selector and training call, and on any clinical and image calls that use
-reference libraries. Install the appropriate [optional dependencies](https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/docs/legacy-python.md).
+reference libraries. Install the appropriate [optional dependencies](https://github.com/hurry060215-tech/radiomics/blob/f3d511a67af33970ccb85d06eb5aa1346bcdf8ef/docs/legacy-python.md).
 `split_data` and `make_classifier` are Python-only helpers. Omitting the backend
 on these two helpers is deprecated. Evaluation and fusion infer the backend
 from the supplied result objects. Mixing native and reference components is rejected.
@@ -130,5 +130,5 @@ python -m sphinx -W --keep-going -b html website website/_build/html
 
 Native semantics, input roles, saved model contracts and known limitations remain
 in the linked native guides and [support matrix](support-matrix.md). The
-[legacy Python guide](https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/docs/legacy-python.md) describes optional estimator objects and
+[legacy Python guide](https://github.com/hurry060215-tech/radiomics/blob/f3d511a67af33970ccb85d06eb5aa1346bcdf8ef/docs/legacy-python.md) describes optional estimator objects and
 its independent-row workflow; historical interfaces are not native promises.

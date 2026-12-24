@@ -41,7 +41,7 @@ Tutorials 02/03/05/06 consume the versioned synthetic JSON fixtures in this
 repository, without importing their reference implementations. See
 [strict WSIData adaptation](interop.md) for optional existing containers. The
 external-array lesson does not execute WSIData; separate
-[optional-container acceptance](https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/docs/optional-interop-acceptance.md) records the
+[optional-container acceptance](https://github.com/hurry060215-tech/radiomics/blob/f3d511a67af33970ccb85d06eb5aa1346bcdf8ef/docs/optional-interop-acceptance.md) records the
 limited real pinned-container checks.
 
 ## Training and persistence
@@ -74,7 +74,7 @@ predictions = bundle.predict(external_without_outcome, cohort='external_B')
 
 Image checks, extraction, training, selection and clinical statistics default to
 `backend="rust"`. Use `backend="python"` for the
-[optional reference workflow](https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/docs/legacy-python.md). The [API comparison](api.md)
+[optional reference workflow](https://github.com/hurry060215-tech/radiomics/blob/f3d511a67af33970ccb85d06eb5aa1346bcdf8ef/docs/legacy-python.md). The [API comparison](api.md)
 summarizes differences in missing-data handling, model fitting and output columns.
 Native supported models are LR
 (binary/softmax), Linear and Ridge (regression), KNN, GaussianNB (classification),
@@ -163,3 +163,29 @@ independence. Logistic uses complete cases and reports exclusions, unpenalized
 OR/Wald intervals, separation/rank/convergence diagnostics. Baselines summarize
 observed values without imputation and reject missing outcomes. `rad.icc(matrix,
 kind='ICC(2,1)')` or `ICC(3,1)` requires a complete balanced subject×reader matrix.
+
+
+## In-memory arrays and portable records
+
+The base wheel uses the same Rust kernels for NumPy inputs and serialized
+commands. For training, prediction, feature screening, preprocessing, clinical
+tables, ComBat and habitat fitting, numerical matrices cross as named float64
+arrays and Boolean missing flags. The bridge takes an owned snapshot before
+releasing Python. Standardization, selection and ComBat also return arrays.
+The transport checks both axes, rejects duplicate inputs and binds fusion
+views by name. A missing entry must carry zero and an explicit flag.
+
+A live training result keeps an immutable native snapshot for out-of-fold
+fusion. Saving a study records the portable model and discards the process-
+specific handle. Reloaded and mixed-source fits use the validated serialized
+input path. Neither route requires changing your Python call. JSON still carries
+row identities, categorical columns, outcomes, training settings, model
+records, audit summaries and the external file format. Fitted state can be
+large, especially for models retaining training observations. Such models
+remain ineligible for the inference-only export.
+
+For error handling, use the domain subclasses in `ov_radiomics.errors`,
+including `AlignmentError`, `LeakageError`, `GeometryError` and
+`ConvergenceError`. Native domain errors also derive from `ValueError`.
+The base `RadiomicsError` exposes a stable `code`. Invalid Python argument
+types may raise `TypeError` before the numerical kernel runs.

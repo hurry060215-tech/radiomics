@@ -7,7 +7,7 @@ orphan: true
 The Rust core, CLI `check`/`extract` and Python `backend="rust"` entry point use
 the same reader/preparation/explicit Original feature engine without calling
 SimpleITK/PyRadiomics/sklearn/statsmodels. Full native modeling/statistical
-workflow integration is tracked separately in [the ledger](https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/docs/native-development.md).
+workflow integration is tracked separately in [the ledger](https://github.com/hurry060215-tech/radiomics/blob/f3d511a67af33970ccb85d06eb5aa1346bcdf8ef/docs/native-development.md).
 
 Build with `cargo build --release -p ov-radiomics-cli --locked`. The binary is
 `target/release/radiomics` (Windows: `radiomics.exe`). Build the Python wheel with
@@ -76,13 +76,13 @@ A second disk pass checks content after computation before publishing results.
 `n_jobs` controls the sample pool. Opt-in inner worker pools are reused across
 samples in each batch. Sample and feature order stay deterministic.
 
-[The executable tutorial](https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/examples/native/01_extract.py) creates original
+[The executable tutorial](https://github.com/hurry060215-tech/radiomics/blob/f3d511a67af33970ccb85d06eb5aa1346bcdf8ef/examples/native/01_extract.py) creates original
 anisotropic 3D fixtures with a flipped direction and nonzero origin. Three lesions
 belong to two patients, each with 24 ROI voxels / 576 mm³. `--cli` invokes the binary
 with an empty executable search path, compares exact CSV values with Python and
 requires matching implementation digests. A clean OS/container deployment remains
 a separate cross-platform gate. Numerical compatibility does not establish IBSI
-conformance or performance targets; see [Benchmark v2](https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/docs/benchmark-v2.md).
+conformance or performance targets; see [Benchmark v2](https://github.com/hurry060215-tech/radiomics/blob/f3d511a67af33970ccb85d06eb5aa1346bcdf8ef/docs/benchmark-v2.md).
 
 For the native 3D 107-column profile, use `--features original107` with the file-driven
 NIfTI example, or set `extraction.profile` to `python_original_v1` in CLI JSON.

@@ -642,7 +642,7 @@ acceptance data. Scores are software demonstrations, not clinical evidence.</p>
 repository, without importing their reference implementations. See
 <a class="reference internal" href="interop.html"><span class="std std-doc">strict WSIData adaptation</span></a> for optional existing containers. The
 external-array lesson does not execute WSIData; separate
-<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/docs/optional-interop-acceptance.md">optional-container acceptance</a> records the
+<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/f3d511a67af33970ccb85d06eb5aa1346bcdf8ef/docs/optional-interop-acceptance.md">optional-container acceptance</a> records the
 limited real pinned-container checks.</p>
 </section>
 <section id="training-and-persistence">
@@ -672,7 +672,7 @@ disaggregated. The CLI equivalent for training is <code class="docutils literal 
 </div>
 <p>Image checks, extraction, training, selection and clinical statistics default to
 <code class="docutils literal notranslate"><span class="pre">backend=&quot;rust&quot;</span></code>. Use <code class="docutils literal notranslate"><span class="pre">backend=&quot;python&quot;</span></code> for the
-<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/07e009b8cd8e16526c2813ad3ed853295717fcb9/docs/legacy-python.md">optional reference workflow</a>. The <a class="reference internal" href="api.html"><span class="std std-doc">API comparison</span></a>
+<a class="reference external" href="https://github.com/hurry060215-tech/radiomics/blob/f3d511a67af33970ccb85d06eb5aa1346bcdf8ef/docs/legacy-python.md">optional reference workflow</a>. The <a class="reference internal" href="api.html"><span class="std std-doc">API comparison</span></a>
 summarizes differences in missing-data handling, model fitting and output columns.
 Native supported models are LR
 (binary/softmax), Linear and Ridge (regression), KNN, GaussianNB (classification),
@@ -753,6 +753,29 @@ independence. Logistic uses complete cases and reports exclusions, unpenalized
 OR/Wald intervals, separation/rank/convergence diagnostics. Baselines summarize
 observed values without imputation and reject missing outcomes. <code class="docutils literal notranslate"><span class="pre">rad.icc(matrix,</span> <span class="pre">kind='ICC(2,1)')</span></code> or <code class="docutils literal notranslate"><span class="pre">ICC(3,1)</span></code> requires a complete balanced subject×reader matrix.</p>
 </section>
+<section id="in-memory-arrays-and-portable-records">
+<h2>In-memory arrays and portable records<a class="headerlink" href="#in-memory-arrays-and-portable-records" title="Link to this heading">#</a></h2>
+<p>The base wheel uses the same Rust kernels for NumPy inputs and serialized
+commands. For training, prediction, feature screening, preprocessing, clinical
+tables, ComBat and habitat fitting, numerical matrices cross as named float64
+arrays and Boolean missing flags. The bridge takes an owned snapshot before
+releasing Python. Standardization, selection and ComBat also return arrays.
+The transport checks both axes, rejects duplicate inputs and binds fusion
+views by name. A missing entry must carry zero and an explicit flag.</p>
+<p>A live training result keeps an immutable native snapshot for out-of-fold
+fusion. Saving a study records the portable model and discards the process-
+specific handle. Reloaded and mixed-source fits use the validated serialized
+input path. Neither route requires changing your Python call. JSON still carries
+row identities, categorical columns, outcomes, training settings, model
+records, audit summaries and the external file format. Fitted state can be
+large, especially for models retaining training observations. Such models
+remain ineligible for the inference-only export.</p>
+<p>For error handling, use the domain subclasses in <code class="docutils literal notranslate"><span class="pre">ov_radiomics.errors</span></code>,
+including <code class="docutils literal notranslate"><span class="pre">AlignmentError</span></code>, <code class="docutils literal notranslate"><span class="pre">LeakageError</span></code>, <code class="docutils literal notranslate"><span class="pre">GeometryError</span></code> and
+<code class="docutils literal notranslate"><span class="pre">ConvergenceError</span></code>. Native domain errors also derive from <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.
+The base <code class="docutils literal notranslate"><span class="pre">RadiomicsError</span></code> exposes a stable <code class="docutils literal notranslate"><span class="pre">code</span></code>. Invalid Python argument
+types may raise <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> before the numerical kernel runs.</p>
+</section>
 </section>
 
 
@@ -807,6 +830,7 @@ observed values without imputation and reject missing outcomes. <code class="doc
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#training-and-persistence">Training and persistence</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#image-research-and-pathology-objects">Image, research and pathology objects</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#clinical-units">Clinical units</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#in-memory-arrays-and-portable-records">In-memory arrays and portable records</a></li>
 </ul>
   </nav></div>
 
@@ -854,8 +878,8 @@ observed values without imputation and reject missing outcomes. <code class="doc
   
     <div class="footer-items__end">
       
-        <div class="footer-item"><p class="build-revision" data-build-revision="07e009b8cd8e16526c2813ad3ed853295717fcb9">
-  Build <code>07e009b</code>
+        <div class="footer-item"><p class="build-revision" data-build-revision="f3d511a67af33970ccb85d06eb5aa1346bcdf8ef">
+  Build <code>f3d511a</code>
 </p></div>
       
     </div>
